@@ -108,7 +108,7 @@ def predict(history,league,home,away,kind):
 
 def brier(probs,actual):
     y=[1.0 if i==actual else 0.0 for i in range(3)]
-    return sum((p-t)**2 for p,t in zip(probs,y))/3
+    return sum((p-t)**2 for p,t in zip(probs,y))
 
 def outcome(h,a): return 0 if h>a else (1 if h==a else 2)
 
