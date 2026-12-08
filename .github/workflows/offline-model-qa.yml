@@ -1,0 +1,20 @@
+name: Offline model QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'offline_model_engine.py'
+      - 'test_offline_model_engine.py'
+      - 'forecast_lock_schema.json'
+      - 'requirements.txt'
+      - '.github/workflows/offline-model-qa.yml'
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v test_offline_model_engine.py
