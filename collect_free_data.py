@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keyless daily snapshot collector for the five major European leagues.
 Source: open-matchday (informational/non-commercial; attribution required).
-Only fixtures/results CSVs are collected. Missing fields remain blank.
+Fixtures, results and goal-event CSVs are collected where published. Missing fields remain blank.
 No xG, lineups, injuries, odds, or player availability are inferred.
 """
 from __future__ import annotations
@@ -75,7 +75,7 @@ def main() -> int:
     p.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     OUT.mkdir(exist_ok=True)
     (OUT / "latest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"snapshot": str(day_dir), "fetched": fetched, "unavailable": 10-fetched}, ensure_ascii=False))
+    print(json.dumps({"snapshot": str(day_dir), "fetched": fetched, "unavailable": 15-fetched}, ensure_ascii=False))
     return 0 if fetched else 2
 
 if __name__ == "__main__":
