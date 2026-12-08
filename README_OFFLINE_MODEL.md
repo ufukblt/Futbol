@@ -9,8 +9,8 @@ or pass `--workbook PATH`.
 
 ## Offline engine
 `offline_model_engine.py` implements three separate research tracks:
-- Form: last five venue-specific completed matches, goals for/against.
-- xG: same method using xG/xGA; unavailable if any required xG observation is missing.
+- Form: last five completed matches across all venues, scaled by league home/away baselines, goals for/against.
+- xG: same last-five method using xG/xGA; unavailable if any required xG observation is missing.
 - Harman50: arithmetic 50/50 average of the Form and xG expected-goal rates, only when both exist.
 
 Each match is evaluated chronologically using strictly earlier calendar dates; same-day matches are excluded. Independent Poisson score grids produce exact-score and 1X2 probabilities. Backtest outputs are separated by model. This is a transparent reproduction of the documented v1 method, not the later ridge team-strength model and not a promotion decision.
