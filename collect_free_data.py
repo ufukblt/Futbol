@@ -44,7 +44,7 @@ def main() -> int:
     day_dir.mkdir(parents=True, exist_ok=False)
     records = []
     for league, folder in LEAGUES.items():
-        for kind in ("fixtures", "results"):
+        for kind in ("fixtures", "results", "goals"):
             url = f"{BASE}/{folder}/{kind}_{SEASON}.csv"
             item = {"league": league, "dataset": kind, "url": url,
                     "retrieved_at_utc": now.isoformat(), "snapshot_dir": stamp, "status": "UNAVAILABLE"}
@@ -65,8 +65,8 @@ def main() -> int:
         "schema": "futbol-free-snapshot-v1", "created_at_utc": now.isoformat(),
         "season": "2026/27", "source": "open-matchday", "source_branch": BRANCH,
         "source_license_note": "Informational/non-commercial use; attribution required. Review upstream disclaimer before reuse or redistribution.",
-        "coverage": {"leagues": list(LEAGUES), "datasets_per_league": ["fixtures", "results"]},
-        "counts": {"expected_files": 10, "fetched_files": fetched, "unavailable_files": 10-fetched},
+        "coverage": {"leagues": list(LEAGUES), "datasets_per_league": ["fixtures", "results", "goals"]},
+        "counts": {"expected_files": 15, "fetched_files": fetched, "unavailable_files": 15-fetched},
         "records": records,
         "excluded_fields": ["xG", "lineups", "injuries", "odds", "player_availability"],
         "policy": "Blank/missing values remain missing; no inferred values; no historical prediction is modified.",
