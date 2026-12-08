@@ -1,0 +1,14 @@
+{
+  "schema": "futbol-offline-forecast-lock-v1",
+  "required": ["forecast_id","created_at_utc","kickoff_utc","league","home","away","model_version","source_snapshot_ids","input_cutoff_utc","predictions","data_quality","locked_at_utc"],
+  "rules": {
+    "immutable_after_lock": true,
+    "same_day_results_excluded": true,
+    "missing_values_remain_null": true,
+    "post_kickoff_updates_go_to_audit_only": true,
+    "models_are_separate": ["form","xg","harman50"],
+    "harman50_definition": "Arithmetic mean of Form and xG lambdas; only computed when both are available",
+    "never_infer_confirmed_lineup": true,
+    "no_automatic_model_promotion": true
+  }
+}
