@@ -18,3 +18,11 @@ Source: [open-matchday](https://github.com/oladeeayo/open-matchday), 2026/27 CSV
 
 ## Integrity
 Blank means unavailable, never zero. Every downloaded source file is retained with SHA-256 and retrieval time. Failed downloads are recorded as UNAVAILABLE. This layer is separate from the canonical 529-match workbook and never overwrites it.
+
+## Independent ESPN mirror (V1)
+- `collect_espn_scoreboard.py` fetches scoreboard JSON for the same five leagues for today through the next 14 calendar days (75 requests per daily run).
+- Raw JSON is retained per retrieval timestamp; event index stores only source-provided event ID, kickoff, status, team names/IDs and scores.
+- This is a second fixture/status source, not a confirmed lineup, injury, odds or xG feed.
+- `test_espn_collector.py` tests league mapping, date-window size and conservative event normalization.
+- GitHub Actions now runs both collectors daily; it still requires the workflow to execute successfully before live coverage is considered operational.
+- ESPN endpoint reference: `https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/scoreboard?dates=YYYYMMDD`; league slugs: eng.1, esp.1, ger.1, ita.1, fra.1.
