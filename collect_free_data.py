@@ -47,7 +47,7 @@ def main() -> int:
         for kind in ("fixtures", "results"):
             url = f"{BASE}/{folder}/{kind}_{SEASON}.csv"
             item = {"league": league, "dataset": kind, "url": url,
-                    "retrieved_at_utc": now.isoformat(), "status": "UNAVAILABLE"}
+                    "retrieved_at_utc": now.isoformat(), "snapshot_dir": stamp, "status": "UNAVAILABLE"}
             try:
                 payload = fetch(url)
                 fields, row_count = parse_csv(payload)
