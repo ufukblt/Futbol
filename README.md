@@ -11,7 +11,7 @@ This repository provides a keyless daily collection layer for the five major Eur
 xG, confirmed lineups, injuries/suspensions, bookmaker odds or player availability. It does not estimate missing values or modify historical forecasts/results.
 
 ## Automation
-GitHub Actions runs daily at 05:25 UTC and can also be started manually from Actions. No API key or secret is required.
+GitHub Actions runs every six hours (05:25, 11:25, 17:25 and 23:25 UTC) and can also be started manually from Actions. No API key or secret is required.
 
 ## Source and restrictions
 Source: [open-matchday](https://github.com/oladeeayo/open-matchday), 2026/27 CSV files. Upstream states informational/non-commercial use with attribution; provider rights may also apply. Review upstream DISCLAIMER.md before wider reuse.
@@ -27,7 +27,7 @@ Blank means unavailable, never zero. Every downloaded source file is retained wi
 - GitHub Actions now runs both collectors daily; it still requires the workflow to execute successfully before live coverage is considered operational.
 - ESPN endpoint reference: `https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/scoreboard?dates=YYYYMMDD`; league slugs: eng.1, esp.1, ger.1, ita.1, fra.1.
 
-## Cross-source fixture reconciliation (V1)
+## Event-level ESPN summary audit (V1)\n- `collect_espn_summaries.py` fetches ESPN event summaries for scoreboard events within 72 hours of kickoff.\n- Raw JSON, SHA-256 and source-section presence are recorded. The script does not assume that a roster or summary section means a confirmed starting XI.\n- `test_espn_summaries.py` checks the collection horizon.\n- Summary endpoint pattern: `https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/summary?event={id}`. ESPN summary and injury endpoints are documented by community-maintained API references; actual league/event field availability must be verified from each response.\n\n## Cross-source fixture reconciliation (V1)
 - `reconcile_fixtures.py` compares Open-Matchday upcoming fixtures with ESPN events in the same 15-day window.
 - Team names are normalized for case, accents and punctuation only. No fuzzy or guessed aliases are auto-accepted.
 - A unique home/away pair within +/-1 calendar day is marked MATCHED; multiple candidates are AMBIGUOUS; other rows remain unmatched.
