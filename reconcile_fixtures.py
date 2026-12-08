@@ -36,16 +36,8 @@ def main():
     records=[]
     for rec in op.get("records",[]):
         if rec.get("dataset")!="fixtures" or rec.get("status")!="FETCHED": continue
-        path=OPEN.parent/rec.get("snapshot_dir","")
-        # The manifest is copied to latest.json; CSV paths are relative to its dated snapshot.
-        snapshot=ROOT/"data_snapshots"
-        stamp_dirs=sorted([p for p in snapshot.iterdir() if p.is_dir()],key=lambda p:p.name,reverse=True)
-        # Locate exact file in most recent snapshot whose manifest has the same checksum.
-        source_file=None
-        for folder in stamp_dirs:
-            candidate=folder/rec.get("file","")
-            if candidate.exists(): source_file=candidate; break
-        if source_file is None: continue
+        source_file=ROOT/"data_snapshots"/rec.get("snapshot_dir","")/rec.get("file","")
+        if not source_file.exists(): continue
         with source_file.open(encoding="utf-8-sig",newline="") as f:
             for row in csv.DictReader(f):
                 try: d=parse_date(row.get("date",""))
