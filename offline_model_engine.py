@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Offline, chronological Form / xG / Harman50 engine for the canonical workbook.
+Does not call live APIs, modify the source workbook, or retrofit frozen forecasts.
+"""
+from __future__ import annotations
+import argparse, csv, json, math
+from collections import defaultdict
+from datetime import date, datetime, timezone
+from pathlib import Path
+from openpyxl import load_workbook
+
+ROOT=Path(__file__).resolve().parent
+DEFAULT_WORKBOOK=ROOT/"data"/"2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx"
+OUT=ROOT/"offline_outputs"
+WINDOW=5
+MIN_HISTORY=3
+MAX_GOALS=10
+
+def parse_day(v):
+    if isinstance(v,datetime): return v.date()
+    if isinstance(v,date): return v
+    return date.fromisoformat(str(v)[:10])
+
+def num(v):
+    try:
+        x=float(v)
+        return x if math.isfinite(x) else None
+    except (TypeError,ValueError): return None
+
+def load_matches(path):
+    wb=load_workbook(path,read_only=True,data_only=True)
+    if "Mac_Duzeyi" not in wb.sheetnames: raise ValueError("Mac_Duzeyi sheet missing")
+    ws=wb["Mac_Duzeyi"]
+    rows=ws.iter_rows(values_only=True)
+    headers=next(rows)
+    idx={str(h).strip():i for i,h in enumerate(headers)}
+    required=["Lig","Tarih","Ev Sahibi","Deplasman","Ev Gol","Dep Gol","Ev xG","Dep xG"]
+    missing=[x for x in required if x not in idx]
+    if missing: raise ValueError(f"Missing columns: {missing}")
+    data=[]
+    for r in rows:
+        if not r or r[idx["Lig"]] is None: continue
+        hg=num(r[idx["Ev Gol"]]); ag=num(r[idx["Dep Gol"]])
+        if hg is None or ag is None: continue
+        data.append({"league":str(r[idx["Lig"]]),"date":parse_day(r[idx["Tarih"]]),
+          "home":str(r[idx["Ev Sahibi"]]),"away":str(r[idx["Deplasman"]]),
+          "hg":hg,"ag":ag,"hxg":num(r[idx["Ev xG"]]),"axg":num(r[idx["Dep xG"]])})
+    wb.close()
+    return sorted(data,key=lambda x:(x["date"],x["league"],x["home"],x["away"]))
+
+def poisson(lam,k):
+    return math.exp(-lam)*lam**k/math.factorial(k)
+
+def score_distribution(lh,la):
+    p=[]
+    for h in range(MAX_GOALS+1):
+        for a in range(MAX_GOALS+1):
+            p.append((h,a,poisson(lh,h)*poisson(la,a)))
+    z=sum(x[2] for x in p)
+    return [(h,a,v/z) for h,a,v in p]
+
+def summarize(lh,la):
+    dist=score_distribution(lh,la)
+    home=sum(p for h,a,p in dist if h>a)
+    draw=sum(p for h,a,p in dist if h==a)
+    away=max(0.0,1-home-draw)
+    best=max(dist,key=lambda x:x[2])
+    top3=sorted(dist,key=lambda x:x[2],reverse=True)[:3]
+    return {"lambda_home":round(lh,4),"lambda_away":round(la,4),
+      "p_home":round(home,6),"p_draw":round(draw,6),"p_away":round(away,6),
+      "score":f"{best[0]}-{best[1]}","score_probability":round(best[2],6),
+      "top3":[{"score":f"{h}-{a}","p":round(p,6)} for h,a,p in top3]}
+
+def means(rows, team, venue, kind):
+    selected=[r for r in rows if (r["home"]==team if venue=="home" else r["away"]==team)]
+    selected=selected[-WINDOW:]
+    if not selected: return None
+    if kind=="form":
+        scored=[r["hg"] if venue=="home" else r["ag"] for r in selected]
+        conceded=[r["ag"] if venue=="home" else r["hg"] for r in selected]
+    else:
+        scored=[r["hxg"] if venue=="home" else r["axg"] for r in selected]
+        conceded=[r["axg"] if venue=="home" else r["hxg"] for r in selected]
+        if any(x is None for x in scored+conceded): return None
+    return sum(scored)/len(scored),sum(conceded)/len(conceded),len(selected)
+
+def league_baselines(history,kind):
+    if kind=="form":
+        h=[r["hg"] for r in history]; a=[r["ag"] for r in history]
+    else:
+        pairs=[(r["hxg"],r["axg"]) for r in history if r["hxg"] is not None and r["axg"] is not None]
+        h=[x[0] for x in pairs]; a=[x[1] for x in pairs]
+    if not h or not a: return None
+    return sum(h)/len(h),sum(a)/len(a)
+
+def predict(history,league,home,away,kind):
+    hist=[r for r in history if r["league"]==league]
+    base=league_baselines(hist,kind)
+    if not base: return None
+    hmean=means(hist,home,"home",kind); amean=means(hist,away,"away",kind)
+    if not hmean or not amean or hmean[2]<MIN_HISTORY or amean[2]<MIN_HISTORY: return None
+    # Venue-specific team attack and opponent defensive rates, scaled to league home/away means.
+    lh=base[0]*(hmean[0]/base[0])*(amean[1]/base[1]) if base[0] and base[1] else None
+    la=base[1]*(amean[0]/base[1])*(hmean[1]/base[0]) if base[0] and base[1] else None
+    if lh is None or la is None or not all(math.isfinite(x) and x>0.02 for x in (lh,la)): return None
+    return summarize(lh,la)
+
+def brier(probs,actual):
+    y=[1.0 if i==actual else 0.0 for i in range(3)]
+    return sum((p-t)**2 for p,t in zip(probs,y))/3
+
+def outcome(h,a): return 0 if h>a else (1 if h==a else 2)
+
+def evaluate(rows):
+    models=("form","xg","harman50")
+    scored={m:[] for m in models}
+    for i,target in enumerate(rows):
+        # Exclude same-day matches to prevent leakage.
+        hist=[r for r in rows[:i] if r["date"]<target["date"]]
+        pf=predict(hist,target["league"],target["home"],target["away"],"form")
+        px=predict(hist,target["league"],target["home"],target["away"],"xg")
+        preds={"form":pf,"xg":px}
+        if pf and px:
+            preds["harman50"]=summarize((pf["lambda_home"]+px["lambda_home"])/2,
+                                       (pf["lambda_away"]+px["lambda_away"])/2)
+        actual=outcome(target["hg"],target["ag"])
+        for m,p in preds.items():
+            if not p: continue
+            probs=[p["p_home"],p["p_draw"],p["p_away"]]
+            ll=-math.log(max(probs[actual],1e-12))
+            exact=(p["score"]==f'{int(target["hg"])}-{int(target["ag"])}')
+            sh,sa=map(int,p["score"].split("-"))
+            scored[m].append({"date":target["date"].isoformat(),"league":target["league"],
+              "log_loss":ll,"brier":brier(probs,actual),"correct_1x2":max(range(3),key=probs.__getitem__)==actual,
+              "exact":exact,"within1":abs(sh-target["hg"])<=1 and abs(sa-target["ag"])<=1})
+    summary={}
+    for m,arr in scored.items():
+        n=len(arr)
+        summary[m]={"matches":n,"log_loss":round(sum(x["log_loss"] for x in arr)/n,6) if n else None,
+          "brier":round(sum(x["brier"] for x in arr)/n,6) if n else None,
+          "accuracy_1x2_pct":round(100*sum(x["correct_1x2"] for x in arr)/n,2) if n else None,
+          "exact_pct":round(100*sum(x["exact"] for x in arr)/n,2) if n else None,
+          "within1_pct":round(100*sum(x["within1"] for x in arr)/n,2) if n else None}
+    return summary,scored
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
+    ap.add_argument("--fixtures",help="CSV with league,date,home,away columns for offline prediction")
+    args=ap.parse_args()
+    rows=load_matches(Path(args.workbook))
+    OUT.mkdir(exist_ok=True)
+    metrics,detail=evaluate(rows)
+    report={"schema":"offline-form-xg-harman50-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
+      "source_workbook":Path(args.workbook).name,"historical_matches":len(rows),
+      "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",
+      "window_last_n_matches":WINDOW,"minimum_venue_history":MIN_HISTORY,
+      "models":{"form":"Last-five venue-specific goals for/against; independent Poisson.",
+        "xg":"Last-five venue-specific xG/xGA; independent Poisson; missing xG blocks this model.",
+        "harman50":"Arithmetic 50/50 mean of Form and xG expected goals; independent Poisson."},
+      "backtest":metrics,"promotion_status":"RESEARCH_ONLY; no prospective lock evidence; do not promote automatically."}
+    (OUT/"offline_backtest_summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    for m,arr in detail.items():
+        with (OUT/f"backtest_{m}.csv").open("w",newline="",encoding="utf-8-sig") as f:
+            w=csv.DictWriter(f,fieldnames=["date","league","log_loss","brier","correct_1x2","exact","within1"]); w.writeheader(); w.writerows(arr)
+    if args.fixtures:
+        forecasts=[]
+        with open(args.fixtures,encoding="utf-8-sig",newline="") as f:
+            for q in csv.DictReader(f):
+                try: d=parse_day(q["date"])
+                except Exception: continue
+                hist=[r for r in rows if r["date"]<d]
+                pf=predict(hist,q["league"],q["home"],q["away"],"form")
+                px=predict(hist,q["league"],q["home"],q["away"],"xg")
+                ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
+                forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
+                  "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY"})
+        (OUT/"offline_forecasts_draft.json").write_text(json.dumps({"schema":"draft-not-locked","forecasts":forecasts},ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({"historical_matches":len(rows),"backtest":metrics},ensure_ascii=False))
+if __name__=="__main__": main()
