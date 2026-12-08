@@ -72,15 +72,15 @@ def summarize(lh,la):
       "top3":[{"score":f"{h}-{a}","p":round(p,6)} for h,a,p in top3]}
 
 def means(rows, team, venue, kind):
-    selected=[r for r in rows if (r["home"]==team if venue=="home" else r["away"]==team)]
+    selected=[r for r in rows if r["home"]==team or r["away"]==team]
     selected=selected[-WINDOW:]
     if not selected: return None
     if kind=="form":
-        scored=[r["hg"] if venue=="home" else r["ag"] for r in selected]
-        conceded=[r["ag"] if venue=="home" else r["hg"] for r in selected]
+        scored=[r["hg"] if r["home"]==team else r["ag"] for r in selected]
+        conceded=[r["ag"] if r["home"]==team else r["hg"] for r in selected]
     else:
-        scored=[r["hxg"] if venue=="home" else r["axg"] for r in selected]
-        conceded=[r["axg"] if venue=="home" else r["hxg"] for r in selected]
+        scored=[r["hxg"] if r["home"]==team else r["axg"] for r in selected]
+        conceded=[r["axg"] if r["home"]==team else r["hxg"] for r in selected]
         if any(x is None for x in scored+conceded): return None
     return sum(scored)/len(scored),sum(conceded)/len(conceded),len(selected)
 
@@ -91,7 +91,7 @@ def league_baselines(history,kind):
         pairs=[(r["hxg"],r["axg"]) for r in history if r["hxg"] is not None and r["axg"] is not None]
         h=[x[0] for x in pairs]; a=[x[1] for x in pairs]
     if not h or not a: return None
-    return sum(h)/len(h),sum(a)/len(a)
+    return sum(h)/len(h),sum(a)/len(a),((sum(h)+sum(a))/(len(h)+len(a)))
 
 def predict(history,league,home,away,kind):
     hist=[r for r in history if r["league"]==league]
@@ -100,8 +100,9 @@ def predict(history,league,home,away,kind):
     hmean=means(hist,home,"home",kind); amean=means(hist,away,"away",kind)
     if not hmean or not amean or hmean[2]<MIN_HISTORY or amean[2]<MIN_HISTORY: return None
     # Venue-specific team attack and opponent defensive rates, scaled to league home/away means.
-    lh=base[0]*(hmean[0]/base[0])*(amean[1]/base[1]) if base[0] and base[1] else None
-    la=base[1]*(amean[0]/base[1])*(hmean[1]/base[0]) if base[0] and base[1] else None
+    league_team_avg=base[2]
+    lh=base[0]*(hmean[0]/league_team_avg)*(amean[1]/league_team_avg) if league_team_avg else None
+    la=base[1]*(amean[0]/league_team_avg)*(hmean[1]/league_team_avg) if league_team_avg else None
     if lh is None or la is None or not all(math.isfinite(x) and x>0.02 for x in (lh,la)): return None
     return summarize(lh,la)
 
@@ -155,8 +156,8 @@ def main():
       "source_workbook":Path(args.workbook).name,"historical_matches":len(rows),
       "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",
       "window_last_n_matches":WINDOW,"minimum_venue_history":MIN_HISTORY,
-      "models":{"form":"Last-five venue-specific goals for/against; independent Poisson.",
-        "xg":"Last-five venue-specific xG/xGA; independent Poisson; missing xG blocks this model.",
+      "models":{"form":"Last-five completed matches (all venues) goals for/against, scaled by league home/away goal baselines; independent Poisson.",
+        "xg":"Last-five completed matches (all venues) xG/xGA, scaled by league home/away xG baselines; independent Poisson; missing xG blocks this model.",
         "harman50":"Arithmetic 50/50 mean of Form and xG expected goals; independent Poisson."},
       "backtest":metrics,"promotion_status":"RESEARCH_ONLY; no prospective lock evidence; do not promote automatically."}
     (OUT/"offline_backtest_summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
