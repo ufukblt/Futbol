@@ -26,3 +26,11 @@ Blank means unavailable, never zero. Every downloaded source file is retained wi
 - `test_espn_collector.py` tests league mapping, date-window size and conservative event normalization.
 - GitHub Actions now runs both collectors daily; it still requires the workflow to execute successfully before live coverage is considered operational.
 - ESPN endpoint reference: `https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/scoreboard?dates=YYYYMMDD`; league slugs: eng.1, esp.1, ger.1, ita.1, fra.1.
+
+## Cross-source fixture reconciliation (V1)
+- `reconcile_fixtures.py` compares Open-Matchday upcoming fixtures with ESPN events in the same 15-day window.
+- Team names are normalized for case, accents and punctuation only. No fuzzy or guessed aliases are auto-accepted.
+- A unique home/away pair within +/-1 calendar day is marked MATCHED; multiple candidates are AMBIGUOUS; other rows remain unmatched.
+- Open-Matchday kickoff time is documented as fixed UTC+1 (CET-1 convention); the report records the computed minute difference against ESPN UTC for review.
+- The report never changes source data or forecasts. It is a QA report, not an automatic correction layer.
+- Workflow runs the reconciliation after both source collectors and commits reports under `reconciliation_reports/`.
