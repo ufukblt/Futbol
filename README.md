@@ -3,9 +3,9 @@
 This repository provides a keyless daily collection layer for the five major European leagues.
 
 ## Collects
-- 2026/27 fixtures and completed-results CSVs for Premier League, La Liga, Bundesliga, Serie A and Ligue 1.
+- 2026/27 fixtures, completed-results and goal-event CSVs for Premier League, La Liga, Bundesliga, Serie A and Ligue 1.
 - UTC retrieval timestamp, source URL, row count, columns, byte count and SHA-256 for each fetched file.
-- Immutable dated snapshot folders plus `data_snapshots/latest.json`.
+- Immutable dated snapshot folders plus `data_snapshots/latest.json`. Goal-event files provide match date, teams, goal minute, running score (when supplied) and scorer (when supplied).
 
 ## Does not collect
 xG, confirmed lineups, injuries/suspensions, bookmaker odds or player availability. It does not estimate missing values or modify historical forecasts/results.
