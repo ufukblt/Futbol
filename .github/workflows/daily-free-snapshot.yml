@@ -17,7 +17,9 @@ jobs:
         run: python collect_free_data.py
       - name: Collect ESPN independent scoreboard snapshot
         run: python collect_espn_scoreboard.py
-      - name: Reconcile fixture identities across sources\n        run: python reconcile_fixtures.py\n      - name: Commit immutable source snapshots
+      - name: Reconcile fixture identities across sources
+        run: python reconcile_fixtures.py
+      - name: Commit immutable source snapshots
         run: |
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
