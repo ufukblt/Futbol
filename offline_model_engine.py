@@ -163,6 +163,8 @@ def evaluate(rows):
           "brier":round(sum(x["brier"] for x in arr)/n,6) if n else None,
           "accuracy_1x2_pct":round(100*sum(x["correct_1x2"] for x in arr)/n,2) if n else None,
           "exact_pct":round(100*sum(x["exact"] for x in arr)/n,2) if n else None,
+          "top3_exact_pct":round(100*sum(x["top3_hit"] for x in arr)/n,2) if n else None,
+          "mean_top1_score_probability":round(sum(x["top1_score_probability"] for x in arr)/n,6) if n else None,
           "within1_pct":round(100*sum(x["within1"] for x in arr)/n,2) if n else None}
     return summary,scored
 
