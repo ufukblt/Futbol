@@ -23,6 +23,7 @@ python offline_model_engine.py --workbook data/2026_27_Futbol_Model_Merkezi_v11_
 ```
 Outputs are written to `offline_outputs/`.
 
+For retrospective model comparisons, run `python research_validation.py --workbook PATH`. It splits the canonical walk-forward predictions into three chronological windows, reports per-league sample sizes, paired date-cluster bootstrap intervals and top-score probability reliability. Historical windows are diagnostics only; the first 2026/27 window is underpowered for all-five-league gating.
 For draft predictions, pass a CSV with `league,date,home,away` columns:
 ```bash
 python offline_model_engine.py --fixtures fixtures.csv
