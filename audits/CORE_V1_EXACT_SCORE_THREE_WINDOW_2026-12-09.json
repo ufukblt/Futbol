@@ -1,0 +1,113 @@
+{
+  "schema": "core-v1-exact-score-three-window-audit-v1",
+  "created_at_utc": "2026-12-09T16:20:00Z",
+  "source": "Canonical workbook Mac_Duzeyi and Takim_Adi_Denetimi; independent replay of core v1 Form, xG and Harman50.",
+  "method": "385 eligible matches, strict earlier-calendar-day history, last five all-venue team matches, league venue baselines, lambda clipping [0.15,4.0], normalized independent Poisson 0-10. Exact=highest-probability score; top3=actual score appears among three highest-probability scorelines; within1=both goal counts within one.",
+  "overall": {
+    "Form": {
+      "matches": 385,
+      "exact_score_pct": 8.57,
+      "top3_exact_score_pct": 24.42,
+      "within1_goal_pct": 49.09,
+      "mean_top1_score_probability": 0.1452
+    },
+    "xG": {
+      "matches": 385,
+      "exact_score_pct": 7.79,
+      "top3_exact_score_pct": 25.97,
+      "within1_goal_pct": 56.36,
+      "mean_top1_score_probability": 0.1165
+    },
+    "Harman50": {
+      "matches": 385,
+      "exact_score_pct": 7.27,
+      "top3_exact_score_pct": 26.75,
+      "within1_goal_pct": 55.32,
+      "mean_top1_score_probability": 0.1224
+    }
+  },
+  "windows": [
+    {
+      "window": 1,
+      "start": "2026-09-03",
+      "end": "2026-09-18",
+      "models": {
+        "Form": {
+          "matches": 63,
+          "exact_pct": 7.94,
+          "top3_pct": 28.57,
+          "within1_pct": 41.27
+        },
+        "xG": {
+          "matches": 63,
+          "exact_pct": 9.52,
+          "top3_pct": 22.22,
+          "within1_pct": 53.97
+        },
+        "Harman50": {
+          "matches": 63,
+          "exact_pct": 3.17,
+          "top3_pct": 20.63,
+          "within1_pct": 49.21
+        }
+      }
+    },
+    {
+      "window": 2,
+      "start": "2026-09-19",
+      "end": "2026-10-24",
+      "models": {
+        "Form": {
+          "matches": 163,
+          "exact_pct": 7.36,
+          "top3_pct": 21.47,
+          "within1_pct": 47.85
+        },
+        "xG": {
+          "matches": 163,
+          "exact_pct": 6.75,
+          "top3_pct": 23.31,
+          "within1_pct": 53.37
+        },
+        "Harman50": {
+          "matches": 163,
+          "exact_pct": 6.75,
+          "top3_pct": 24.54,
+          "within1_pct": 51.53
+        }
+      }
+    },
+    {
+      "window": 3,
+      "start": "2026-10-25",
+      "end": "2026-11-21",
+      "models": {
+        "Form": {
+          "matches": 159,
+          "exact_pct": 10.06,
+          "top3_pct": 25.79,
+          "within1_pct": 53.46
+        },
+        "xG": {
+          "matches": 159,
+          "exact_pct": 8.18,
+          "top3_pct": 30.19,
+          "within1_pct": 60.38
+        },
+        "Harman50": {
+          "matches": 159,
+          "exact_pct": 9.43,
+          "top3_pct": 31.45,
+          "within1_pct": 61.64
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Retrospective only; no prospective locks yet.",
+    "The earliest window fails the 20-per-league minimum.",
+    "No confirmed lineups, injury/suspension, odds or referee inputs are represented.",
+    "These scoreline hit rates are not a calibrated probability assessment; top-1 confidence reliability must be monitored prospectively."
+  ],
+  "decision": "HOLD"
+}
