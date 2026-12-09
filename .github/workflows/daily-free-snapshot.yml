@@ -7,6 +7,10 @@ on:
       - 'collect_espn_scoreboard.py'
       - 'collect_espn_summaries.py'
       - 'reconcile_fixtures.py'
+      - 'offline_model_engine.py'
+      - 'forecast_locker.py'
+      - 'create_prospective_locks.py'
+      - 'audit_completed_forecasts.py'
       - '.github/workflows/daily-free-snapshot.yml'
   schedule:
     - cron: '25 5,11,17,23 * * *'
