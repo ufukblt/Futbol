@@ -147,11 +147,15 @@ def evaluate(rows):
             if not p: continue
             probs=[p["p_home"],p["p_draw"],p["p_away"]]
             ll=-math.log(max(probs[actual],1e-12))
-            exact=(p["score"]==f'{int(target["hg"])}-{int(target["ag"])}')
+            actual_score=f'{int(target["hg"])}-{int(target["ag"])}'
+            exact=(p["score"]==actual_score)
             sh,sa=map(int,p["score"].split("-"))
+            top3_hit=actual_score in {x["score"] for x in p["top3"]}
             scored[m].append({"date":target["date"].isoformat(),"league":target["league"],
+              "home":target["home"],"away":target["away"],"actual_score":actual_score,
               "log_loss":ll,"brier":brier(probs,actual),"correct_1x2":max(range(3),key=probs.__getitem__)==actual,
-              "exact":exact,"within1":abs(sh-target["hg"])<=1 and abs(sa-target["ag"])<=1})
+              "exact":exact,"top3_hit":top3_hit,"top1_score_probability":p["score_probability"],
+              "within1":abs(sh-target["hg"])<=1 and abs(sa-target["ag"])<=1})
     summary={}
     for m,arr in scored.items():
         n=len(arr)
@@ -182,7 +186,7 @@ def main():
     (OUT/"offline_backtest_summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     for m,arr in detail.items():
         with (OUT/f"backtest_{m}.csv").open("w",newline="",encoding="utf-8-sig") as f:
-            w=csv.DictWriter(f,fieldnames=["date","league","log_loss","brier","correct_1x2","exact","within1"]); w.writeheader(); w.writerows(arr)
+            w=csv.DictWriter(f,fieldnames=["date","league","home","away","actual_score","log_loss","brier","correct_1x2","exact","top3_hit","top1_score_probability","within1"]); w.writeheader(); w.writerows(arr)
     if args.fixtures:
         forecasts=[]
         alias_lookup={}
