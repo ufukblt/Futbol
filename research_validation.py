@@ -66,13 +66,18 @@ def main():
     rows=load_matches(Path(args.workbook))
     summary,details=evaluate(rows)
     all_dates=sorted({r["date"] for arr in details.values() for r in arr})
-    chunks=[list(x) for x in __import__("numpy").array_split(all_dates,WINDOWS)]
+    chunks=[]
+    for i in range(WINDOWS):
+        lo=(len(all_dates)*i)//WINDOWS
+        hi=(len(all_dates)*(i+1))//WINDOWS
+        chunks.append(all_dates[lo:hi])
     # The split is by unique target dates, so every match on a date stays in one window.
     windows=[]
+    expected_leagues=["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]
     for i,dates in enumerate(chunks,1):
         ds={str(x) for x in dates}
         by_model={m:[r for r in arr if r["date"] in ds] for m,arr in details.items()}
-        leagues=sorted({r["league"] for arr in by_model.values() for r in arr})
+        leagues=expected_leagues
         windows.append({"window":i,"start":min(ds) if ds else None,"end":max(ds) if ds else None,
           "models":{m:metric_block(a) for m,a in by_model.items()},
           "by_league":{lg:{m:metric_block([r for r in a if r["league"]==lg]) for m,a in by_model.items()} for lg in leagues},
