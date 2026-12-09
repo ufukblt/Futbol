@@ -32,10 +32,21 @@ jobs:
         run: python collect_espn_summaries.py
       - name: Reconcile fixture identities across sources
         run: python reconcile_fixtures.py
-      - name: Commit immutable source snapshots
+      - name: Audit completed matches against prior immutable locks
+        run: python audit_completed_forecasts.py
+      - name: Create pre-kickoff locks when canonical workbook is installed
+        run: |
+          if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
+            python create_prospective_locks.py
+          else
+            echo "LOCKING_SKIPPED: canonical workbook is not present in repository data/. No forecasts were invented or locked."
+          fi
+      - name: Commit immutable source snapshots and forecast audits
+
         run: |
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
-          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports
+          mkdir -p forecast_locks post_match_audits
+          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           git push
