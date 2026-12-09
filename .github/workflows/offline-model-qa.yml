@@ -5,6 +5,8 @@ on:
     paths:
       - 'offline_model_engine.py'
       - 'test_offline_model_engine.py'
+      - 'forecast_locker.py'
+      - 'test_forecast_locker.py'
       - 'forecast_lock_schema.json'
       - 'requirements.txt'
       - '.github/workflows/offline-model-qa.yml'
