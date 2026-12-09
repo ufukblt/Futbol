@@ -77,6 +77,19 @@ class OfflineModelTests(unittest.TestCase):
         self.assertEqual(p["lambda_home"],4.0)
         self.assertEqual(p["lambda_away"],0.15)
 
+
+    def test_venue_specific_league_scaling_formula(self):
+        hist=[{
+            "league":"Premier League","home":"A","away":"B",
+            "hg":1,"ag":1,"hxg":1.0,"axg":1.0
+        } for _ in range(3)] + [{
+            "league":"Premier League","home":"C","away":"D",
+            "hg":3,"ag":0,"hxg":3.0,"axg":0.1
+        } for _ in range(3)]
+        p=predict(hist,"Premier League","A","B","form")
+        self.assertAlmostEqual(p["lambda_home"],0.5)
+        self.assertAlmostEqual(p["lambda_away"],2.0)
+
     def test_outcomes(self):
         self.assertEqual(outcome(2,1),0)
         self.assertEqual(outcome(1,1),1)
