@@ -31,7 +31,7 @@ Blank means unavailable, never zero. Every downloaded source file is retained wi
 - `reconcile_fixtures.py` compares Open-Matchday upcoming fixtures with ESPN events in the same 15-day window.
 - Team names are normalized for case, accents and punctuation, then matched using an explicit league-scoped source alias crosswalk. No fuzzy or guessed aliases are auto-accepted.
 - A unique home/away pair within +/-1 calendar day is marked MATCHED; multiple candidates are AMBIGUOUS; other rows remain unmatched.
-- Latest verified run (2026-12-09 16:17 UTC): 88/88 fixtures matched across the five leagues after applying the explicit crosswalk.
+- Latest verified run (2026-12-09 16:21 UTC): 88/88 fixtures matched across the five leagues after applying the explicit crosswalk.
 - Open-Matchday kickoff time is documented as fixed UTC+1 (CET-1 convention); the report records the computed minute difference against ESPN UTC for review.
 - The report never changes source data or forecasts. It is a QA report, not an automatic correction layer.
 - Workflow runs the reconciliation after both source collectors and commits reports under `reconciliation_reports/`.
