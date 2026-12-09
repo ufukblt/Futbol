@@ -43,7 +43,7 @@ def load_matches(path):
             if all(x in ai for x in needed):
                 for ar in av[1:]:
                     if ar[ai["Lig"]] is not None and ar[ai["Kaynak takım adı"]] is not None and ar[ai["Standart eşleşme anahtarı"]] is not None:
-                        aliases[(str(ar[ai["Lig"]]),str(ar[ai["Kaynak takım adı"]]))]=str(ar[ai["Standart eşleşme anahtarı"])
+                        aliases[(str(ar[ai["Lig"]]),str(ar[ai["Kaynak takım adı"]]))]=str(ar[ai["Standart eşleşme anahtarı"]])
     ws=wb["Mac_Duzeyi"]
     rows=ws.iter_rows(values_only=True)
     headers=next(rows)
