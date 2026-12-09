@@ -28,6 +28,21 @@ class OfflineModelTests(unittest.TestCase):
         self.assertEqual(m[2],5)
         self.assertAlmostEqual(m[0],3.4)
 
+
+    def test_means_uses_standard_team_alias_key(self):
+        rows=[
+            {"home":"Bayer 04 Leverkusen","away":"A","home_key":"leverkusen","away_key":"a",
+             "hg":2,"ag":0,"hxg":1.8,"axg":0.4},
+            {"home":"A","away":"Bayer 04 Leverkusen","home_key":"a","away_key":"leverkusen",
+             "hg":1,"ag":3,"hxg":0.5,"axg":2.1},
+            {"home":"Bayer 04 Leverkusen","away":"C","home_key":"leverkusen","away_key":"c",
+             "hg":1,"ag":1,"hxg":1.2,"axg":1.0},
+        ]
+        m=means(rows,"leverkusen","home","form")
+        self.assertEqual(m[2],3)
+        self.assertAlmostEqual(m[0],2.0)
+        self.assertAlmostEqual(m[1],2/3)
+
     def test_no_cross_competition_fallback(self):
         hist=[{
             "league":"Premier League","home":"A","away":"B",
