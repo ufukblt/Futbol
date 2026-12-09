@@ -28,7 +28,8 @@ class ResearchValidationTests(unittest.TestCase):
         y=bootstrap_delta(challenger,base,iterations=200,seed=7)
         self.assertEqual(x,y)
         self.assertEqual(x["paired_matches"],2)
-        self.assertAlmostEqual(x["delta_mean"],-0.15)
+        self.assertAlmostEqual(x["delta_match_mean"],-0.15)
+        self.assertEqual(x["date_clusters"],2)
 
     def test_reliability_bins_report_observed_exact_rate(self):
         rows=[
