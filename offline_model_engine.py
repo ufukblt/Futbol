@@ -27,9 +27,23 @@ def num(v):
         return x if math.isfinite(x) else None
     except (TypeError,ValueError): return None
 
+def normalize_name(value):
+    return " ".join(str(value).strip().lower().split())
+
 def load_matches(path):
     wb=load_workbook(path,read_only=True,data_only=True)
     if "Mac_Duzeyi" not in wb.sheetnames: raise ValueError("Mac_Duzeyi sheet missing")
+    aliases={}
+    if "Takim_Adi_Denetimi" in wb.sheetnames:
+        aws=wb["Takim_Adi_Denetimi"]
+        av=list(aws.iter_rows(values_only=True))
+        if av:
+            ai={str(h).strip():i for i,h in enumerate(av[0])}
+            needed=("Lig","Kaynak takım adı","Standart eşleşme anahtarı")
+            if all(x in ai for x in needed):
+                for ar in av[1:]:
+                    if ar[ai["Lig"]] is not None and ar[ai["Kaynak takım adı"]] is not None and ar[ai["Standart eşleşme anahtarı"]] is not None:
+                        aliases[(str(ar[ai["Lig"]]),str(ar[ai["Kaynak takım adı"]]))]=str(ar[ai["Standart eşleşme anahtarı"])
     ws=wb["Mac_Duzeyi"]
     rows=ws.iter_rows(values_only=True)
     headers=next(rows)
@@ -42,8 +56,11 @@ def load_matches(path):
         if not r or r[idx["Lig"]] is None: continue
         hg=num(r[idx["Ev Gol"]]); ag=num(r[idx["Dep Gol"]])
         if hg is None or ag is None: continue
-        data.append({"league":str(r[idx["Lig"]]),"date":parse_day(r[idx["Tarih"]]),
-          "home":str(r[idx["Ev Sahibi"]]),"away":str(r[idx["Deplasman"]]),
+        league=str(r[idx["Lig"]]); home=str(r[idx["Ev Sahibi"]]); away=str(r[idx["Deplasman"]])
+        data.append({"league":league,"date":parse_day(r[idx["Tarih"]]),
+          "home":home,"away":away,
+          "home_key":aliases.get((league,home),normalize_name(home)),
+          "away_key":aliases.get((league,away),normalize_name(away)),
           "hg":hg,"ag":ag,"hxg":num(r[idx["Ev xG"]]),"axg":num(r[idx["Dep xG"]])})
     wb.close()
     return sorted(data,key=lambda x:(x["date"],x["league"],x["home"],x["away"]))
@@ -72,15 +89,15 @@ def summarize(lh,la):
       "top3":[{"score":f"{h}-{a}","p":round(p,6)} for h,a,p in top3]}
 
 def means(rows, team, venue, kind):
-    selected=[r for r in rows if r["home"]==team or r["away"]==team]
+    selected=[r for r in rows if r.get("home_key",r["home"])==team or r.get("away_key",r["away"])==team]
     selected=selected[-WINDOW:]
     if not selected: return None
     if kind=="form":
-        scored=[r["hg"] if r["home"]==team else r["ag"] for r in selected]
-        conceded=[r["ag"] if r["home"]==team else r["hg"] for r in selected]
+        scored=[r["hg"] if r.get("home_key",r["home"])==team else r["ag"] for r in selected]
+        conceded=[r["ag"] if r.get("home_key",r["home"])==team else r["hg"] for r in selected]
     else:
-        scored=[r["hxg"] if r["home"]==team else r["axg"] for r in selected]
-        conceded=[r["axg"] if r["home"]==team else r["hxg"] for r in selected]
+        scored=[r["hxg"] if r.get("home_key",r["home"])==team else r["axg"] for r in selected]
+        conceded=[r["axg"] if r.get("home_key",r["home"])==team else r["hxg"] for r in selected]
         if any(x is None for x in scored+conceded): return None
     return sum(scored)/len(scored),sum(conceded)/len(conceded),len(selected)
 
@@ -118,8 +135,8 @@ def evaluate(rows):
     for i,target in enumerate(rows):
         # Exclude same-day matches to prevent leakage.
         hist=[r for r in rows[:i] if r["date"]<target["date"]]
-        pf=predict(hist,target["league"],target["home"],target["away"],"form")
-        px=predict(hist,target["league"],target["home"],target["away"],"xg")
+        pf=predict(hist,target["league"],target.get("home_key",normalize_name(target["home"])),target.get("away_key",normalize_name(target["away"])),"form")
+        px=predict(hist,target["league"],target.get("home_key",normalize_name(target["home"])),target.get("away_key",normalize_name(target["away"])),"xg")
         preds={"form":pf,"xg":px}
         if pf and px:
             preds["harman50"]=summarize((pf["lambda_home"]+px["lambda_home"])/2,
@@ -167,13 +184,19 @@ def main():
             w=csv.DictWriter(f,fieldnames=["date","league","log_loss","brier","correct_1x2","exact","within1"]); w.writeheader(); w.writerows(arr)
     if args.fixtures:
         forecasts=[]
+        alias_lookup={}
+        for r in rows:
+            alias_lookup[(r["league"],r["home"])]=r.get("home_key",normalize_name(r["home"]))
+            alias_lookup[(r["league"],r["away"])]=r.get("away_key",normalize_name(r["away"]))
         with open(args.fixtures,encoding="utf-8-sig",newline="") as f:
             for q in csv.DictReader(f):
                 try: d=parse_day(q["date"])
                 except Exception: continue
                 hist=[r for r in rows if r["date"]<d]
-                pf=predict(hist,q["league"],q["home"],q["away"],"form")
-                px=predict(hist,q["league"],q["home"],q["away"],"xg")
+                hk=alias_lookup.get((q["league"],q["home"]),normalize_name(q["home"]))
+                ak=alias_lookup.get((q["league"],q["away"]),normalize_name(q["away"]))
+                pf=predict(hist,q["league"],hk,ak,"form")
+                px=predict(hist,q["league"],hk,ak,"xg")
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
                   "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY"})
