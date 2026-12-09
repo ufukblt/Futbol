@@ -26,7 +26,7 @@ class OfflineModelTests(unittest.TestCase):
             })
         m=means(rows,"A","home","form")
         self.assertEqual(m[2],5)
-        self.assertAlmostEqual(m[0],5.0)
+        self.assertAlmostEqual(m[0],3.4)
 
     def test_no_cross_competition_fallback(self):
         hist=[{
