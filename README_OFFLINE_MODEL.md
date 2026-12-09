@@ -23,7 +23,7 @@ python offline_model_engine.py --workbook data/2026_27_Futbol_Model_Merkezi_v11_
 ```
 Outputs are written to `offline_outputs/`.
 
-For retrospective model comparisons, run `python research_validation.py --workbook PATH`. It splits the canonical walk-forward predictions into three chronological windows, reports per-league sample sizes, paired date-cluster bootstrap intervals and top-score probability reliability. Historical windows are diagnostics only; the first 2026/27 window is underpowered for all-five-league gating.
+For retrospective model comparisons, run `python research_validation.py --workbook PATH`. It splits the canonical walk-forward predictions into three chronological windows, reports per-league sample sizes, paired date-cluster bootstrap intervals, exact-score/top-three hits and top-score probability reliability. Historical windows are diagnostics only; the first 2026/27 window is underpowered for all-five-league gating. The currently calculated exact-score and top-three results are archived in `audits/CORE_V1_EXACT_SCORE_THREE_WINDOW_2026-12-09.json`.
 For draft predictions, pass a CSV with `league,date,home,away` columns:
 ```bash
 python offline_model_engine.py --fixtures fixtures.csv
@@ -38,4 +38,4 @@ Draft predictions are never automatically locked. After independent review and b
 - Source licenses apply. open-matchday is informational/non-commercial with attribution; 11footy is CC BY-NC 4.0. Review each provider's terms before redistribution or commercial use.
 
 ## Tests
-`python -m unittest -v test_offline_model_engine.py test_forecast_locker.py`
+`python -m unittest -v test_offline_model_engine.py test_forecast_locker.py test_research_validation.py test_reconcile_fixtures.py test_prospective_pipeline.py`
