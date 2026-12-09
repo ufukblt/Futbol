@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Three-window chronological research validation; never promotes a model."""
+from __future__ import annotations
+import argparse, json, math, random
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from offline_model_engine import load_matches, evaluate
+
+ROOT=Path(__file__).resolve().parent
+DEFAULT_WORKBOOK=ROOT/"data"/"2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx"
+OUT=ROOT/"research_outputs"
+WINDOWS=3
+BOOTSTRAPS=4000
+SEED=20261209
+
+def mean(rows,key):
+    vals=[float(r[key]) for r in rows if r.get(key) is not None]
+    return sum(vals)/len(vals) if vals else None
+
+def metric_block(rows):
+    n=len(rows)
+    if not n: return {"matches":0}
+    return {
+      "matches":n,
+      "log_loss":round(mean(rows,"log_loss"),6),
+      "brier":round(mean(rows,"brier"),6),
+      "accuracy_1x2_pct":round(100*sum(bool(x["correct_1x2"]) for x in rows)/n,2),
+      "exact_score_pct":round(100*sum(bool(x["exact"]) for x in rows)/n,2),
+      "top3_exact_score_pct":round(100*sum(bool(x["top3_hit"]) for x in rows)/n,2),
+      "within1_score_pct":round(100*sum(bool(x["within1"]) for x in rows)/n,2),
+    }
+
+def bootstrap_delta(a,b,key="log_loss",iterations=BOOTSTRAPS,seed=SEED):
+    aa={ (x["date"],x["league"],x["home"],x["away"]):x for x in a}
+    bb={ (x["date"],x["league"],x["home"],x["away"]):x for x in b}
+    keys=sorted(set(aa)&set(bb))
+    if len(keys)<2: return {"paired_matches":len(keys),"delta_mean":None,"ci95_low":None,"ci95_high":None}
+    diffs=[aa[k][key]-bb[k][key] for k in keys]
+    rng=random.Random(seed+len(keys))
+    draws=[]
+    for _ in range(iterations):
+        draws.append(sum(diffs[rng.randrange(len(diffs))] for _ in diffs)/len(diffs))
+    draws.sort()
+    return {"paired_matches":len(keys),"delta_mean":round(sum(diffs)/len(diffs),6),
+      "ci95_low":round(draws[int(.025*iterations)],6),
+      "ci95_high":round(draws[min(iterations-1,int(.975*iterations))],6),
+      "interpretation":"Negative favors first model; interval crossing zero means no clear paired evidence."}
+
+def reliability(rows):
+    bins=[]
+    edges=[0,.05,.10,.15,.20,.25,.30,.40,.50,1.01]
+    for lo,hi in zip(edges[:-1],edges[1:]):
+        part=[r for r in rows if lo<=r["top1_score_probability"]<hi]
+        if part:
+            bins.append({"probability_bin":f"{lo:.2f}-{min(hi,1):.2f}","matches":len(part),
+              "mean_predicted_top1_probability":round(mean(part,"top1_score_probability"),4),
+              "observed_top1_exact_pct":round(100*sum(bool(x["exact"]) for x in part)/len(part),2)})
+    return bins
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
+    ap.add_argument("--min-league-window",type=int,default=20)
+    args=ap.parse_args()
+    rows=load_matches(Path(args.workbook))
+    summary,details=evaluate(rows)
+    all_dates=sorted({r["date"] for arr in details.values() for r in arr})
+    chunks=[list(x) for x in __import__("numpy").array_split(all_dates,WINDOWS)]
+    # The split is by unique target dates, so every match on a date stays in one window.
+    windows=[]
+    for i,dates in enumerate(chunks,1):
+        ds={str(x) for x in dates}
+        by_model={m:[r for r in arr if r["date"] in ds] for m,arr in details.items()}
+        leagues=sorted({r["league"] for arr in by_model.values() for r in arr})
+        windows.append({"window":i,"start":min(ds) if ds else None,"end":max(ds) if ds else None,
+          "models":{m:metric_block(a) for m,a in by_model.items()},
+          "by_league":{lg:{m:metric_block([r for r in a if r["league"]==lg]) for m,a in by_model.items()} for lg in leagues},
+          "league_window_minimums_met":all(len([r for r in by_model["form"] if r["league"]==lg])>=args.min_league_window for lg in leagues)})
+    comparisons={}
+    for challenger in ("xg","harman50"):
+        comparisons[f"{challenger}_minus_form_logloss"]=bootstrap_delta(details[challenger],details["form"])
+        comparisons[f"{challenger}_minus_form_brier"]=bootstrap_delta(
+          [{**x,"log_loss":x["brier"]} for x in details[challenger]],
+          [{**x,"log_loss":x["brier"]} for x in details["form"]])
+    output={
+      "schema":"three-window-research-validation-v1",
+      "created_at_utc":datetime.now(timezone.utc).isoformat(),
+      "source_workbook":Path(args.workbook).name,
+      "scope":"Retrospective chronological windows only; not prospective validation.",
+      "method":{"windows":WINDOWS,"split":"Equal-count chronological blocks of unique target dates; same-day fixtures remain together.",
+        "bootstrap_iterations":BOOTSTRAPS,"bootstrap_seed":SEED,"paired_delta":"challenger minus Form; negative is better",
+        "minimum_league_window_matches":args.min_league_window},
+      "overall_canonical_metrics":summary,
+      "windows":windows,
+      "paired_comparisons":comparisons,
+      "top1_score_probability_reliability":{m:reliability(a) for m,a in details.items()},
+      "release_gate":{"historical_window_coverage":all(w["league_window_minimums_met"] for w in windows),
+        "prospective_locks":0,"minimum_prospective_locks_required":100,
+        "decision":"HOLD","reason":"Retrospective windows cannot replace prospective, timestamped forecast locks; no model is promoted."}
+    }
+    OUT.mkdir(exist_ok=True)
+    (OUT/"three_window_validation.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({"overall":summary,"windows":[{"window":w["window"],"range":[w["start"],w["end"]],"minimums_met":w["league_window_minimums_met"]} for w in windows],"comparisons":comparisons,"decision":"HOLD"},ensure_ascii=False))
+if __name__=="__main__": main()
