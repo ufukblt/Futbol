@@ -60,6 +60,20 @@ class OfflineModelTests(unittest.TestCase):
         self.assertIsNotNone(p)
         self.assertEqual(p["lambda_home"],0.0)
 
+
+    def test_expected_goal_bounds_are_applied(self):
+        hist=[
+            {"league":"Premier League","home":"A","away":"B","hg":10,"ag":0,"hxg":4.0,"axg":0.1}
+            for _ in range(3)
+        ] + [
+            {"league":"Premier League","home":"C","away":"D","hg":0,"ag":1,"hxg":0.1,"axg":0.8}
+            for _ in range(3)
+        ]
+        p=predict(hist,"Premier League","A","B","form")
+        self.assertIsNotNone(p)
+        self.assertEqual(p["lambda_home"],4.0)
+        self.assertEqual(p["lambda_away"],0.15)
+
     def test_outcomes(self):
         self.assertEqual(outcome(2,1),0)
         self.assertEqual(outcome(1,1),1)
