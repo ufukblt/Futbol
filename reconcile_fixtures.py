@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Conservative fixture reconciliation: Open-Matchday CSV vs ESPN scoreboard.
-Exact normalized home/away names only. Ambiguous and unmatched cases are never auto-corrected.
-"""
+"""Conservative fixture reconciliation using explicit league-scoped team aliases."""
 from __future__ import annotations
 import csv, json, unicodedata
 from datetime import datetime, date, timedelta, timezone
@@ -76,12 +74,12 @@ def main():
                 except Exception: continue
                 if not (now.date() <= d <= (now+timedelta(days=14)).date()): continue
                 h=row.get("home",""); a=row.get("away","")
-                candidates=[e for e in espn_events if e["home_n"]==team_key(rec.get("league"),h) and e["away_n"]==team_key(rec.get("league"),a)
+                candidates=[e for e in espn_events if e["league"]==rec.get("league") and e["home_n"]==team_key(rec.get("league"),h) and e["away_n"]==team_key(rec.get("league"),a)
                             and abs((e["dt"].date()-d).days)<=1]
                 status="NO_ESPN_MATCH"; chosen=None
                 if len(candidates)==1: status="MATCHED"; chosen=candidates[0]
                 elif len(candidates)>1: status="AMBIGUOUS"
-                elif any(e["home_n"]==norm(h) or e["away_n"]==norm(a) for e in espn_events):
+                elif any(e["league"]==rec.get("league") and (e["home_n"]==team_key(rec.get("league"),h) or e["away_n"]==team_key(rec.get("league"),h) or e["home_n"]==team_key(rec.get("league"),a) or e["away_n"]==team_key(rec.get("league"),a)) for e in espn_events):
                     status="TEAM_PAIR_UNMATCHED"
                 time_delta=None
                 if chosen and row.get("time"):
