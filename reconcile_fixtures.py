@@ -17,6 +17,38 @@ def norm(s):
     s="".join(c for c in s if not unicodedata.combining(c))
     return "".join(c.lower() for c in s if c.isalnum())
 
+# Explicit, league-scoped source-name crosswalk. No fuzzy matching is permitted.
+ALIASES={
+ "Premier League":{
+  "bournemouth":"afc bournemouth","brighton":"brighton hove albion","coventry":"coventry city",
+  "hull":"hull city","ipswich":"ipswich town","leeds":"leeds united","man city":"manchester city",
+  "man utd":"manchester united","newcastle":"newcastle united","nottm forest":"nottingham forest",
+  "spurs":"tottenham hotspur"},
+ "La Liga":{
+  "atletico de madrid":"atletico madrid","ca osasuna":"osasuna","celta":"celta vigo",
+  "deportivo alaves":"alaves","elche cf":"elche","fc barcelona":"barcelona",
+  "getafe cf":"getafe","levante ud":"levante","malaga cf":"malaga",
+  "r racing club":"racing santander","rc deportivo":"deportivo",
+  "rcd espanyol de barcelona":"espanyol","sevilla fc":"sevilla",
+  "valencia cf":"valencia","villarreal cf":"villarreal"},
+ "Bundesliga":{
+  "1 fc koln":"fc cologne","1 fsv mainz 05":"mainz","bayer 04 leverkusen":"bayer leverkusen",
+  "fc bayern munchen":"bayern munich","fc schalke 04":"schalke 04","hamburger sv":"hamburg sv",
+  "sv 07 elversberg":"sv elversberg","sv werder bremen":"werder bremen"},
+ "Serie A":{"milan":"ac milan","roma":"as roma"},
+ "Ligue 1":{
+  "angers sco":"angers","estac troyes":"troyes","fc lorient":"lorient",
+  "havre athletic club":"le havre ac","losc lille":"lille","le mans fc":"le mans",
+  "ogc nice":"nice","olympique lyonnais":"lyon","olympique de marseille":"marseille",
+  "rc lens":"lens","rc strasbourg alsace":"strasbourg","stade brestois 29":"brest",
+  "stade rennais fc":"stade rennais","toulouse fc":"toulouse"}
+}
+
+def team_key(league,name):
+    raw=norm(name)
+    alias_map={norm(k):norm(v) for k,v in ALIASES.get(league,{}).items()}
+    return alias_map.get(raw,raw)
+
 def parse_date(s): return date.fromisoformat(s[:10])
 
 def main():
@@ -44,7 +76,7 @@ def main():
                 except Exception: continue
                 if not (now.date() <= d <= (now+timedelta(days=14)).date()): continue
                 h=row.get("home",""); a=row.get("away","")
-                candidates=[e for e in espn_events if e["home_n"]==norm(h) and e["away_n"]==norm(a)
+                candidates=[e for e in espn_events if e["home_n"]==team_key(rec.get("league"),h) and e["away_n"]==team_key(rec.get("league"),a)
                             and abs((e["dt"].date()-d).days)<=1]
                 status="NO_ESPN_MATCH"; chosen=None
                 if len(candidates)==1: status="MATCHED"; chosen=candidates[0]
@@ -71,7 +103,7 @@ def main():
     report={"schema":"fixture-reconciliation-v1","created_at_utc":now.isoformat(),
             "open_matchday_retrieved_at_utc":op.get("created_at_utc"),
             "espn_retrieved_at_utc":ep.get("created_at_utc"),
-            "method":"Exact normalized home/away names; date within +/-1 calendar day; no fuzzy team mapping.",
+            "method":"Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping.",
             "counts":counts,"total":len(records),"records":records}
     (OUT/f"{stamp}.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
