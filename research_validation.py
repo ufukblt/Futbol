@@ -37,15 +37,20 @@ def bootstrap_delta(a,b,key="log_loss",iterations=BOOTSTRAPS,seed=SEED):
     keys=sorted(set(aa)&set(bb))
     if len(keys)<2: return {"paired_matches":len(keys),"delta_mean":None,"ci95_low":None,"ci95_high":None}
     diffs=[aa[k][key]-bb[k][key] for k in keys]
-    rng=random.Random(seed+len(keys))
+    by_date=defaultdict(list)
+    for k,diff in zip(keys,diffs): by_date[k[0]].append(diff)
+    clusters=[sum(values)/len(values) for _,values in sorted(by_date.items())]
+    rng=random.Random(seed+len(keys)+len(clusters))
     draws=[]
     for _ in range(iterations):
-        draws.append(sum(diffs[rng.randrange(len(diffs))] for _ in diffs)/len(diffs))
+        draws.append(sum(clusters[rng.randrange(len(clusters))] for _ in clusters)/len(clusters))
     draws.sort()
-    return {"paired_matches":len(keys),"delta_mean":round(sum(diffs)/len(diffs),6),
+    return {"paired_matches":len(keys),"date_clusters":len(clusters),
+      "delta_match_mean":round(sum(diffs)/len(diffs),6),
+      "delta_date_cluster_mean":round(sum(clusters)/len(clusters),6),
       "ci95_low":round(draws[int(.025*iterations)],6),
       "ci95_high":round(draws[min(iterations-1,int(.975*iterations))],6),
-      "interpretation":"Negative favors first model; interval crossing zero means no clear paired evidence."}
+      "interpretation":"Date-cluster bootstrap; negative favors first model; interval crossing zero means no clear paired evidence."}
 
 def reliability(rows):
     bins=[]
