@@ -49,6 +49,13 @@ jobs:
           mkdir -p forecast_locks post_match_audits
           git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
-          git fetch origin main
-          git rebase origin/main
-          git push
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push; then
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying after refreshing main."
+            sleep 2
+          done
+          exit 1
