@@ -1,13 +1,24 @@
 name: Daily five-league free snapshot
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'collect_free_data.py'
+      - 'collect_espn_scoreboard.py'
+      - 'collect_espn_summaries.py'
+      - 'reconcile_fixtures.py'
+      - '.github/workflows/daily-free-snapshot.yml'
   schedule:
     - cron: '25 5,11,17,23 * * *'
+concurrency:
+  group: five-league-data-snapshot
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
   snapshot:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
