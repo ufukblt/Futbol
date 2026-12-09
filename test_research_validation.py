@@ -1,0 +1,43 @@
+import unittest
+from research_validation import metric_block, bootstrap_delta, reliability
+
+class ResearchValidationTests(unittest.TestCase):
+    def test_metric_block_keeps_top_three_separate(self):
+        rows=[
+            {"log_loss":0.8,"brier":0.5,"correct_1x2":True,"exact":False,
+             "top3_hit":True,"within1":True,"top1_score_probability":0.12},
+            {"log_loss":1.0,"brier":0.7,"correct_1x2":False,"exact":True,
+             "top3_hit":True,"within1":False,"top1_score_probability":0.18},
+        ]
+        m=metric_block(rows)
+        self.assertEqual(m["matches"],2)
+        self.assertEqual(m["top3_exact_score_pct"],100.0)
+        self.assertEqual(m["exact_score_pct"],50.0)
+
+    def test_bootstrap_pairs_only_same_matches_and_is_reproducible(self):
+        base=[
+            {"date":"2026-01-01","league":"L","home":"A","away":"B","log_loss":1.0},
+            {"date":"2026-01-02","league":"L","home":"C","away":"D","log_loss":1.0},
+        ]
+        challenger=[
+            {"date":"2026-01-01","league":"L","home":"A","away":"B","log_loss":0.8},
+            {"date":"2026-01-02","league":"L","home":"C","away":"D","log_loss":0.9},
+            {"date":"2026-01-03","league":"L","home":"E","away":"F","log_loss":0.1},
+        ]
+        x=bootstrap_delta(challenger,base,iterations=200,seed=7)
+        y=bootstrap_delta(challenger,base,iterations=200,seed=7)
+        self.assertEqual(x,y)
+        self.assertEqual(x["paired_matches"],2)
+        self.assertAlmostEqual(x["delta_mean"],-0.15)
+
+    def test_reliability_bins_report_observed_exact_rate(self):
+        rows=[
+            {"top1_score_probability":0.12,"exact":True},
+            {"top1_score_probability":0.14,"exact":False},
+        ]
+        bins=reliability(rows)
+        self.assertEqual(len(bins),1)
+        self.assertEqual(bins[0]["observed_top1_exact_pct"],50.0)
+
+if __name__=="__main__":
+    unittest.main()
