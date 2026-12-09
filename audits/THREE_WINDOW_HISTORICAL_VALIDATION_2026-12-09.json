@@ -1,0 +1,153 @@
+{
+  "schema": "canonical-walkforward-three-window-audit-v1",
+  "created_at_utc": "2026-12-09T16:00:00Z",
+  "source": "2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx / WalkForward_Backtest",
+  "method": "385 same walk-forward fixtures per model, partitioned into three chronological blocks by unique match dates. Same-day matches stay in the same block. Paired date-cluster bootstrap uses 40 date clusters and 4,000 resamples. This is retrospective only.",
+  "windows": [
+    {
+      "window": 1,
+      "start": "2026-09-03",
+      "end": "2026-09-18",
+      "matches_per_model": 63,
+      "by_model": {
+        "Form": {
+          "log_loss": 1.166955,
+          "brier": 0.670591,
+          "accuracy_1x2_pct": 55.56
+        },
+        "Harman50": {
+          "log_loss": 1.10041,
+          "brier": 0.659298,
+          "accuracy_1x2_pct": 49.21
+        },
+        "xG": {
+          "log_loss": 1.155003,
+          "brier": 0.695778,
+          "accuracy_1x2_pct": 39.68
+        }
+      },
+      "league_match_counts": {
+        "Premier_League": 11,
+        "La_Liga": 30,
+        "Bundesliga": 1,
+        "Serie_A": 11,
+        "Ligue_1": 10
+      },
+      "coverage_gate_20_per_league": false
+    },
+    {
+      "window": 2,
+      "start": "2026-09-19",
+      "end": "2026-10-24",
+      "matches_per_model": 163,
+      "by_model": {
+        "Form": {
+          "log_loss": 1.282371,
+          "brier": 0.737137,
+          "accuracy_1x2_pct": 44.79
+        },
+        "Harman50": {
+          "log_loss": 1.163436,
+          "brier": 0.69484,
+          "accuracy_1x2_pct": 47.24
+        },
+        "xG": {
+          "log_loss": 1.130359,
+          "brier": 0.684638,
+          "accuracy_1x2_pct": 43.56
+        }
+      },
+      "league_match_counts": {
+        "Premier_League": 34,
+        "La_Liga": 34,
+        "Bundesliga": 33,
+        "Serie_A": 34,
+        "Ligue_1": 28
+      },
+      "coverage_gate_20_per_league": true
+    },
+    {
+      "window": 3,
+      "start": "2026-10-25",
+      "end": "2026-11-21",
+      "matches_per_model": 159,
+      "by_model": {
+        "Form": {
+          "log_loss": 1.131467,
+          "brier": 0.661452,
+          "accuracy_1x2_pct": 46.54
+        },
+        "Harman50": {
+          "log_loss": 1.044602,
+          "brier": 0.624908,
+          "accuracy_1x2_pct": 48.43
+        },
+        "xG": {
+          "log_loss": 1.035744,
+          "brier": 0.621181,
+          "accuracy_1x2_pct": 47.8
+        }
+      },
+      "league_match_counts": {
+        "Premier_League": 32,
+        "La_Liga": 30,
+        "Bundesliga": 27,
+        "Serie_A": 39,
+        "Ligue_1": 31
+      },
+      "coverage_gate_20_per_league": true
+    }
+  ],
+  "paired_date_cluster_bootstrap": {
+    "xG_minus_Form_logloss": {
+      "matches": 385,
+      "date_clusters": 40,
+      "mean_match_delta": -0.105846,
+      "ci95": [
+        -0.245336,
+        0.002688
+      ]
+    },
+    "xG_minus_Form_brier": {
+      "matches": 385,
+      "date_clusters": 40,
+      "mean_match_delta": -0.034737,
+      "ci95": [
+        -0.061426,
+        0.049445
+      ]
+    },
+    "Harman50_minus_Form_logloss": {
+      "matches": 385,
+      "date_clusters": 40,
+      "mean_match_delta": -0.097118,
+      "ci95": [
+        -0.180485,
+        -0.038422
+      ]
+    },
+    "Harman50_minus_Form_brier": {
+      "matches": 385,
+      "date_clusters": 40,
+      "mean_match_delta": -0.034847,
+      "ci95": [
+        -0.045318,
+        0.009948
+      ]
+    }
+  },
+  "interpretation": [
+    "The earliest window fails the minimum 20 fixtures per league gate; Bundesliga has only one test match.",
+    "xG's paired date-cluster confidence intervals cross zero for both log loss and Brier; superiority over Form is not established.",
+    "Harman50's date-cluster interval is below zero for log loss but crosses zero for Brier; this is retrospective and only 40 date clusters.",
+    "The source WalkForward_Backtest does not contain the actual final score or top-three score hit flag, so exact-score/top-three validation is not inferred from this table."
+  ],
+  "prospective_status": {
+    "locked_forecasts": 0,
+    "minimum_required": 100,
+    "per_league_minimum": 20,
+    "untouched_chronological_windows_required": 3,
+    "decision": "HOLD",
+    "promoted_model": null
+  }
+}
