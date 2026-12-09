@@ -116,10 +116,9 @@ def predict(history,league,home,away,kind):
     if not base: return None
     hmean=means(hist,home,"home",kind); amean=means(hist,away,"away",kind)
     if not hmean or not amean or hmean[2]<MIN_HISTORY or amean[2]<MIN_HISTORY: return None
-    # Team rates use the last five matches across all venues; league home/away baselines preserve venue advantage.
-    league_team_avg=base[2]
-    lh=base[0]*(hmean[0]/league_team_avg)*(amean[1]/league_team_avg) if league_team_avg else None
-    la=base[1]*(amean[0]/league_team_avg)*(hmean[1]/league_team_avg) if league_team_avg else None
+    # Last-five team attack × opponent defensive concession, scaled by the matching league venue average.
+    lh=(hmean[0]*amean[1]/base[0]) if base[0] else None
+    la=(amean[0]*hmean[1]/base[1]) if base[1] else None
     if lh is None or la is None or not all(math.isfinite(x) and x>=0.0 for x in (lh,la)): return None
     return summarize(lh,la)
 
