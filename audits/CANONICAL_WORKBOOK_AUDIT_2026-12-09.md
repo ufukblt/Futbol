@@ -32,7 +32,7 @@ This is now a matching historical reproduction on the 385-match sample, not evid
 A first local attempt to recompute Harman50 accidentally averaged the modal score pair rather than expected-goal lambdas; that exploratory calculation is discarded and must not be used. The current prototype correctly averages Form and xG expected-goal lambdas, but remains a simplified implementation and is not a canonical reproduction.
 
 ## Operational data limitations
-Workbook API sheets (`API_Fikstur`, `API_Sakatliklar`, `API_Oranlar`, `API_Ilk11`) are empty templates. No verified live fixture, injury, odds or lineup feed is stored in this workbook. The daily snapshot collector has previously failed Actions runs; it is not certified operational. The offline QA workflow tests code behavior, not data freshness, model skill, or prospective forecast quality. The latest offline QA run (2026-12-09, run 48340797039) passed all 13 unit tests, including alias matching, lambda bounds and forecast-lock immutability.
+Workbook API sheets (`API_Fikstur`, `API_Sakatliklar`, `API_Oranlar`, `API_Ilk11`) are empty templates. No verified live fixture, injury, odds or lineup feed is stored in this workbook. The daily snapshot collector has previously failed Actions runs; it is not certified operational. The offline QA workflow tests code behavior, not data freshness, model skill, or prospective forecast quality. The latest offline QA run (2026-12-09, run 48341217270) passed all 15 unit tests, including alias matching, canonical lambda bounds, forecast-lock immutability, safe forecast IDs, and tamper detection.
 
 ## Required corrective actions (do not promote yet)
 1. Keep the canonical workbook immutable; treat it as the current source of truth.
