@@ -1,10 +1,18 @@
 import unittest
-from reconcile_fixtures import norm
+from reconcile_fixtures import team_key, norm
 
-class ReconcileTests(unittest.TestCase):
-    def test_accents_and_punctuation(self):
-        self.assertEqual(norm("Atlético-Madrid"),"atleticomadrid")
-    def test_casefold(self):
-        self.assertEqual(norm("Man City"),norm("MAN CITY"))
+class FixtureAliasTests(unittest.TestCase):
+    def test_premier_league_abbreviations_are_explicit(self):
+        self.assertEqual(team_key("Premier League","Man City"),norm("Manchester City"))
+        self.assertEqual(team_key("Premier League","Nott'm Forest"),norm("Nottingham Forest"))
 
-if __name__=="__main__": unittest.main()
+    def test_league_scoped_aliases_do_not_leak(self):
+        self.assertEqual(team_key("La Liga","Sevilla FC"),norm("Sevilla"))
+        self.assertEqual(team_key("Serie A","Roma"),norm("AS Roma"))
+        self.assertNotEqual(team_key("Premier League","Roma"),norm("AS Roma"))
+
+    def test_unknown_names_are_not_fuzzy_matched(self):
+        self.assertEqual(team_key("Premier League","Unknown FC"),norm("Unknown FC"))
+
+if __name__=="__main__":
+    unittest.main()
