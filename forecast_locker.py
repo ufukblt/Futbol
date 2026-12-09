@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Append-only pre-match forecast locker and isolated post-match audit writer."""
 from __future__ import annotations
-import argparse, hashlib, json
+import argparse, hashlib, json, re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,6 +17,12 @@ def utc(value):
 def canonical(obj):
     return json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
 
+def validate_forecast_id(value):
+    value=str(value)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}",value):
+        raise ValueError("forecast_id must be a safe 1-128 character identifier")
+    return value
+
 def lock_forecast(payload, now=None, root=LOCKS):
     now=now or datetime.now(timezone.utc)
     kickoff=utc(payload["kickoff_utc"])
@@ -27,8 +33,9 @@ def lock_forecast(payload, now=None, root=LOCKS):
     for k in ("forecast_id","league","home","away","model_version","predictions","source_snapshot_ids"):
         if k not in payload: raise ValueError(f"missing required field: {k}")
     if not payload["predictions"]: raise ValueError("predictions cannot be empty")
+    forecast_id=validate_forecast_id(payload["forecast_id"])
     root=Path(root); root.mkdir(parents=True,exist_ok=True)
-    path=root/(str(payload["forecast_id"])+".json")
+    path=root/(forecast_id+".json")
     if path.exists(): raise FileExistsError("forecast ID already locked; immutable record")
     record=dict(payload)
     record["locked_at_utc"]=now.isoformat()
@@ -39,9 +46,15 @@ def lock_forecast(payload, now=None, root=LOCKS):
     return record
 
 def audit_result(forecast_id, actual, audited_at=None, root=AUDITS, lock_root=LOCKS):
-    lock_path=Path(lock_root)/(str(forecast_id)+".json")
+    forecast_id=validate_forecast_id(forecast_id)
+    lock_path=Path(lock_root)/(forecast_id+".json")
     if not lock_path.exists(): raise FileNotFoundError("locked forecast not found")
     lock=json.loads(lock_path.read_text(encoding="utf-8"))
+    stored_hash=lock.get("record_sha256")
+    unhashed=dict(lock); unhashed.pop("record_sha256",None)
+    expected_hash=hashlib.sha256(canonical(unhashed)).hexdigest()
+    if not stored_hash or stored_hash!=expected_hash:
+        raise ValueError("locked forecast integrity check failed")
     if utc((audited_at or datetime.now(timezone.utc).isoformat()))<utc(lock["kickoff_utc"]):
         raise ValueError("post-match audit cannot be written before kickoff")
     root=Path(root); root.mkdir(parents=True,exist_ok=True)
