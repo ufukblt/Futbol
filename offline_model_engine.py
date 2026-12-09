@@ -99,7 +99,7 @@ def predict(history,league,home,away,kind):
     if not base: return None
     hmean=means(hist,home,"home",kind); amean=means(hist,away,"away",kind)
     if not hmean or not amean or hmean[2]<MIN_HISTORY or amean[2]<MIN_HISTORY: return None
-    # Venue-specific team attack and opponent defensive rates, scaled to league home/away means.
+    # Team rates use the last five matches across all venues; league home/away baselines preserve venue advantage.
     league_team_avg=base[2]
     lh=base[0]*(hmean[0]/league_team_avg)*(amean[1]/league_team_avg) if league_team_avg else None
     la=base[1]*(amean[0]/league_team_avg)*(hmean[1]/league_team_avg) if league_team_avg else None
@@ -154,8 +154,8 @@ def main():
     metrics,detail=evaluate(rows)
     report={"schema":"offline-form-xg-harman50-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
       "source_workbook":Path(args.workbook).name,"historical_matches":len(rows),
-      "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",
-      "window_last_n_matches":WINDOW,"minimum_venue_history":MIN_HISTORY,
+      "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",\n      "competition_scope":"Predictions require prior history in the exact league/competition label; no cross-competition fallback is allowed.",
+      "window_last_n_matches":WINDOW,"minimum_team_history_all_venues":MIN_HISTORY,
       "models":{"form":"Last-five completed matches (all venues) goals for/against, scaled by league home/away goal baselines; independent Poisson.",
         "xg":"Last-five completed matches (all venues) xG/xGA, scaled by league home/away xG baselines; independent Poisson; missing xG blocks this model.",
         "harman50":"Arithmetic 50/50 mean of Form and xG expected goals; independent Poisson."},
