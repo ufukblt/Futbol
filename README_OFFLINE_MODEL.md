@@ -23,7 +23,7 @@ python offline_model_engine.py --workbook data/2026_27_Futbol_Model_Merkezi_v11_
 ```
 Outputs are written to `offline_outputs/`.
 
-For retrospective model comparisons, run `python research_validation.py --workbook PATH`. It splits the canonical walk-forward predictions into three chronological windows, reports per-league sample sizes, paired date-cluster bootstrap intervals, exact-score/top-three hits and top-score probability reliability. Historical windows are diagnostics only; the first 2026/27 window is underpowered for all-five-league gating. The currently calculated exact-score and top-three results are archived in `audits/CORE_V1_EXACT_SCORE_THREE_WINDOW_2026-12-09.json`.
+For retrospective model comparisons, run `python research_validation.py --workbook PATH`. It splits the canonical walk-forward predictions into three chronological windows, reports per-league sample sizes, paired date-cluster bootstrap intervals, exact-score/top-three hits and top-score probability reliability. Historical windows are diagnostics only; the first 2026/27 window is underpowered for all-five-league gating. The currently calculated exact-score and top-three results are archived in `audits/CORE_V1_EXACT_SCORE_THREE_WINDOW_2026-12-09.json`. Separate team-strength and Dixon-Coles three-window diagnostics, plus a detected time-decay sheet header/value alignment defect, are documented in `audits/ADVANCED_CANDIDATES_THREE_WINDOW_2026-12-09.json`.
 For draft predictions, pass a CSV with `league,date,home,away` columns:
 ```bash
 python offline_model_engine.py --fixtures fixtures.csv
