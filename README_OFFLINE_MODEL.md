@@ -9,11 +9,12 @@ or pass `--workbook PATH`.
 
 ## Offline engine
 `offline_model_engine.py` implements three separate research tracks:
-- Form: last five completed matches across all venues, scaled by league home/away baselines, goals for/against.
-- xG: same last-five method using xG/xGA; unavailable if any required xG observation is missing.
+- Form: last five completed matches across all venues; team attack × opponent goals conceded divided by the prior league average for the matching venue.
+- xG: the same last-five method using xG/xGA and venue-specific league xG averages; unavailable if any required xG observation is missing.
+- Both expected-goal rates are bounded to [0.15, 4.0]. Team names are resolved through the workbook's league-scoped `Takim_Adi_Denetimi` keys.
 - Harman50: arithmetic 50/50 average of the Form and xG expected-goal rates, only when both exist.
 
-Each match is evaluated chronologically using strictly earlier calendar dates; same-day matches are excluded. Independent Poisson score grids produce exact-score and 1X2 probabilities. Backtest outputs are separated by model. This is a transparent reproduction of the documented v1 method, not the later ridge team-strength model and not a promotion decision.
+Each match is evaluated chronologically using strictly earlier calendar dates; same-day matches are excluded. Independent Poisson score grids produce exact-score and 1X2 probabilities. Backtest outputs are separated by model. This reproduces the canonical workbook's three v1 walk-forward models on its 385-match sample to four-decimal parity for log loss, Brier and 1X2 accuracy. It does not implement the separate ridge team-strength, Dixon-Coles, time-decay or other research candidates, and parity is not prospective validation or a promotion decision.
 
 Run:
 ```bash
@@ -26,7 +27,7 @@ For draft predictions, pass a CSV with `league,date,home,away` columns:
 ```bash
 python offline_model_engine.py --fixtures fixtures.csv
 ```
-Draft predictions are never automatically locked. The lock schema is in `forecast_lock_schema.json`; a later operational locking service must persist the exact inputs and immutable timestamp before kickoff.
+Draft predictions are never automatically locked. After independent review and before kickoff, `forecast_locker.py lock forecast.json` can persist a hash-verified immutable record; `forecast_locker.py audit FORECAST_ID actual.json` writes a separate post-kickoff audit. The locker validates IDs, rejects overwrites and detects tampering.
 
 ## Boundaries
 - Does not fetch live data.
@@ -36,4 +37,4 @@ Draft predictions are never automatically locked. The lock schema is in `forecas
 - Source licenses apply. open-matchday is informational/non-commercial with attribution; 11footy is CC BY-NC 4.0. Review each provider's terms before redistribution or commercial use.
 
 ## Tests
-`python -m unittest -v test_offline_model_engine.py`
+`python -m unittest -v test_offline_model_engine.py test_forecast_locker.py`
