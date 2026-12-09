@@ -1,0 +1,10 @@
+date,competition,home,away,predicted_score,actual_score,predicted_1x2,actual_1x2,exact_score,home_goal_abs_error,away_goal_abs_error
+2026-12-08,UEFA Champions League,Viking,Feyenoord,2-1,3-2,H,D,false,1,1
+2026-12-08,UEFA Champions League,Villarreal,Sabah,2-0,4-2,H,H,false,2,2
+2026-12-08,UEFA Champions League,AEK,Galatasaray,1-1,3-3,D,D,false,2,2
+2026-12-08,UEFA Champions League,Roma,Sporting CP,2-1,0-0,H,D,false,2,1
+2026-12-08,UEFA Champions League,Aston Villa,PSG,1-2,1-1,A,D,false,0,1
+2026-12-08,UEFA Champions League,Barcelona,Manchester City,2-1,2-1,H,H,true,0,0
+2026-12-08,UEFA Champions League,Bayern Munich,Slavia Prague,2-1,3-5,H,A,false,1,4
+2026-12-08,UEFA Champions League,Manchester United,Leipzig,1-2,1-1,A,D,false,0,1
+2026-12-08,UEFA Champions League,Napoli,Club Brugge,2-1,2-1,H,H,true,0,0
