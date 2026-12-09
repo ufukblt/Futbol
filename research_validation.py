@@ -89,10 +89,10 @@ def main():
           "league_window_minimums_met":all(len([r for r in by_model["form"] if r["league"]==lg])>=args.min_league_window for lg in leagues)})
     comparisons={}
     for challenger in ("xg","harman50"):
-        comparisons[f"{challenger}_minus_form_logloss"]=bootstrap_delta(details[challenger],details["form"])
-        comparisons[f"{challenger}_minus_form_brier"]=bootstrap_delta(
-          [{**x,"log_loss":x["brier"]} for x in details[challenger]],
-          [{**x,"log_loss":x["brier"]} for x in details["form"]])
+        comparisons[f"{challenger}_minus_form_logloss"]=bootstrap_delta(details[challenger],details["form"],key="log_loss")
+        comparisons[f"{challenger}_minus_form_brier"]=bootstrap_delta(details[challenger],details["form"],key="brier")
+        comparisons[f"{challenger}_minus_form_exact_hit"]=bootstrap_delta(details[challenger],details["form"],key="exact")
+        comparisons[f"{challenger}_minus_form_top3_hit"]=bootstrap_delta(details[challenger],details["form"],key="top3_hit")
     output={
       "schema":"three-window-research-validation-v1",
       "created_at_utc":datetime.now(timezone.utc).isoformat(),
