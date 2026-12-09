@@ -1,13 +1,11 @@
 {
   "schema": "fixture-reconciliation-v1",
-  "created_at_utc": "2026-12-09T02:47:44.468044+00:00",
-  "open_matchday_retrieved_at_utc": "2026-12-09T02:47:26.210910+00:00",
-  "espn_retrieved_at_utc": "2026-12-09T02:47:28.674316+00:00",
-  "method": "Exact normalized home/away names; date within +/-1 calendar day; no fuzzy team mapping.",
+  "created_at_utc": "2026-12-09T16:12:38.093275+00:00",
+  "open_matchday_retrieved_at_utc": "2026-12-09T16:12:30.366764+00:00",
+  "espn_retrieved_at_utc": "2026-12-09T16:12:31.351897+00:00",
+  "method": "Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping.",
   "counts": {
-    "MATCHED": 29,
-    "NO_ESPN_MATCH": 27,
-    "TEAM_PAIR_UNMATCHED": 32
+    "MATCHED": 88
   },
   "total": 88,
   "records": [
@@ -29,10 +27,10 @@
       "open_time": "16:00",
       "open_home": "Ipswich",
       "open_away": "Newcastle",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401878744",
+      "espn_kickoff_utc": "2026-12-12T15:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -41,10 +39,10 @@
       "open_time": "16:00",
       "open_home": "Liverpool",
       "open_away": "Leeds",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401878743",
+      "espn_kickoff_utc": "2026-12-12T15:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -53,10 +51,10 @@
       "open_time": "18:30",
       "open_home": "Man City",
       "open_away": "Chelsea",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401878742",
+      "espn_kickoff_utc": "2026-12-12T17:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -65,10 +63,10 @@
       "open_time": "15:00",
       "open_home": "Arsenal",
       "open_away": "Bournemouth",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401878746",
+      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -77,10 +75,10 @@
       "open_time": "15:00",
       "open_home": "Brighton",
       "open_away": "Everton",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401878745",
+      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -89,10 +87,10 @@
       "open_time": "15:00",
       "open_home": "Sunderland",
       "open_away": "Nott'm Forest",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401878741",
+      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -101,10 +99,10 @@
       "open_time": "17:30",
       "open_home": "Coventry",
       "open_away": "Aston Villa",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879208",
+      "espn_kickoff_utc": "2026-12-13T16:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -113,10 +111,10 @@
       "open_time": "20:00",
       "open_home": "Crystal Palace",
       "open_away": "Man Utd",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879207",
+      "espn_kickoff_utc": "2026-12-13T19:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -125,10 +123,10 @@
       "open_time": "21:00",
       "open_home": "Hull",
       "open_away": "Spurs",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879205",
+      "espn_kickoff_utc": "2026-12-14T20:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -137,10 +135,10 @@
       "open_time": "13:30",
       "open_home": "Brentford",
       "open_away": "Newcastle",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879203",
+      "espn_kickoff_utc": "2026-12-19T12:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -149,10 +147,10 @@
       "open_time": "16:00",
       "open_home": "Bournemouth",
       "open_away": "Coventry",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401878740",
+      "espn_kickoff_utc": "2026-12-19T15:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -161,10 +159,10 @@
       "open_time": "16:00",
       "open_home": "Leeds",
       "open_away": "Fulham",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879201",
+      "espn_kickoff_utc": "2026-12-19T15:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -173,10 +171,10 @@
       "open_time": "16:00",
       "open_home": "Man City",
       "open_away": "Hull",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879199",
+      "espn_kickoff_utc": "2026-12-19T15:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -185,10 +183,10 @@
       "open_time": "18:30",
       "open_home": "Liverpool",
       "open_away": "Spurs",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879200",
+      "espn_kickoff_utc": "2026-12-19T17:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -197,10 +195,10 @@
       "open_time": "15:00",
       "open_home": "Brighton",
       "open_away": "Ipswich",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401878739",
+      "espn_kickoff_utc": "2026-12-20T14:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -209,10 +207,10 @@
       "open_time": "15:00",
       "open_home": "Nott'm Forest",
       "open_away": "Everton",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879198",
+      "espn_kickoff_utc": "2026-12-20T14:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -233,10 +231,10 @@
       "open_time": "17:30",
       "open_home": "Arsenal",
       "open_away": "Man Utd",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401879204",
+      "espn_kickoff_utc": "2026-12-20T16:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -269,10 +267,10 @@
       "open_time": "21:00",
       "open_home": "Elche CF",
       "open_away": "Sevilla FC",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882773",
+      "espn_kickoff_utc": "2026-12-11T20:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -281,10 +279,10 @@
       "open_time": "14:00",
       "open_home": "Levante UD",
       "open_away": "Deportivo Alavés",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882771",
+      "espn_kickoff_utc": "2026-12-12T13:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -293,10 +291,10 @@
       "open_time": "16:15",
       "open_home": "Villarreal CF",
       "open_away": "Rayo Vallecano",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882767",
+      "espn_kickoff_utc": "2026-12-12T15:15:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -305,10 +303,10 @@
       "open_time": "18:30",
       "open_home": "Málaga CF",
       "open_away": "FC Barcelona",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882770",
+      "espn_kickoff_utc": "2026-12-12T17:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -317,10 +315,10 @@
       "open_time": "21:00",
       "open_home": "Real Betis",
       "open_away": "R. Racing Club",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882775",
+      "espn_kickoff_utc": "2026-12-12T20:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -329,10 +327,10 @@
       "open_time": "14:00",
       "open_home": "Atlético de Madrid",
       "open_away": "Valencia CF",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882776",
+      "espn_kickoff_utc": "2026-12-13T13:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -341,10 +339,10 @@
       "open_time": "16:15",
       "open_home": "RC Deportivo",
       "open_away": "Athletic Club",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882774",
+      "espn_kickoff_utc": "2026-12-13T15:15:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -353,10 +351,10 @@
       "open_time": "18:30",
       "open_home": "Real Sociedad",
       "open_away": "Getafe CF",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882768",
+      "espn_kickoff_utc": "2026-12-13T17:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -365,10 +363,10 @@
       "open_time": "21:00",
       "open_home": "Real Madrid",
       "open_away": "CA Osasuna",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882769",
+      "espn_kickoff_utc": "2026-12-13T20:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -377,10 +375,10 @@
       "open_time": "21:00",
       "open_home": "RCD Espanyol de Barcelona",
       "open_away": "Celta",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882772",
+      "espn_kickoff_utc": "2026-12-14T20:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -389,10 +387,10 @@
       "open_time": "14:00",
       "open_home": "Sevilla FC",
       "open_away": "R. Racing Club",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882758",
+      "espn_kickoff_utc": "2026-12-19T13:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -401,10 +399,10 @@
       "open_time": "16:15",
       "open_home": "Valencia CF",
       "open_away": "RCD Espanyol de Barcelona",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882757",
+      "espn_kickoff_utc": "2026-12-19T15:15:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -413,10 +411,10 @@
       "open_time": "18:30",
       "open_home": "CA Osasuna",
       "open_away": "Villarreal CF",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882760",
+      "espn_kickoff_utc": "2026-12-19T17:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -425,10 +423,10 @@
       "open_time": "21:00",
       "open_home": "FC Barcelona",
       "open_away": "Real Sociedad",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882762",
+      "espn_kickoff_utc": "2026-12-19T20:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -437,10 +435,10 @@
       "open_time": "14:00",
       "open_home": "Rayo Vallecano",
       "open_away": "Málaga CF",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882759",
+      "espn_kickoff_utc": "2026-12-20T13:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -449,10 +447,10 @@
       "open_time": "16:15",
       "open_home": "Celta",
       "open_away": "Atlético de Madrid",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882764",
+      "espn_kickoff_utc": "2026-12-20T15:15:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -461,10 +459,10 @@
       "open_time": "18:30",
       "open_home": "Deportivo Alavés",
       "open_away": "Elche CF",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882766",
+      "espn_kickoff_utc": "2026-12-20T17:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -473,10 +471,10 @@
       "open_time": "18:30",
       "open_home": "Getafe CF",
       "open_away": "Levante UD",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882761",
+      "espn_kickoff_utc": "2026-12-20T17:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -485,10 +483,10 @@
       "open_time": "21:00",
       "open_home": "RC Deportivo",
       "open_away": "Real Madrid",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401882763",
+      "espn_kickoff_utc": "2026-12-20T20:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -509,10 +507,10 @@
       "open_time": "20:30",
       "open_home": "Hamburger SV",
       "open_away": "FC Schalke 04",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884704",
+      "espn_kickoff_utc": "2026-12-11T19:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -521,10 +519,10 @@
       "open_time": "15:30",
       "open_home": "1. FC Köln",
       "open_away": "RB Leipzig",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884703",
+      "espn_kickoff_utc": "2026-12-12T14:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -545,10 +543,10 @@
       "open_time": "15:30",
       "open_home": "SC Paderborn 07",
       "open_away": "SV 07 Elversberg",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884701",
+      "espn_kickoff_utc": "2026-12-12T14:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -581,10 +579,10 @@
       "open_time": "15:30",
       "open_home": "1. FSV Mainz 05",
       "open_away": "SC Freiburg",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884706",
+      "espn_kickoff_utc": "2026-12-13T14:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -593,10 +591,10 @@
       "open_time": "17:30",
       "open_home": "TSG Hoffenheim",
       "open_away": "FC Bayern München",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884707",
+      "espn_kickoff_utc": "2026-12-13T16:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -605,10 +603,10 @@
       "open_time": "19:30",
       "open_home": "SV Werder Bremen",
       "open_away": "Bayer 04 Leverkusen",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884702",
+      "espn_kickoff_utc": "2026-12-13T18:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -617,10 +615,10 @@
       "open_time": "20:30",
       "open_home": "FC Bayern München",
       "open_away": "SV Werder Bremen",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884700",
+      "espn_kickoff_utc": "2026-12-18T19:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -629,10 +627,10 @@
       "open_time": "15:30",
       "open_home": "1. FSV Mainz 05",
       "open_away": "1. FC Köln",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884695",
+      "espn_kickoff_utc": "2026-12-19T14:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -641,10 +639,10 @@
       "open_time": "15:30",
       "open_home": "Bayer 04 Leverkusen",
       "open_away": "Eintracht Frankfurt",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884698",
+      "espn_kickoff_utc": "2026-12-19T14:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -665,10 +663,10 @@
       "open_time": "15:30",
       "open_home": "SV 07 Elversberg",
       "open_away": "Hamburger SV",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884692",
+      "espn_kickoff_utc": "2026-12-19T14:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -713,10 +711,10 @@
       "open_time": "19:30",
       "open_home": "FC Schalke 04",
       "open_away": "Borussia Mönchengladbach",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401884693",
+      "espn_kickoff_utc": "2026-12-20T18:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -773,10 +771,10 @@
       "open_time": "12:30",
       "open_home": "Lazio",
       "open_away": "Roma",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401875007",
+      "espn_kickoff_utc": "2026-12-13T11:30:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -809,10 +807,10 @@
       "open_time": "20:45",
       "open_home": "Napoli",
       "open_away": "Milan",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401875028",
+      "espn_kickoff_utc": "2026-12-13T19:45:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -881,10 +879,10 @@
       "open_time": "18:00",
       "open_home": "Milan",
       "open_away": "Como",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401875044",
+      "espn_kickoff_utc": "2026-12-19T17:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -893,10 +891,10 @@
       "open_time": "20:45",
       "open_home": "Roma",
       "open_away": "Juventus",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401874813",
+      "espn_kickoff_utc": "2026-12-19T19:45:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -965,10 +963,10 @@
       "open_time": "20:45",
       "open_home": "AJ Auxerre",
       "open_away": "Toulouse FC",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401876375",
+      "espn_kickoff_utc": "2026-12-11T19:45:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -989,10 +987,10 @@
       "open_time": "20:45",
       "open_home": "Angers SCO",
       "open_away": "RC Strasbourg Alsace",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401876376",
+      "espn_kickoff_utc": "2026-12-12T19:45:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -1001,10 +999,10 @@
       "open_time": "20:45",
       "open_home": "Havre Athletic Club",
       "open_away": "Le Mans FC",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401876373",
+      "espn_kickoff_utc": "2026-12-12T19:45:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -1013,10 +1011,10 @@
       "open_time": "20:45",
       "open_home": "OGC Nice",
       "open_away": "RC Lens",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401876371",
+      "espn_kickoff_utc": "2026-12-12T19:45:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -1025,10 +1023,10 @@
       "open_time": "20:45",
       "open_home": "Stade Brestois 29",
       "open_away": "ESTAC Troyes",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401876374",
+      "espn_kickoff_utc": "2026-12-12T19:45:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -1037,10 +1035,10 @@
       "open_time": "15:00",
       "open_home": "FC Lorient",
       "open_away": "LOSC Lille",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401876372",
+      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -1049,10 +1047,10 @@
       "open_time": "17:15",
       "open_home": "Stade Rennais FC",
       "open_away": "AS Monaco",
-      "status": "TEAM_PAIR_UNMATCHED",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401876369",
+      "espn_kickoff_utc": "2026-12-13T16:15:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
     {
@@ -1061,10 +1059,10 @@
       "open_time": "20:45",
       "open_home": "Olympique Lyonnais",
       "open_away": "Olympique de Marseille",
-      "status": "NO_ESPN_MATCH",
-      "espn_event_id": null,
-      "espn_kickoff_utc": null,
-      "kickoff_delta_minutes": null,
+      "status": "MATCHED",
+      "espn_event_id": "401876368",
+      "espn_kickoff_utc": "2026-12-13T19:45:00+00:00",
+      "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     }
   ]
