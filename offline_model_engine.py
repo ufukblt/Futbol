@@ -120,7 +120,7 @@ def predict(history,league,home,away,kind):
     league_team_avg=base[2]
     lh=base[0]*(hmean[0]/league_team_avg)*(amean[1]/league_team_avg) if league_team_avg else None
     la=base[1]*(amean[0]/league_team_avg)*(hmean[1]/league_team_avg) if league_team_avg else None
-    if lh is None or la is None or not all(math.isfinite(x) and x>0.02 for x in (lh,la)): return None
+    if lh is None or la is None or not all(math.isfinite(x) and x>=0.0 for x in (lh,la)): return None
     return summarize(lh,la)
 
 def brier(probs,actual):
