@@ -154,7 +154,8 @@ def main():
     metrics,detail=evaluate(rows)
     report={"schema":"offline-form-xg-harman50-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
       "source_workbook":Path(args.workbook).name,"historical_matches":len(rows),
-      "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",\n      "competition_scope":"Predictions require prior history in the exact league/competition label; no cross-competition fallback is allowed.",
+      "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",
+      "competition_scope":"Predictions require prior history in the exact league/competition label; no cross-competition fallback is allowed.",
       "window_last_n_matches":WINDOW,"minimum_team_history_all_venues":MIN_HISTORY,
       "models":{"form":"Last-five completed matches (all venues) goals for/against, scaled by league home/away goal baselines; independent Poisson.",
         "xg":"Last-five completed matches (all venues) xG/xGA, scaled by league home/away xG baselines; independent Poisson; missing xG blocks this model.",
