@@ -7,6 +7,8 @@ on:
       - 'test_offline_model_engine.py'
       - 'forecast_locker.py'
       - 'test_forecast_locker.py'
+      - 'research_validation.py'
+      - 'test_research_validation.py'
       - 'forecast_lock_schema.json'
       - 'requirements.txt'
       - '.github/workflows/offline-model-qa.yml'
@@ -19,4 +21,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python -m unittest -v test_offline_model_engine.py test_forecast_locker.py
+      - run: python -m unittest -v test_offline_model_engine.py test_forecast_locker.py test_research_validation.py
