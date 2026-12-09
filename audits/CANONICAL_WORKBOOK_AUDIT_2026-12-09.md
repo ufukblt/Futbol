@@ -29,20 +29,23 @@ The prediction-level mismatch was then traced to the exact scaling and clipping 
 | Harman50 | 1.1040 | 0.6601 | 48.05% |
 | xG | 1.0953 | 0.6603 | 44.68% |
 This is now a matching historical reproduction on the 385-match sample, not evidence of prospective skill. The repository engine has been updated with the formula, alias map, and [0.15, 4.0] clipping bounds. Production promotion still requires untouched prospective locks and broader chronological windows.
-A first local attempt to recompute Harman50 accidentally averaged the modal score pair rather than expected-goal lambdas; that exploratory calculation is discarded and must not be used. The current prototype correctly averages Form and xG expected-goal lambdas, but remains a simplified implementation and is not a canonical reproduction.
+A first local attempt to recompute Harman50 accidentally averaged the modal score pair rather than expected-goal lambdas; that exploratory calculation was discarded and is not part of the final engine.
 
 ## Operational data limitations
-Workbook API sheets (`API_Fikstur`, `API_Sakatliklar`, `API_Oranlar`, `API_Ilk11`) are empty templates. No verified live fixture, injury, odds or lineup feed is stored in this workbook. The daily snapshot collector has previously failed Actions runs; it is not certified operational. The offline QA workflow tests code behavior, not data freshness, model skill, or prospective forecast quality. The latest offline QA run (2026-12-09, run 48341529574) passed all 16 unit tests, including alias matching, canonical lambda bounds, forecast-lock immutability, safe forecast IDs, and tamper detection.
+Workbook API sheets (`API_Fikstur`, `API_Sakatliklar`, `API_Oranlar`, `API_Ilk11`) remain empty templates. The source collector is now operationally verified in one end-to-end run (2026-12-09, run 48347047156): Open-Matchday 15/15 files fetched; ESPN 75/75 requests fetched and 88 events indexed; ESPN event summaries 16/16 fetched; fixture reconciliation 88/88 MATCHED after adding an explicit league-scoped alias crosswalk. This proves one successful snapshot cycle, not permanent uptime or completeness of injuries, odds, confirmed lineups, xG or referee data.
+A three-window historical diagnostic is recorded in `audits/THREE_WINDOW_HISTORICAL_VALIDATION_2026-12-09.json`. The earliest window fails the minimum 20 matches per league gate (Bundesliga 1; Premier League 11; Serie A 11; Ligue 1 10). Windows 2 and 3 meet the sample gate. Date-cluster bootstrap over 40 date clusters finds xG-vs-Form intervals cross zero for log loss and Brier; Harman50-vs-Form improves log loss but not Brier with confidence (Brier interval crosses zero). These are retrospective comparisons only.
+The latest offline QA run (2026-12-09, run 48346709334) passed all 25 unit tests, including model formulas, aliases, immutable locks, tamper detection, prospective lock creation and post-match audit separation.
+Automated prospective locks are implemented but currently SKIPPED because the canonical workbook is not present in the GitHub repository's `data/` directory. The workbook has intentionally not been copied into the repository because its xG/source licensing and redistribution rights have not been cleared. No prospective forecast has been locked; current lock count remains zero.
 
 ## Required corrective actions (do not promote yet)
 1. Keep the canonical workbook immutable; treat it as the current source of truth.
 2. Keep the core v1 engine aligned with the canonical workbook; implement advanced research candidates only as separate modules with their own validation.
 3. Preserve league-scoped alias mapping and keep the strict prior-calendar-day cutoff covered by regression tests; the former 18-row discrepancy is resolved.
-4. Add per-model exact-score/top-3 scoring and calibration metrics to the common chronological holdout.
+4. Add actual final-score labels to the stored walk-forward evaluation rows, then calculate exact-score/top-3 scoring and calibration without inferring actual scores from 1X2 labels.
 5. Evaluate team-strength reg=2, Dixon-Coles rho=0.025 and 29/71 blend on multiple untouched chronological windows before promotion.
-6. Implement source-timestamped live data collection; separate fixture, xG, lineups/injuries, odds and referee/card availability. Missing fields remain missing.
+6. Continue source-timestamped collection; add independent, rights-cleared xG, confirmed lineups/injuries, odds and referee/card feeds. Current snapshot only verifies fixtures and ESPN summaries; missing fields remain missing.
 7. Do not issue a high-confidence forecast when team mapping, history coverage, or critical lineup data is unresolved.
-8. Lock forecasts before kickoff and audit outcomes separately.
+8. Install the canonical workbook in a private/authorized runner location (not a public repository copy), then activate the already-tested pre-kickoff lock and post-match audit steps.
 
 ## Release decision
 HOLD. Code tests passing is not model validation. No model promotion, no claim of a complete end-to-end pipeline, and no forecast based on unverified live inputs.
