@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Create immutable pre-kickoff locks from reconciled ESPN/Open-Matchday fixtures."""
+from __future__ import annotations
+import argparse, hashlib, json
+from datetime import datetime, timezone
+from pathlib import Path
+from offline_model_engine import load_matches, predict, normalize_name
+from forecast_locker import lock_forecast
+
+ROOT=Path(__file__).resolve().parent
+DEFAULT_WORKBOOK=ROOT/"data"/"2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx"
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+def utc(value):
+    return datetime.fromisoformat(value.replace("Z","+00:00")).astimezone(timezone.utc)
+
+def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, now=None, lock_root=None):
+    now=now or datetime.now(timezone.utc)
+    workbook=Path(workbook)
+    if not workbook.exists():
+        return {"status":"SKIPPED","reason":"CANONICAL_WORKBOOK_NOT_PRESENT","created":0,"skipped":0}
+    rec=read_json(reconciliation_path); espn=read_json(espn_path); op=read_json(open_manifest_path)
+    # Stale snapshots are not eligible for a prospective lock.
+    for label,stamp in (("ESPN",espn.get("created_at_utc")),("OPEN_MATCHDAY",op.get("created_at_utc"))):
+        if not stamp or (now-utc(stamp)).total_seconds()>12*3600:
+            return {"status":"SKIPPED","reason":f"STALE_{label}_SNAPSHOT","created":0,"skipped":0}
+    rows=load_matches(workbook)
+    alias={}
+    for r in rows:
+        alias[(r["league"],r["home"])]=r.get("home_key",normalize_name(r["home"]))
+        alias[(r["league"],r["away"])]=r.get("away_key",normalize_name(r["away"]))
+    events={str(e.get("event_id")):e for e in espn.get("events",[]) if e.get("event_id")}
+    created=[]; skipped=[]
+    for fixture in rec.get("records",[]):
+        if fixture.get("status")!="MATCHED" or not fixture.get("espn_event_id"): continue
+        event=events.get(str(fixture["espn_event_id"]))
+        if not event or event.get("completed") is True or event.get("status_state")!="pre": continue
+        kickoff_value=event.get("kickoff_utc")
+        if not kickoff_value: continue
+        kickoff=utc(kickoff_value)
+        if kickoff<=now: continue
+        league=fixture["league"]; home=fixture["open_home"]; away=fixture["open_away"]
+        hk=alias.get((league,home),normalize_name(home)); ak=alias.get((league,away),normalize_name(away))
+        history=[r for r in rows if r["date"]<kickoff.date()]
+        form=predict(history,league,hk,ak,"form")
+        xg=predict(history,league,hk,ak,"xg")
+        predictions={}
+        if form: predictions["form"]=form
+        if xg: predictions["xg"]=xg
+        if form and xg:
+            from offline_model_engine import summarize
+            predictions["harman50"]=summarize((form["lambda_home"]+xg["lambda_home"])/2,
+                                               (form["lambda_away"]+xg["lambda_away"])/2)
+        if not predictions:
+            skipped.append({"event_id":str(event["event_id"]),"reason":"INSUFFICIENT_VERIFIED_HISTORY"})
+            continue
+        slug=event.get("league_slug","league").replace(".","-")
+        fid=f"{slug}-{event['event_id']}"
+        payload={
+          "forecast_id":fid,"created_at_utc":now.isoformat(),"kickoff_utc":kickoff.isoformat(),
+          "input_cutoff_utc":now.isoformat(),"league":league,"home":home,"away":away,
+          "source_event_id":str(event["event_id"]),"model_version":"core-v1-historical-parity",
+          "source_snapshot_ids":[f"open-matchday:{op.get('created_at_utc')}:{sha(open_manifest_path)}",
+                                 f"espn:{espn.get('created_at_utc')}:{sha(espn_path)}"],
+          "predictions":predictions,
+          "data_quality":{
+            "fixture_identity":"MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
+            "historical_xg":"AVAILABLE_FOR_ALL_REQUIRED_TEAM_MATCHES" if xg else "INSUFFICIENT_OR_MISSING",
+            "confirmed_lineups":"NOT_AVAILABLE",
+            "injuries_suspensions":"NOT_AVAILABLE",
+            "bookmaker_odds":"NOT_AVAILABLE",
+            "referee_cards":"NOT_AVAILABLE",
+            "same_day_history":"EXCLUDED",
+            "model_scope":"FORM_XG_HARMAN50_CORE_V1_ONLY"
+          }
+        }
+        try:
+            lock_forecast(payload,now=now,root=lock_root or ROOT/"forecast_locks")
+            created.append({"forecast_id":fid,"event_id":str(event["event_id"]),"models":list(predictions)})
+        except FileExistsError:
+            skipped.append({"event_id":str(event["event_id"]),"reason":"ALREADY_LOCKED"})
+    return {"status":"OK","created":len(created),"skipped":len(skipped),"created_records":created,"skipped_records":skipped}
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
+    ap.add_argument("--reconciliation",default=str(ROOT/"reconciliation_reports"/"latest.json"))
+    ap.add_argument("--espn",default=str(ROOT/"espn_snapshots"/"latest.json"))
+    ap.add_argument("--open-manifest",default=str(ROOT/"data_snapshots"/"latest.json"))
+    args=ap.parse_args()
+    result=create_locks(args.workbook,args.reconciliation,args.espn,args.open_manifest)
+    out=ROOT/"forecast_locks"/"latest_run.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps(result,ensure_ascii=False))
+if __name__=="__main__": main()
