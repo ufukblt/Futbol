@@ -1,0 +1,179 @@
+{
+  "schema": "advanced-candidate-three-window-audit-v1",
+  "created_at_utc": "2026-12-09T16:23:00Z",
+  "source": "Canonical workbook: Takim_Gucu_Tahminleri, Dixon_Coles_Tahminler, Poisson_xG_Venue_Backtest, Zaman_Duyarli_Kontrol.",
+  "method": "303 common eligible matches, divided into three chronological blocks by match date. Team-strength probabilities are compared with the workbook's venue-xG reference probabilities; Dixon-Coles probabilities are compared with standard Poisson probabilities on the same 303 matches. Date-cluster paired bootstrap uses 33 date clusters and 5,000 resamples.",
+  "windows": [
+    {
+      "window": 1,
+      "start": "2026-09-12",
+      "end": "2026-10-11",
+      "matches": 85,
+      "league_counts": {
+        "Premier_League": 19,
+        "La_Liga": 31,
+        "Bundesliga": 9,
+        "Serie_A": 12,
+        "Ligue_1": 14
+      },
+      "team_strength": {
+        "log_loss": 1.022897,
+        "brier": 0.616365,
+        "accuracy_1x2_pct": 45.88
+      },
+      "venue_xg_reference": {
+        "log_loss": 1.016245,
+        "brier": 0.608086,
+        "accuracy_1x2_pct": 48.24
+      },
+      "dixon_coles": {
+        "log_loss": 1.016945,
+        "brier": 0.608406,
+        "accuracy_1x2_pct": 49.41
+      },
+      "standard_poisson": {
+        "log_loss": 1.016245,
+        "brier": 0.608086,
+        "accuracy_1x2_pct": 48.24
+      }
+    },
+    {
+      "window": 2,
+      "start": "2026-10-12",
+      "end": "2026-10-27",
+      "matches": 104,
+      "league_counts": {
+        "Premier_League": 21,
+        "La_Liga": 22,
+        "Bundesliga": 18,
+        "Serie_A": 25,
+        "Ligue_1": 18
+      },
+      "team_strength": {
+        "log_loss": 0.989061,
+        "brier": 0.588586,
+        "accuracy_1x2_pct": 50.96
+      },
+      "venue_xg_reference": {
+        "log_loss": 1.013143,
+        "brier": 0.606103,
+        "accuracy_1x2_pct": 48.08
+      },
+      "dixon_coles": {
+        "log_loss": 1.012764,
+        "brier": 0.605918,
+        "accuracy_1x2_pct": 48.08
+      },
+      "standard_poisson": {
+        "log_loss": 1.013143,
+        "brier": 0.606103,
+        "accuracy_1x2_pct": 48.08
+      }
+    },
+    {
+      "window": 3,
+      "start": "2026-10-28",
+      "end": "2026-11-21",
+      "matches": 114,
+      "league_counts": {
+        "Premier_League": 21,
+        "La_Liga": 21,
+        "Bundesliga": 21,
+        "Serie_A": 31,
+        "Ligue_1": 20
+      },
+      "team_strength": {
+        "log_loss": 0.923028,
+        "brier": 0.542602,
+        "accuracy_1x2_pct": 59.65
+      },
+      "venue_xg_reference": {
+        "log_loss": 0.971038,
+        "brier": 0.577392,
+        "accuracy_1x2_pct": 57.02
+      },
+      "dixon_coles": {
+        "log_loss": 0.969752,
+        "brier": 0.576581,
+        "accuracy_1x2_pct": 57.02
+      },
+      "standard_poisson": {
+        "log_loss": 0.971038,
+        "brier": 0.577392,
+        "accuracy_1x2_pct": 57.02
+      }
+    }
+  ],
+  "paired_date_cluster_bootstrap": {
+    "team_strength_minus_venue_xg": {
+      "matches": 303,
+      "date_clusters": 33,
+      "log_loss": {
+        "mean_date_delta": -0.017048,
+        "ci95": [
+          -0.052656,
+          0.024179
+        ]
+      },
+      "brier": {
+        "mean_date_delta": -0.012515,
+        "ci95": [
+          -0.038573,
+          0.017263
+        ]
+      }
+    },
+    "dixon_coles_minus_standard_poisson": {
+      "matches": 303,
+      "date_clusters": 33,
+      "log_loss": {
+        "mean_date_delta": -0.000637,
+        "ci95": [
+          -0.002495,
+          0.001336
+        ]
+      },
+      "brier": {
+        "mean_date_delta": -0.000312,
+        "ci95": [
+          -0.001341,
+          0.000807
+        ]
+      }
+    }
+  },
+  "coverage_gate": {
+    "minimum_matches_per_league_per_window": 20,
+    "window_1_pass": false,
+    "window_2_pass": false,
+    "window_3_pass": true,
+    "reason": "Window 1 has Bundesliga 9 and other leagues below 20; window 2 has Bundesliga and Ligue 1 at 18 each."
+  },
+  "time_decay": {
+    "control_holdout_91": {
+      "standard": {
+        "log_loss": 0.904999,
+        "brier": 0.529587,
+        "accuracy_1x2_pct": 62.64,
+        "exact_score_pct": 13.19,
+        "within1_pct": 76.92
+      },
+      "half_life_120d": {
+        "log_loss": 0.911401,
+        "brier": 0.534002,
+        "accuracy_1x2_pct": 62.64,
+        "exact_score_pct": 14.29,
+        "within1_pct": 79.12
+      }
+    },
+    "decision": "NOT_PROMOTED",
+    "data_quality_warning": "Zaman_Duyarli_Tahminler row-level sheet has shifted/misaligned headers and values; row-level three-window decay comparison is invalid until repaired. The summary control sheet is retained only as a reported aggregate."
+  },
+  "decisions": {
+    "team_strength": "RESEARCH_ONLY; date-cluster intervals cross zero and multi-league window coverage gate fails.",
+    "dixon_coles": "RESEARCH_ONLY; paired date-cluster intervals cross zero and incremental gain is very small.",
+    "time_decay_120d": "RESEARCH_ONLY; holdout log loss and Brier worsen; exact-score and within-one-goal improve slightly, but row-level prediction sheet integrity is defective.",
+    "blend_29_71": "NOT_RETESTED_ON_IDENTICAL_THREE_WINDOWS; retain as a one-window research note only.",
+    "production": "HOLD"
+  }
+}
