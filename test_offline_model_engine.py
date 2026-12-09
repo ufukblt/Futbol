@@ -50,6 +50,16 @@ class OfflineModelTests(unittest.TestCase):
         } for _ in range(5)]
         self.assertIsNone(predict(hist,"UEFA Champions League","A","B","form"))
 
+
+    def test_zero_expected_goals_is_valid_poisson_input(self):
+        hist=[{
+            "league":"Premier League","home":"A","away":"B",
+            "hg":0,"ag":1,"hxg":0.0,"axg":0.8
+        } for _ in range(3)]
+        p=predict(hist,"Premier League","A","B","form")
+        self.assertIsNotNone(p)
+        self.assertEqual(p["lambda_home"],0.0)
+
     def test_outcomes(self):
         self.assertEqual(outcome(2,1),0)
         self.assertEqual(outcome(1,1),1)
