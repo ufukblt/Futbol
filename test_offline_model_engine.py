@@ -5,14 +5,40 @@ class OfflineModelTests(unittest.TestCase):
     def test_poisson_mass_grid_normalized(self):
         d=score_distribution(1.4,1.1)
         self.assertAlmostEqual(sum(x[2] for x in d),1.0,places=10)
+
     def test_probabilities_sum(self):
         p=summarize(1.3,0.9)
         self.assertAlmostEqual(p["p_home"]+p["p_draw"]+p["p_away"],1.0,places=5)
+
     def test_harman_expected_goals_are_arithmetic_mean(self):
         h=(1.2+1.8)/2
         a=(0.8+1.0)/2
-        self.assertEqual(h,1.5); self.assertEqual(a,0.9)
-    def test_means_uses_last_five_across_all_venues(self):\n        rows=[]\n        for i in range(7):\n            rows.append({"home":"A" if i%2==0 else "B","away":"B" if i%2==0 else "A",\n                         "hg":i+1,"ag":1,"hxg":1.0,"axg":0.5})\n        m=means(rows,"A","home","form")\n        self.assertEqual(m[2],5)\n        self.assertAlmostEqual(m[0],5.0)\n    def test_no_cross_competition_fallback(self):\n        hist=[{"league":"Premier League","home":"A","away":"B","hg":2,"ag":0,"hxg":1.5,"axg":0.2}] * 5\n        self.assertIsNone(predict(hist,"UEFA Champions League","A","B","form"))\n    def test_outcomes(self):
-        self.assertEqual(outcome(2,1),0); self.assertEqual(outcome(1,1),1); self.assertEqual(outcome(0,2),2)
+        self.assertEqual(h,1.5)
+        self.assertEqual(a,0.9)
 
-if __name__=="__main__": unittest.main()
+    def test_means_uses_last_five_across_all_venues(self):
+        rows=[]
+        for i in range(7):
+            rows.append({
+                "home":"A" if i%2==0 else "B",
+                "away":"B" if i%2==0 else "A",
+                "hg":i+1,"ag":1,"hxg":1.0,"axg":0.5
+            })
+        m=means(rows,"A","home","form")
+        self.assertEqual(m[2],5)
+        self.assertAlmostEqual(m[0],5.0)
+
+    def test_no_cross_competition_fallback(self):
+        hist=[{
+            "league":"Premier League","home":"A","away":"B",
+            "hg":2,"ag":0,"hxg":1.5,"axg":0.2
+        } for _ in range(5)]
+        self.assertIsNone(predict(hist,"UEFA Champions League","A","B","form"))
+
+    def test_outcomes(self):
+        self.assertEqual(outcome(2,1),0)
+        self.assertEqual(outcome(1,1),1)
+        self.assertEqual(outcome(0,2),2)
+
+if __name__=="__main__":
+    unittest.main()
