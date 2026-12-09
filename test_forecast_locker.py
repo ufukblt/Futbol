@@ -29,6 +29,29 @@ class LockTests(unittest.TestCase):
               audited_at=datetime(2026,12,2,tzinfo=timezone.utc).isoformat(),
               root=Path(d)/"audits",lock_root=Path(d)/"locks")
             self.assertEqual(audit["locked_record_sha256"],json.loads((Path(d)/"locks/test-001.json").read_text())["record_sha256"])
+
+    def test_reject_unsafe_forecast_id(self):
+        with tempfile.TemporaryDirectory() as d:
+            now=datetime(2026,12,1,tzinfo=timezone.utc)
+            payload=self.payload()
+            payload["forecast_id"]="../outside"
+            with self.assertRaises(ValueError):
+                lock_forecast(payload,now,Path(d))
+
+    def test_audit_rejects_tampered_lock(self):
+        with tempfile.TemporaryDirectory() as d:
+            now=datetime(2026,12,1,tzinfo=timezone.utc)
+            lock_dir=Path(d)/"locks"
+            lock_forecast(self.payload(),now,lock_dir)
+            path=lock_dir/"test-001.json"
+            record=json.loads(path.read_text())
+            record["league"]="tampered"
+            path.write_text(json.dumps(record),encoding="utf-8")
+            with self.assertRaises(ValueError):
+                audit_result("test-001",{"home":1,"away":0},
+                  audited_at=datetime(2026,12,2,tzinfo=timezone.utc).isoformat(),
+                  root=Path(d)/"audits",lock_root=lock_dir)
+
     def test_no_pre_kickoff_audit(self):
         with tempfile.TemporaryDirectory() as d:
             now=datetime(2026,12,1,tzinfo=timezone.utc)
