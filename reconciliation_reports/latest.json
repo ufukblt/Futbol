@@ -1,13 +1,13 @@
 {
   "schema": "fixture-reconciliation-v1",
-  "created_at_utc": "2026-12-09T19:09:13.340203+00:00",
-  "open_matchday_retrieved_at_utc": "2026-12-09T19:08:54.797501+00:00",
-  "espn_retrieved_at_utc": "2026-12-09T19:08:58.218205+00:00",
+  "created_at_utc": "2026-12-10T11:23:05.229951+00:00",
+  "open_matchday_retrieved_at_utc": "2026-12-10T11:22:40.966785+00:00",
+  "espn_retrieved_at_utc": "2026-12-10T11:22:42.731949+00:00",
   "method": "Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping.",
   "counts": {
-    "MATCHED": 88
+    "MATCHED": 87
   },
-  "total": 88,
+  "total": 87,
   "records": [
     {
       "league": "Premier League",
@@ -246,18 +246,6 @@
       "status": "MATCHED",
       "espn_event_id": "401879202",
       "espn_kickoff_utc": "2026-12-21T20:00:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "La Liga",
-      "open_date": "2026-12-09",
-      "open_time": "20:00",
-      "open_home": "Rayo Vallecano",
-      "open_away": "Athletic Club",
-      "status": "MATCHED",
-      "espn_event_id": "401882849",
-      "espn_kickoff_utc": "2026-12-09T19:00:00+00:00",
       "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
