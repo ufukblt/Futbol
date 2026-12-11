@@ -86,6 +86,7 @@ def audit_dataset(workbook,csv_bytes,retrieved_at=None,source_commit=None):
         counts["target_league_rows"]+=1
         try:
             d=datetime.fromisoformat(row["match_date"][:10]).date()
+            if d>retrieved_at.date(): raise ValueError("future match date")
             hg=int(row["home_score"]); ag=int(row["away_score"])
             xh=float(row["xg_home"]); xa=float(row["xg_away"])
             if hg<0 or ag<0 or not all(math.isfinite(v) and 0<=v<=8 for v in (xh,xa)):
