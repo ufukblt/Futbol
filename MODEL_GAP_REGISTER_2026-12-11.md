@@ -94,3 +94,13 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - The script reports source commit, retrieval timestamp, dataset hash, team/fixture mapping counts, score conflicts, and per-league xG absolute differences. It never replaces canonical xG or contributes to production forecast locks.
 - The audit workflow runs only when the private canonical workbook is present; otherwise it writes an explicit skipped status. Offline QA passed 45/45 tests, including foreign-team contamination and score-conflict exclusions.
 - Actual cross-source comparison metrics have not yet been produced because the private workbook is not present on the GitHub runner. The xG Mind source remains a historical independent-validation challenger, not a live/current xG input.
+
+
+## Addendum — XG Mind competition-label contamination guard (2026-12-11)
+
+- Inspection of the 2026-12-10 XG Mind archive found that its generic league labels are not safe as standalone competition identifiers. Examples include Austrian clubs appearing under "Bundesliga", Brazilian clubs under "Serie A", and Dynamo Kyiv under "Premier League".
+- Added `xgmind_competition_filter.py`: a row is admitted only when both home and away clubs match the canonical roster for that league. It does not fuzzy-match, impute xG, or rewrite source values.
+- Added `data/canonical_team_rosters_529.csv`, extracted from the verified 529-match workbook's five league-specific team-name history. This is a historical observed roster, not a claim that every listed club is in the current season.
+- Added three regression tests covering same-label foreign teams, one-side roster mismatch, and unknown competitions. The QA workflow now runs these tests.
+- Latest verified QA run: 48 tests passed (run 48857178889). The roster CSV is a source artifact and still requires a real-data filtering audit before xG rows are admitted to the modelling archive.
+- XG Mind states the open archive has a 30-day lag; its latest data date in this inspection was 2026-11-08. Use as historical xG only, not as a current form or fixture feed.
