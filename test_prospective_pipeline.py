@@ -20,8 +20,13 @@ class ProspectivePipelineTests(unittest.TestCase):
             for name,obj in [("rec.json",rec),("espn.json",espn),("open.json",op)]:
                 (root/name).write_text(json.dumps(obj))
             prediction={"lambda_home":1.2,"lambda_away":0.8,"score":"1-0"}
-            history=[{"league":"Premier League","home":"A","away":"B","home_key":"a","away_key":"b",
-                "date":(now.date()-timedelta(days=1)),"hg":1,"ag":0,"hxg":1.1,"axg":0.7}]
+            history=[]
+            for i in range(10):
+                day=now.date()-timedelta(days=10-i)
+                history.append({"league":"Premier League","home":"A","away":"C","home_key":"a","away_key":"c",
+                    "date":day,"hg":1,"ag":0,"hxg":1.1,"axg":0.7})
+                history.append({"league":"Premier League","home":"C","away":"B","home_key":"c","away_key":"b",
+                    "date":day,"hg":0,"ag":1,"hxg":0.7,"axg":1.1})
             with patch("create_prospective_locks.load_matches",return_value=history), \
                  patch("create_prospective_locks.predict",return_value=prediction):
                 result=create_locks(workbook,root/"rec.json",root/"espn.json",root/"open.json",
@@ -29,6 +34,8 @@ class ProspectivePipelineTests(unittest.TestCase):
             self.assertEqual(result["created"],1)
             locked=json.loads((root/"locks"/"eng-1-e1.json").read_text())
             self.assertEqual(locked["data_quality"]["confirmed_lineups"],"NOT_AVAILABLE")
+            self.assertEqual(locked["data_quality"]["home_prior_matches"],10)
+            self.assertEqual(locked["data_quality"]["away_prior_matches"],10)
             self.assertIn("harman50",locked["predictions"])
 
     def test_missing_workbook_does_not_create_locks(self):
