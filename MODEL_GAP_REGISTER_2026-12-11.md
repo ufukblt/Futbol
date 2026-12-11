@@ -115,3 +115,14 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - Descriptive mean absolute provider differences on the 219 overlaps: home xG 0.2677, away xG 0.2197 overall. League-level figures are recorded in `XGMIND_CROSS_SOURCE_AUDIT_2026-12-11.md`.
 - These values measure inter-provider disagreement, not xG model error or proof that either provider is superior. The XG Mind values remain a research-only comparison and do not replace the canonical xG series.
 - Added a pinned-by-resolved-commit download to the cross-source audit script to avoid a race between fetching a moving `main` CSV and separately recording its commit.
+
+
+## Addendum — XG Mind current-season quarantine and first real-data run (2026-12-11)
+
+- The first actual XG Mind filter run (pinned source SHA-256 `7586f5e1cf70f32f760f464d64ae0644d1d16118e3dc9821a9b634cbbd2be874`) initially accepted 2,059 / 25,523 rows. This was rejected as a usable import because name variants caused false negatives and league labels were contaminated.
+- Added 50+ explicit league-scoped XG Mind aliases; accepted rows increased to 4,418 across mixed seasons. This was still not a valid current-workbook join because the canonical 529-match workbook covers only the 2026 season.
+- Tightened the filter to admit only `season_year=2026` for the current canonical roster. Latest real-data run accepted 500 rows and rejected 25,023; 19,027 rows were outside the 2026 season. Of the target-league-labelled 2026 rows, 500 were accepted and 363 failed the current-roster check.
+- The 363 same-season exclusions were reviewed by league: 30 Bundesliga matches involved Austrian clubs (e.g. Sturm Graz / Red Bull Salzburg), one Premier League row involved Dynamo Kyiv / Karpaty, and the remaining 332 Serie A rows involved Brazilian clubs. These are source competition-label contamination, not name aliases to be added.
+- Accepted current-season rows by target league: Premier League 100; La Liga 119; Bundesliga 81; Serie A 110; Ligue 1 90. Latest accepted xG match date in each league: 2026-11-08.
+- Latest pinned-source audit run completed successfully and produced a 30-day artifact. The filter remains research-only: no XG Mind row has yet been joined to or substituted into the canonical workbook; exact fixture-key/score reconciliation and source-vs-canonical xG comparison are still required before any model use.
+- QA now passes 51 tests, including explicit alias, league scoping, and previous-season exclusion tests.
