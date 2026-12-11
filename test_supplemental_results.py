@@ -30,6 +30,12 @@ class SupplementalResultsTests(unittest.TestCase):
             wp,mp,base=self.setup_files(Path(d))
             r=load_supplemental_results(wp,mp,base,now=datetime(2026,12,12,0,tzinfo=timezone.utc))
             self.assertEqual(r["reason"],"STALE_RESULTS_MANIFEST")
+    def test_future_manifest_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            wp,mp,base=self.setup_files(Path(d))
+            obj=json.loads(mp.read_text()); obj["created_at_utc"]="2026-12-11T12:00:00+00:00"; mp.write_text(json.dumps(obj))
+            r=load_supplemental_results(wp,mp,base,now=datetime(2026,12,11,11,tzinfo=timezone.utc))
+            self.assertEqual(r["reason"],"FUTURE_RESULTS_MANIFEST_TIMESTAMP")
     def test_conflicting_canonical_score_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
             wp,mp,base=self.setup_files(Path(d),"2,1")
