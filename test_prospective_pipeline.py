@@ -28,6 +28,7 @@ class ProspectivePipelineTests(unittest.TestCase):
                 history.append({"league":"Premier League","home":"C","away":"B","home_key":"c","away_key":"b",
                     "date":day,"hg":0,"ag":1,"hxg":0.7,"axg":1.1})
             with patch("create_prospective_locks.load_matches",return_value=history), \
+                 patch("create_prospective_locks.load_supplemental_results",return_value={"status":"SKIPPED","records":[],"counts":{}}), \
                  patch("create_prospective_locks.predict",return_value=prediction):
                 result=create_locks(workbook,root/"rec.json",root/"espn.json",root/"open.json",
                                     now=now,lock_root=root/"locks")
