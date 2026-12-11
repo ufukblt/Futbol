@@ -6,6 +6,7 @@ on:
     paths:
       - 'xgmind_competition_filter.py'
       - 'data/canonical_team_rosters_529.csv'
+      - 'data/xgmind_team_aliases_reviewed.csv'
       - '.github/workflows/xgmind-competition-audit.yml'
 concurrency:
   group: xgmind-competition-audit-${{ github.ref }}
@@ -30,6 +31,7 @@ jobs:
           python xgmind_competition_filter.py \
             --xgmind external_data/xgmind.csv \
             --rosters data/canonical_team_rosters_529.csv \
+            --aliases data/xgmind_team_aliases_reviewed.csv \
             --out audit_outputs/xgmind_target_leagues.csv
       - name: Upload auditable result
         uses: actions/upload-artifact@v4
