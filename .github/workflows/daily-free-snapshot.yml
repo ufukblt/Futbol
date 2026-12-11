@@ -38,7 +38,9 @@ jobs:
           python-version: '3.12'
       - name: Collect Open-Matchday CSV snapshot
         run: python collect_free_data.py
-      - name: Audit Open-Matchday statistics availability\n        run: python audit_openmatchday_stats_coverage.py\n      - name: Collect independent public-domain OpenFootball results
+      - name: Audit Open-Matchday statistics availability
+        run: python audit_openmatchday_stats_coverage.py
+      - name: Collect independent public-domain OpenFootball results
         run: python openfootball_collector.py
       - name: Collect ESPN independent scoreboard snapshot
         run: python collect_espn_scoreboard.py
