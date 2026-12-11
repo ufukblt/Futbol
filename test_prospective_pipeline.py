@@ -12,7 +12,7 @@ class ProspectivePipelineTests(unittest.TestCase):
             root=Path(d); now=datetime(2026,12,9,16,tzinfo=timezone.utc)
             workbook=root/"source.xlsx"; workbook.write_bytes(b"test")
             kickoff=now+timedelta(days=1)
-            rec={"records":[{"status":"MATCHED","espn_event_id":"e1","league":"Premier League",
+            rec={"created_at_utc":now.isoformat(),"records":[{"status":"MATCHED","espn_event_id":"e1","league":"Premier League",
                 "open_home":"A","open_away":"B"}],"open_matchday_retrieved_at_utc":now.isoformat(),"espn_retrieved_at_utc":now.isoformat()}
             espn={"created_at_utc":now.isoformat(),"events":[{"event_id":"e1","league_slug":"eng.1",
                 "kickoff_utc":kickoff.isoformat(),"status_state":"pre","completed":False}]}
@@ -91,7 +91,7 @@ class ProspectivePipelineTests(unittest.TestCase):
             root=Path(d); now=datetime(2026,12,9,16,tzinfo=timezone.utc)
             workbook=root/"source.xlsx"; workbook.write_bytes(b"test")
             kickoff=now+timedelta(days=1)
-            docs={"rec.json":{"records":[{"status":"MATCHED","espn_event_id":"e9","league":"Premier League","open_home":"A","open_away":"B"}],"open_matchday_retrieved_at_utc":now.isoformat(),"espn_retrieved_at_utc":now.isoformat()},
+            docs={"rec.json":{"created_at_utc":now.isoformat(),"records":[{"status":"MATCHED","espn_event_id":"e9","league":"Premier League","open_home":"A","open_away":"B"}],"open_matchday_retrieved_at_utc":now.isoformat(),"espn_retrieved_at_utc":now.isoformat()},
               "espn.json":{"created_at_utc":now.isoformat(),"events":[{"event_id":"e9","league_slug":"eng.1","kickoff_utc":kickoff.isoformat(),"status_state":"pre","completed":False}]},
               "open.json":{"created_at_utc":now.isoformat()}}
             for name,obj in docs.items():(root/name).write_text(json.dumps(obj))
