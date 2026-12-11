@@ -1,0 +1,25 @@
+name: PitchAPI collector tests
+
+on:
+  push:
+    paths:
+      - "pitchapi_collector.py"
+      - "test_pitchapi_collector.py"
+      - ".github/workflows/test_pitchapi_collector.yml"
+  pull_request:
+    paths:
+      - "pitchapi_collector.py"
+      - "test_pitchapi_collector.py"
+      - ".github/workflows/test_pitchapi_collector.yml"
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run mocked collector tests
+        run: python -m unittest -v test_pitchapi_collector.py
