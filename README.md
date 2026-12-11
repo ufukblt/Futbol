@@ -48,3 +48,15 @@ Blank means unavailable, never zero. Every downloaded source file is retained wi
 - Set `PITCHAPI_API_KEY` in the environment or GitHub Actions Secrets. Never commit or paste the key into source code.
 - Tests: `python -m unittest -v test_pitchapi_collector.py`.
 - Status: collector and mocked tests are committed; live five-league coverage remains UNVERIFIED until the secret is configured and representative responses are captured. This collector is raw ingestion only and does not yet merge PitchAPI fields into the canonical workbook or any forecast.
+
+
+## Source ingestion expansion (V44)
+- `strikerapi_collector.py` supports a date-wide odds snapshot (10 credits per UTC date) and a CSV-driven match sampler for odds (5), lineups (5), line movement (10) and team availability (5) calls, with a hard per-run credit ceiling.
+- StrikerAPI league slugs: `laliga`, `bundesliga`, `seriea`, `ligue1`; Premier League uses its documented league identifier from the provider's list. Keep source game IDs separate from PitchAPI match IDs.
+- StrikerAPI `get_availability` is not an injury feed: its own docs state that `absent` means missing from recent matchday squads and may mean injured, suspended, ill or dropped. It must never be mapped to injured. `likely_suspended` is a red-card-based signal; yellow-card bans are not modelled.
+- `validate_availability_evidence.py` validates manually sourced injury/availability CSV records. Each row requires league/team/player/status, source URL and timezone-aware observation timestamp. Squad absence cannot be given a medical diagnosis by inference.
+- `audit_source_snapshots.py` verifies raw payload SHA-256, missing files, observed nulls and snapshot age. Its report explicitly does not treat absent keys as zero or as schema completeness.
+- Run tests: `python -m unittest -v test_pitchapi_collector.py test_strikerapi_collector.py test_audit_source_snapshots.py test_validate_availability_evidence.py`.
+- PitchAPI scheduled workflow: `.github/workflows/pitchapi-raw-snapshots.yml`, every six hours, skips safely when `PITCHAPI_API_KEY` is absent. It retains artifacts only 7 days; persistent raw data must not be committed to this public repository without provider permission.
+- StrikerAPI's 500-credit monthly free allowance makes date-wide odds snapshots (10 credits/day) more sustainable than repeated per-match movement calls. Match-level movement is 10 credits per call and must be sampled within a strict budget.
+- Live API ingestion remains unverified until secrets are configured and the workflows return real responses for all five leagues.
