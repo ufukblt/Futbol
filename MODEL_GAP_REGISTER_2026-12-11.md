@@ -47,3 +47,14 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 ## Current decision
 
 `HOLD`. The canonical workbook is available and verified in this audit session, but is not installed in the public GitHub runner. A stricter preflight now checks the expected SHA-256, 529 rows, required fields, null core values, duplicate fixture keys, and negative xG. A separate coverage diagnostic checks only records strictly before each fixture date and never backfills missing history. The current 22 November Bundesliga target teams each have 9 prior team-match rows (not 0); the 10th row is absent. The other target teams have at least 10 prior rows. These are historical workbook checks, not current-season completeness proof. Current fixture/feature feeds and genuine prospective locks remain the release blockers.
+
+
+## Addendum — second audit pass (2026-12-11)
+
+- Strict workbook preflight now requires the canonical SHA-256, exactly 529 data rows, all required fields, zero null core cells, zero duplicate fixture keys, and zero negative xG.
+- Team-history diagnostic now reports strictly pre-fixture counts and last-five xG completeness. The four Bundesliga target teams in the 22 Nov fixture sheet each have 9 prior team-match rows; this is a one-match shortfall, not an absence of history.
+- Prospective locks now require at least 10 prior matches for each team. The xG arm additionally requires both xG values on each team's last five prior matches. Tests verify that 10-match history can lock and 9-match history cannot.
+- Offline Model QA passed 36 tests on the audit branch.
+- One collection attempt fetched 15/15 Open-Matchday files and 75/75 ESPN scoreboard requests; fixture reconciliation reported 87 MATCHED records. The attempt's commit failed during rebase due audit/main workflow-file conflicts, so those snapshots were not retained. Daily collection is now restricted to main to prevent audit-branch data-commit attempts.
+- No prospective locks were created. The canonical workbook remains absent from the GitHub runner; the workflow records explicit skip status.
+- Release remains HOLD; no model arm promoted.
