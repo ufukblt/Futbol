@@ -37,3 +37,14 @@ Blank means unavailable, never zero. Every downloaded source file is retained wi
 - Workflow runs the reconciliation after both source collectors and commits reports under `reconciliation_reports/`.
 - The same workflow checks completed ESPN events against immutable forecast locks and writes separate post-match audits.
 - Prospective lock creation is implemented but will be skipped until the canonical workbook is installed in the runner's `data/` directory. It has deliberately not been copied to the repository because the xG provider's redistribution rights have not been cleared. No forecast is locked while this prerequisite is absent.
+
+
+## PitchAPI raw source collector (V43)
+- `pitchapi_collector.py` collects raw daily match payloads for a requested UTC date range: match detail, shots/xG, lineups, match stats, events, player stats and advanced analytics.
+- Each response is retained as a raw JSON file with SHA-256, UTC retrieval time, HTTP status and quota headers in `manifest.json`.
+- A predicted lineup is preserved as predicted using the provider's `confirmed` and `lineup_type` fields; it is never relabelled as confirmed.
+- HTTP 404/analytics-unavailable responses are recorded as unavailable; 429 stops the run to protect the daily quota. Missing values are not converted to zero.
+- Run: `python pitchapi_collector.py --from YYYY-MM-DD --to YYYY-MM-DD --out pitchapi_snapshots`.
+- Set `PITCHAPI_API_KEY` in the environment or GitHub Actions Secrets. Never commit or paste the key into source code.
+- Tests: `python -m unittest -v test_pitchapi_collector.py`.
+- Status: collector and mocked tests are committed; live five-league coverage remains UNVERIFIED until the secret is configured and representative responses are captured. This collector is raw ingestion only and does not yet merge PitchAPI fields into the canonical workbook or any forecast.
