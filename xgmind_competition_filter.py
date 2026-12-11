@@ -69,6 +69,8 @@ def main():
             "accepted_by_target_league":{league:sum(1 for x in accepted if x["league"]==league) for league in sorted(roster)},
             "rejected_by_target_league":{league:sum(1 for x in rejected if x["league"]==league) for league in sorted(roster)},
             "accepted_latest_by_target_league":{league:max((x["match_date"] for x in accepted if x["league"]==league),default=None) for league in sorted(roster)},
+            "rejected_target_sample":[x for x in rejected if x["league"] in roster][:200],
+            "accepted_target_sample":[{k:x.get(k) for k in ("match_id","match_date","season_year","league","home_team","away_team","xg_home","xg_away")} for x in accepted if x["league"] in roster][-100:],
             "rejected_sample":rejected[:100]}
     out.with_suffix(".qa.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False))
