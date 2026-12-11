@@ -1,0 +1,31 @@
+name: XG Mind competition contamination audit
+on:
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch pinned XG Mind public snapshot
+        run: |
+          mkdir -p external_data audit_outputs
+          curl --fail --location --silent --show-error \
+            https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/44b222504a25d5ae87edd895ca521be35d19ca4a/data/european_football_xg_matches.csv \
+            -o external_data/xgmind.csv
+          sha256sum external_data/xgmind.csv | tee audit_outputs/xgmind.sha256
+      - name: Filter by canonical league rosters
+        run: |
+          python xgmind_competition_filter.py \
+            --xgmind external_data/xgmind.csv \
+            --rosters data/canonical_team_rosters_529.csv \
+            --out audit_outputs/xgmind_target_leagues.csv
+      - name: Upload auditable result
+        uses: actions/upload-artifact@v4
+        with:
+          name: xgmind-competition-audit
+          path: audit_outputs/
+          if-no-files-found: error
+          retention-days: 30
