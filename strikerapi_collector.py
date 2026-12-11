@@ -62,12 +62,10 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
         if include_movement:
             calls.append(("get_line_movement",{"game_id":gid,"league":league},gid))
         if include_availability:
-            for team_key in ("home_team_id","away_team_id","home_team","away_team"):
-                team=row.get(team_key,"").strip()
-                if team and team_key in ("home_team_id","away_team_id"):
-                    continue
+            for side in ("home","away"):
+                team=(row.get(f"{side}_team_id") or row.get(f"{side}_team") or "").strip()
                 if team:
-                    calls.append(("get_availability",{"team":team,"league":league,"absent_only":False},f"{gid}_{team_key}_{team}"))
+                    calls.append(("get_availability",{"team":team,"league":league,"absent_only":False},f"{gid}_{side}_{team}"))
     for endpoint,params,identity in calls:
         cost=COSTS[endpoint]
         if manifest["estimated_credits_used"]+cost>max_credits:
