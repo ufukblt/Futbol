@@ -24,6 +24,8 @@ on:
       - 'test_supplemental_results.py'
       - 'xgmind_cross_source_audit.py'
       - 'test_xgmind_cross_source_audit.py'
+      - 'xgmind_competition_filter.py'
+      - 'test_xgmind_competition_filter.py'
       - 'forecast_lock_schema.json'
       - 'requirements.txt'
       - '.github/workflows/offline-model-qa.yml'
@@ -36,4 +38,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python -m unittest -v test_offline_model_engine.py test_forecast_locker.py test_research_validation.py test_reconcile_fixtures.py test_prospective_pipeline.py test_preflight_model_input.py test_venue_split_challenger.py test_team_history_coverage.py test_supplemental_results.py test_xgmind_cross_source_audit.py
+      - run: python -m unittest -v test_offline_model_engine.py test_forecast_locker.py test_research_validation.py test_reconcile_fixtures.py test_prospective_pipeline.py test_preflight_model_input.py test_venue_split_challenger.py test_team_history_coverage.py test_supplemental_results.py test_xgmind_cross_source_audit.py test_xgmind_competition_filter.py
