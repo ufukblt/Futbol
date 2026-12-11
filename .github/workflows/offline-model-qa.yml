@@ -16,6 +16,8 @@ on:
       - 'test_prospective_pipeline.py'
       - 'preflight_model_input.py'
       - 'test_preflight_model_input.py'
+      - 'venue_split_challenger.py'
+      - 'test_venue_split_challenger.py'
       - 'forecast_lock_schema.json'
       - 'requirements.txt'
       - '.github/workflows/offline-model-qa.yml'
@@ -28,4 +30,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python -m unittest -v test_offline_model_engine.py test_forecast_locker.py test_research_validation.py test_reconcile_fixtures.py test_prospective_pipeline.py test_preflight_model_input.py
+      - run: python -m unittest -v test_offline_model_engine.py test_forecast_locker.py test_research_validation.py test_reconcile_fixtures.py test_prospective_pipeline.py test_preflight_model_input.py test_venue_split_challenger.py
