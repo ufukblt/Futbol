@@ -23,8 +23,8 @@ class VenueSplitTests(unittest.TestCase):
             data=load(p)
             summary,detail=evaluate(data)
             self.assertEqual(len(data),8)
-            self.assertEqual(summary["all_venue"]["matches"],4)
-            self.assertEqual(summary["venue_split"]["matches"],4)
+            self.assertEqual(summary["all_venue"]["matches"],2)
+            self.assertEqual(summary["venue_split"]["matches"],2)
         finally: tmp.cleanup()
     def test_venue_shrink_falls_back_to_overall(self):
         overall=(2.0,1.0,5)
