@@ -1,6 +1,10 @@
 # Free football data source register — 2026-12-11
 
-## Primary new source: Soccer Data API (free plan)
+## Excluded candidate: Soccer Data API (free tier, but not open-source)
+
+This is a proprietary API with a free allowance, not an open-source dataset. Per the user's requirement, do not use it as a primary source or ask for an API key. The previously added collector remains isolated research code and is not part of the open-source collection workflow.
+
+## Open-source and openly published sources
 
 Official pages checked 2026-12-11:
 - Pricing: https://soccer-data.co/pricing
@@ -12,7 +16,7 @@ Official pages checked 2026-12-11:
 - Referee: https://soccer-data.co/docs/reference/matches/referee
 - Odds: https://soccer-data.co/docs/reference/odds/prematch
 
-The Free plan is documented as $0, 50 requests/day, 10/minute, current season only, all stats endpoints, and 5-minute live cache. Terms say a new account starts on Free. The current pricing page rendering did not show the Free row in its visible plan table, so the effective quota and access must be confirmed from the account usage endpoint/response headers after key creation. Do not assume the free allowance until verified in a real API response.
+
 
 Coverage pages updated 2026-12-07 report 2026/27 match xG, team stats and lineups at 100% for the five target leagues:
 - Premier League: https://soccer-data.co/competitions/premier-league
@@ -94,3 +98,74 @@ The collector stores raw responses and SHA-256 locally, never stores the API key
 4. Report source overlap, xG absolute/signed differences by league, missingness, duplicates and score conflicts. Do not replace canonical xG until agreement and chronological validation pass.
 5. Run `--mode prematch` for a separate event-specific lineup/absence/referee snapshot. Freeze only timestamped pre-kickoff values.
 6. Keep odds marked unavailable unless a genuinely free, legally reusable, timestamped opening/closing source is found.
+
+
+## Priority open-source source hierarchy and live sample (2026-12-12)
+
+### 1. Open-Matchday — currently the broadest keyless 2026/27 statistics feed
+- Repository: https://github.com/oladeeayo/open-matchday
+- Five current season results CSVs were fetched and inspected directly on 2026-12-12.
+- Observed rows / rows with non-null shots, shots-on-target, corners and yellow/red-card fields:
+  - Premier League: 140 / 140
+  - La Liga: 152 / 151
+  - Bundesliga: 108 / 108
+  - Serie A: 140 / 140
+  - Ligue 1: 117 / 117
+- These are the records in the published CSV, not the full league schedule. The source README itself says detailed shots/fouls/cards/corners appear on only about 19% of all result rows overall; the current CSV slice is a stats-covered subset and must not be mistaken for complete league coverage.
+- The source explicitly provides no xG, lineups, injuries, odds or play-by-play. Daily refresh is not live; kickoff times have a fixed CET-1 convention and can be one hour off in summer. Blank fields remain unavailable.
+- Its compilation is informational/non-commercial with attribution, not OSI-open data; provider rights remain with underlying providers. Use only for private non-commercial research unless legal terms are separately cleared. It is already collected by `collect_free_data.py`.
+
+### 2. OpenFootball — public-domain independent fixtures/results
+- Repository: https://github.com/openfootball/football.json
+- Public-domain/CC0 data; 2026/27 latest files auto-update daily at 05:00 UTC. The repository warns upstream Football.TXT inputs may not update daily.
+- Files verified and fetched from the public repository on 2026-12-12:
+  - Premier League `2026-27/en.1.json`: 380 fixtures, 45 completed
+  - La Liga `2026-27/es.1.json`: 380 fixtures, 64 completed
+  - Bundesliga `2026-27/de.1.json`: 306 fixtures, 33 completed
+  - Serie A `2026-27/it.1.json`: 380 fixtures, 50 completed
+  - Ligue 1 `2026-27/fr.1.json`: 306 fixtures, 41 completed
+- Added `openfootball_collector.py` and `test_openfootball_collector.py`. It stores timestamped raw files and SHA-256, normalizes fixtures/results, and explicitly prohibits automatic overwrite of canonical history.
+- Added the collector to the daily snapshot workflow. It is a second fixture/result source, not a source of xG, injuries, lineups, odds or detailed match statistics.
+
+### 3. StatsBomb Open Data — openly published event-level data, selected competitions only
+- Repository: https://github.com/hudl/open-data
+- JSON includes competitions/seasons, matches, event streams, lineups and selected 360 data. StatsBomb asks that research outputs identify StatsBomb and use its logo.
+- Coverage is selective, not a complete current-season feed for all five leagues. Use only for historical/selected-match model research and event/xG methodology checks; do not fill missing current-season matches with it.
+
+### 4. 11footy — rich free dataset, non-commercial licence only
+- Repository: https://github.com/fm-devlab/11footy-dataset
+- Advertises 115,000 matches, shots with its own xG, lineups, events and statistics; includes top five leagues since 2001.
+- Licence is CC BY-NC 4.0. It is not an unrestricted open dataset for commercial reuse. Keep out of the production/redistribution path. It may be considered only for strictly private non-commercial research with attribution and licence compliance; no model import until source, update freshness and match-level reconciliation are independently audited.
+- Historical 34-asama archive's 11footy source remains excluded from production because of this licence.
+
+### 5. XG Mind — CC BY 4.0 historical xG source
+- Repository: https://github.com/ddzyx/xgmind-football-xg-dataset
+- Keep the already implemented strict league/team alias and 2026 season filter. The source's stated 30-day lag means it is not a reliable current pre-match feed.
+- 500 rows passed the current-season league/team filter in the last recorded audit; they have not been exact-joined and score-reconciled to the 529-row canonical workbook. No xG import or exact-match claim is permitted yet.
+
+### 6. Understat and scraped statistics sites — not accepted as open-source datasets
+- Understat publishes useful shot-level xG and match team-history fields for the top five leagues, but a public website/API endpoint and a community scraper do not themselves establish an open data licence or permission for automated extraction/model training.
+- Do not automate scraping or import it until terms/licensing and access permission are established.
+- Same principle for FBref, FotMob, SofaScore, WhoScored and Transfermarkt: visible free web pages are not automatically open datasets or permission to scrape. No unapproved scraper will be added.
+
+## Source-based completion status
+
+| Missing input | Open-source/keyless source | What can actually be filled |
+|---|---|---|
+| Fixtures/results | OpenFootball CC0 + Open-Matchday | Independent fixture/result reconciliation; do not silently replace canonical scores |
+| Shots / shots on target / corners / cards | Open-Matchday subset | Only rows with populated source values; coverage is partial and source rights non-commercial |
+| xG / shot-level xG | XG Mind (30-day lag), StatsBomb selected competitions; 11footy CC BY-NC | Historical research and independent validation only until exact joins/licence checks pass |
+| Confirmed lineups | StatsBomb selected matches; 11footy CC BY-NC historical | No dependable all-five current-season open source confirmed XI feed identified |
+| Injuries / suspensions | 11footy includes rule-derived suspensions; official club/league announcements are case-by-case | No complete, structured, open current feed identified |
+| Referee assignments and card history | No complete, verified open structured source identified | Remains missing; no invented referee fields |
+| Opening/closing odds | No verified open licence source identified | Remains missing |
+| Travel/rest | Derive rest only from reconciled kickoff dates; travel needs verified venue coordinates | Rest can be calculated after schedule reconciliation; distance remains blocked until venue IDs/coordinates validated |
+
+## Actual next completion work
+
+1. The public-domain OpenFootball collector now runs alongside Open-Matchday/ESPN in the daily workflow on the audit branch. Next QA run must pass before relying on it.
+2. Add exact cross-source reconciliation of OpenFootball and Open-Matchday against ESPN and the private canonical workbook. Require league, normalized teams, date and full-time score; ambiguous team aliases remain unresolved.
+3. Run Open-Matchday per-league data-availability audit and retain populated stats only where source rows match a fixture unambiguously.
+4. Use XG Mind and StatsBomb only as independent xG research sources with strict exact fixture/score matching; no substitution of canonical xG.
+5. Do not use the non-open Soccer Data API candidate or unlicensed website scraping for this open-source-only task.
+6. Do not mark injuries, confirmed XI, referee, odds or travel distances complete without an openly licensed, timestamped source for the specific match.
