@@ -23,7 +23,7 @@ Updated: 2026-12-12
 - Source docs: https://strikerapi.com/docs/get-schedule and https://strikerapi.com/docs/get-odds
 
 ## Validation status
-- New tests are added to GitHub Actions. This ledger does not mark them passed until a run on the latest commit is observed.
+- GitHub Actions run #15 (commit 96362c410e0ae57f7fcc0e11406de5285a433bff) completed SUCCESS; the mocked collector/audit and exact schedule-crosswalk test suite passed. Run: https://github.com/ufukblt/Futbol/actions/runs/48895570029
 - Live StrikerAPI request remains unverified until `STRIKERAPI_API_KEY` is configured in GitHub Actions Secrets or another secure environment.
 - The collector writes raw responses locally. Do not publish raw provider data or Actions artifacts from the public repository without rights/storage approval.
 - No API key is stored in code, chat or repository.
