@@ -53,7 +53,9 @@ Existing fixture reconciliation uses explicit league-scoped aliases and no fuzzy
 The GitHub repository is public. Raw third-party payloads are NOT automatically committed or uploaded as workflow artifacts because that could expose licensed/contracted source data. The scheduled PitchAPI raw-data workflow was removed for this reason. Collector scripts and tests can remain public; live raw-data persistence needs a private storage destination and source terms check. No secrets or provider keys are committed.
 
 ## Test/CI status
-Tests have been authored and the workflow configured. The connected GitHub tool returned no workflow run/status record for the latest commits, so test execution is NOT independently confirmed here. Do not report CI as passed until a run appears green in GitHub Actions.
+- GitHub Actions run #11, commit 5e48f257ae54e3b98d488bae25b89577dc68ae51, completed SUCCESS on 2026-12-11 23:08 UTC.
+- Job `unit-tests`: setup, checkout, Python setup and mocked collector/audit tests all completed successfully.
+- This verifies mocked tests only. It does NOT verify live provider authentication, five-league API coverage, data rights, or live schema stability.
 
 ## Remaining gates
 1. Configure PITCHAPI_API_KEY as a GitHub Actions secret and provide a private data destination before live raw retention.
@@ -70,7 +72,7 @@ Tests have been authored and the workflow configured. The connected GitHub tool 
 12. Run a minimum 50-match prospective pilot before any model promotion.
 
 ## Current honest status
-- Code scaffolding: IN PROGRESS / committed.
+- Code scaffolding: committed; mocked CI tests PASS.
 - Live PitchAPI: NOT VERIFIED.
 - Live StrikerAPI: NOT VERIFIED.
 - Injury feed: manual evidence path prepared; automation not cleared.
