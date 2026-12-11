@@ -10,6 +10,8 @@ on:
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
+      - 'preflight_model_input.py'
+      - 'audit_team_history_coverage.py'
       - 'audit_completed_forecasts.py'
       - '.github/workflows/daily-free-snapshot.yml'
   schedule:
@@ -36,6 +38,15 @@ jobs:
         run: python collect_espn_summaries.py
       - name: Reconcile fixture identities across sources
         run: python reconcile_fixtures.py
+      - name: Validate private canonical workbook and team-history coverage
+        run: |
+          if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
+            mkdir -p forecast_locks
+            python preflight_model_input.py --strict --json-out forecast_locks/preflight.json
+            python audit_team_history_coverage.py --json-out forecast_locks/team_history_coverage.json
+          else
+            echo "PREFLIGHT_SKIPPED: private canonical workbook is not installed; no forecast input validation claimed."
+          fi
       - name: Audit completed matches against prior immutable locks
         run: python audit_completed_forecasts.py
       - name: Create pre-kickoff locks when canonical workbook is installed
