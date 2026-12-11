@@ -47,13 +47,13 @@ class PitchAPICollectorTests(unittest.TestCase):
         self.assertFalse(pc.is_target_league({"league":"Championship"}))
         self.assertFalse(pc.is_target_league({"id":"m_123456"}))
     @patch("pitchapi_collector.urlopen")
-    def test_404_is_preserved_as_not_found_not_zero(self, mocked):
+    def test_404_is_preserved_as_unclassified_not_zero(self, mocked):
         from urllib.error import HTTPError
         import io
         mocked.side_effect = HTTPError("https://api.pitchapi.dev/v1/matches/x", 404, "Not Found", {}, io.BytesIO(b'{"error":"missing"}'))
         payload, status, _ = pc.request_json("/matches/x", "test-key")
         self.assertEqual(status, 404)
-        self.assertEqual(payload["_collector_status"], "NOT_FOUND")
+        self.assertEqual(payload["_collector_status"], "HTTP_404_UNCLASSIFIED")
 
 if __name__ == "__main__":
     unittest.main()
