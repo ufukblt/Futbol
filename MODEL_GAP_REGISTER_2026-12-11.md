@@ -104,3 +104,5 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - Added three regression tests covering same-label foreign teams, one-side roster mismatch, and unknown competitions. The QA workflow now runs these tests.
 - Latest verified QA run: 48 tests passed (run 48857178889). The roster CSV is a source artifact and still requires a real-data filtering audit before xG rows are admitted to the modelling archive.
 - XG Mind states the open archive has a 30-day lag; its latest data date in this inspection was 2026-11-08. Use as historical xG only, not as a current form or fixture feed.
+
+- Added a manually triggered GitHub Actions workflow that fetches the XG Mind CSV from a pinned commit, applies the canonical 529-workbook league roster filter, and stores the filtered CSV plus SHA-256/QA report as a 30-day artifact. It has been added but not yet dispatched; no real-data filtered output is claimed.
