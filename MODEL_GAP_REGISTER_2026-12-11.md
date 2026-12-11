@@ -160,3 +160,29 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - Raw Soccer Data responses are not committed or uploaded as public GitHub artifacts: the provider terms prohibit redistribution of the data as a dataset/feed. The collector is therefore not added to the public scheduled data workflow. It must run in a private/local environment with the key held as a secret.
 - Added `FREE_SOURCE_REGISTER_2026-12-11.md` documenting source suitability, limits, licensing and the remaining gaps. Football API's complimentary key is a secondary Premier League-only cross-check (50 calls/day); StatsBomb Open Data is selected historical event data; XG Mind remains 30-day-lagged research data; Open-Matchday remains the fixture/result/statistics fallback with non-commercial/provider-rights caveats.
 - No external API key was created or supplied in this session; no Soccer Data API request was made. No new xG, lineup, injury, referee or odds records have yet been imported into the canonical workbook. This is source discovery and collector implementation, not a completed data backfill.
+
+
+## Addendum — user-directed open-source-only source pass (2026-12-12)
+
+The previous turn's Soccer Data API recommendation did not meet the user's stricter requirement: it is a proprietary API with a free tier, not an open-source dataset. It is now explicitly excluded from the open-source source hierarchy and from the scheduled collection workflow. Its collector remains isolated code and is not to be used for this task.
+
+Direct source inspection established:
+- Open-Matchday 2026/27 CSVs provide results and a stats-covered subset. Actual files fetched on 2026-12-12:
+  - PL 140 rows; 140 with non-null shots/SOT/corners/cards.
+  - La Liga 152 rows; 151 with those fields.
+  - Bundesliga 108 rows; 108 with those fields.
+  - Serie A 140 rows; 140 with those fields.
+  - Ligue 1 117 rows; 117 with those fields.
+  These are the currently published CSV rows, not complete season fixture counts. Upstream README states shots/fouls/cards appear on about 19% of all result rows overall, no xG/lineups/injuries/odds, and non-commercial use only with attribution. No inference from source absence.
+- OpenFootball 2026/27 public-domain/CC0 files fetched on 2026-12-12:
+  - PL 380 fixtures / 45 completed
+  - La Liga 380 / 64
+  - Bundesliga 306 / 33
+  - Serie A 380 / 50
+  - Ligue 1 306 / 41
+- Added `openfootball_collector.py` and `test_openfootball_collector.py`; collector stores timestamped raw JSON and SHA-256 and explicitly never overwrites canonical history. Added to the daily workflow.
+- StatsBomb Open Data has event streams and lineups for selected competitions, but is not complete for the current five-league season. Use only for historical/selected-match research with attribution.
+- 11footy includes 115k matches, shot xG, lineups and event data but is CC BY-NC 4.0. It remains excluded from commercial/production use; only private non-commercial research could be considered after full audit.
+- Understat and visible stats websites are not accepted as open-source data feeds merely because pages are publicly viewable; no scraper is approved without rights/terms confirmation.
+- No complete, verified, openly licensed current-season source was found for match-level injuries, official confirmed XIs, referee assignments, or opening/closing odds. These remain missing until evidence exists.
+- No match-level data was added to the canonical workbook in this pass. Source collection and availability measurement are distinct from validated model ingestion.
