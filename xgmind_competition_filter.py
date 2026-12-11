@@ -18,12 +18,25 @@ def load_rosters(path: Path) -> dict[str, set[str]]:
             rosters.setdefault(league,set()).update((norm(row["home"]),norm(row["away"])))
     return rosters
 
-def classify_xgmind_rows(rows, rosters):
+def load_aliases(path: Path) -> dict[tuple[str,str],str]:
+    aliases={}
+    with Path(path).open(encoding="utf-8-sig",newline="") as f:
+        for row in csv.DictReader(f):
+            key=(row["league"].strip(),norm(row["xgmind_team"]))
+            value=norm(row["canonical_team"])
+            if key in aliases and aliases[key]!=value:
+                raise ValueError(f"Conflicting alias: {key}")
+            aliases[key]=value
+    return aliases
+
+def classify_xgmind_rows(rows, rosters, aliases=None):
+    aliases=aliases or {}
     accepted=[]; rejected=[]
     for row in rows:
         league=str(row.get("league","")).strip()
         roster=rosters.get(league,set())
-        home=norm(row.get("home_team","")); away=norm(row.get("away_team",""))
+        home_raw=norm(row.get("home_team","")); away_raw=norm(row.get("away_team",""))
+        home=aliases.get((league,home_raw),home_raw); away=aliases.get((league,away_raw),away_raw)
         if home in roster and away in roster:
             accepted.append(row)
         else:
@@ -37,12 +50,13 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--xgmind",required=True)
     ap.add_argument("--rosters",required=True)
+    ap.add_argument("--aliases",required=True)
     ap.add_argument("--out",required=True)
     a=ap.parse_args()
-    roster=load_rosters(Path(a.rosters))
+    roster=load_rosters(Path(a.rosters)); aliases=load_aliases(Path(a.aliases))
     with Path(a.xgmind).open(encoding="utf-8-sig",newline="") as f:
         rows=list(csv.DictReader(f))
-    accepted,rejected=classify_xgmind_rows(rows,roster)
+    accepted,rejected=classify_xgmind_rows(rows,roster,aliases)
     out=Path(a.out); out.parent.mkdir(parents=True,exist_ok=True)
     with out.open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]) if rows else []); w.writeheader(); w.writerows(accepted)
@@ -51,6 +65,10 @@ def main():
             "rejected_reason_counts":{"TEAM_NOT_IN_CANONICAL_TARGET_ROSTER":len(rejected)},
             "competition_scope":"Both home and away teams must match the canonical league-specific roster.",
             "xg_policy":"No imputation; original xG fields preserved.",
+            "alias_count":len(aliases),
+            "accepted_by_target_league":{league:sum(1 for x in accepted if x["league"]==league) for league in sorted(roster)},
+            "rejected_by_target_league":{league:sum(1 for x in rejected if x["league"]==league) for league in sorted(roster)},
+            "accepted_latest_by_target_league":{league:max((x["match_date"] for x in accepted if x["league"]==league),default=None) for league in sorted(roster)},
             "rejected_sample":rejected[:100]}
     out.with_suffix(".qa.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False))
