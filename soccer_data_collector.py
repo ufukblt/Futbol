@@ -87,6 +87,7 @@ def run_stats(client,folder,stamp,max_detail):
     records=[]; calls_before=client.calls; completed=[]
     for league,cid in LEAGUES.items():
         comp,raw,_=client.get(f"/competitions/{cid}")
+        save_raw(folder,f"competition_{cid}.json",raw)
         comp_data=comp.get("data") or {}
         season=comp_data.get("current_season_id")
         if not season:
@@ -94,6 +95,7 @@ def run_stats(client,folder,stamp,max_detail):
         page=1
         while True:
             body,raw,_=client.get("/matches",{"competition_id":cid,"season_id":season,"status":"finished","per_page":100,"page":page})
+            save_raw(folder,f"matches_{cid}_page{page}.json",raw)
             rows=body.get("data") or []
             for m in rows:
                 m["competition_name"]=league
@@ -130,10 +132,12 @@ def run_stats(client,folder,stamp,max_detail):
 def run_prematch(client,folder,stamp,max_matches):
     records=[]; calls_before=client.calls; upcoming=[]
     for league,cid in LEAGUES.items():
-        comp,_,_=client.get(f"/competitions/{cid}")
+        comp,raw,_=client.get(f"/competitions/{cid}")
+        save_raw(folder,f"competition_{cid}.json",raw)
         season=(comp.get("data") or {}).get("current_season_id")
         if not season: continue
-        body,_,_=client.get("/matches",{"competition_id":cid,"season_id":season,"status":"scheduled","per_page":100,"sort":"utc_date"})
+        body,raw,_=client.get("/matches",{"competition_id":cid,"season_id":season,"status":"scheduled","per_page":100,"sort":"utc_date"})
+        save_raw(folder,f"scheduled_{cid}.json",raw)
         for m in body.get("data") or []:
             m["competition_name"]=league
             try: kick=datetime.fromisoformat(m["utc_date"].replace("Z","+00:00"))
@@ -183,7 +187,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--mode",choices=("stats","prematch"),default="stats")
     p.add_argument("--budget",type=int,default=FREE_DAILY_BUDGET)
-    p.add_argument("--max-detail",type=int,default=35)
+    p.add_argument("--max-detail",type=int,default=30)
     p.add_argument("--max-matches",type=int,default=8)
     a=p.parse_args()
     now=datetime.now(timezone.utc); stamp=now.strftime("%Y%m%dT%H%M%SZ")
