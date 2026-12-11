@@ -32,6 +32,12 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
     if rec.get("espn_retrieved_at_utc") != espn.get("created_at_utc") or rec.get("open_matchday_retrieved_at_utc") != op.get("created_at_utc"):
         return {"status":"SKIPPED","reason":"RECONCILIATION_SOURCE_SNAPSHOT_MISMATCH","created":0,"skipped":0}
     rows=load_matches(workbook)
+    from supplemental_results import load_supplemental_results
+    supplemental=load_supplemental_results(workbook,open_manifest_path,rows,now=now)
+    if supplemental["status"]=="FAIL":
+        return {"status":"SKIPPED","reason":supplemental["reason"],"created":0,"skipped":0,"supplemental_counts":supplemental.get("counts",{})}
+    if supplemental["status"]=="OK": rows.extend(supplemental["records"])
+    rows.sort(key=lambda r:(r["date"],r["league"],r["home"],r["away"]))
     alias={}
     for r in rows:
         alias[(r["league"],r["home"])]=r.get("home_key",normalize_name(r["home"]))
@@ -112,7 +118,7 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             "bookmaker_odds":"NOT_AVAILABLE",
             "referee_cards":"NOT_AVAILABLE",
             "same_day_history":"EXCLUDED",
-            "model_scope":"FORM_XG_HARMAN50_CORE_V1_ONLY"
+            "model_scope":"FORM_XG_HARMAN50_CORE_V1_ONLY",\n            "supplemental_form_results":supplemental.get("counts",{}),\n            "supplemental_xg_policy":"MISSING_XG_REMAINS_NULL_XG_ARM_BLOCKED_IF_LAST_FIVE_INCOMPLETE"
           }
         }
         try:
@@ -120,7 +126,7 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             created.append({"forecast_id":fid,"event_id":str(event["event_id"]),"models":list(predictions)})
         except FileExistsError:
             skipped.append({"event_id":str(event["event_id"]),"reason":"ALREADY_LOCKED"})
-    return {"status":"OK","created":len(created),"skipped":len(skipped),"created_records":created,"skipped_records":skipped}
+    return {"status":"OK","created":len(created),"skipped":len(skipped),"created_records":created,"skipped_records":skipped,"supplemental_results":supplemental.get("counts",{}),"supplemental_status":supplemental.get("status")}
 
 def main():
     ap=argparse.ArgumentParser()
