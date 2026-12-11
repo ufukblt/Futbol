@@ -1,7 +1,7 @@
 import csv, hashlib, json, tempfile, unittest
 from datetime import date, datetime, timezone
 from pathlib import Path
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from supplemental_results import load_supplemental_results
 
 class SupplementalResultsTests(unittest.TestCase):
@@ -36,6 +36,12 @@ class SupplementalResultsTests(unittest.TestCase):
             obj=json.loads(mp.read_text()); obj["created_at_utc"]="2026-12-11T12:00:00+00:00"; mp.write_text(json.dumps(obj))
             r=load_supplemental_results(wp,mp,base,now=datetime(2026,12,11,11,tzinfo=timezone.utc))
             self.assertEqual(r["reason"],"FUTURE_RESULTS_MANIFEST_TIMESTAMP")
+    def test_conflicting_source_alias_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            wp,mp,base=self.setup_files(Path(d))
+            wb=load_workbook(wp); wb.active.append(["Premier League","Arsenal","arsenal-alias","Open Matchday"]); wb.save(wp)
+            r=load_supplemental_results(wp,mp,base,now=datetime(2026,12,11,11,tzinfo=timezone.utc))
+            self.assertEqual(r["reason"],"CONFLICTING_TEAM_ALIAS_CROSSWALK")
     def test_conflicting_canonical_score_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
             wp,mp,base=self.setup_files(Path(d),"2,1")
