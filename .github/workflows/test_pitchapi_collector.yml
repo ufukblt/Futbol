@@ -10,7 +10,9 @@ on:
       - "audit_source_snapshots.py"
       - "test_audit_source_snapshots.py"
       - "validate_availability_evidence.py"
-      - "test_validate_availability_evidence.py"
+      - "test_validate_availability_evidence.py test_strikerapi_schedule_crosswalk.py"
+      - "strikerapi_schedule_crosswalk.py"
+      - "test_strikerapi_schedule_crosswalk.py"
       - ".github/workflows/test_pitchapi_collector.yml"
   pull_request:
     paths:
