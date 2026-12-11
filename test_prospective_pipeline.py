@@ -52,7 +52,7 @@ class ProspectivePipelineTests(unittest.TestCase):
                 day=now.date()-timedelta(days=30-i)
                 history.append({"league":"Premier League","home":"A","away":"C","home_key":"a","away_key":"c","date":day,"hg":1,"ag":0,"hxg":1.1,"axg":.7})
                 history.append({"league":"Premier League","home":"C","away":"B","home_key":"c","away_key":"b","date":day,"hg":0,"ag":1,"hxg":.7,"axg":1.1})
-            with patch("create_prospective_locks.load_matches",return_value=history), \\
+            with patch("create_prospective_locks.load_matches",return_value=history), \
                  patch("create_prospective_locks.predict",return_value={"lambda_home":1.2,"lambda_away":.8,"score":"1-0"}):
                 result=create_locks(workbook,root/"rec.json",root/"espn.json",root/"open.json",now=now,lock_root=root/"locks")
             self.assertEqual(result["created"],0)
