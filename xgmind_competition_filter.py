@@ -76,7 +76,8 @@ def main():
             "accepted_by_target_league":{league:sum(1 for x in accepted if x["league"]==league) for league in sorted(roster)},
             "rejected_by_target_league":{league:sum(1 for x in rejected if x["league"]==league) for league in sorted(roster)},
             "accepted_latest_by_target_league":{league:max((x["match_date"] for x in accepted if x["league"]==league),default=None) for league in sorted(roster)},
-            "rejected_target_sample_by_league":{league:[x for x in rejected if x["league"]==league][:30] for league in sorted(roster)},
+            "rejected_target_sample_by_league":{league:[x for x in rejected if x["league"]==league and x["reason"]=="TEAM_NOT_IN_CANONICAL_TARGET_ROSTER"][:30] for league in sorted(roster)},
+            "outside_season_sample":[x for x in rejected if x["reason"]=="OUTSIDE_CANONICAL_SEASON_ROSTER"][:30],
             "accepted_target_sample":[{k:x.get(k) for k in ("match_id","match_date","season_year","league","home_team","away_team","xg_home","xg_away")} for x in accepted if x["league"] in roster][-100:],
             "rejected_sample":rejected[:100]}
     out.with_suffix(".qa.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
