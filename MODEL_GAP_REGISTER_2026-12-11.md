@@ -74,3 +74,12 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - Supplemental rows contain goals only. Their xG fields remain null, so recent supplemental matches block the xG arm when they fall inside the last-five window. Form may use the updated goal history; Harman50 remains unavailable unless both Form and xG are available.
 - The helper is wired into prospective lock creation and has isolated synthetic tests. It has not yet been run against a persisted current GitHub snapshot plus the private workbook; no actual locks are claimed.
 - Offline QA on the audit branch passed 40/40 tests.
+
+
+## Addendum — provenance and timestamp hardening (2026-12-11)
+
+- The actual canonical workbook's Open-Matchday crosswalk was inspected locally. All source team names found in the five 2026/27 results CSVs have explicit league-scoped crosswalk entries; all mapped keys are represented in the canonical match archive. This is a mapping-coverage check, not a full row-by-row score reconciliation.
+- Supplemental ingestion now rejects a manifest timestamp more than five minutes in the future, and fails closed if the workbook contains conflicting normalized Open-Matchday aliases for the same league/team.
+- Forecast locks now reject future-dated source manifest timestamps (tolerance five minutes) as well as stale timestamps.
+- Each lock now records SHA-256 provenance for the canonical workbook, Open-Matchday manifest, ESPN manifest, and reconciliation report, plus the supplemental manifest hash. This makes the exact data inputs auditable.
+- Added synthetic regression tests for future manifests and conflicting source aliases. Real-source execution against the private workbook and persisted snapshots remains pending.
