@@ -7,6 +7,9 @@ on:
       - 'xgmind_competition_filter.py'
       - 'data/canonical_team_rosters_529.csv'
       - '.github/workflows/xgmind-competition-audit.yml'
+concurrency:
+  group: xgmind-competition-audit-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   audit:
     runs-on: ubuntu-latest
