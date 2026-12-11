@@ -19,7 +19,10 @@ def load_supplemental_results(workbook, manifest_path, base_rows, now=None, max_
     if not stamp:
         return {"status":"SKIPPED","reason":"RESULTS_MANIFEST_TIMESTAMP_MISSING","records":[],"counts":{}}
     retrieved=datetime.fromisoformat(stamp.replace("Z","+00:00")).astimezone(timezone.utc)
-    if (now-retrieved).total_seconds()>max_age_hours*3600:
+    age_seconds=(now-retrieved).total_seconds()
+    if age_seconds < -300:
+        return {"status":"SKIPPED","reason":"FUTURE_RESULTS_MANIFEST_TIMESTAMP","records":[],"counts":{}}
+    if age_seconds>max_age_hours*3600:
         return {"status":"SKIPPED","reason":"STALE_RESULTS_MANIFEST","records":[],"counts":{}}
     # Load only explicit Open-Matchday team-name crosswalk entries.
     from openpyxl import load_workbook
@@ -33,12 +36,17 @@ def load_supplemental_results(workbook, manifest_path, base_rows, now=None, max_
     if any(x not in ix for x in required):
         wb.close()
         return {"status":"SKIPPED","reason":"TEAM_ALIAS_COLUMNS_MISSING","records":[],"counts":{}}
-    aliases={}
+    aliases={}; alias_conflicts=[]
     for row in it:
         if row[ix["Kaynak"]]!="Open Matchday": continue
         league=str(row[ix["Lig"]]); source=norm(row[ix["Kaynak takım adı"]]); key=str(row[ix["Standart eşleşme anahtarı"]])
+        prior=aliases.get((league,source))
+        if prior is not None and prior!=key:
+            alias_conflicts.append({"league":league,"source_team":source,"keys":[prior,key]})
         aliases[(league,source)]=key
     wb.close()
+    if alias_conflicts:
+        return {"status":"FAIL","reason":"CONFLICTING_TEAM_ALIAS_CROSSWALK","records":[],"counts":{"alias_conflicts":alias_conflicts}}
     known={(r["league"],r.get("home_key",norm(r["home"]))) for r in base_rows}
     known|={(r["league"],r.get("away_key",norm(r["away"]))) for r in base_rows}
     existing={}
@@ -88,4 +96,4 @@ def load_supplemental_results(workbook, manifest_path, base_rows, now=None, max_
     if counts["score_conflicts"]:
         return {"status":"FAIL","reason":"CANONICAL_RESULT_SCORE_CONFLICT","records":[],"counts":counts}
     return {"status":"OK","reason":None,"records":sorted(added,key=lambda r:(r["date"],r["league"],r["home"])),"counts":counts,
-            "policy":"Form-only supplemental results; xG remains null; exact reviewed team aliases only; checksum-verified files; no duplicate or conflicting score overwrite."}
+            "policy":"Form-only supplemental results; xG remains null; exact reviewed team aliases only; checksum-verified files; no duplicate or conflicting score overwrite.",\n            "source_manifest_sha256":hashlib.sha256(manifest_path.read_bytes()).hexdigest()}
