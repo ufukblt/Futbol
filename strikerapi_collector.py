@@ -50,7 +50,8 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
     rows=read_games(csv_path)
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
     manifest={"schema":"strikerapi-sampled-snapshot-v1","created_at_utc":utc_now(),
-              "budget_credits":max_credits,"estimated_credits_used":0,"records":[],"errors":[]}
+              "budget_credits":max_credits,"estimated_credits_used":0,"records":[],"errors":[],
+              "availability_semantics":"StrikerAPI get_availability reports recent matchday-squad absence and likely red-card suspension only; it explicitly does not provide injury reports. Never map absent to injured."}
     calls=[]
     for row in rows:
         gid=row["game_id"].strip(); league=row["league"].strip().lower()
@@ -61,8 +62,10 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
         if include_movement:
             calls.append(("get_line_movement",{"game_id":gid,"league":league},gid))
         if include_availability:
-            for team_key in ("home_team_id","away_team_id"):
+            for team_key in ("home_team_id","away_team_id","home_team","away_team"):
                 team=row.get(team_key,"").strip()
+                if team and team_key in ("home_team_id","away_team_id"):
+                    continue
                 if team:
                     calls.append(("get_availability",{"team":team,"league":league,"absent_only":False},f"{gid}_{team_key}_{team}"))
     for endpoint,params,identity in calls:
