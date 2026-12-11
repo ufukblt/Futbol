@@ -41,6 +41,11 @@ class PitchAPICollectorTests(unittest.TestCase):
             self.assertEqual(saved["data"]["home"]["lineup_type"], "predicted")
             self.assertEqual(len(lineup_record["sha256"]), 64)
 
+    def test_only_five_major_leagues_are_accepted(self):
+        self.assertTrue(pc.is_target_league({"league":{"name":"Premier League"}}))
+        self.assertTrue(pc.is_target_league({"competition":"La Liga"}))
+        self.assertFalse(pc.is_target_league({"league":"Championship"}))
+        self.assertFalse(pc.is_target_league({"id":"m_123456"}))
     @patch("pitchapi_collector.urlopen")
     def test_404_is_preserved_as_not_found_not_zero(self, mocked):
         from urllib.error import HTTPError
