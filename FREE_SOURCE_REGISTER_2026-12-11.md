@@ -234,3 +234,13 @@ The collector stores raw responses and SHA-256 locally, never stores the API key
 4. TipsAudit CC BY 4.0: exact-match subset of historical pre-kickoff/closing odds and CLV only.
 5. XG Mind CC BY 4.0: lagged historical xG cross-check after exact fixture/score reconciliation.
 6. No complete open and licensed current-season source identified for pre-match official XI, injuries/suspensions, referee assignments or opening/closing odds across all fixtures. These remain explicit missing fields.
+
+
+### TipsAudit live free API — new current market benchmark source
+- Official docs: https://tipsaudit.com/api; endpoint: https://tipsaudit.com/api/v1/predictions
+- No API key or registration. Free with visible attribution ("Data: TipsAudit" or "Source: tipsaudit.com"). Data updates about every five minutes; poll each endpoint no more than once per five minutes. Follow response headers and published terms.
+- Returns upcoming tracked fixtures with devigged fair odds and fair probabilities, fair_source, fair_read_at, benchmark time and status. The free endpoint does not reveal which bookmaker, selection, or value-price gap. It is a market probability baseline, not bookmaker opening/closing odds.
+- Added tipsaudit_live_fair_odds_collector.py: five-league filter, UTC timestamp freshness check (12h maximum), raw-response SHA-256, explicit attribution, and fail-closed behaviour for stale source/prices. This data must remain a separate market benchmark arm, never be blended into Form/xG/Harman50 by default.
+- Added tipsaudit_odds_collector.py for the CC BY 4.0 timestamped historical prediction ledger. It requires logged_before_kickoff=1, non-reversed home/away order, non-void fixture and actual logged_at before kickoff. The source's own caveat says the closing price is the last pre-kickoff price it holds and may be hours/days old. This is a limited fixture subset, not a full bookmaker feed.
+- On the inspected data/latest.json snapshot generated 2026-12-11 05:40 UTC, 656 rows covered the five target leagues in the 2026 season window (PL 140, La Liga 142, Bundesliga 117, Serie A 140, Ligue 1 117). Every row had logged_before_kickoff=1; the number with a closing price was lower. The snapshot is now stale and is historical evidence only; the collector must use a fresh source snapshot before accepting upcoming fair prices.
+- API live docs inspected 2026-12-12: terms, visible credit, polling limit and fields confirmed. The fetched live API example snapshot reported generated_at 2026-12-11 21:00 UTC; it is older than the collector's 12h freshness window at current retrieval, so no live prices were accepted from that stale example.
