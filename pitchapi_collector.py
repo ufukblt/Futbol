@@ -46,13 +46,31 @@ def persist(root: Path, source_key: str, payload, retrieved_at: str, status: int
             "quota_remaining": headers.get("X-Quota-Remaining"),
             "quota_reset_seconds": headers.get("X-Quota-Reset")}
 
+TARGET_LEAGUES={"premier league","la liga","laliga","bundesliga","serie a","serie a tim","ligue 1","ligue 1 uber eats"}
+
+def match_league_name(match):
+    for key in ("league","competition","tournament"):
+        value=match.get(key)
+        if isinstance(value,str): return value.strip()
+        if isinstance(value,dict):
+            name=value.get("name") or value.get("display_name")
+            if name: return str(name).strip()
+    for key in ("league_name","competition_name","tournament_name"):
+        if match.get(key): return str(match[key]).strip()
+    return None
+
+def is_target_league(match):
+    name=match_league_name(match)
+    if not name: return False
+    return name.casefold() in TARGET_LEAGUES
+
 def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15):
     if end < start:
         raise ValueError("--to must be on or after --from")
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"schema": "pitchapi-raw-snapshot-v1", "created_at_utc": utc_now(),
                 "window": {"from": start.isoformat(), "to": end.isoformat()},
-                "records": [], "matches_seen": 0, "errors": []}
+                "records": [], "matches_seen": 0, "matches_skipped_unclassified_or_out_of_scope": 0, "errors": []}
     seen = set()
     day = start
     while day <= end:
@@ -62,7 +80,10 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
         data = payload.get("data", {}) if isinstance(payload, dict) else {}
         matches = data.get("matches", []) if isinstance(data, dict) else []
         for match in matches:
-            match_id = match.get("id") if isinstance(match, dict) else None
+            if not isinstance(match,dict) or not is_target_league(match):
+                manifest["matches_skipped_unclassified_or_out_of_scope"] += 1
+                continue
+            match_id = match.get("id")
             if not match_id or match_id in seen:
                 continue
             seen.add(match_id)
@@ -87,7 +108,7 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
     manifest["completed_at_utc"] = utc_now()
     target = out / "manifest.json"
     target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"matches_seen": manifest["matches_seen"], "payloads": len(manifest["records"]),
+    print(json.dumps({"matches_seen": manifest["matches_seen"], "skipped": manifest["matches_skipped_unclassified_or_out_of_scope"], "payloads": len(manifest["records"]),
                       "errors": len(manifest["errors"]), "stopped_on_rate_limit": manifest.get("stopped_on_rate_limit", False),
                       "manifest": str(target)}, ensure_ascii=False))
     return manifest
