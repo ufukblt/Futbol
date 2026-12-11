@@ -11,6 +11,7 @@ on:
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
       - 'supplemental_results.py'
+      - 'xgmind_cross_source_audit.py'
       - 'preflight_model_input.py'
       - 'audit_team_history_coverage.py'
       - 'audit_completed_forecasts.py'
@@ -54,6 +55,8 @@ jobs:
           if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
             python xgmind_cross_source_audit.py --workbook data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx --out xgmind_audits/latest.json
           else
+            mkdir -p xgmind_audits
+            printf '{"status":"SKIPPED","reason":"PRIVATE_CANONICAL_WORKBOOK_ABSENT","created_at_utc":"%s"}\n' "$(date -u +%FT%TZ)" > xgmind_audits/latest.json
             echo "XGMIND_AUDIT_SKIPPED: private canonical workbook absent; no cross-source xG comparison claimed."
           fi
       - name: Audit completed matches against prior immutable locks
@@ -70,7 +73,7 @@ jobs:
         run: |
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
-          mkdir -p forecast_locks post_match_audits
+          mkdir -p forecast_locks post_match_audits xgmind_audits
           git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits xgmind_audits
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           for attempt in 1 2 3 4 5; do
