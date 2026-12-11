@@ -96,4 +96,5 @@ def load_supplemental_results(workbook, manifest_path, base_rows, now=None, max_
     if counts["score_conflicts"]:
         return {"status":"FAIL","reason":"CANONICAL_RESULT_SCORE_CONFLICT","records":[],"counts":counts}
     return {"status":"OK","reason":None,"records":sorted(added,key=lambda r:(r["date"],r["league"],r["home"])),"counts":counts,
-            "policy":"Form-only supplemental results; xG remains null; exact reviewed team aliases only; checksum-verified files; no duplicate or conflicting score overwrite.",\n            "source_manifest_sha256":hashlib.sha256(manifest_path.read_bytes()).hexdigest()}
+            "policy":"Form-only supplemental results; xG remains null; exact reviewed team aliases only; checksum-verified files; no duplicate or conflicting score overwrite.",
+            "source_manifest_sha256":hashlib.sha256(manifest_path.read_bytes()).hexdigest()}
