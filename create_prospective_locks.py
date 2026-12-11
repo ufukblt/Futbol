@@ -28,7 +28,12 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
     rec=read_json(reconciliation_path); espn=read_json(espn_path); op=read_json(open_manifest_path)
     # All three artifacts must describe the same recent source snapshots.
     for label,stamp in (("ESPN",espn.get("created_at_utc")),("OPEN_MATCHDAY",op.get("created_at_utc")),("RECONCILIATION",rec.get("created_at_utc"))):
-        if not stamp or (now-utc(stamp)).total_seconds()>12*3600:
+        if not stamp:
+            return {"status":"SKIPPED","reason":f"MISSING_{label}_SNAPSHOT_TIMESTAMP","created":0,"skipped":0}
+        age=(now-utc(stamp)).total_seconds()
+        if age < -300:
+            return {"status":"SKIPPED","reason":f"FUTURE_{label}_SNAPSHOT_TIMESTAMP","created":0,"skipped":0}
+        if age>12*3600:
             return {"status":"SKIPPED","reason":f"STALE_{label}_SNAPSHOT","created":0,"skipped":0}
     if rec.get("espn_retrieved_at_utc") != espn.get("created_at_utc") or rec.get("open_matchday_retrieved_at_utc") != op.get("created_at_utc"):
         return {"status":"SKIPPED","reason":"RECONCILIATION_SOURCE_SNAPSHOT_MISMATCH","created":0,"skipped":0}
@@ -99,7 +104,10 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
           "input_cutoff_utc":now.isoformat(),"league":league,"home":home,"away":away,
           "source_event_id":str(event["event_id"]),"model_version":"core-v1-historical-parity",
           "source_snapshot_ids":[f"open-matchday:{op.get('created_at_utc')}:{sha(open_manifest_path)}",
-                                 f"espn:{espn.get('created_at_utc')}:{sha(espn_path)}"],
+                                 f"espn:{espn.get('created_at_utc')}:{sha(espn_path)}",
+                                 f"reconciliation:{rec.get('created_at_utc')}:{sha(reconciliation_path)}",
+                                 f"canonical-workbook:{sha(workbook)}",
+                                 f"supplemental-manifest:{supplemental.get('source_manifest_sha256','NOT_AVAILABLE')}"],
           "predictions":predictions,
           "data_quality":{
             "fixture_identity":"MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
@@ -120,6 +128,10 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             "same_day_history":"EXCLUDED",
             "model_scope":"FORM_XG_HARMAN50_CORE_V1_ONLY",
             "supplemental_form_results":supplemental.get("counts",{}),
+            "canonical_workbook_sha256":sha(workbook),
+            "reconciliation_sha256":sha(reconciliation_path),
+            "open_matchday_manifest_sha256":sha(open_manifest_path),
+            "espn_manifest_sha256":sha(espn_path),
             "supplemental_xg_policy":"MISSING_XG_REMAINS_NULL_XG_ARM_BLOCKED_IF_LAST_FIVE_INCOMPLETE"
           }
         }
