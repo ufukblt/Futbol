@@ -32,6 +32,7 @@ jobs:
             --xgmind external_data/xgmind.csv \
             --rosters data/canonical_team_rosters_529.csv \
             --aliases data/xgmind_team_aliases_reviewed.csv \
+            --season-year 2026 \
             --out audit_outputs/xgmind_target_leagues.csv
       - name: Upload auditable result
         uses: actions/upload-artifact@v4
