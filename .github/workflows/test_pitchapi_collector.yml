@@ -1,15 +1,23 @@
-name: PitchAPI collector tests
+name: Source collector tests
 
 on:
   push:
     paths:
       - "pitchapi_collector.py"
       - "test_pitchapi_collector.py"
+      - "strikerapi_collector.py"
+      - "test_strikerapi_collector.py"
+      - "audit_source_snapshots.py"
+      - "test_audit_source_snapshots.py"
       - ".github/workflows/test_pitchapi_collector.yml"
   pull_request:
     paths:
       - "pitchapi_collector.py"
       - "test_pitchapi_collector.py"
+      - "strikerapi_collector.py"
+      - "test_strikerapi_collector.py"
+      - "audit_source_snapshots.py"
+      - "test_audit_source_snapshots.py"
       - ".github/workflows/test_pitchapi_collector.yml"
   workflow_dispatch:
 
@@ -21,5 +29,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run mocked collector tests
-        run: python -m unittest -v test_pitchapi_collector.py
+      - name: Run mocked source collector and audit tests
+        run: python -m unittest -v test_pitchapi_collector.py test_strikerapi_collector.py test_audit_source_snapshots.py
