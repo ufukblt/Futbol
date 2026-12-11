@@ -25,10 +25,12 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
     if not workbook.exists():
         return {"status":"SKIPPED","reason":"CANONICAL_WORKBOOK_NOT_PRESENT","created":0,"skipped":0}
     rec=read_json(reconciliation_path); espn=read_json(espn_path); op=read_json(open_manifest_path)
-    # Stale snapshots are not eligible for a prospective lock.
-    for label,stamp in (("ESPN",espn.get("created_at_utc")),("OPEN_MATCHDAY",op.get("created_at_utc"))):
+    # All three artifacts must describe the same recent source snapshots.
+    for label,stamp in (("ESPN",espn.get("created_at_utc")),("OPEN_MATCHDAY",op.get("created_at_utc")),("RECONCILIATION",rec.get("created_at_utc"))):
         if not stamp or (now-utc(stamp)).total_seconds()>12*3600:
             return {"status":"SKIPPED","reason":f"STALE_{label}_SNAPSHOT","created":0,"skipped":0}
+    if rec.get("espn_retrieved_at_utc") != espn.get("created_at_utc") or rec.get("open_matchday_retrieved_at_utc") != op.get("created_at_utc"):
+        return {"status":"SKIPPED","reason":"RECONCILIATION_SOURCE_SNAPSHOT_MISMATCH","created":0,"skipped":0}
     rows=load_matches(workbook)
     alias={}
     for r in rows:
@@ -58,7 +60,15 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             return len(window)==5 and all(
                 (r.get("hxg") is not None and r.get("axg") is not None)
                 for r in window)
-        history_ready=(len(home_history)>=min_team_history and len(away_history)>=min_team_history)
+        # A long gap between the last recorded match and kickoff means the team form is stale.
+        max_history_age_days=14
+        home_last=max((r["date"] for r in home_history),default=None)
+        away_last=max((r["date"] for r in away_history),default=None)
+        home_age=(kickoff.date()-home_last).days if home_last else None
+        away_age=(kickoff.date()-away_last).days if away_last else None
+        history_fresh=(home_age is not None and away_age is not None and
+                        home_age<=max_history_age_days and away_age<=max_history_age_days)
+        history_ready=(len(home_history)>=min_team_history and len(away_history)>=min_team_history and history_fresh)
         form=predict(history,league,hk,ak,"form") if history_ready else None
         xg=(predict(history,league,hk,ak,"xg")
             if history_ready and xg_window_complete(home_history) and xg_window_complete(away_history)
@@ -71,7 +81,10 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             predictions["harman50"]=summarize((form["lambda_home"]+xg["lambda_home"])/2,
                                                (form["lambda_away"]+xg["lambda_away"])/2)
         if not predictions:
-            skipped.append({"event_id":str(event["event_id"]),"reason":"INSUFFICIENT_VERIFIED_HISTORY"})
+            reason=("STALE_TEAM_HISTORY" if len(home_history)>=min_team_history and len(away_history)>=min_team_history and not history_fresh else "INSUFFICIENT_VERIFIED_HISTORY")
+            skipped.append({"event_id":str(event["event_id"]),"reason":reason,
+                            "home_prior_matches":len(home_history),"away_prior_matches":len(away_history),
+                            "home_history_age_days":home_age,"away_history_age_days":away_age})
             continue
         slug=event.get("league_slug","league").replace(".","-")
         fid=f"{slug}-{event['event_id']}"
@@ -85,8 +98,13 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
           "data_quality":{
             "fixture_identity":"MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
             "minimum_prior_matches_per_team":min_team_history,
+            "maximum_team_history_age_days":max_history_age_days,
             "home_prior_matches":len(home_history),
             "away_prior_matches":len(away_history),
+            "home_last_prior_match_date":home_last.isoformat() if home_last else None,
+            "away_last_prior_match_date":away_last.isoformat() if away_last else None,
+            "home_history_age_days_at_kickoff":home_age,
+            "away_history_age_days_at_kickoff":away_age,
             "last_five_xg_complete_both_teams":bool(xg),
             "historical_xg":"LAST_FIVE_COMPLETE_FOR_BOTH_TEAMS" if xg else "INSUFFICIENT_OR_MISSING",
             "confirmed_lineups":"NOT_AVAILABLE",
