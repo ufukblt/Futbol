@@ -106,3 +106,12 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - XG Mind states the open archive has a 30-day lag; its latest data date in this inspection was 2026-11-08. Use as historical xG only, not as a current form or fixture feed.
 
 - Added a manually triggered GitHub Actions workflow that fetches the XG Mind CSV from a pinned commit, applies the canonical 529-workbook league roster filter, and stores the filtered CSV plus SHA-256/QA report as a 30-day artifact. It has been added but not yet dispatched; no real-data filtered output is claimed.
+
+
+## Addendum — measured XG Mind provider overlap (2026-12-11)
+
+- Ran the pinned XG Mind competition filter on source commit `44b222504a25d5ae87edd895ca521be35d19ca4a`. It admitted 2,059 rows and rejected 23,464 rows against the canonical league roster; accepted rows had no missing xG.
+- Compared the accepted rows with the private 529-match canonical workbook using league/date/home/away and full-time score. There were 219 exact score-matched overlaps and 0 score conflicts; 1,840 mapped rows had no corresponding canonical fixture key and were not counted as errors.
+- Descriptive mean absolute provider differences on the 219 overlaps: home xG 0.2677, away xG 0.2197 overall. League-level figures are recorded in `XGMIND_CROSS_SOURCE_AUDIT_2026-12-11.md`.
+- These values measure inter-provider disagreement, not xG model error or proof that either provider is superior. The XG Mind values remain a research-only comparison and do not replace the canonical xG series.
+- Added a pinned-by-resolved-commit download to the cross-source audit script to avoid a race between fetching a moving `main` CSV and separately recording its commit.
