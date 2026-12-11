@@ -65,3 +65,12 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - Added a maximum 14-day gap between each team's most recent recorded match and the fixture kickoff. A team with 10+ old matches is not considered forecast-ready; skipped records explicitly report `STALE_TEAM_HISTORY` and each team's history age.
 - Reconciliation metadata must now reference the exact ESPN and Open-Matchday snapshot timestamps used to produce it. A fresh-looking reconciliation file built from different source snapshots is rejected.
 - Added a regression test for stale team history. This is a conservative operational guard, not a claim that 14 days is an empirically optimal modelling window.
+
+
+## Addendum — Form-only recent-results supplement
+
+- Retrieved the five current Open-Matchday `results_2627.csv` source files directly. The files contain 128 completed match rows dated after the canonical workbook's last recorded match date (2026-11-21); latest dates by league range from 2026-12-06 to 2026-12-09.
+- Added `supplemental_results.py` to ingest only checksum-verified, timestamped result CSVs, using the workbook's explicit Open-Matchday team crosswalk. Duplicate fixtures are skipped; a conflicting score against the canonical archive fails closed; unknown team aliases remain unmapped; future-dated rows are rejected.
+- Supplemental rows contain goals only. Their xG fields remain null, so recent supplemental matches block the xG arm when they fall inside the last-five window. Form may use the updated goal history; Harman50 remains unavailable unless both Form and xG are available.
+- The helper is wired into prospective lock creation and has isolated synthetic tests. It has not yet been run against a persisted current GitHub snapshot plus the private workbook; no actual locks are claimed.
+- Offline QA on the audit branch passed 40/40 tests.
