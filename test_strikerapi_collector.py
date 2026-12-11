@@ -19,6 +19,13 @@ class StrikerCollectorTests(unittest.TestCase):
             saved=json.loads(Path(rec["path"]).read_text())
             self.assertIsNone(saved["data"]["x"])
             self.assertEqual(len(rec["sha256"]),64)
+    def test_date_odds_snapshot_uses_one_ten_credit_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(sc,"post",return_value=({"data":{"games":[{"game_id":"g1"}]}},200,{})) as mocked:
+                m=sc.collect_date("2026-12-13",Path(tmp)/"out","key",10)
+                self.assertEqual(mocked.call_count,1)
+                self.assertEqual(m["estimated_credits_used"],10)
+                self.assertEqual(m["records"][0]["request_params"]["date"],"2026-12-13")
     def test_availability_not_called_without_team_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
