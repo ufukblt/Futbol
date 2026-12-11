@@ -58,3 +58,10 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - One collection attempt fetched 15/15 Open-Matchday files and 75/75 ESPN scoreboard requests; fixture reconciliation reported 87 MATCHED records. The attempt's commit failed during rebase due audit/main workflow-file conflicts, so those snapshots were not retained. Daily collection is now restricted to main to prevent audit-branch data-commit attempts.
 - No prospective locks were created. The canonical workbook remains absent from the GitHub runner; the workflow records explicit skip status.
 - Release remains HOLD; no model arm promoted.
+
+
+## Addendum — stale-history lock gate
+
+- Added a maximum 14-day gap between each team's most recent recorded match and the fixture kickoff. A team with 10+ old matches is not considered forecast-ready; skipped records explicitly report `STALE_TEAM_HISTORY` and each team's history age.
+- Reconciliation metadata must now reference the exact ESPN and Open-Matchday snapshot timestamps used to produce it. A fresh-looking reconciliation file built from different source snapshots is rejected.
+- Added a regression test for stale team history. This is a conservative operational guard, not a claim that 14 days is an empirically optimal modelling window.
