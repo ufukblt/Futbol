@@ -5,6 +5,7 @@ on:
     paths:
       - 'collect_free_data.py'
       - 'openfootball_collector.py'
+      - 'audit_openmatchday_stats_coverage.py'
       - 'collect_espn_scoreboard.py'
       - 'collect_espn_summaries.py'
       - 'reconcile_fixtures.py'
@@ -37,7 +38,7 @@ jobs:
           python-version: '3.12'
       - name: Collect Open-Matchday CSV snapshot
         run: python collect_free_data.py
-      - name: Collect independent public-domain OpenFootball results
+      - name: Audit Open-Matchday statistics availability\n        run: python audit_openmatchday_stats_coverage.py\n      - name: Collect independent public-domain OpenFootball results
         run: python openfootball_collector.py
       - name: Collect ESPN independent scoreboard snapshot
         run: python collect_espn_scoreboard.py
@@ -79,7 +80,7 @@ jobs:
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
           mkdir -p forecast_locks post_match_audits xgmind_audits
-          git add data_snapshots openfootball_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits xgmind_audits
+          git add data_snapshots stats_coverage_reports openfootball_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits xgmind_audits
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           for attempt in 1 2 3 4 5; do
             git fetch origin main
