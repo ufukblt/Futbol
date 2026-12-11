@@ -118,7 +118,9 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             "bookmaker_odds":"NOT_AVAILABLE",
             "referee_cards":"NOT_AVAILABLE",
             "same_day_history":"EXCLUDED",
-            "model_scope":"FORM_XG_HARMAN50_CORE_V1_ONLY",\n            "supplemental_form_results":supplemental.get("counts",{}),\n            "supplemental_xg_policy":"MISSING_XG_REMAINS_NULL_XG_ARM_BLOCKED_IF_LAST_FIVE_INCOMPLETE"
+            "model_scope":"FORM_XG_HARMAN50_CORE_V1_ONLY",
+            "supplemental_form_results":supplemental.get("counts",{}),
+            "supplemental_xg_policy":"MISSING_XG_REMAINS_NULL_XG_ARM_BLOCKED_IF_LAST_FIVE_INCOMPLETE"
           }
         }
         try:
