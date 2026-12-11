@@ -64,3 +64,7 @@ Blank means unavailable, never zero. Every downloaded source file is retained wi
 
 ## V44 integration ledger
 See [SOURCE_INTEGRATION_STATUS_V44.md](SOURCE_INTEGRATION_STATUS_V44.md) for the exact current state, provider semantics, repository storage boundary, CI status and remaining acceptance gates. Referee data is excluded. Live provider ingestion and test execution are not marked complete until verified.
+
+
+## V45 source integration update
+See [SOURCE_INTEGRATION_STATUS_V45.md](SOURCE_INTEGRATION_STATUS_V45.md) for the low-credit StrikerAPI schedule ID crosswalk, exact-only matching rules, PitchAPI provider error classification and current validation gates.
