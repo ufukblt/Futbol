@@ -200,3 +200,37 @@ The collector stores raw responses and SHA-256 locally, never stores the API key
 ### Source boundary
 - These discoveries expand the historical research pool, not the verified live input set. No historical xG/absence/odds data was written into the canonical workbook in this pass.
 - Continue to prefer CC0/CC BY sources. Rights-unresolved Transfermarkt-derived data and football-data.co.uk underlying data stay quarantined until the exact permitted-use terms are established.
+
+
+## Fast-track source discoveries — verified licences and field limits (2026-12-12)
+
+### OpenPlay: promote to approved historical xG research source
+- Repository: https://github.com/nlbair/openplay
+- Release v0.1.0 (preview), published 2026-11-03. Data licence is explicitly CC BY 4.0; attribution: "openplay (Noah Bair)". Python package code is MIT.
+- 26,536 matches with events and 669,404 shots with xG, 2014/15–2025/26. Five-league match coverage: PL 99.91%, La Liga 99.98%, Serie A 99.74%, Bundesliga 99.95%, Ligue 1 99.83%.
+- Includes matches, lineups, shots, player/team match stats, cards, formations and event tables. Match/team stats include xG, npxG, big chances and detailed shot metrics. Known gaps and 58 data-issue matches are explicitly listed; exclude or flag them rather than smoothing.
+- This is a strong licensed historical xG source, unlike the earlier unresolved openplay candidate. It is a snapshot, not a live feed; current data stops at 2025/26. It can backfill historical validation / historical season research after exact score/date/team joins. Do not use it as 2026/27 current match xG.
+- Release and data dictionary: https://github.com/nlbair/openplay/releases/tag/data-v0.1.0 and https://github.com/nlbair/openplay/blob/main/DATA_DICTIONARY.md.
+
+### TipsAudit: approved odds / closing-line research source, narrow fixture coverage
+- Repository: https://github.com/tipsaudit/track-record-public
+- Explicit CC BY 4.0. No-key public API: https://tipsaudit.com/api
+- Contains timestamped pre-kickoff prediction rows, Pinnacle price and closing price, CLV and bookmaker margin, with daily immutable snapshots and SHA-256 manifest.
+- This is not a full fixture odds feed: only matches in the publisher's own prediction ledger are represented. Use exact matched fixtures only for historical CLV/market benchmark experiments. Do not use publisher picks as our model labels or as an unbiased fixture sample.
+
+### Pipeworx / football-data.co.uk: historical odds source is NOT approved for model training
+- The wrapper repository code is MIT and documents keyless access to historical opening/closing odds.
+- Underlying football-data.co.uk's current fair-data policy explicitly limits use to personal betting and/or academic research, manual download or at most two automated downloads per week, and says it is not intended for commercial or AI data-training projects. Therefore do not automate it for this AI model or ingest it into training/backtests. A MIT wrapper does not grant rights to underlying data.
+- Policy: https://football-data.co.uk/contact.php.
+
+### Availability Data: reject pending explicit data licence
+- withqwerty/availability-data describes detailed player matchday availability/injury/suspension fields, but the README states research/analysis purpose and does not provide an explicit data licence in the inspected content. Underlying source is Transfermarkt; automated scraping is not approved. Do not ingest until explicit permission/licence is established.
+
+## Revised immediate ingestion priorities
+
+1. OpenPlay CC BY 4.0: historical match/team xG and shots (2014/15–2025/26), exact-join to the 529 workbook and/or historical archive; retain data_issues/known_gaps flags.
+2. Open-Matchday: current-season subset of shots/cards/corners, private non-commercial only, match-level reconcile before use.
+3. OpenFootball CC0: independent fixtures/results.
+4. TipsAudit CC BY 4.0: exact-match subset of historical pre-kickoff/closing odds and CLV only.
+5. XG Mind CC BY 4.0: lagged historical xG cross-check after exact fixture/score reconciliation.
+6. No complete open and licensed current-season source identified for pre-match official XI, injuries/suspensions, referee assignments or opening/closing odds across all fixtures. These remain explicit missing fields.
