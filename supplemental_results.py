@@ -67,7 +67,7 @@ def load_supplemental_results(workbook, manifest_path, base_rows, now=None, max_
             try:
                 d=date.fromisoformat(row["date"][:10])
                 hg=int(row["ft_home"]); ag=int(row["ft_away"])
-                if hg<0 or ag<0: raise ValueError("negative goals")
+                if hg<0 or ag<0 or d>now.date(): raise ValueError("invalid or future result")
                 league=str(rec["league"])
                 hk=aliases.get((league,norm(row["home"])))
                 ak=aliases.get((league,norm(row["away"])))
