@@ -47,8 +47,22 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
         league=fixture["league"]; home=fixture["open_home"]; away=fixture["open_away"]
         hk=alias.get((league,home),normalize_name(home)); ak=alias.get((league,away),normalize_name(away))
         history=[r for r in rows if r["date"]<kickoff.date()]
-        form=predict(history,league,hk,ak,"form")
-        xg=predict(history,league,hk,ak,"xg")
+        def team_history(key):
+            return [r for r in history if r["league"]==league and
+                    (r.get("home_key",normalize_name(r["home"]))==key or
+                     r.get("away_key",normalize_name(r["away"]))==key)]
+        home_history=team_history(hk); away_history=team_history(ak)
+        min_team_history=10
+        def xg_window_complete(team_rows):
+            window=team_rows[-5:]
+            return len(window)==5 and all(
+                (r.get("hxg") is not None and r.get("axg") is not None)
+                for r in window)
+        history_ready=(len(home_history)>=min_team_history and len(away_history)>=min_team_history)
+        form=predict(history,league,hk,ak,"form") if history_ready else None
+        xg=(predict(history,league,hk,ak,"xg")
+            if history_ready and xg_window_complete(home_history) and xg_window_complete(away_history)
+            else None)
         predictions={}
         if form: predictions["form"]=form
         if xg: predictions["xg"]=xg
@@ -70,7 +84,11 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
           "predictions":predictions,
           "data_quality":{
             "fixture_identity":"MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
-            "historical_xg":"AVAILABLE_FOR_ALL_REQUIRED_TEAM_MATCHES" if xg else "INSUFFICIENT_OR_MISSING",
+            "minimum_prior_matches_per_team":min_team_history,
+            "home_prior_matches":len(home_history),
+            "away_prior_matches":len(away_history),
+            "last_five_xg_complete_both_teams":bool(xg),
+            "historical_xg":"LAST_FIVE_COMPLETE_FOR_BOTH_TEAMS" if xg else "INSUFFICIENT_OR_MISSING",
             "confirmed_lineups":"NOT_AVAILABLE",
             "injuries_suspensions":"NOT_AVAILABLE",
             "bookmaker_odds":"NOT_AVAILABLE",
