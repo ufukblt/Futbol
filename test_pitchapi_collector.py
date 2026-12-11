@@ -20,7 +20,7 @@ class PitchAPICollectorTests(unittest.TestCase):
     @patch("pitchapi_collector.urlopen")
     def test_collect_persists_raw_payloads_and_manifest(self, mocked):
         responses = [
-            FakeResponse({"data": {"matches": [{"id": "m_123456"}]}}),
+            FakeResponse({"data": {"matches": [{"id": "m_123456", "league": "Premier League"}]}}),
             FakeResponse({"data": {"id": "m_123456"}}),
             FakeResponse({"data": {"shots": []}}),
             FakeResponse({"data": {"home": {"confirmed": False, "lineup_type": "predicted"}}}),
