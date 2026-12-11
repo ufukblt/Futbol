@@ -83,3 +83,14 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - Forecast locks now reject future-dated source manifest timestamps (tolerance five minutes) as well as stale timestamps.
 - Each lock now records SHA-256 provenance for the canonical workbook, Open-Matchday manifest, ESPN manifest, and reconciliation report, plus the supplemental manifest hash. This makes the exact data inputs auditable.
 - Added synthetic regression tests for future manifests and conflicting source aliases. Real-source execution against the private workbook and persisted snapshots remains pending.
+
+
+## Addendum — independent XG Mind source audit (2026-12-11)
+
+- The current XG Mind repository was rechecked. Its latest data commit is 2026-12-10 20:30 UTC (`44b222504a25d5ae87edd895ca521be35d19ca4a`); README reports 25,523 xG fixtures across 108 competitions, CC BY 4.0, with a 30-day lag cutoff for open distribution.
+- Current CSV inspection found 25,523 rows overall and 7,596 rows carrying one of the five target league labels. Those raw label counts are not a safe league filter: the 2026 rows labelled Bundesliga include Austrian clubs, and rows labelled Serie A include Brazilian clubs. League text alone is therefore insufficient to identify competition.
+- In the five target labels, the CSV's latest match date is 2026-11-08; the 2026 season-year subset contains 863 rows before canonical team filtering. This is historical/lagged data, not a current pre-match feed for December fixtures.
+- Added `xgmind_cross_source_audit.py` as a separate research-only comparison against the canonical workbook. It uses only exact normalized aliases that resolve uniquely inside the canonical league team set; foreign clubs under misleading league labels and ambiguous aliases are excluded. It compares xG only when fixture identity and full-time score match.
+- The script reports source commit, retrieval timestamp, dataset hash, team/fixture mapping counts, score conflicts, and per-league xG absolute differences. It never replaces canonical xG or contributes to production forecast locks.
+- The audit workflow runs only when the private canonical workbook is present; otherwise it writes an explicit skipped status. Offline QA passed 45/45 tests, including foreign-team contamination and score-conflict exclusions.
+- Actual cross-source comparison metrics have not yet been produced because the private workbook is not present on the GitHub runner. The xG Mind source remains a historical independent-validation challenger, not a live/current xG input.
