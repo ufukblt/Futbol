@@ -1,6 +1,12 @@
 name: XG Mind competition contamination audit
 on:
   workflow_dispatch:
+  push:
+    branches: ['audit/2026-12-11-model-gap-register']
+    paths:
+      - 'xgmind_competition_filter.py'
+      - 'data/canonical_team_rosters_529.csv'
+      - '.github/workflows/xgmind-competition-audit.yml'
 jobs:
   audit:
     runs-on: ubuntu-latest
