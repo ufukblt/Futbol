@@ -56,7 +56,8 @@ def workbook_aliases(path):
         if len(valid)==1: aliases[k]=next(iter(valid))
         elif len(valid)>1: ambiguous.append({"league":k[0],"normalized_source_team":k[1],"candidate_keys":sorted(valid)})
     wb.close()
-    return aliases,known,ambiguous,rows
+    ambiguous_keys={(x["league"],x["normalized_source_team"]) for x in ambiguous}
+    return aliases,known,ambiguous,ambiguous_keys,rows
 
 def audit_dataset(workbook,csv_bytes,retrieved_at=None,source_commit=None):
     retrieved_at=retrieved_at or datetime.now(timezone.utc)
@@ -65,7 +66,7 @@ def audit_dataset(workbook,csv_bytes,retrieved_at=None,source_commit=None):
     reader=csv.DictReader(io.StringIO(text))
     if not reader.fieldnames or not REQUIRED.issubset(set(reader.fieldnames)):
         raise ValueError("XG Mind CSV schema missing required fields")
-    aliases,known,ambiguous_aliases,canonical=workbook_aliases(workbook)
+    aliases,known,ambiguous_aliases,ambiguous_keys,canonical=workbook_aliases(workbook)
     canonical_by_key={}
     for r in canonical:
         k=(r["league"],r["date"].isoformat(),r["home_key"],r["away_key"])
@@ -93,8 +94,10 @@ def audit_dataset(workbook,csv_bytes,retrieved_at=None,source_commit=None):
                 raise ValueError("invalid score or xG")
         except Exception:
             counts["invalid_rows"]+=1; continue
-        hk=aliases.get((league,norm(row["home_team"])))
-        ak=aliases.get((league,norm(row["away_team"])))
+        home_alias=(league,norm(row["home_team"])); away_alias=(league,norm(row["away_team"]))
+        hk=aliases.get(home_alias); ak=aliases.get(away_alias)
+        if home_alias in ambiguous_keys or away_alias in ambiguous_keys:
+            counts["ambiguous_team_rows"]+=1; continue
         if not hk or not ak:
             counts["unmapped_or_foreign_team_rows"]+=1; continue
         counts["exact_team_pair_mapped"]+=1
