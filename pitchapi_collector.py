@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""PitchAPI raw collector. Requires PITCHAPI_API_KEY; stores raw payloads, never edits forecasts."""
+from __future__ import annotations
+import argparse, hashlib, json, os, time
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+BASE = "https://api.pitchapi.dev/v1"
+MATCH_ENDPOINTS = ("", "/shots", "/lineups", "/stats", "/events", "/players", "/advanced")
+
+class PitchAPIError(RuntimeError):
+    pass
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+def request_json(path: str, api_key: str, timeout: int = 30):
+    req = Request(BASE + path, headers={"X-API-KEY": api_key, "Accept": "application/json"})
+    try:
+        with urlopen(req, timeout=timeout) as response:
+            raw = response.read()
+            return json.loads(raw.decode("utf-8")), response.status, dict(response.headers)
+    except HTTPError as exc:
+        body = exc.read().decode("utf-8", "replace")
+        if exc.code == 429:
+            raise PitchAPIError(f"RATE_LIMIT status=429 retry_after={exc.headers.get('Retry-After')} body={body[:500]}")
+        if exc.code == 404:
+            return {"_collector_status": "NOT_FOUND", "http_status": 404, "body": body}, 404, dict(exc.headers)
+        raise PitchAPIError(f"HTTP_{exc.code}: {body[:1000]}") from exc
+    except (URLError, TimeoutError) as exc:
+        raise PitchAPIError(f"NETWORK_ERROR: {exc}") from exc
+
+def persist(root: Path, source_key: str, payload, retrieved_at: str, status: int, headers: dict):
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    digest = hashlib.sha256(raw).hexdigest()
+    safe = source_key.replace("/", "__").replace(":", "_")
+    path = root / "raw" / f"{safe}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    return {"source": "pitchapi", "source_key": source_key, "path": str(path),
+            "retrieved_at_utc": retrieved_at, "http_status": status,
+            "sha256": digest, "bytes": len(raw),
+            "quota_remaining": headers.get("X-Quota-Remaining"),
+            "quota_reset_seconds": headers.get("X-Quota-Reset")}
+
+def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15):
+    if end < start:
+        raise ValueError("--to must be on or after --from")
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = {"schema": "pitchapi-raw-snapshot-v1", "created_at_utc": utc_now(),
+                "window": {"from": start.isoformat(), "to": end.isoformat()},
+                "records": [], "matches_seen": 0, "errors": []}
+    seen = set()
+    day = start
+    while day <= end:
+        stamp = utc_now()
+        payload, status, headers = request_json(f"/date/{day.isoformat()}?status=all", api_key)
+        manifest["records"].append(persist(out, f"date/{day.isoformat()}", payload, stamp, status, headers))
+        data = payload.get("data", {}) if isinstance(payload, dict) else {}
+        matches = data.get("matches", []) if isinstance(data, dict) else []
+        for match in matches:
+            match_id = match.get("id") if isinstance(match, dict) else None
+            if not match_id or match_id in seen:
+                continue
+            seen.add(match_id)
+            manifest["matches_seen"] += 1
+            for suffix in MATCH_ENDPOINTS:
+                stamp = utc_now()
+                endpoint = f"/matches/{quote(str(match_id), safe='')}{suffix}"
+                try:
+                    detail, code, hdr = request_json(endpoint, api_key)
+                    manifest["records"].append(persist(out, endpoint.lstrip("/"), detail, stamp, code, hdr))
+                except PitchAPIError as exc:
+                    manifest["errors"].append({"source_key": endpoint, "retrieved_at_utc": stamp, "error": str(exc)})
+                    if "status=429" in str(exc):
+                        manifest["stopped_on_rate_limit"] = True
+                        break
+                time.sleep(max(0.0, delay))
+            if manifest.get("stopped_on_rate_limit"):
+                break
+        if manifest.get("stopped_on_rate_limit"):
+            break
+        day += timedelta(days=1)
+    manifest["completed_at_utc"] = utc_now()
+    target = out / "manifest.json"
+    target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"matches_seen": manifest["matches_seen"], "payloads": len(manifest["records"]),
+                      "errors": len(manifest["errors"]), "stopped_on_rate_limit": manifest.get("stopped_on_rate_limit", False),
+                      "manifest": str(target)}, ensure_ascii=False))
+    return manifest
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--from", dest="start", required=True, help="UTC calendar date YYYY-MM-DD")
+    parser.add_argument("--to", dest="end", required=True, help="UTC calendar date YYYY-MM-DD")
+    parser.add_argument("--out", default="pitchapi_snapshots")
+    parser.add_argument("--delay", type=float, default=0.15)
+    args = parser.parse_args()
+    key = os.environ.get("PITCHAPI_API_KEY")
+    if not key:
+        parser.error("Set PITCHAPI_API_KEY as an environment variable or GitHub Actions secret; never pass it on the command line.")
+    collect(date.fromisoformat(args.start), date.fromisoformat(args.end), Path(args.out), key, args.delay)
+
+if __name__ == "__main__":
+    main()
