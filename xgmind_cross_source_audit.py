@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from offline_model_engine import load_matches
 
-DATA_URL="https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/main/data/european_football_xg_matches.csv"
+DATA_URL_TEMPLATE="https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/{commit}/data/european_football_xg_matches.csv"
 API_URL="https://api.github.com/repos/ddzyx/xgmind-football-xg-dataset/commits/main"
 TARGET={"Premier League","La Liga","Bundesliga","Serie A","Ligue 1"}
 REQUIRED={"match_date","league","home_team","away_team","home_score","away_score","xg_home","xg_away"}
@@ -128,7 +128,7 @@ def audit_dataset(workbook,csv_bytes,retrieved_at=None,source_commit=None):
     lag_days=(retrieved_at.date()-max(dates)).days if dates else None
     return {"schema":"xgmind-independent-xg-source-audit-v1","status":"RESEARCH_ONLY",
       "retrieved_at_utc":retrieved_at.isoformat(),"source_commit":source_commit,
-      "source_url":DATA_URL,"source_license":"CC BY 4.0; attribution required",
+      "source_url":DATA_URL_TEMPLATE,"source_license":"CC BY 4.0; attribution required",
       "source_sha256":digest,"counts":counts,"latest_mapped_source_match_date":latest,
       "lag_days_from_retrieval":lag_days,"ambiguous_crosswalk_entries":ambiguous_aliases,
       "overall":{"home_xg_mae_vs_canonical":mean_abs(xg_diffs["home"]),
@@ -144,9 +144,13 @@ def main():
     ap.add_argument("--out",default="xgmind_audits/latest.json")
     args=ap.parse_args()
     now=datetime.now(timezone.utc)
-    raw=fetch(DATA_URL)
     commit=json.loads(fetch(API_URL).decode("utf-8"))
-    report=audit_dataset(args.workbook,raw,now,commit.get("sha"))
+    commit_sha=commit.get("sha")
+    if not commit_sha: raise RuntimeError("XG Mind source commit SHA missing")
+    pinned_url=DATA_URL_TEMPLATE.format(commit=commit_sha)
+    raw=fetch(pinned_url)
+    report=audit_dataset(args.workbook,raw,now,commit_sha)
+    report["source_url"]=pinned_url
     report["source_commit_date_utc"]=commit.get("commit",{}).get("committer",{}).get("date")
     out=Path(args.out); out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
