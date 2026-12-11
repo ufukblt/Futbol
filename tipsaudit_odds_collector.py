@@ -55,7 +55,15 @@ def audit(payload,now=None):
    logged=datetime.fromisoformat(r["logged_at_utc"].replace("Z","+00:00"))
    if logged>=kick: invalid.append(r["record_id"])
   except Exception: invalid.append(r["record_id"])
- eligible=[r for r in filtered if r["logged_before_kickoff"]==1 and r["teams_reversed_after_logging"]==0 and not r["void_reason"]]
+ eligible=[]
+ for r in filtered:
+  try:
+   kick=datetime.fromisoformat(r["kickoff_utc"].replace("Z","+00:00"))
+   logged=datetime.fromisoformat(r["logged_at_utc"].replace("Z","+00:00"))
+   if r["logged_before_kickoff"]==1 and r["teams_reversed_after_logging"]==0 and not r["void_reason"] and logged<kick:
+    eligible.append(r)
+  except Exception:
+   pass
  return {"schema":"tipsaudit-odds-snapshot-v1","source_url":URL,
   "source_generated_at":data.get("generated_at"),"retrieved_at_utc":now.isoformat(),
   "source_file_sha256":hashlib.sha256(raw).hexdigest(),
