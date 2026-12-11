@@ -93,9 +93,28 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
                       "budget_credits":max_credits,"manifest":str(out/"manifest.json")},ensure_ascii=False))
     return manifest
 
+def collect_date(day,out,api_key,max_credits=10):
+    if max_credits < 10:
+        raise ValueError("A date-wide odds request costs 10 credits; budget must be >=10.")
+    stamp=utc_now()
+    payload,status,headers=post("get_odds",{"date":day,"league":"soccer"},api_key)
+    out=Path(out); out.mkdir(parents=True,exist_ok=True)
+    rec=persist(out,"get_odds_date",day,payload,status,headers)
+    rec["request_params"]={"date":day,"league":"soccer"}
+    rec["request_started_at_utc"]=stamp
+    manifest={"schema":"strikerapi-date-odds-snapshot-v1","created_at_utc":utc_now(),
+              "date_utc":day,"estimated_credits_used":10,"budget_credits":max_credits,
+              "records":[rec],"errors":[],
+              "warning":"One date-wide odds snapshot; it is not an hourly movement series. Do not infer opening odds from a single capture."}
+    (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({"records":1,"estimated_credits_used":10,"date":day,"manifest":str(out/"manifest.json")},ensure_ascii=False))
+    return manifest
+
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--games",required=True,help="CSV with game_id,league and optional team ids")
+    group=p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--games",help="CSV with game_id,league and optional team ids")
+    group.add_argument("--date",help="One UTC date; one league-wide odds call (10 credits)")
     p.add_argument("--out",default="strikerapi_snapshots")
     p.add_argument("--max-credits",type=int,default=100,help="Hard per-run budget ceiling; never exceed.")
     p.add_argument("--include-movement",action="store_true")
@@ -103,9 +122,12 @@ def main():
     p.add_argument("--include-availability",action="store_true")
     p.add_argument("--delay",type=float,default=0.25)
     a=p.parse_args()
-    if a.max_credits<5: p.error("--max-credits must be at least 5")
     key=os.environ.get("STRIKERAPI_API_KEY")
     if not key: p.error("Set STRIKERAPI_API_KEY as an environment variable or GitHub Actions secret; never pass it on the command line.")
-    collect(a.games,a.out,key,a.max_credits,a.include_movement,a.include_lineups,a.include_availability,a.delay)
+    if a.date:
+        collect_date(a.date,a.out,key,a.max_credits)
+    else:
+        if a.max_credits<5: p.error("--max-credits must be at least 5")
+        collect(a.games,a.out,key,a.max_credits,a.include_movement,a.include_lineups,a.include_availability,a.delay)
 
 if __name__=="__main__": main()
