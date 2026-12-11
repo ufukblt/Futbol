@@ -49,6 +49,13 @@ jobs:
           else
             echo "PREFLIGHT_SKIPPED: private canonical workbook is not installed; no forecast input validation claimed."
           fi
+      - name: Run independent XG Mind cross-source xG audit
+        run: |
+          if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
+            python xgmind_cross_source_audit.py --workbook data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx --out xgmind_audits/latest.json
+          else
+            echo "XGMIND_AUDIT_SKIPPED: private canonical workbook absent; no cross-source xG comparison claimed."
+          fi
       - name: Audit completed matches against prior immutable locks
         run: python audit_completed_forecasts.py
       - name: Create pre-kickoff locks when canonical workbook is installed
@@ -64,7 +71,7 @@ jobs:
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
           mkdir -p forecast_locks post_match_audits
-          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits
+          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits xgmind_audits
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           for attempt in 1 2 3 4 5; do
             git fetch origin main
