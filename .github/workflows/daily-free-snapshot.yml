@@ -10,6 +10,7 @@ on:
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
+      - 'supplemental_results.py'
       - 'preflight_model_input.py'
       - 'audit_team_history_coverage.py'
       - 'audit_completed_forecasts.py'
