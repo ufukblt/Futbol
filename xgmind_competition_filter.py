@@ -29,11 +29,14 @@ def load_aliases(path: Path) -> dict[tuple[str,str],str]:
             aliases[key]=value
     return aliases
 
-def classify_xgmind_rows(rows, rosters, aliases=None):
+def classify_xgmind_rows(rows, rosters, aliases=None, season_year="2026"):
     aliases=aliases or {}
     accepted=[]; rejected=[]
     for row in rows:
         league=str(row.get("league","")).strip()
+        if str(row.get("season_year","")) != str(season_year):
+            rejected.append({"match_id":row.get("match_id"),"league":league,"home_team":row.get("home_team"),"away_team":row.get("away_team"),"reason":"OUTSIDE_CANONICAL_SEASON_ROSTER","season_year":row.get("season_year")})
+            continue
         roster=rosters.get(league,set())
         home_raw=norm(row.get("home_team","")); away_raw=norm(row.get("away_team",""))
         home=aliases.get((league,home_raw),home_raw); away=aliases.get((league,away_raw),away_raw)
@@ -52,11 +55,12 @@ def main():
     ap.add_argument("--rosters",required=True)
     ap.add_argument("--aliases",required=True)
     ap.add_argument("--out",required=True)
+    ap.add_argument("--season-year",default="2026")
     a=ap.parse_args()
     roster=load_rosters(Path(a.rosters)); aliases=load_aliases(Path(a.aliases))
     with Path(a.xgmind).open(encoding="utf-8-sig",newline="") as f:
         rows=list(csv.DictReader(f))
-    accepted,rejected=classify_xgmind_rows(rows,roster,aliases)
+    accepted,rejected=classify_xgmind_rows(rows,roster,aliases,season_year=a.season_year)
     out=Path(a.out); out.parent.mkdir(parents=True,exist_ok=True)
     with out.open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]) if rows else []); w.writeheader(); w.writerows(accepted)
@@ -64,6 +68,9 @@ def main():
             "roster_file":Path(a.rosters).name,"accepted":len(accepted),"rejected":len(rejected),
             "rejected_reason_counts":{"TEAM_NOT_IN_CANONICAL_TARGET_ROSTER":len(rejected)},
             "competition_scope":"Both home and away teams must match the canonical league-specific roster.",
+            "canonical_season_year":str(a.season_year),
+            "outside_season_rows":sum(1 for x in rejected if x["reason"]=="OUTSIDE_CANONICAL_SEASON_ROSTER"),
+            "rejected_target_by_reason":{reason:sum(1 for x in rejected if x["reason"]==reason and x["league"] in roster) for reason in ("OUTSIDE_CANONICAL_SEASON_ROSTER","TEAM_NOT_IN_CANONICAL_TARGET_ROSTER")},
             "xg_policy":"No imputation; original xG fields preserved.",
             "alias_count":len(aliases),
             "accepted_by_target_league":{league:sum(1 for x in accepted if x["league"]==league) for league in sorted(roster)},
