@@ -4,12 +4,21 @@ on:
   push:
     paths:
       - 'collect_free_data.py'
+      - 'openfootball_collector.py'
+      - 'audit_openmatchday_stats_coverage.py'
+      - 'tipsaudit_odds_collector.py'
+      - 'tipsaudit_live_fair_odds_collector.py'
       - 'collect_espn_scoreboard.py'
       - 'collect_espn_summaries.py'
       - 'reconcile_fixtures.py'
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
+      - 'supplemental_results.py'
+      - 'xgmind_cross_source_audit.py'
+      - 'preflight_model_input.py'
+      - 'audit_team_history_coverage.py'
+      - 'audit_live_fixture_history.py'
       - 'audit_completed_forecasts.py'
       - '.github/workflows/daily-free-snapshot.yml'
   schedule:
@@ -21,6 +30,7 @@ permissions:
   contents: write
 jobs:
   snapshot:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -30,12 +40,39 @@ jobs:
           python-version: '3.12'
       - name: Collect Open-Matchday CSV snapshot
         run: python collect_free_data.py
+      - name: Audit Open-Matchday statistics availability
+        run: python audit_openmatchday_stats_coverage.py
+      - name: Collect independent public-domain OpenFootball results
+        run: python openfootball_collector.py
+      - name: Collect CC-BY timestamped TipsAudit odds subset
+        run: python tipsaudit_odds_collector.py
+      - name: Collect fresh CC-BY TipsAudit fair market prices
+        run: python tipsaudit_live_fair_odds_collector.py
       - name: Collect ESPN independent scoreboard snapshot
         run: python collect_espn_scoreboard.py
       - name: Collect ESPN event summaries within 72 hours
         run: python collect_espn_summaries.py
       - name: Reconcile fixture identities across sources
         run: python reconcile_fixtures.py
+      - name: Validate private canonical workbook and team-history coverage
+        run: |
+          if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
+            mkdir -p forecast_locks
+            python preflight_model_input.py --strict --json-out forecast_locks/preflight.json
+            python audit_team_history_coverage.py --json-out forecast_locks/team_history_coverage.json
+            python audit_live_fixture_history.py --json-out forecast_locks/live_fixture_history.json
+          else
+            echo "PREFLIGHT_SKIPPED: private canonical workbook is not installed; no forecast input validation claimed."
+          fi
+      - name: Run independent XG Mind cross-source xG audit
+        run: |
+          if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
+            python xgmind_cross_source_audit.py --workbook data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx --out xgmind_audits/latest.json
+          else
+            mkdir -p xgmind_audits
+            printf '{"status":"SKIPPED","reason":"PRIVATE_CANONICAL_WORKBOOK_ABSENT","created_at_utc":"%s"}\n' "$(date -u +%FT%TZ)" > xgmind_audits/latest.json
+            echo "XGMIND_AUDIT_SKIPPED: private canonical workbook absent; no cross-source xG comparison claimed."
+          fi
       - name: Audit completed matches against prior immutable locks
         run: python audit_completed_forecasts.py
       - name: Create pre-kickoff locks when canonical workbook is installed
@@ -50,8 +87,8 @@ jobs:
         run: |
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
-          mkdir -p forecast_locks post_match_audits
-          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits
+          mkdir -p forecast_locks post_match_audits xgmind_audits
+          git add data_snapshots stats_coverage_reports openfootball_snapshots tipsaudit_snapshots tipsaudit_live_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits xgmind_audits
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           for attempt in 1 2 3 4 5; do
             git fetch origin main
