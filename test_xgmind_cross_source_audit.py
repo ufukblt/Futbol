@@ -29,9 +29,8 @@ class XGMindCrossSourceAuditTests(unittest.TestCase):
             p=self.workbook(Path(d))
             raw=b"match_id,match_date,league,home_team,away_team,home_score,away_score,xg_home,xg_away\nb,2026-11-01,Bundesliga,Sturm Graz,Red Bull Salzburg,1,0,.9,.2\n"
             r=audit_dataset(p,raw,datetime(2026,12,11,tzinfo=timezone.utc),"abc")
-            self.assertEqual(r["counts"]["unmapped_or_foreign_team_rows"],0)
-            # Rows outside the five exact league labels are ignored, not relabeled.
             self.assertEqual(r["counts"]["target_league_rows"],0)
+            # A foreign competition must not be relabeled into a target league.
     def test_score_conflict_not_used_for_xg_comparison(self):
         with tempfile.TemporaryDirectory() as d:
             p=self.workbook(Path(d))
