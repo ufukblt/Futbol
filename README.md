@@ -60,3 +60,7 @@ Blank means unavailable, never zero. Every downloaded source file is retained wi
 - No scheduled live raw-data workflow is enabled yet: this repository is public, and provider terms/storage permissions must be settled before raw feeds are persisted as artifacts or committed. The collector is ready for controlled execution once a private storage destination is available.
 - StrikerAPI's 500-credit monthly free allowance makes date-wide odds snapshots (10 credits/day) more sustainable than repeated per-match movement calls. Match-level movement is 10 credits per call and must be sampled within a strict budget.
 - Live API ingestion remains unverified until secrets are configured and the workflows return real responses for all five leagues.
+
+
+## V44 integration ledger
+See [SOURCE_INTEGRATION_STATUS_V44.md](SOURCE_INTEGRATION_STATUS_V44.md) for the exact current state, provider semantics, repository storage boundary, CI status and remaining acceptance gates. Referee data is excluded. Live provider ingestion and test execution are not marked complete until verified.
