@@ -169,3 +169,34 @@ The collector stores raw responses and SHA-256 locally, never stores the API key
 4. Use XG Mind and StatsBomb only as independent xG research sources with strict exact fixture/score matching; no substitution of canonical xG.
 5. Do not use the non-open Soccer Data API candidate or unlicensed website scraping for this open-source-only task.
 6. Do not mark injuries, confirmed XI, referee, odds or travel distances complete without an openly licensed, timestamped source for the specific match.
+
+
+## Rapid second-pass discoveries — historical xG, absences and odds (2026-12-12)
+
+### Historical xG: OpenPlay (new candidate)
+- Repository: https://github.com/nlbair/openplay
+- Public release describes 26,536 matches / 41.6m events across the five major European leagues, UEFA competitions and international tournaments, seasons 2014/15–2025/26. Every shot has xG. Coverage claims for the five leagues are approximately 99.7–99.98% of matches with event data.
+- This is the strongest newly identified historical shot-level xG research candidate. It stops at 2025/26; it cannot fill the 2026/27 live xG gap. Repository licence/redistribution conditions were not confirmed during this pass, so do not ingest or redistribute until the licence is inspected and attribution requirements are clear.
+- Use for historical cross-validation only after exact fixture/date/team/score reconciliation and licensing review.
+
+### Historical availability / injuries: withqwerty/availability-data (new candidate, rights unresolved)
+- Repository: https://github.com/withqwerty/availability-data
+- README describes player-by-player matchday status (starting, sub_in, bench, injured, suspended, national_team, not_in_squad, not_at_club) across PL, La Liga, Bundesliga, Serie A and Ligue 1, seasons 2015/16–2025/26, updated weekly from Transfermarkt.
+- Raw club-season JSON contains player IDs, matchday round, status, injury detail and expected return date; current-season season 2025/26 only as described in the checked README. It does not yet document 2026/27 in the inspected text.
+- The README ends with “research and analysis purposes”; no explicit data licence was found in the inspected README. Treat as rights-unresolved and do not import into production or redistribute. Could be used for research only if upstream grants permission / a clear licence is supplied.
+- It records historical matchday absences, not necessarily a trustworthy pre-kickoff injury feed for future fixtures.
+
+### Historical odds: football-data.co.uk via Pipeworx MCP pack (new candidate)
+- Repo: https://github.com/pipeworx-io/mcp-football-odds-history (MIT code; upstream data remains football-data.co.uk)
+- Public no-key MCP endpoint documented: https://gateway.pipeworx.io/football-odds-history/mcp
+- Documents 1X2, O/U 2.5 and Asian handicap odds for 22 main European leagues back to 1993/94, with opening/closing fields where the source season has them. The source is free/keyless and requests attribution; bookmaker columns and closing-line coverage vary by season.
+- Useful for historical backtest and odds feature availability checks, not a verified pre-match live odds feed. Underlying football-data.co.uk does not publish a clear open-data licence in the reviewed materials; do not redistribute raw data or treat the MIT wrapper licence as licensing the source data.
+
+### Historical odds / bookmaker margin: TipsAudit public dataset (new candidate)
+- Repo: https://github.com/tipsaudit/track-record-public
+- CC BY 4.0; includes timestamped pre-kickoff prediction ledger, Pinnacle price, closing price, CLV and daily margin index. Public no-key API documented at https://tipsaudit.com/api.
+- This is not a complete neutral odds archive for every fixture: rows belong to that publisher's own logged prediction track record. Use only for methodology research / margin analysis and only when a fixture is actually present. Never infer missing odds for our fixtures.
+
+### Source boundary
+- These discoveries expand the historical research pool, not the verified live input set. No historical xG/absence/odds data was written into the canonical workbook in this pass.
+- Continue to prefer CC0/CC BY sources. Rights-unresolved Transfermarkt-derived data and football-data.co.uk underlying data stay quarantined until the exact permitted-use terms are established.
