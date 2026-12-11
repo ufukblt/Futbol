@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""StrikerAPI low-credit sampler. Source IDs remain separate from PitchAPI IDs."""
+from __future__ import annotations
+import argparse, csv, hashlib, json, os, time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+BASE = "https://mcp.strikerapi.com/v1"
+COSTS = {"get_odds": 5, "get_lineups": 5, "get_line_movement": 10, "get_availability": 5}
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+def post(endpoint, params, api_key, timeout=30):
+    body = json.dumps(params).encode()
+    req = Request(f"{BASE}/{endpoint}", data=body, method="POST",
+                  headers={"x-api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urlopen(req, timeout=timeout) as response:
+            raw=response.read()
+            return json.loads(raw.decode("utf-8")), response.status, dict(response.headers)
+    except HTTPError as exc:
+        detail=exc.read().decode("utf-8","replace")
+        raise RuntimeError(f"HTTP_{exc.code}: {detail[:800]}") from exc
+    except (URLError, TimeoutError) as exc:
+        raise RuntimeError(f"NETWORK_ERROR: {exc}") from exc
+
+def persist(root, endpoint, identity, payload, status, headers):
+    raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+    digest=hashlib.sha256(raw).hexdigest()
+    safe=f"{endpoint}__{identity}".replace("/","_").replace(":","_")
+    path=root/"raw"/f"{safe}.json"
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_bytes(raw)
+    return {"source":"strikerapi","endpoint":endpoint,"identity":identity,"path":str(path),
+            "retrieved_at_utc":utc_now(),"http_status":status,"sha256":digest,"bytes":len(raw),
+            "quota_headers":{k:v for k,v in headers.items() if "credit" in k.lower() or "rate" in k.lower()}}
+
+def read_games(path):
+    with open(path,encoding="utf-8-sig",newline="") as f:
+        rows=list(csv.DictReader(f))
+    required={"game_id","league"}
+    if not rows or not required.issubset(rows[0]):
+        raise ValueError("CSV must include game_id,league; optional home_team,away_team,home_team_id,away_team_id.")
+    return rows
+
+def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,include_availability,delay):
+    rows=read_games(csv_path)
+    out=Path(out); out.mkdir(parents=True,exist_ok=True)
+    manifest={"schema":"strikerapi-sampled-snapshot-v1","created_at_utc":utc_now(),
+              "budget_credits":max_credits,"estimated_credits_used":0,"records":[],"errors":[]}
+    calls=[]
+    for row in rows:
+        gid=row["game_id"].strip(); league=row["league"].strip().lower()
+        if not gid or not league: continue
+        calls.append(("get_odds",{"game_id":gid,"league":league},gid))
+        if include_lineups:
+            calls.append(("get_lineups",{"game_id":gid,"league":league},gid))
+        if include_movement:
+            calls.append(("get_line_movement",{"game_id":gid,"league":league},gid))
+        if include_availability:
+            for team_key in ("home_team_id","away_team_id"):
+                team=row.get(team_key,"").strip()
+                if team:
+                    calls.append(("get_availability",{"team":team,"league":league,"absent_only":False},f"{gid}_{team_key}_{team}"))
+    for endpoint,params,identity in calls:
+        cost=COSTS[endpoint]
+        if manifest["estimated_credits_used"]+cost>max_credits:
+            manifest["budget_stop"]={"endpoint":endpoint,"identity":identity,"cost":cost}
+            break
+        stamp=utc_now()
+        try:
+            payload,status,headers=post(endpoint,params,api_key)
+            rec=persist(out,endpoint,identity,payload,status,headers)
+            rec["request_params"]=params
+            rec["request_started_at_utc"]=stamp
+            manifest["records"].append(rec)
+            manifest["estimated_credits_used"]+=cost
+        except RuntimeError as exc:
+            manifest["errors"].append({"endpoint":endpoint,"identity":identity,"request_params":params,
+                                       "retrieved_at_utc":stamp,"error":str(exc)})
+            if "HTTP_401" in str(exc) or "HTTP_403" in str(exc):
+                manifest["stopped_on_auth_error"]=True
+                break
+        time.sleep(max(0,delay))
+    manifest["completed_at_utc"]=utc_now()
+    manifest["manifest_sha256_input_note"]="Each raw response is individually SHA-256 hashed; manifest records are not rewritten into model data."
+    (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({"records":len(manifest["records"]),"errors":len(manifest["errors"]),
+                      "estimated_credits_used":manifest["estimated_credits_used"],
+                      "budget_credits":max_credits,"manifest":str(out/"manifest.json")},ensure_ascii=False))
+    return manifest
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--games",required=True,help="CSV with game_id,league and optional team ids")
+    p.add_argument("--out",default="strikerapi_snapshots")
+    p.add_argument("--max-credits",type=int,default=100,help="Hard per-run budget ceiling; never exceed.")
+    p.add_argument("--include-movement",action="store_true")
+    p.add_argument("--include-lineups",action="store_true")
+    p.add_argument("--include-availability",action="store_true")
+    p.add_argument("--delay",type=float,default=0.25)
+    a=p.parse_args()
+    if a.max_credits<5: p.error("--max-credits must be at least 5")
+    key=os.environ.get("STRIKERAPI_API_KEY")
+    if not key: p.error("Set STRIKERAPI_API_KEY as an environment variable or GitHub Actions secret; never pass it on the command line.")
+    collect(a.games,a.out,key,a.max_credits,a.include_movement,a.include_lineups,a.include_availability,a.delay)
+
+if __name__=="__main__": main()
