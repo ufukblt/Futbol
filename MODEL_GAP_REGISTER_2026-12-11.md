@@ -1,0 +1,49 @@
+# Model gap register — 2026-12-11
+
+## Scope and safety
+
+This is an audit-only branch. It does not change the canonical workbook, existing forecast history, model weights, or production release decision. Missing values remain missing. No retrospective result is counted as a prospective forecast lock.
+
+## Confirmed source and repository state
+
+1. The Library contains `FUTBOL_MODEL_XGMIND_TAMAMLANDI_QA_V1.xlsx` (3.23 MB), not the original canonical `2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx` named by the repository's loader. The inspected QA workbook has sheets such as `v25_Rolling_497`, `v25_Forward_120`, and `S41_XGMIND_Raw_Import`; it does not contain `Mac_Duzeyi`. Therefore it cannot be silently substituted for the expected source workbook.
+2. The audit record for the canonical archive reports 529 unique match rows dated 2026-08-15 through 2026-11-21, paired xG present on all 529 rows, and 0 negative xG. The recorded xG provider is xGTables/Sportmonks; this is not an independent second-provider validation.
+3. The QA workbook's XG Mind snapshot was retrieved 2026-12-04. It contains 4,000 raw rows, 3,810 rows with valid xG, 190 missing-xG rows, 0 negative-xG rows, and covers 2025-12-05 through 2026-11-28. For the five target leagues, 1,670 rows are present, 1,667 have both xG values and 3 are missing. This snapshot is eligible only for kickoffs after its retrieval time; it is not evidence of historical prospective availability.
+4. XG Mind team mapping QA records 62 automatic exact-normalized matches, 24 manual-review candidates, and 25 unmatched teams. Manual candidates must not be auto-accepted.
+5. The separate 11footy source is documented as CC BY-NC 4.0. Keep it out of any commercial redistribution or production integration unless its non-commercial restrictions are explicitly acceptable and attribution is retained.
+6. The latest inspected GitHub collector workflow collects Open-Matchday fixtures/results/goals and ESPN scoreboards/summaries. Its own collector doc explicitly excludes xG, confirmed lineups, injuries, odds, and player availability. An ESPN roster/summary section is not proof of a confirmed starting XI or injury list.
+7. The workflow runs `create_prospective_locks.py` only if the canonical workbook exists at `data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx`. The repository README says that workbook is deliberately not copied to the public repository. Thus source snapshots can succeed while forecast lock creation is skipped.
+8. The inspected `offline_model_engine.py` expects a `Mac_Duzeyi` sheet with columns `Lig, Tarih, Ev Sahibi, Deplasman, Ev Gol, Dep Gol, Ev xG, Dep xG`. It calculates Form and xG separately, then Harman50 only when both are available. Its last-five team features use all venues; the venue argument to `means` is currently unused. This is a known limitation to test, not a reason to silently claim home/away team-split features.
+9. The existing prospective-lock utility is append-only and hash-verified. The current release gate remains HOLD until real, timestamped prospective locks and the required forward sample exist.
+
+## Work order
+
+### P0 — unblock reproducible forecasts without publishing the private workbook
+- Choose a private input path for the canonical workbook (for example a private runner secret/artifact or a private repository). Do not commit the workbook or personal data to this public repository.
+- Make the workflow fail visibly or publish an explicit `LOCKING_SKIPPED` status when the workbook is absent; never present a successful data-ingestion run as a successful forecast run.
+- Add a preflight report containing workbook SHA-256, expected sheet/column checks, snapshot age, matched fixture count, and forecast lock count.
+
+### P1 — close data coverage gaps
+- Keep Open-Matchday and ESPN as independent fixture/status sources.
+- Add a separately versioned, timestamped xG snapshot input using XG Mind CC BY 4.0 with attribution. Keep missing xG null and preserve source row IDs and checksums.
+- Complete team mapping only through reviewed explicit mappings. Do not fuzzy-auto-map.
+- Add confirmed XI only from a timestamped pre-kickoff source with a parser that verifies 11 unique players per side. Distinguish projected XI from confirmed XI.
+- Keep injury/suspension, odds movement, referee/cards, shots/big chances, and rest/travel as separate fields with source, retrieval time, and confidence. If no free reliable source is available, mark NOT_AVAILABLE.
+
+### P2 — improve and test the score engine
+- Add explicit home/away team-history features as a challenger, not as a silent change to the baseline.
+- Compare all-venue last-5, venue-split last-5, last-10, and recency-weighted variants using the same chronological folds.
+- Keep Form, primary xG, XG Mind xG, and Harman as separate model arms; only test combinations after paired evaluation.
+- Keep Dixon-Coles as a challenger because prior recorded testing did not beat the Poisson baseline.
+- Evaluate exact-score NLL, Top-1/Top-3 exact-score hit rates, 1X2 log loss/Brier, team-goal MAE, and reliability by league and time window.
+- Do not tune on the final holdout. No automatic promotion.
+
+### P3 — operational proof
+- Run unit tests and offline QA.
+- Verify the private workbook is actually available to the runner without exposing it in repository history or logs.
+- Generate the first real pre-kickoff immutable locks, then audit completed matches separately.
+- Keep release status HOLD until at least 100 genuine prospective locks are accumulated and the predefined gates pass.
+
+## Current decision
+
+`HOLD`. The ingestion infrastructure is partially operational, but the inspected run does not establish that the model has complete current xG, lineups, injuries, odds, referee data, or a functioning real forecast-lock stream. The immediate blocker is the missing private canonical workbook input, followed by the missing feature feeds and prospective evidence.
