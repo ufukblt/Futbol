@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from offline_model_engine import load_matches, predict, normalize_name
 from forecast_locker import lock_forecast
+from supplemental_results import load_supplemental_results
 
 ROOT=Path(__file__).resolve().parent
 DEFAULT_WORKBOOK=ROOT/"data"/"2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx"
@@ -32,7 +33,6 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
     if rec.get("espn_retrieved_at_utc") != espn.get("created_at_utc") or rec.get("open_matchday_retrieved_at_utc") != op.get("created_at_utc"):
         return {"status":"SKIPPED","reason":"RECONCILIATION_SOURCE_SNAPSHOT_MISMATCH","created":0,"skipped":0}
     rows=load_matches(workbook)
-    from supplemental_results import load_supplemental_results
     supplemental=load_supplemental_results(workbook,open_manifest_path,rows,now=now)
     if supplemental["status"]=="FAIL":
         return {"status":"SKIPPED","reason":supplemental["reason"],"created":0,"skipped":0,"supplemental_counts":supplemental.get("counts",{})}
