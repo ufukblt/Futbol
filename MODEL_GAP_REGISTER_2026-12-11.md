@@ -138,3 +138,13 @@ This is an audit-only branch. It does not change the canonical workbook, existin
 - ESPN independent snapshot retrieved at 2026-12-11T04:32:53.134342Z returned 87 events; reconciliation reported 87 MATCHED candidates. ESPN summaries retrieved at 2026-12-11T04:32:57.828914Z returned 44/44. All 44 had roster and odds sections, but 0/44 exposed a top-level injuries section. Section presence alone does not prove confirmed lineups or usable bookmaker prices.
 - Operational blocker unchanged: the canonical workbook is not installed in the public GitHub runner. The main-branch daily workflow therefore skipped preflight, team-history coverage, cross-source xG comparison, and forecast locking. The audit branch must remain a draft until private-runner execution, source reconciliation, and immutable lock tests succeed.
 - This addendum does not change the XG Mind audit conclusion: XG Mind remains a historical/research-only challenger; its current-season rows have not been imported into the canonical workbook.
+
+
+## Addendum — live fixture history readiness audit implementation (2026-12-11)
+
+- Added `audit_live_fixture_history.py` to evaluate reconciled upcoming fixtures against canonical history plus the checksum-verified, explicit-alias supplemental result loader. It reports per-team prior match counts, last prior match dates, history age, last-five xG completeness, and separate Form / xG / Harman50 readiness.
+- The audit rejects stale/future/mismatched source snapshots, excludes same-day and future matches, and never converts supplemental null xG into a numeric value. It is a readiness audit only and does not create forecasts.
+- Added five regression tests for minimum history, stale history, same-day exclusion, league isolation, and the expected Form-only state when recent supplemental rows have null xG.
+- Integrated the readiness audit into the daily snapshot workflow after private workbook preflight and supplemental source collection. The workflow still runs only on main and skips private workbook operations when the workbook is absent.
+- GitHub Actions QA run 48873950079 completed successfully: 56/56 tests passed, including the five new tests. This validates the code path with synthetic fixtures; it is not a claim that the private workbook has been run on the GitHub runner.
+- The 128 recent result rows and 15-fixture readiness figures above remain preliminary source-level diagnostics until the private workbook is installed in a trusted runner and the real supplemental loader + live readiness report are executed end-to-end.
