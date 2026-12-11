@@ -14,6 +14,7 @@ on:
       - 'xgmind_cross_source_audit.py'
       - 'preflight_model_input.py'
       - 'audit_team_history_coverage.py'
+      - 'audit_live_fixture_history.py'
       - 'audit_completed_forecasts.py'
       - '.github/workflows/daily-free-snapshot.yml'
   schedule:
@@ -47,6 +48,7 @@ jobs:
             mkdir -p forecast_locks
             python preflight_model_input.py --strict --json-out forecast_locks/preflight.json
             python audit_team_history_coverage.py --json-out forecast_locks/team_history_coverage.json
+            python audit_live_fixture_history.py --json-out forecast_locks/live_fixture_history.json
           else
             echo "PREFLIGHT_SKIPPED: private canonical workbook is not installed; no forecast input validation claimed."
           fi
