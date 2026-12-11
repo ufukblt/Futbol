@@ -22,13 +22,33 @@ def request_json(path: str, api_key: str, timeout: int = 30):
     try:
         with urlopen(req, timeout=timeout) as response:
             raw = response.read()
-            return json.loads(raw.decode("utf-8")), response.status, dict(response.headers)
+            payload = json.loads(raw.decode("utf-8"))
+            if isinstance(payload, dict) and "error" in payload and not payload.get("data"):
+                err = payload.get("error")
+                if isinstance(err, dict):
+                    payload["_collector_status"] = err.get("code", "PROVIDER_ERROR_ENVELOPE")
+                    payload["_collector_message"] = err.get("message")
+                    payload["_provider_request_id"] = err.get("request_id") or payload.get("request_id")
+                else:
+                    payload["_collector_status"] = "PROVIDER_ERROR_ENVELOPE"
+                    payload["_collector_message"] = str(err)
+            return payload, response.status, dict(response.headers)
     except HTTPError as exc:
         body = exc.read().decode("utf-8", "replace")
         if exc.code == 429:
             raise PitchAPIError(f"RATE_LIMIT status=429 retry_after={exc.headers.get('Retry-After')} body={body[:500]}")
         if exc.code == 404:
-            return {"_collector_status": "NOT_FOUND", "http_status": 404, "body": body}, 404, dict(exc.headers)
+            try:
+                parsed = json.loads(body)
+            except json.JSONDecodeError:
+                parsed = {"raw_error_body": body}
+            err = parsed.get("error", {}) if isinstance(parsed, dict) else {}
+            code = err.get("code") if isinstance(err, dict) else None
+            message = err.get("message") if isinstance(err, dict) else None
+            parsed["_collector_status"] = code or "HTTP_404_UNCLASSIFIED"
+            parsed["_collector_message"] = message
+            parsed["_http_status"] = 404
+            return parsed, 404, dict(exc.headers)
         raise PitchAPIError(f"HTTP_{exc.code}: {body[:1000]}") from exc
     except (URLError, TimeoutError) as exc:
         raise PitchAPIError(f"NETWORK_ERROR: {exc}") from exc
@@ -44,7 +64,10 @@ def persist(root: Path, source_key: str, payload, retrieved_at: str, status: int
             "retrieved_at_utc": retrieved_at, "http_status": status,
             "sha256": digest, "bytes": len(raw),
             "quota_remaining": headers.get("X-Quota-Remaining"),
-            "quota_reset_seconds": headers.get("X-Quota-Reset")}
+            "quota_reset_seconds": headers.get("X-Quota-Reset"),
+            "provider_request_id": payload.get("request_id") or payload.get("_provider_request_id"),
+            "collector_status": payload.get("_collector_status"),
+            "collector_message": payload.get("_collector_message")}
 
 TARGET_LEAGUES={"premier league","la liga","laliga","bundesliga","serie a","serie a tim","ligue 1","ligue 1 uber eats"}
 
