@@ -22,6 +22,7 @@ This is not a complete production system. The main remaining constraints are ext
 - Added `xg_source_registry_v64.json`, `odds_source_registry_v64.json` and `V64_DATA_DICTIONARY.md`.
 - Added separate fixture-reconciliation and score-conflict report outputs.
 - Added `scoreline_engine_v64.py` with independent Poisson, Dixon-Coles and bivariate Poisson score distributions, top-1/3/5, 1X2, totals, BTTS and goal-difference outputs; challenger remains unpromoted and confidence unassigned.
+- Added mathematical-consistency tests for probability mass, model constraints, top-score summaries and per-match scoring metrics.
 - Added `team_alias_registry_v64.json` with a limited, explicit Premier League crosswalk.
 - Added tests for exact matches, score conflicts, stale-source blocking, ambiguity and unapproved aliases.
 - Added `venue_aware_model_candidate.py` as a separate challenger; baseline model code and weights are unchanged.
