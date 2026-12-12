@@ -116,4 +116,22 @@ class WeeklyProbeTests(unittest.TestCase):
             self.assertFalse(result["data_shape_errors"])
             self.assertTrue(all(not x["xg_for_present"] and x["xg_against_present"] for x in result["team_xg_coverage"]))
 
+
+    def test_sanitized_model_input_exports_only_validated_team_strength(self):
+        def fake_post(endpoint,params,key):
+            if endpoint=="get_schedule":
+                return schedule({v:k for k,v in wp.LEAGUES.items()}[params["league"]],params["league"]),200,{}
+            if endpoint=="get_team_stats":
+                return {"data":{"teams":[{"team_id":params["team"],"xg_for":1.25,"xg_against":0.95,"games":5}]}},200,{}
+            return {"data":{"ok":True}},200,{}
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(wp,"post",side_effect=fake_post):
+                result=wp.run(td,"fake",7,110)
+            model=json.loads((Path(td)/"model_inputs.json").read_text())
+            self.assertEqual(model["schema"],"strikerapi-team-strength-input-v1")
+            self.assertEqual(len(model["team_strength"]),10)
+            self.assertTrue(all(x["source_snapshot_sha256"] for x in model["team_strength"]))
+            self.assertTrue(all(x["xg_for"]==1.25 and x["xg_against"]==0.95 for x in model["team_strength"]))
+            self.assertTrue(all(x["team_id"] for x in model["team_strength"]))
+
 if __name__=="__main__": unittest.main()
