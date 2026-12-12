@@ -16,7 +16,10 @@ class AdapterTests(unittest.TestCase):
             dm={"source":"open-matchday","season":"2026/27","created_at_utc":"2026-12-11T00:00:00Z","records":[
                 {"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"abc","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"fixture-url"},
                 {"league":"Premier League","dataset":"results","status":"FETCHED","snapshot_dir":"snap","file":"results.csv","sha256":"def","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"result-url"}]}
-            em={"source":"ESPN public site scoreboard API","created_at_utc":"2026-12-11T00:01:00Z"}
+            em={"source":"ESPN public site scoreboard API","created_at_utc":"2026-12-11T00:01:00Z",
+                "records":[{"league":"Premier League","date":"20261212","status":"FETCHED",
+                            "sha256":"c"*64,"url":"https://espn.test/scoreboard.json",
+                            "retrieved_at_utc":"2026-12-11T00:01:00Z"}]}
             rec={"schema":"fixture-reconciliation-v2","open_matchday_snapshot_status":"FRESH","espn_snapshot_status":"FRESH","created_at_utc":"2026-12-11T00:02:00Z",
                 "espn_retrieved_at_utc":"2026-12-11T00:01:00Z","records":[
                     {"league":"Premier League","open_date":"2026-12-12","open_home":"Team A","open_away":"Team B","status":"MATCHED","espn_event_id":"ESPN1","espn_kickoff_utc":"2026-12-12T15:00:00Z","kickoff_delta_minutes":0}]}
@@ -41,6 +44,10 @@ class AdapterTests(unittest.TestCase):
             self.assertFalse(any(x["field"]=="xg" for x in obs))
             self.assertTrue(any(x["field"]=="home_shots" and x["value"]=="10" for x in obs))
             self.assertTrue(any(x["field"]=="home_goals" and x["value"]=="1" for x in obs))
+            espn_event = next(x for x in obs if x["source"]=="espn" and x["field"]=="espn_event_id")
+            self.assertEqual(espn_event["snapshot_sha256"],"c"*64)
+            self.assertEqual(espn_event["source_url"],"https://espn.test/scoreboard.json")
+            self.assertEqual(espn_event["data_status"],"UNVERIFIED")
             self.assertTrue(all(x["source_record_id"] for x in obs))
             self.assertTrue(all(x["captured_at_utc"] for x in obs))
             self.assertTrue(all(x["license_status"] for x in obs))
