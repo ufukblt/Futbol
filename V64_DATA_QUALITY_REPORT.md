@@ -100,3 +100,5 @@ Read-only integrity audit: 529 unique match keys, 0 duplicates, 0 missing home/a
 | Ligue 1 | 188 | 118 |
 
 These are raw source-file rows, not reconciled canonical fixture counts.
+
+- Premier League alias coverage was expanded against the actual 2026/27 Open-Matchday fixture roster (20 distinct clubs). OpenFootball, Open-Matchday and ESPN now each have 20 explicit source-name entries mapped to the same 20 canonical IDs; the roster consistency test verifies set equality. This does not extend OpenFootball coverage to the other four leagues.
