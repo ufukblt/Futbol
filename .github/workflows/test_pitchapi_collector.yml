@@ -17,8 +17,6 @@ on:
       - "test_source_quality_report.py"
       - "adapt_source_snapshots.py"
       - "test_adapt_source_snapshots.py"
-      - "validate_availability_evidence.py"
-      - "test_validate_availability_evidence.py"
       - ".github/workflows/test_pitchapi_collector.yml"
   pull_request:
     paths:
