@@ -1,16 +1,16 @@
 # V64 Data Quality Report — Phase 1
 
-**Evidence snapshot:** 2026-12-12 22:05 UTC. **Status: HOLD / PARTIAL.** Structural QA is not full independent fixture verification.
+**Evidence snapshot:** Open-Matchday/ESPN 2026-12-12 22:05 UTC; strict CI 2026-12-12 23:37 UTC. **Status: HOLD / PARTIAL.** Structural QA and fixture-identity joins are not independent score verification.
 
 ## Fixture inventory by league (2026/27)
 
-| League | Normalized fixtures | ESPN event comparison | Detailed-stat rows |
+| League | Normalized fixtures | Strict ESPN fixture joins | Detailed-stat rows |
 |---|---:|---:|---:|
-| Premier League | 380 | 17 | 140 (36.8%) |
-| La Liga | 380 | 18 | 151 (39.7%) |
+| Premier League | 380 | 27 | 140 (36.8%) |
+| La Liga | 380 | 19 | 151 (39.7%) |
 | Bundesliga | 306 | 17 | 108 (35.3%) |
-| Serie A | 380 | 18 | 140 (36.8%) |
-| Ligue 1 | 306 | 20 | 117 (38.2%) |
+| Serie A | 380 | 19 | 140 (36.8%) |
+| Ligue 1 | 306 | 8 | 117 (38.2%) |
 | **Total** | **1,752** | **90** | **656** |
 
 ESPN comparison covers a 15-day window only. 1,662 fixtures are outside the current ESPN comparison window, not automatically failed matches.
@@ -18,7 +18,7 @@ ESPN comparison covers a 15-day window only. 1,662 fixtures are outside the curr
 ## Structural checks
 
 - Normalized fixture rows: 1,752.
-- Normalized observation rows: 11,126.
+- Normalized observation rows in the strict adapter output: 12,440.
 - Orphan observation rows: 0.
 - Missing/invalid observation timestamps: 0.
 - Detailed-stat row completeness of 98.69–100% refers only to rows that exist, not league-wide availability.
@@ -37,7 +37,7 @@ ESPN comparison covers a 15-day window only. 1,662 fixtures are outside the curr
 
 - Open-Matchday source snapshot is informational/non-commercial with attribution and underlying provider rights caveat; not cleared for commercial use.
 - OpenFootball latest snapshot manifest is absent from the current V64 branch; independent cross-source score reconciliation cannot be run.
-- Existing Open-Matchday↔ESPN reconciliation has 90 name/date candidates; they are review-required and not approved strict joins. V64 requires a fresh v2 report and kickoff delta ≤15 minutes before linkage.
+- Open-Matchday↔ESPN strict v2 reconciliation passed 90/90 records in the current 15-day comparison window, with fresh snapshots and kickoff delta ≤15 minutes. The 1,662 fixtures outside that window are not failed matches.
 - Score-conflict count is NOT_EVALUATED, not zero.
 
 ## Verdict
@@ -46,15 +46,15 @@ Structural checks are mostly clean, but full five-league source verification, cu
 
 ## Alias crosswalk coverage (registry inventory)
 
-| League | Open-Matchday explicit entries | ESPN explicit entries | OpenFootball explicit entries |
+| League | OpenFootball roster aliases | Open-Matchday roster aliases | ESPN observed-window aliases |
 |---|---:|---:|---:|
-| Premier League | 13 | 13 | 8 |
-| La Liga | 15 | 15 | 0 |
-| Bundesliga | 8 | 8 | 0 |
-| Serie A | 2 | 2 | 0 |
-| Ligue 1 | 14 | 14 | 0 |
+| Premier League | 20/20 | 20/20 | 20/20 |
+| La Liga | 20/20 | 20/20 | 20/20 |
+| Bundesliga | 18/18 | 18/18 | 18/18 |
+| Serie A | 20/20 | 20/20 | 20/20 |
+| Ligue 1 | 18/18 | 18/18 unique teams | 16/18 |
 
-These are explicit crosswalk entry counts, not verified team-population coverage percentages. The OpenFootball registry remains Premier-League-only. The other source maps were carried forward from the existing league-scoped explicit crosswalk in reconcile_fixtures.py; source-season spellings still require full roster reconciliation. Unknown names remain unresolved; fuzzy matching is not used for acceptance.
+OpenFootball aliases cover the enumerated 2026/27 roster in all five leagues; upstream files are stale and not eligible for current result verification. ESPN's 15-day window did not contain AJ Auxerre or Toulouse FC, so they remain unresolved for ESPN. See `team_alias_coverage_report.json` for source evidence and canonical IDs.
 
 
 
