@@ -130,3 +130,12 @@ Run: https://github.com/ufukblt/Futbol/actions/runs/49040925452
 - The 1,752-fixture normalized snapshot also imported successfully into a temporary SQLite database with zero orphan league foreign keys.
 
 This does not reconcile all 1,752 fixtures to ESPN; the 90-match result is the current comparison-window subset. OpenFootball is still absent, so score conflicts remain NOT_COMPUTABLE.
+
+## Latest normalized CI run (2026-12-13)
+
+- Fixtures: 1,752 (Premier League 380; La Liga 380; Bundesliga 306; Serie A 380; Ligue 1 306).
+- Normalized observations: 12,440; orphan observations: 0; invalid/missing observation timestamps: 0.
+- Coverage groups measured: 165.
+- Strict fixture identity/kickoff joins to ESPN: 90 (PL 27; La Liga 19; Bundesliga 17; Serie A 19; Ligue 1 8). This is not score verification.
+- Python regression suite: 167 passed; source collector suite: 31 passed.
+- Independent score conflicts remain NOT_EVALUATED because the OpenFootball source snapshot is stale; null is not zero.
