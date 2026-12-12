@@ -86,8 +86,12 @@ def build_report(fixtures, observations, now=None, expected=None):
             raise ValueError("expected matrix rows require nonblank league, source and field")
         expected_keys.add((league, source, field))
     report_groups = []
+    expected_scope = {(x["league"].strip(),x["source"].strip(),x["field"].strip().casefold()):(x.get("scope_column") or "").strip() for x in (expected or [])}
     for (league, source, field) in sorted(set(groups) | expected_keys):
         rows = groups.get((league, source, field), [])
+        scope_column = expected_scope.get((league,source,field), "")
+        scoped_fixtures = [f for f in fixtures if f["league"] == league and (not scope_column or str(f.get(scope_column,"")).strip().casefold() in {"true","1","yes"})]
+        denominator = len(scoped_fixtures) if scope_column else sum(1 for f in fixtures if f["league"] == league)
         by_match = defaultdict(list)
         for row in rows:
             by_match[row["match_key"]].append(row)
@@ -105,10 +109,12 @@ def build_report(fixtures, observations, now=None, expected=None):
         stale = age_hours is not None and limit is not None and age_hours > limit
         report_groups.append({
             "league": league, "source": source, "field": field,
-            "fixture_count": sum(1 for f in fixtures if f["league"] == league),
+            "fixture_count": denominator,
+            "total_league_fixture_count": sum(1 for f in fixtures if f["league"] == league),
+            "denominator_scope_column": scope_column or None,
             "matches_with_observation": len(by_match),
             "matches_with_value": len(present),
-            "coverage_pct": round(100 * len(present) / max(1, sum(1 for f in fixtures if f["league"] == league)), 2),
+            "coverage_pct": round(100 * len(present) / max(1, denominator), 2),
             "duplicate_match_rows": len(duplicate_matches),
             "presence_conflict_matches": len(conflict_matches),
             "latest_observed_at_utc": latest.isoformat().replace("+00:00", "Z") if latest else None,
