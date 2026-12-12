@@ -1,6 +1,6 @@
 import unittest, tempfile, json
 from pathlib import Path
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness
 
 class OfflineModelTests(unittest.TestCase):
