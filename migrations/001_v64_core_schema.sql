@@ -191,6 +191,22 @@ CREATE TABLE IF NOT EXISTS model_evaluations (
   evaluation_type TEXT NOT NULL CHECK(evaluation_type IN ('REAL_WALK_FORWARD','SYNTHETIC_UNIT','RETROSPECTIVE_RESEARCH'))
 );
 
+-- Enforce temporal integrity at the database boundary, not only in application code.
+CREATE TRIGGER IF NOT EXISTS validate_prediction_pre_kickoff
+BEFORE INSERT ON predictions
+WHEN julianday(NEW.created_at_utc) IS NULL
+  OR julianday(NEW.snapshot_max_captured_at_utc) IS NULL
+  OR julianday(NEW.created_at_utc) >= julianday((SELECT kickoff_utc FROM matches WHERE match_id=NEW.match_id))
+  OR julianday(NEW.snapshot_max_captured_at_utc) > julianday(NEW.created_at_utc)
+BEGIN SELECT RAISE(ABORT, 'prediction and source snapshot must precede kickoff; snapshot must precede prediction'); END;
+
+CREATE TRIGGER IF NOT EXISTS validate_lock_pre_kickoff
+BEFORE INSERT ON prediction_locks
+WHEN julianday(NEW.locked_at_utc) IS NULL
+  OR julianday(NEW.locked_at_utc) >= julianday((SELECT m.kickoff_utc FROM matches m JOIN predictions p ON p.match_id=m.match_id WHERE p.prediction_id=NEW.prediction_id))
+  OR julianday(NEW.locked_at_utc) < julianday((SELECT created_at_utc FROM predictions WHERE prediction_id=NEW.prediction_id))
+BEGIN SELECT RAISE(ABORT, 'prediction lock must be created after prediction and before kickoff'); END;
+
 -- Locks and audits are append-only. The application may append new prediction versions,
 -- but may never update/delete a locked prediction or its audit row.
 CREATE TRIGGER IF NOT EXISTS prevent_locked_prediction_update
