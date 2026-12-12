@@ -113,15 +113,15 @@ class OfflineModelTests(unittest.TestCase):
 
     def test_provider_xg_prediction_requires_exact_team_and_venue(self):
         now=datetime.now(timezone.utc)
-        history=[{"league":"Premier League","home":"A","away":"B","hg":1,"ag":1,"hxg":1.0,"axg":1.0} for _ in range(5)]
+        history=[{"league":"Premier League","date":now.date()-timedelta(days=10),"home":"A","away":"B","hg":1,"ag":1,"hxg":1.0,"axg":1.0} for _ in range(5)]
         provider={
           ("Premier League","arsenal","home"):{"xg_for":1.8,"xg_against":0.7,"observed":now,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"a"*64},
           ("Premier League","chelsea","away"):{"xg_for":1.2,"xg_against":1.1,"observed":now,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64}}
-        p=predict_xg_provider(history,"Premier League","Arsenal","Chelsea",provider,now)
+        p=predict_xg_provider(history,"Premier League","Arsenal","Chelsea",provider,now.isoformat(),(now+timedelta(days=1)).isoformat())
         self.assertIsNotNone(p)
         self.assertEqual(p["input_source"],"strikerapi_team_last5")
         self.assertEqual(len(p["source_snapshot_ids"]),2)
-        self.assertIsNone(predict_xg_provider(history,"Premier League","Arsenal","Tottenham",provider,now))
+        self.assertIsNone(predict_xg_provider(history,"Premier League","Arsenal","Tottenham",provider,now.isoformat(),(now+timedelta(days=1)).isoformat()))
 
     def test_provider_xg_rejects_stale_snapshot(self):
         now=datetime.now(timezone.utc)
@@ -131,6 +131,19 @@ class OfflineModelTests(unittest.TestCase):
           ("Premier League","arsenal","home"):{"xg_for":1.8,"xg_against":0.7,"observed":old,"observed_at_utc":old.isoformat(),"source_snapshot_sha256":"a"*64},
           ("Premier League","chelsea","away"):{"xg_for":1.2,"xg_against":1.1,"observed":now,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64}}
         self.assertIsNone(predict_xg_provider(history,"Premier League","Arsenal","Chelsea",provider,now))
+
+
+    def test_provider_xg_rejects_snapshot_after_input_cutoff_even_if_before_kickoff(self):
+        now=datetime.now(timezone.utc)
+        observed=now+timedelta(minutes=1)
+        kickoff=now+timedelta(hours=3)
+        history=[{"league":"Premier League","date":now.date()-timedelta(days=10),"home":"A","away":"B","hg":1,"ag":1,"hxg":1.0,"axg":1.0} for _ in range(5)]
+        provider={("Premier League","arsenal","home"):{"xg_for":1.8,"xg_against":0.7,"observed":observed,"observed_at_utc":observed.isoformat(),"source_snapshot_sha256":"a"*64},("Premier League","chelsea","away"):{"xg_for":1.2,"xg_against":1.1,"observed":now,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64}}
+        self.assertIsNone(predict_xg_provider(history,"Premier League","Arsenal","Chelsea",provider,now.isoformat(),kickoff.isoformat()))
+
+    def test_provider_xg_rejects_missing_or_invalid_cutoff_order(self):
+        now=datetime.now(timezone.utc)
+        self.assertIsNone(predict_xg_provider([],"Premier League","Arsenal","Chelsea",{},now.isoformat(),now.isoformat()))
 
 if __name__=="__main__":
     unittest.main()
