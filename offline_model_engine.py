@@ -170,6 +170,7 @@ def evaluate(rows):
             scored[m].append({"date":target["date"].isoformat(),"league":target["league"],
               "home":target["home"],"away":target["away"],"actual_score":actual_score,
               "log_loss":ll,"brier":brier(probs,actual),"correct_1x2":max(range(3),key=probs.__getitem__)==actual,
+              "p_home":probs[0],"p_draw":probs[1],"p_away":probs[2],"actual_outcome":actual,
               "exact":exact,"top3_hit":top3_hit,"top1_score_probability":p["score_probability"],
               "within1":abs(sh-target["hg"])<=1 and abs(sa-target["ag"])<=1})
     summary={}
@@ -260,7 +261,7 @@ def main():
     (OUT/"offline_backtest_summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     for m,arr in detail.items():
         with (OUT/f"backtest_{m}.csv").open("w",newline="",encoding="utf-8-sig") as f:
-            w=csv.DictWriter(f,fieldnames=["date","league","home","away","actual_score","log_loss","brier","correct_1x2","exact","top3_hit","top1_score_probability","within1"]); w.writeheader(); w.writerows(arr)
+            w=csv.DictWriter(f,fieldnames=["date","league","home","away","actual_score","log_loss","brier","correct_1x2","p_home","p_draw","p_away","actual_outcome","exact","top3_hit","top1_score_probability","within1"]); w.writeheader(); w.writerows(arr)
     if args.fixtures:
         forecasts=[]
         alias_lookup={}
