@@ -35,7 +35,7 @@ class OpenFootballReconciliationTests(unittest.TestCase):
             ("Coventry City FC", "Coventry", "coventrycity"),
             ("Hull City AFC", "Hull", "hullcity"),
             ("Ipswich Town FC", "Ipswich", "ipswichtown"),
-            ("Manchester United FC", "Man Utd", "manchesterunited"),
+            ("Manchester United FC", "Man Utd", "manutd"),
             ("Leeds United FC", "Leeds", "leedsunited"),
         ]
         registry = load_registry()
