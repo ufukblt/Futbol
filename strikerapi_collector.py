@@ -38,6 +38,16 @@ def persist(root, endpoint, identity, payload, status, headers):
             "retrieved_at_utc":utc_now(),"http_status":status,"sha256":digest,"bytes":len(raw),
             "quota_headers":{k:v for k,v in headers.items() if "credit" in k.lower() or "rate" in k.lower()}}
 
+def provider_league_slug(value):
+    key=str(value or "").strip().casefold()
+    aliases={"premier league":"soccer","epl":"soccer","english premier league":"soccer",
+             "la liga":"laliga","laliga":"laliga","bundesliga":"bundesliga",
+             "serie a":"seriea","serie a tim":"seriea","ligue 1":"ligue1","ligue 1 uber eats":"ligue1"}
+    return aliases.get(key,key.replace(" ",""))
+
+def is_premier_league_scope(value):
+    return str(value or "").strip().casefold() in {"premier league","epl","english premier league"}
+
 def read_games(path):
     with open(path,encoding="utf-8-sig",newline="") as f:
         rows=list(csv.DictReader(f))
