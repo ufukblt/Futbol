@@ -25,7 +25,7 @@ Main branch snapshot at V64 start: `b2a1b817ae3e7a5e1a0edb3a54077f8d598f9661`
 - Early reconciliation test failure: test fixture lacked an approved Arsenal alias; corrected.
 - Stale-source test expected a generic status; updated to source-specific stale status.
 - Test import syntax failure from a literal newline; corrected.
-- Latest verified complete regression run: https://github.com/ufukblt/Futbol/actions/runs/49039859666 — **144 tests passed**.
+- Latest verified complete regression run: https://github.com/ufukblt/Futbol/actions/runs/49040450744 — **155 tests passed**.
 - A subsequent documentation-only update triggered another CI run; check the current Actions run before treating the latest branch head as validated.
 
 ## Integrity and preservation
