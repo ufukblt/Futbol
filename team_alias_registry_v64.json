@@ -1,6 +1,6 @@
 {
   "schema": "team-alias-registry-v1",
-  "description": "Source-specific, league-scoped, manually reviewed aliases. Unknown names remain exact-normalized only; no fuzzy matching. Add an alias only after verifying that it denotes the same club in the same competition and season.",
+  "description": "League- and source-specific explicit aliases carried forward from the audited reconcile_fixtures.py crosswalk. Existing OpenFootball Premier League aliases are retained. Mappings are not a claim that every current team is covered; exact names not listed remain normalized only and fuzzy matching never auto-accepts.",
   "aliases": {
     "Premier League": {
       "OpenFootball": {
@@ -21,9 +21,135 @@
         "Ipswich": "ipswich",
         "Sunderland": "sunderland",
         "Nott'm Forest": "nottinghamforest",
-        "Leeds": "leeds"
+        "Leeds": "leeds",
+        "bournemouth": "afcbournemouth",
+        "brighton": "brightonhovealbion",
+        "coventry": "coventrycity",
+        "hull": "hullcity",
+        "ipswich": "ipswichtown",
+        "leeds": "leedsunited",
+        "man city": "manchestercity",
+        "man utd": "manchesterunited",
+        "newcastle": "newcastleunited",
+        "nottm forest": "nottinghamforest",
+        "spurs": "tottenhamhotspur"
+      },
+      "ESPN": {
+        "afc bournemouth": "afcbournemouth",
+        "brighton hove albion": "brightonhovealbion",
+        "coventry city": "coventrycity",
+        "hull city": "hullcity",
+        "ipswich town": "ipswichtown",
+        "leeds united": "leedsunited",
+        "manchester city": "manchestercity",
+        "manchester united": "manchesterunited",
+        "newcastle united": "newcastleunited",
+        "nottingham forest": "nottinghamforest",
+        "tottenham hotspur": "tottenhamhotspur"
+      }
+    },
+    "La Liga": {
+      "Open-Matchday": {
+        "atletico de madrid": "atleticomadrid",
+        "ca osasuna": "osasuna",
+        "celta": "celtavigo",
+        "deportivo alaves": "alaves",
+        "elche cf": "elche",
+        "fc barcelona": "barcelona",
+        "getafe cf": "getafe",
+        "levante ud": "levante",
+        "malaga cf": "malaga",
+        "r racing club": "racingsantander",
+        "rc deportivo": "deportivo",
+        "rcd espanyol de barcelona": "espanyol",
+        "sevilla fc": "sevilla",
+        "valencia cf": "valencia",
+        "villarreal cf": "villarreal"
+      },
+      "ESPN": {
+        "atletico madrid": "atleticomadrid",
+        "osasuna": "osasuna",
+        "celta vigo": "celtavigo",
+        "alaves": "alaves",
+        "elche": "elche",
+        "barcelona": "barcelona",
+        "getafe": "getafe",
+        "levante": "levante",
+        "malaga": "malaga",
+        "racing santander": "racingsantander",
+        "deportivo": "deportivo",
+        "espanyol": "espanyol",
+        "sevilla": "sevilla",
+        "valencia": "valencia",
+        "villarreal": "villarreal"
+      }
+    },
+    "Bundesliga": {
+      "Open-Matchday": {
+        "1 fc koln": "fccologne",
+        "1 fsv mainz 05": "mainz",
+        "bayer 04 leverkusen": "bayerleverkusen",
+        "fc bayern munchen": "bayernmunich",
+        "fc schalke 04": "schalke04",
+        "hamburger sv": "hamburgsv",
+        "sv 07 elversberg": "svelversberg",
+        "sv werder bremen": "werderbremen"
+      },
+      "ESPN": {
+        "fc cologne": "fccologne",
+        "mainz": "mainz",
+        "bayer leverkusen": "bayerleverkusen",
+        "bayern munich": "bayernmunich",
+        "schalke 04": "schalke04",
+        "hamburg sv": "hamburgsv",
+        "sv elversberg": "svelversberg",
+        "werder bremen": "werderbremen"
+      }
+    },
+    "Serie A": {
+      "Open-Matchday": {
+        "milan": "acmilan",
+        "roma": "asroma"
+      },
+      "ESPN": {
+        "ac milan": "acmilan",
+        "as roma": "asroma"
+      }
+    },
+    "Ligue 1": {
+      "Open-Matchday": {
+        "angers sco": "angers",
+        "estac troyes": "troyes",
+        "fc lorient": "lorient",
+        "havre athletic club": "lehavreac",
+        "losc lille": "lille",
+        "le mans fc": "lemans",
+        "ogc nice": "nice",
+        "olympique lyonnais": "lyon",
+        "olympique de marseille": "marseille",
+        "rc lens": "lens",
+        "rc strasbourg alsace": "strasbourg",
+        "stade brestois 29": "brest",
+        "stade rennais fc": "staderennais",
+        "toulouse fc": "toulouse"
+      },
+      "ESPN": {
+        "angers": "angers",
+        "troyes": "troyes",
+        "lorient": "lorient",
+        "le havre ac": "lehavreac",
+        "lille": "lille",
+        "le mans": "lemans",
+        "nice": "nice",
+        "lyon": "lyon",
+        "marseille": "marseille",
+        "lens": "lens",
+        "strasbourg": "strasbourg",
+        "brest": "brest",
+        "stade rennais": "staderennais",
+        "toulouse": "toulouse"
       }
     }
   },
-  "policy": "Only listed aliases are manually approved. Exact normalized names may match without an alias. Aliases are competition-scoped and source-scoped."
+  "policy": "Alias entries are explicit source/league crosswalks only. Review exact current source spelling and season identity before extending. No fuzzy joins or automatic approval."
 }
