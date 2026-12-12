@@ -3,7 +3,7 @@
 ## Latest verified CI
 - Run: https://github.com/ufukblt/Futbol/actions/runs/49039859666
 - Job: `unittest`
-- Result: **144 tests passed**.
+- Result: **155 tests passed**..
 - Includes reconciliation freshness tests, scoreline engine, SQLite schema/migration, immutable prediction chronology, backup/restore, normalized importer and existing provider regression tests.
 
 ## V64-specific coverage
