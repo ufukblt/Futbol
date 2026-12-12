@@ -1,7 +1,7 @@
 name: Python regression tests
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, v64-full-system-completion]
   pull_request:
   workflow_dispatch:
 permissions:
