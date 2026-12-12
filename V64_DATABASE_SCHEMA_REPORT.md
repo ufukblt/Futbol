@@ -34,10 +34,15 @@
 
 ## Limitations
 
-- team_statistics was added to migration 001 in this continuation; schema tests cover NULL preservation and FK rejection.
+- team_statistics, player_statistics and referee_assignments are defined in additive migration 002; migration 004 adds source-record provenance fields; schema tests cover NULL preservation and FK rejection.
 - Migration application is an initialization script, not yet a versioned multi-step migration ledger.
 - SQLite foreign-key enforcement is connection-level; every application connection must enable PRAGMA foreign_keys=ON.
 - Schema capability is implemented; full 1,752-fixture canonical database import has not been executed.
 
 - A separate additive migration (002_v64_team_player_referee_stats.sql) defines team_statistics, player_statistics and referee_assignments with source/snapshot foreign keys, nullable metrics and status/license metadata.
 - A separate UTC guard migration validates match kickoff, source snapshot, match observation and team-stat capture/event timestamps.
+
+
+## Follow-up migration/provenance update
+
+Migration 004 adds source_record_id and source_url plus event/capture timestamps, license status and validation status where applicable across match results, team/player statistics, referee assignments, xG, odds, lineups and availability. Regression tests assert these metadata columns exist. The 529-row canonical workbook has SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`; its Mac_Duzeyi sheet has 529 rows, 0 duplicate league/date/home/away keys, 0 missing home/away xG rows and 0 negative xG rows. It was not modified.
