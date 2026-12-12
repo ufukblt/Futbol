@@ -136,7 +136,8 @@ def main():
       "overall_canonical_metrics":summary,
       "windows":windows,
       "paired_comparisons":comparisons,
-      "top1_score_probability_reliability":{m:reliability(a) for m,a in details.items()},\n      "one_vs_rest_1x2_reliability":{m:outcome_reliability(a) for m,a in details.items()},
+      "top1_score_probability_reliability":{m:reliability(a) for m,a in details.items()},
+      "one_vs_rest_1x2_reliability":{m:outcome_reliability(a) for m,a in details.items()},
       "release_gate":{"historical_window_coverage":all(w["league_window_minimums_met"] for w in windows),
         "prospective_locks":0,"minimum_prospective_locks_required":100,
         "decision":"HOLD","reason":"Retrospective windows cannot replace prospective, timestamped forecast locks; no model is promoted."}
