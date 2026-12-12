@@ -110,9 +110,9 @@ The observation-row completeness percentages must not be misreported as full fix
 - Added source-aware team/player/referee statistics in migration 002 and source-record provenance/license/validation fields across evidence tables in migration 004. UTC guards are applied in migration 002_v64_team_statistics_utc.sql.
 - Added V64_DATA_QUALITY_REPORT.md and V64_DATABASE_SCHEMA_REPORT.md. Current source-quality evidence: 1,752 fixtures, 11,126 observation rows, 0 orphan rows, 0 invalid/missing observation timestamps. Per-league detailed stats coverage: PL 140/380, La Liga 151/380, Bundesliga 108/306, Serie A 140/380, Ligue 1 117/306.
 - Current ESPN comparison window has 90 candidate events. These remain review-required candidates, not approved canonical cross-source joins; 1,662 fixtures are outside the comparison window.
-- team_alias_registry_v64.json still explicitly covers only 8 OpenFootball and 8 Open-Matchday Premier League alias entries. Alias coverage for the other leagues and ESPN remains incomplete.
+- team_alias_registry_v64.json now contains explicit Open-Matchday and ESPN aliases across all five leagues (PL 19/11, La Liga 15/15, Bundesliga 8/8, Serie A 2/2, Ligue 1 14/14). OpenFootball remains PL-only with 8 aliases. These are registry counts, not population coverage percentages.
 - openfootball_snapshots/latest.json is absent from V64; independent score conflict count is NOT_EVALUATED (null), not zero.
-- Full 1,752 fixture database import, formal migration ledger, complete alias master data and live source verification remain open.
+- Full 1,752-fixture database import, migration checksums, complete OpenFootball alias master data and strict live source verification remain open. A migration-name ledger is implemented.
 
 - Alias registry was extended with explicit Open-Matchday and ESPN crosswalk entries in all five leagues, based on the legacy league-scoped alias table; current inventory: Open-Matchday PL 19, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14; ESPN PL 11, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14. OpenFootball remains PL-only (8 entries). Counts are registry entries, not verified complete team coverage.
 - The dedicated additive migration 002_v64_team_player_referee_stats.sql defines team_statistics, player_statistics and referee_assignments; 002_v64_team_statistics_utc.sql applies UTC timestamp guards. The initial core migration was kept free of a duplicate team_statistics definition.
@@ -121,3 +121,14 @@ The observation-row completeness percentages must not be misreported as full fix
 ## Follow-up migration/provenance update
 
 Migration 004 adds source_record_id and source_url plus event/capture timestamps, license status and validation status where applicable across match results, team/player statistics, referee assignments, xG, odds, lineups and availability. Regression tests assert these metadata columns exist. The 529-row canonical workbook has SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`; its Mac_Duzeyi sheet has 529 rows, 0 duplicate league/date/home/away keys, 0 missing home/away xG rows and 0 negative xG rows. It was not modified.
+
+
+## Phase 1 verification addendum — 2026-12-13
+
+- Original Library workbook `2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx` was read-only inspected: `Mac_Duzeyi` contains 529 data rows, 529 unique league/date/home/away keys, 0 duplicates, 0 missing home/away xG and 0 negative xG. SHA-256: `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`. No edits were made.
+- Added deterministic canonical match ID generation and changed the normalized SQLite importer to map external source match keys to the generated canonical IDs.
+- Added fixture/observation data-quality validators; missing/unknown records can be structurally valid but are explicitly not model-eligible.
+- Open-Matchday ↔ ESPN reconciliation now requires fresh timezone-aware source manifests and a kickoff delta within 15 minutes before MATCHED. Unit tests cover stale/naive snapshots and kickoff conflicts.
+- SQLite now includes team/player/referee tables, source-record provenance migrations, UTC guards and a migration-name ledger. Full 1,752-row production import remains unrun.
+- Machine-readable Phase 1 fixture and score-conflict status files record NOT_RUN / NOT_COMPUTABLE where OpenFootball snapshot evidence is absent. No zero conflict claim is made.
+- See `V64_DATA_QUALITY_REPORT.md`, `V64_DATABASE_SCHEMA_REPORT.md` and updated `V64_FIXTURE_RECONCILIATION_REPORT.md`.
