@@ -42,7 +42,9 @@ def _score_history(fixtures, observations, cutoff, league):
             kickoff = parse_utc(fixture.get("kickoff_utc"), "kickoff_utc")
         except ValueError:
             continue
-        if captured > cutoff:
+        # A completed flag is not sufficient: the event itself must have ended
+        # before the prediction cutoff, in addition to its result being captured.
+        if kickoff >= cutoff or captured > cutoff:
             continue
         snapshot = str(row.get("snapshot_sha256") or "")
         if len(snapshot) != 64:
