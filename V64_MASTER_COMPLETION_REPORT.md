@@ -1,54 +1,44 @@
-# V64 Master Completion Report
+# V64 Master Completion Report — Phase 1
 
 Date: 2026-12-13  
-Status: **PARTIALLY COMPLETE / HOLD**  
+Status: **PHASE 1 PARTIALLY COMPLETE / HOLD**  
 Branch: `v64-full-system-completion`  
 Draft PR: https://github.com/ufukblt/Futbol/pull/3
 
 ## Completed engineering work
-- Created an isolated V64 branch stacked on V63 PR #2. Main branch remains unchanged.
-- Added conservative OpenFootball ↔ Open-Matchday reconciliation with explicit source-scoped aliases, exact league/date/home-away identity, dual-source freshness gates (both snapshots timezone-aware and <=72h), conflict/ambiguity states and no canonical overwrite.
-- Added separate fixture-reconciliation and score-conflict JSON outputs.
-- Added explicit Open-Matchday↔ESPN alias crosswalks across all five leagues with matching canonical target sets for reviewed aliases; OpenFootball explicit aliases remain limited to 8 Premier League names. See `V64_ALIAS_CROSSWALK_REPORT.md`.
-- Added SQLite migrations for leagues, seasons, teams, aliases, sources/snapshots, matches, observations, results, xG, odds, lineups, player availability, team statistics, player statistics, referee assignments, model versions, predictions, locks and audits.
-- Added ordered migration tracking and database triggers enforcing pre-kickoff prediction/snapshot/lock chronology and append-only locked predictions, locks and audits.
-- Added SQLite initialization, integrity checking, atomic backup and restore helpers.
-- Added an idempotent normalized CSV-to-SQLite importer. It preserves source SHA-256, capture time, source URL/record ID, license status and missing values; rows without provenance are skipped rather than fabricated.
-- Added structured xG and odds source registries and canonical data dictionary.
-- Added independent scoreline challenger for Poisson, Dixon-Coles and bivariate Poisson, including score matrix, top-1/3/5, 1X2, O/U 2.5, BTTS, total goals and goal-difference outputs. No fitted parameters, promotion or confidence labels.
-- Preserved separate Form, xG and Harman model tracks; no baseline coefficients changed.
-- Updated daily workflow for independent V64 reconciliation and continue-on-error behavior for independent provider/normalization/lock steps.
-- Added V64 audit/report set: baseline, source/license, fixture, xG, lineup/injury, odds, model performance, score calibration, corner/card/shot, prospective locks, QA, release gate and blockers.
+- V64 remains isolated from main and stacked on V63 PR #2.
+- Added deterministic canonical match IDs based on league, season, timezone-normalized kickoff and direction-preserving canonical team IDs.
+- Normalized SQLite importer maps external source match keys to generated canonical IDs.
+- Added fixture and observation data-quality validators; MISSING/UNKNOWN records can be structurally valid but remain model-ineligible.
+- Open-Matchday ↔ ESPN reconciliation now requires timezone-aware fresh source snapshots (<=72 hours), exact source-scoped team identity and kickoff delta within 15 minutes before MATCHED.
+- Added explicit Open-Matchday and ESPN alias maps for all five leagues. Current inventory: PL 13/13, La Liga 15/15, Bundesliga 8/8, Serie A 2/2, Ligue 1 14/14. These are alias entries, not full roster coverage percentages.
+- OpenFootball aliases remain limited to 8 Premier League entries; no OpenFootball aliases are claimed for the other four leagues.
+- Added normalized alias collision validation and cross-source canonical ID tests.
+- Added SQLite migrations for source records, matches, results, observations, team/player/referee statistics, xG, odds, lineups, availability, model versions, predictions, locks and audits.
+- Added migration-name tracking, UTC guards, append-only prediction/lock/audit protections, backup/restore helpers and normalized CSV importer.
+- Added Phase 1 data-quality, database-schema, fixture-reconciliation and score-conflict status reports.
+- Canonical workbook was independently inspected read-only; SHA-256 and row-integrity evidence are in `V64_DATA_QUALITY_REPORT.md`.
+- No model coefficients, historical predictions or workbook contents were modified.
 
 ## CI evidence
-- Latest verified regression run: https://github.com/ufukblt/Futbol/actions/runs/49039859666
-- Result: **155 tests passed**..
-- These are controlled unit/regression tests, not live-feed or production performance evidence.
+- Latest Python regression run: https://github.com/ufukblt/Futbol/actions/runs/49040473815
+- Result: **155 tests passed**.
+- These are unit/regression tests; not live data or predictive-performance evidence.
 
-## Existing persisted data coverage
-Latest inspected normalized snapshot: 2026-12-12 22:05 UTC.
-- 1,752 fixtures across five leagues.
-- 11,126 normalized observations.
-- 0 orphan observations.
-- 0 invalid/missing observation timestamps.
-- Detailed-stat fixture coverage: 35.3%–39.7% by league.
-- No verified populated xG/xGA, big-chance, lineup, injury/availability or odds observations in that snapshot.
-- ESPN comparison: 90 fixtures matched; 1,662 were outside the comparison window, not confirmed identity mismatches.
+## Verified source and archive facts
+- Canonical workbook `Mac_Duzeyi`: 529 rows, 529 unique league/date/home/away keys, 0 duplicate keys, 0 missing home/away xG, 0 negative xG; date range 2026-08-15 to 2026-11-21.
+- Normalized snapshot: 1,752 fixtures, 11,126 observations, 0 orphan rows, 0 missing/invalid observation timestamps.
+- Whole-league detailed-stat coverage: PL 36.84%, La Liga 39.74%, Bundesliga 35.29%, Serie A 36.84%, Ligue 1 38.24%.
+- No verified populated current xG/xGA, big chances, lineups, injury/availability, odds/movement or referee assignment in the measured normalized snapshot.
+- Prior 90 ESPN name/date candidates predate the new 15-minute kickoff gate; they are not re-labelled as strict matches.
+- OpenFootball current manifest is absent from the V64 branch; score-conflict count is null / NOT_COMPUTABLE, not zero.
 
-## Existing retrospective research metrics
-The 356-match retrospective xG audit is summarized in `V64_MODEL_PERFORMANCE_REPORT.md`. Exact-score accuracy in those research tracks ranged 7.02%–8.15%. This is not current prospective production performance, and no model is promoted from that result.
-
-## Remaining blockers
-- OpenFootball upstream files last inspected as changed 2026-09-22; stale under the 72-hour gate.
-- Complete reviewed aliases across all five leagues.
-- Current licensed point-in-time xG, confirmed lineup, injury/suspension and odds feeds.
-- Private StrikerAPI credential/credit budget; PitchAPI intended-use clarification.
-- Private canonical V26 workbook execution and numerical parity.
-- Three chronological per-league walk-forward windows and calibration/bootstrapped confidence intervals.
-- 100 genuine immutable pre-match locks, >=20 per league, across three windows; verified count remains 0.
-- Validated production corner/card/shot models.
-- Full 1,752-fixture importer run and production backup/restore drill against the actual archive.
-- Successful scheduled daily execution on main with V64 reconciler after merge.
+## Remaining Phase 1 blockers
+- Execute strict Open-Matchday ↔ ESPN reconciliation against fresh persisted snapshots after the new gate.
+- Obtain a fresh eligible OpenFootball snapshot and complete source-specific aliases for all five leagues.
+- Produce actual matched/unmatched/ambiguous and score-conflict counts.
+- Run full normalized 1,752-fixture SQLite import and production backup/restore drill.
+- Verify the canonical V26 workbook model parity; the workbook exists in Library but no full parity run is claimed here.
 
 ## Release decision
-**PARTIALLY COMPLETE / HOLD.** Do not merge as release-ready and do not use for production predictions until all required gates are satisfied.
+**PARTIALLY COMPLETE / HOLD.** Phase 1 is not fully closed because strict live reconciliation, OpenFootball data, full database import and full roster alias coverage remain unverified. Do not proceed to Phase 2 until these Phase 1 gates are reviewed.
