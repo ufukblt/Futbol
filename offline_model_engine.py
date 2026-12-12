@@ -227,6 +227,7 @@ def main():
     ap.add_argument("--provider-team-strength",help="Sanitized StrikerAPI model_inputs.json; exact team/league/venue names only, max age 168h")
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
+    provider_supplied=bool(args.provider_team_strength)
     provider_strength=load_provider_team_strength(args.provider_team_strength)
     OUT.mkdir(exist_ok=True)
     metrics,detail=evaluate(rows)
@@ -259,11 +260,11 @@ def main():
                 pf=predict(hist,q["league"],hk,ak,"form")
                 cutoff=q.get("input_cutoff_utc","").strip()
                 kickoff=q.get("kickoff_utc","").strip()
-                px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,cutoff,kickoff) if provider_strength and cutoff and kickoff else None
-                if px is None and not provider_strength: px=predict(hist,q["league"],hk,ak,"xg")
+                px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,cutoff,kickoff) if provider_supplied and cutoff and kickoff else None
+                if px is None and not provider_supplied: px=predict(hist,q["league"],hk,ak,"xg")
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
-                  "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY","provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_strength and (not cutoff or not kickoff) else ("UNMATCHED_OR_STALE" if provider_strength else "NOT_SUPPLIED")),"xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
+                  "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY","provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_supplied and (not cutoff or not kickoff) else ("UNMATCHED_STALE_OR_SCOPE_BLOCKED" if provider_supplied else "NOT_SUPPLIED")),"xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
         (OUT/"offline_forecasts_draft.json").write_text(json.dumps({"schema":"draft-not-locked","forecasts":forecasts},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"historical_matches":len(rows),"backtest":metrics},ensure_ascii=False))
 if __name__=="__main__": main()
