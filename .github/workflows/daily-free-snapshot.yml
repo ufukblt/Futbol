@@ -9,6 +9,7 @@ on:
       - 'team_alias_registry_v64.json'
       - 'scoreline_engine_v64.py'
       - 'v64_database.py'
+      - 'import_normalized_data_to_sqlite.py'
       - 'migrations/**'
       - 'collect_espn_scoreboard.py'
       - 'collect_espn_summaries.py'
