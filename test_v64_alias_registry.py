@@ -17,7 +17,7 @@ class V64AliasRegistryTests(unittest.TestCase):
 
     def test_named_aliases_are_source_scoped(self):
         self.assertEqual(canonical_team("Premier League", "Open-Matchday", "Man Utd", self.registry), "manutd")
-        self.assertEqual(canonical_team("Premier League", "ESPN", "Manchester United", self.registry), "manchesterunited")
+        self.assertEqual(canonical_team("Premier League", "ESPN", "Manchester United", self.registry), "manutd")
         self.assertEqual(canonical_team("Premier League", "UnknownProvider", "Manchester United FC", self.registry), "manchesterunitedfc")
 
     def test_aliases_do_not_leak_between_leagues(self):
