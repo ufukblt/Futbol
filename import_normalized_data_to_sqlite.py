@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Import normalized CSV observations into the V64 SQLite evidence archive.
+
+The importer is conservative and idempotent. It never invents provider hashes,
+timestamps, xG, lineups, injuries or odds. Records without a valid source SHA-256
+and timezone-aware capture timestamp are skipped with explicit counters.
+"""
+from __future__ import annotations
+import argparse
+import csv
+import hashlib
+import json
+import math
+import re
+import sqlite3
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+
+LEAGUE_CODES = {
+    "Premier League": "PL", "La Liga": "LALIGA", "Bundesliga": "BUNDESLIGA",
+    "Serie A": "SERIEA", "Ligue 1": "LIGUE1",
+}
+TEAM_STATS = {
+    "home_shots": ("home", "shots"), "away_shots": ("away", "shots"),
+    "home_shots_on_target": ("home", "shots_on_target"),
+    "away_shots_on_target": ("away", "shots_on_target"),
+    "home_fouls": ("home", "fouls"), "away_fouls": ("away", "fouls"),
+    "home_corners": ("home", "corners"), "away_corners": ("away", "corners"),
+    "home_yellow_cards": ("home", "yellow_cards"), "away_yellow_cards": ("away", "yellow_cards"),
+    "home_red_cards": ("home", "red_cards"), "away_red_cards": ("away", "red_cards"),
+}
+
+
+def read_csv(path):
+    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def aware_utc(value):
+    if not value:
+        raise ValueError("timestamp missing")
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("timestamp must be timezone-aware")
+    return parsed.astimezone(timezone.utc)
+
+
+def digest_id(*parts):
+    return hashlib.sha256("|".join(str(x) for x in parts).encode("utf-8")).hexdigest()
+
+
+def valid_sha(value):
+    value = str(value or "").lower()
+    return bool(re.fullmatch(r"[0-9a-f]{64}", value))
+
+
+def numeric(value):
+    try:
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def team_id(league_id, name):
+    normalized = unicodedata.normalize("NFKD", str(name))
+    normalized = "".join(c for c in normalized if not unicodedata.combining(c)).casefold()
+    normalized = " ".join(normalized.split())
+    return digest_id("team-v1", league_id, normalized)[:32]
+
+
+def snapshot_freshness(captured_at, now):
+    age = (now - captured_at).total_seconds() / 3600
+    if age < -5/60:
+        return "FUTURE"
+    if age > 72:
+        return "STALE"
+    return "FRESH"
+
+
+def import_normalized(fixtures_path, observations_path, database_path, season="2026/27", now=None):
+    now = now or datetime.now(timezone.utc)
+    now = aware_utc(now.isoformat()) if isinstance(now, datetime) else aware_utc(now)
+    fixtures = read_csv(fixtures_path)
+    observations = read_csv(observations_path)
+    counts = {"fixtures_seen": len(fixtures), "fixtures_imported": 0,
+              "observations_seen": len(observations), "observations_imported": 0,
+              "observations_skipped_missing_provenance": 0, "results_imported": 0,
+              "team_stat_rows_imported": 0, "unmapped_leagues": 0}
+    db = Path(database_path)
+    db.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(db) as conn:
+        conn.execute("PRAGMA foreign_keys=ON")
+        for source_id, name, license_status, permitted in [
+            ("open-matchday", "Open-Matchday", "RESTRICTED",
+             "Private non-commercial research with attribution; underlying provider rights apply"),
+            ("espn", "ESPN public site", "UNKNOWN",
+             "Cross-check only; redistribution and model-use rights not verified"),
+        ]:
+            conn.execute("""INSERT OR IGNORE INTO source_registry
+              (source_id,source_name,license_status,permitted_use,terms_url,reviewed_at_utc)
+              VALUES (?,?,?,?,?,?)""",
+              (source_id, name, license_status, permitted,
+               "https://github.com/oladeeayo/open-matchday" if source_id=="open-matchday" else None,
+               now.isoformat()))
+
+        fixture_index = {}
+        for row in fixtures:
+            league = row.get("league")
+            league_id = LEAGUE_CODES.get(league)
+            if not league_id:
+                counts["unmapped_leagues"] += 1
+                continue
+            try:
+                kickoff = aware_utc(row.get("kickoff_utc"))
+                captured = aware_utc(row.get("primary_retrieved_at_utc"))
+            except ValueError:
+                counts["observations_skipped_missing_provenance"] += 1
+                continue
+            source_id = str(row.get("primary_source") or "")
+            sha = row.get("primary_snapshot_sha256")
+            if source_id != "open-matchday" or not valid_sha(sha):
+                counts["observations_skipped_missing_provenance"] += 1
+                continue
+            match_id = str(row.get("match_key") or "")
+            home_name, away_name = row.get("home_team"), row.get("away_team")
+            if not match_id or not home_name or not away_name:
+                continue
+            season_id = f"{league_id}-{season.replace('/','-')}"
+            home_id, away_id = team_id(league_id, home_name), team_id(league_id, away_name)
+            conn.execute("INSERT OR IGNORE INTO leagues VALUES (?,?,?,?)",
+                         (league_id, league, "UNK", now.isoformat()))
+            conn.execute("INSERT OR IGNORE INTO seasons VALUES (?,?,?)",
+                         (season_id, league_id, season))
+            conn.execute("INSERT OR IGNORE INTO teams VALUES (?,?,?)",
+                         (home_id, league_id, home_name))
+            conn.execute("INSERT OR IGNORE INTO teams VALUES (?,?,?)",
+                         (away_id, league_id, away_name))
+            conn.execute("""INSERT OR IGNORE INTO source_snapshots
+              VALUES (?,?,?,?,?,?,?)""",
+              (digest_id("snapshot-v1", source_id, sha)[:32], source_id,
+               captured.isoformat(), None, sha, None, snapshot_freshness(captured, now)))
+            conn.execute("""INSERT OR IGNORE INTO matches
+              VALUES (?,?,?,?,?,?,?,?)""",
+              (match_id, league_id, season_id, kickoff.isoformat(), home_id, away_id,
+               row.get("match_status") or "UNKNOWN", now.isoformat()))
+            existing = conn.execute(
+                "SELECT league_id,kickoff_utc,home_team_id,away_team_id FROM matches WHERE match_id=?",
+                (match_id,)).fetchone()
+            if existing != (league_id, kickoff.isoformat(), home_id, away_id):
+                raise ValueError(f"canonical match identity conflict for {match_id}")
+            fixture_index[match_id] = {"league_id": league_id, "home_id": home_id,
+                                       "away_id": away_id, "source_id": source_id,
+                                       "snapshot_id": digest_id("snapshot-v1", source_id, sha)[:32],
+                                       "captured_at": captured.isoformat()}
+            counts["fixtures_imported"] += 1
+
+        result_values = {}
+        team_values = {}
+        for row in observations:
+            match_id = row.get("match_key")
+            fixture = fixture_index.get(match_id)
+            source_id = str(row.get("source") or "")
+            sha = row.get("snapshot_sha256")
+            try:
+                captured = aware_utc(row.get("observed_at_utc"))
+            except ValueError:
+                counts["observations_skipped_missing_provenance"] += 1
+                continue
+            # No synthetic or placeholder digest is created for source rows without a raw snapshot hash.
+            if not fixture or source_id != "open-matchday" or not valid_sha(sha):
+                counts["observations_skipped_missing_provenance"] += 1
+                continue
+            snapshot_id = digest_id("snapshot-v1", source_id, sha)[:32]
+            conn.execute("""INSERT OR IGNORE INTO source_snapshots
+              VALUES (?,?,?,?,?,?,?)""",
+              (snapshot_id, source_id, captured.isoformat(), None, sha, None,
+               snapshot_freshness(captured, now)))
+            value = row.get("value")
+            number = numeric(value)
+            evidence = row.get("evidence_status") or ""
+            data_status = "VERIFIED" if evidence == "MATCHED_EXACT_RECONCILIATION" else "UNVERIFIED"
+            observation_id = digest_id("observation-v1", match_id, source_id,
+                                       row.get("field"), snapshot_id, value)[:32]
+            conn.execute("""INSERT OR IGNORE INTO match_observations
+              (observation_id,match_id,source_id,snapshot_id,field_name,numeric_value,text_value,
+               event_at_utc,captured_at_utc,data_status,validation_status,license_status,
+               source_record_id,source_url)
+              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+              (observation_id, match_id, source_id, snapshot_id, row.get("field"),
+               number, None if number is not None else (value or None), None,
+               captured.isoformat(), data_status, evidence or "NORMALIZED_UNVERIFIED",
+               "RESTRICTED", row.get("source_event_id") or None, row.get("source_url") or None))
+            counts["observations_imported"] += 1
+            key = (match_id, source_id, snapshot_id)
+            result_values.setdefault(key, {})
+            result_values[key][row.get("field")] = number
+            team_values.setdefault(key, {"home": {}, "away": {}})
+            stat = TEAM_STATS.get(row.get("field"))
+            if stat and number is not None:
+                side, field = stat
+                team_values[key][side][field] = number
+
+        for (match_id, source_id, snapshot_id), values in result_values.items():
+            home_goals, away_goals = values.get("home_goals"), values.get("away_goals")
+            if home_goals is not None or away_goals is not None:
+                conn.execute("""INSERT OR IGNORE INTO match_results
+                  (match_id,source_id,snapshot_id,home_goals,away_goals,verification_status)
+                  VALUES (?,?,?,?,?,'UNVERIFIED')""",
+                  (match_id, source_id, snapshot_id,
+                   int(home_goals) if home_goals is not None and home_goals.is_integer() else None,
+                   int(away_goals) if away_goals is not None and away_goals.is_integer() else None))
+                counts["results_imported"] += 1
+            fixture = fixture_index[match_id]
+            for side, team_key in (("home", "home_id"), ("away", "away_id")):
+                fields = team_values[(match_id, source_id, snapshot_id)][side]
+                if not fields:
+                    continue
+                stat_id = digest_id("team-stat-v1", match_id, source_id, snapshot_id, side)[:32]
+                conn.execute("""INSERT OR IGNORE INTO team_statistics
+                  (team_stat_id,match_id,team_id,source_id,snapshot_id,shots,shots_on_target,
+                   fouls,corners,yellow_cards,red_cards,captured_at_utc,data_status,
+                   validation_status,license_status)
+                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                  (stat_id, match_id, fixture[team_key], source_id, snapshot_id,
+                   fields.get("shots"), fields.get("shots_on_target"), fields.get("fouls"),
+                   fields.get("corners"), fields.get("yellow_cards"), fields.get("red_cards"),
+                   fixture["captured_at"], "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", "RESTRICTED"))
+                counts["team_stat_rows_imported"] += 1
+
+        conn.commit()
+        integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        if integrity != "ok":
+            raise sqlite3.DatabaseError(integrity)
+    return {**counts, "database": str(db), "integrity": integrity,
+            "policy": "Open-Matchday rows retained as restricted/unverified evidence; no absent fields are imputed; rows without source SHA-256 or timezone-aware capture timestamps are skipped."}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fixtures", default="normalized_data/normalized_fixtures.csv")
+    parser.add_argument("--observations", default="normalized_data/normalized_observations.csv")
+    parser.add_argument("--database", default="data/futbol_v64.sqlite")
+    parser.add_argument("--season", default="2026/27")
+    args = parser.parse_args()
+    from v64_database import initialize_database
+    initialize_database(args.database)
+    result = import_normalized(args.fixtures, args.observations, args.database, args.season)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
