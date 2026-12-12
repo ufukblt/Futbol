@@ -174,10 +174,14 @@ def load_provider_team_strength(path):
     payload=json.loads(Path(path).read_text(encoding="utf-8"))
     if payload.get("schema")!="strikerapi-team-strength-input-v1":
         raise ValueError("Unsupported provider team-strength schema")
+    # Current StrikerAPI team aggregates can include cup matches; reject until league-only scope is proven.
+    if payload.get("competition_scope")!="league_only":
+        return {}
     out={}
     for row in payload.get("team_strength",[]):
         required=("league","team","venue","observed_at_utc","source_snapshot_sha256")
         if not all(row.get(k) for k in required): continue
+        if row.get("competition_scope")!="league_only": continue
         if row["venue"] not in ("home","away"): continue
         try:
             observed=datetime.fromisoformat(row["observed_at_utc"].replace("Z","+00:00"))
