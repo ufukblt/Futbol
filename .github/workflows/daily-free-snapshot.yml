@@ -7,6 +7,8 @@ on:
       - 'collect_espn_scoreboard.py'
       - 'collect_espn_summaries.py'
       - 'reconcile_fixtures.py'
+      - 'adapt_source_snapshots.py'
+      - 'build_source_quality_report.py'
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
@@ -36,6 +38,10 @@ jobs:
         run: python collect_espn_summaries.py
       - name: Reconcile fixture identities across sources
         run: python reconcile_fixtures.py
+      - name: Adapt source snapshots to normalized match and observation tables
+        run: python adapt_source_snapshots.py --root . --out normalized_data
+      - name: Build five-league source coverage and freshness report
+        run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
       - name: Audit completed matches against prior immutable locks
         run: python audit_completed_forecasts.py
       - name: Create pre-kickoff locks when canonical workbook is installed
@@ -51,7 +57,7 @@ jobs:
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
           mkdir -p forecast_locks post_match_audits
-          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports forecast_locks post_match_audits
+          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data forecast_locks post_match_audits
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           for attempt in 1 2 3 4 5; do
             git fetch origin main
