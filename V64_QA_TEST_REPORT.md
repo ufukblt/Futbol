@@ -5,7 +5,7 @@
 - Commit tested: `141dca2a4902bf64430e54f6177ee816a561f218`
 - Job: `unittest`
 - Result: **104 tests passed**.
-- Latest full run after fixture/score report output change: https://github.com/ufukblt/Futbol/actions/runs/49038690604 (104 tests, OK). (including SQLite schema/immutability tests).
+- Latest full run including database backup/restore regression module: https://github.com/ufukblt/Futbol/actions/runs/49038786162 (104 tests, OK). (including SQLite schema/immutability tests).
 - Follow-up CI for the current source registry/data dictionary commits is running separately.
 - Runtime: approximately 0.160 seconds.
 
