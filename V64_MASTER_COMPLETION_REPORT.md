@@ -67,3 +67,19 @@ This addendum supersedes the earlier intermediate alias counts and the earlier s
 - Latest full Python CI [49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634): 168 tests passed, including strict reconciliation, normalized QA and full 1,752-fixture SQLite import.
 - Source collector CI [49041321962](https://github.com/ufukblt/Futbol/actions/runs/49041321962): 31 tests passed.
 - Import result: 1,752 fixtures imported; 10,946/11,126 observations imported; 180 skipped due to missing provenance; 661 results and 1,312 team-stat rows; integrity OK, zero FK violations. Temporary CI database only.
+
+
+
+## Final superseding Phase 1 status — V64 head 4658a5baee1ec7a7a2d8cbc0335932d36ce52970
+
+This section supersedes the earlier intermediate import totals (10,946/11,126 observations with 180 skipped).
+
+- Python regression/integration CI [49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634): **168 tests passed**.
+- Source collector CI [49041533966](https://github.com/ufukblt/Futbol/actions/runs/49041533966): **31 tests passed**.
+- Strict Open-Matchday ↔ ESPN joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); current comparison window only.
+- Generated CI normalized output: 1,752 fixtures, 12,440 observations, 0 orphans, 0 invalid/missing timestamps, 165 quality groups.
+- Temporary SQLite import: 1,752 fixtures, 12,440 observations, 661 results, 1,312 team-stat rows; 0 provenance skips, 0 unmapped leagues, integrity/FK checks clean.
+- OpenFootball score conflict count remains NOT_EVALUATED/null because its 2026/27 upstream snapshot is stale and no eligible current manifest is available.
+- Canonical 529-match workbook independently re-read and unchanged: 529 unique rows, no duplicates, no missing/negative xG, same SHA-256.
+
+**Decision: PHASE 1 PARTIAL / HOLD.** All current engineering CI gates pass, but OpenFootball score reconciliation, full-season cross-source joins, two ESPN Ligue 1 roster observations, persistent production DB/restore rehearsal, source licensing, V26 numerical parity and prospective-lock requirements remain open. Phase 2 is not authorized.
