@@ -72,3 +72,7 @@ See [SOURCE_INTEGRATION_STATUS_V45.md](SOURCE_INTEGRATION_STATUS_V45.md) for the
 
 ## V46 normalized source quality reporting
 See [SOURCE_INTEGRATION_STATUS_V46.md](SOURCE_INTEGRATION_STATUS_V46.md). `build_source_quality_report.py` creates league × source × field coverage/freshness reports from normalized fixture and observation CSVs. It flags missing, stale, duplicate and orphan observations without imputing values or altering forecasts. The adapters from current raw source snapshots into this normalized schema are the next integration step.
+
+
+## V47 live normalized integration
+The daily workflow now creates normalized five-league fixture/observation tables and a field-level quality report under `normalized_data/`. See [SOURCE_INTEGRATION_STATUS_V47.md](SOURCE_INTEGRATION_STATUS_V47.md) for actual coverage, CI runs, exact ESPN reconciliation scope, remaining PitchAPI/StrikerAPI/manual-evidence gaps and model HOLD status.
