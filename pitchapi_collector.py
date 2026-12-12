@@ -93,15 +93,25 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"schema": "pitchapi-raw-snapshot-v1", "created_at_utc": utc_now(),
                 "window": {"from": start.isoformat(), "to": end.isoformat()},
-                "records": [], "matches_seen": 0, "matches_skipped_unclassified_or_out_of_scope": 0, "errors": []}
+                "records": [], "matches_seen": 0, "matches_skipped_unclassified_or_out_of_scope": 0, "league_counts": {}, "data_shape_errors": [], "errors": []}
     seen = set()
     day = start
     while day <= end:
         stamp = utc_now()
         payload, status, headers = request_json(f"/date/{day.isoformat()}?status=all", api_key)
         manifest["records"].append(persist(out, f"date/{day.isoformat()}", payload, stamp, status, headers))
-        data = payload.get("data", {}) if isinstance(payload, dict) else {}
-        matches = data.get("matches", []) if isinstance(data, dict) else []
+        data = payload.get("data") if isinstance(payload, dict) else None
+        matches = data.get("matches") if isinstance(data, dict) else None
+        if not isinstance(matches, list):
+            manifest["data_shape_errors"].append({
+                "source_key": f"date/{day.isoformat()}",
+                "retrieved_at_utc": stamp,
+                "error": "Expected success envelope data.matches to be a list; response was not treated as an empty fixture day.",
+                "top_level_keys": sorted(payload.keys()) if isinstance(payload, dict) else [],
+                "data_type": type(data).__name__,
+            })
+            day += timedelta(days=1)
+            continue
         for match in matches:
             if not isinstance(match,dict) or not is_target_league(match):
                 manifest["matches_skipped_unclassified_or_out_of_scope"] += 1
@@ -111,6 +121,8 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
                 continue
             seen.add(match_id)
             manifest["matches_seen"] += 1
+            league_name = match_league_name(match)
+            manifest["league_counts"][league_name] = manifest["league_counts"].get(league_name, 0) + 1
             for suffix in MATCH_ENDPOINTS:
                 stamp = utc_now()
                 endpoint = f"/matches/{quote(str(match_id), safe='')}{suffix}"
@@ -132,6 +144,7 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
     target = out / "manifest.json"
     target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"matches_seen": manifest["matches_seen"], "skipped": manifest["matches_skipped_unclassified_or_out_of_scope"], "payloads": len(manifest["records"]),
+                      "league_counts": manifest["league_counts"], "data_shape_errors": len(manifest["data_shape_errors"]),
                       "errors": len(manifest["errors"]), "stopped_on_rate_limit": manifest.get("stopped_on_rate_limit", False),
                       "manifest": str(target)}, ensure_ascii=False))
     return manifest
