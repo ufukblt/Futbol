@@ -116,3 +116,16 @@ Validation:
 - Source-only test run #48978365944: SUCCESS.
 - Live API credentials/data still not available in this session; this proves mocked code behavior, not live provider coverage.
 - Runbook updated with the exact CSV schema and command. Production model remains HOLD until a real private run produces eligible inputs and prospective locks.
+
+## 8. Public repository data-exposure safeguard
+
+The repository is public. Review found that the earlier StrikerAPI workflow uploaded `model_inputs.json` as a GitHub Actions artifact and included per-team xG values in its run summary. Although raw provider payloads were deleted, derived team xG values should not be exposed as a public dataset/artifact under the provider's no-redistribution rule.
+
+Corrective changes:
+- Removed the public Actions artifact upload from `.github/workflows/private-strikerapi-probe.yml`.
+- Removed per-team xG values from the public Step Summary allowlist; only coverage booleans and non-value metadata remain.
+- Workflow now deletes both raw responses and derived model inputs from the runner.
+- `README_OFFLINE_MODEL.md` now instructs private/local generation of `model_inputs.json`; it no longer tells users to download a public artifact.
+- The V60 PIT xG collector writes only a sanitized local output and does not persist raw provider responses.
+
+This safeguard prevents accidental public redistribution. It also means the public workflow cannot hand the model input back as an artifact. A live model run must occur in a private/local environment or a private repository with provider-compliant storage. No live provider request was made in this session.
