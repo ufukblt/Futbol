@@ -102,6 +102,8 @@ def build(root: Path, out: Path):
             if not all((day,clock,home,away)):
                 continue
             k=(day,home,away)
+            if k in fixture_index:
+                raise ValueError(f"duplicate exact fixture key: {league} {k}")
             fixture_index[k]=row
 
         # Union upcoming fixture rows and completed result rows. Result rows often no longer
