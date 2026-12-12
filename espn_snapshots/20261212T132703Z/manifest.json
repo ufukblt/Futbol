@@ -1,0 +1,3183 @@
+{
+  "schema": "futbol-espn-scoreboard-v1",
+  "created_at_utc": "2026-12-12T13:27:03.730066+00:00",
+  "source": "ESPN public site scoreboard API",
+  "season": "2026/27",
+  "coverage": {
+    "leagues": [
+      "Premier League",
+      "La Liga",
+      "Bundesliga",
+      "Serie A",
+      "Ligue 1"
+    ],
+    "date_window_days_including_today": 15
+  },
+  "counts": {
+    "requests_expected": 75,
+    "requests_fetched": 75,
+    "events": 90
+  },
+  "records": [
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261212",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261212.json",
+      "event_count": 4,
+      "bytes": 52609,
+      "sha256": "032ab35a9811aac45141b7c60821b08ea99751378df3a6797841748e4c452792"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261212",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261212.json",
+      "event_count": 4,
+      "bytes": 54664,
+      "sha256": "30c833053540b0774fc23e0201fd45c26a1c92aef0c4b648a89951979775b431"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261212",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261212.json",
+      "event_count": 5,
+      "bytes": 63866,
+      "sha256": "ea16eca29a4e7c5c74d120d7907a87a580994d25b1441fef0bd867bd970e8178"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261212",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261212.json",
+      "event_count": 3,
+      "bytes": 40679,
+      "sha256": "896bc3936f923beedcd29c2d96f1cf8afdc59611ab166b03e9959bc02aee4906"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261212",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261212.json",
+      "event_count": 5,
+      "bytes": 62114,
+      "sha256": "3b4030869c72948bb3efeda4d26a3e63cfae50908cd7a1f3ce815841596dc938"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261213",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261213.json",
+      "event_count": 5,
+      "bytes": 65122,
+      "sha256": "8a7114e6d58e73c2938c3514f56bf490a454f882d03e32691b15b650340bb646"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261213",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261213&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261213.json",
+      "event_count": 4,
+      "bytes": 53877,
+      "sha256": "4d66d8d4823aeee04b4fc869bcdbc0de6fdc2b620007d58d3603a2660f9bcf8b"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261213",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261213&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261213.json",
+      "event_count": 3,
+      "bytes": 39128,
+      "sha256": "3ae0da78ce0726669e5c6762978de7f618fbc61c3f3a48c656388fa1865e5e65"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261213",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261213&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261213.json",
+      "event_count": 4,
+      "bytes": 51232,
+      "sha256": "aa70bd117139e5ceec04f1ca0d300af1757f615cc7ef4e67c4625fa3b9cd6d70"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261213",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261213&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261213.json",
+      "event_count": 3,
+      "bytes": 38454,
+      "sha256": "6fa6fefa05873d1ce6cf231b6b9ad2948205d47418b366d6783826d260234aa6"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261214",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261214&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261214.json",
+      "event_count": 1,
+      "bytes": 15501,
+      "sha256": "45505a62b9ca0d3fc236ed3724ad48350ca8259fc4515cbb7643333e9cca4085"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261214",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261214&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261214.json",
+      "event_count": 1,
+      "bytes": 15669,
+      "sha256": "abb13b113f19c6ad4a4d52035ff9b0175fe747b6ced4f0f89cc323b7db03c5d7"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261214",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261214&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261214.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261214",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261214&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261214.json",
+      "event_count": 2,
+      "bytes": 26820,
+      "sha256": "fa1d6bc21856fcd58610fa076c8d39e0b31fb2260d20b2871b1413e2834f556c"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261214",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261214&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261214.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261215",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261215&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261215.json",
+      "event_count": 0,
+      "bytes": 2623,
+      "sha256": "a5c5a407d8cdd27e2938f56575bfb80a4317f661175ef412aa57264d404723d9"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261215",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261215&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261215.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261215",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261215&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261215.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261215",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261215&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261215.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261215",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261215&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261215.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261216",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261216&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261216.json",
+      "event_count": 0,
+      "bytes": 2623,
+      "sha256": "a5c5a407d8cdd27e2938f56575bfb80a4317f661175ef412aa57264d404723d9"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261216",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261216&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261216.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261216",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261216&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261216.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261216",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261216&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261216.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261216",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261216&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261216.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261217",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261217&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261217.json",
+      "event_count": 0,
+      "bytes": 2623,
+      "sha256": "a5c5a407d8cdd27e2938f56575bfb80a4317f661175ef412aa57264d404723d9"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261217",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261217&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261217.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261217",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261217&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261217.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261217",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261217&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261217.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261217",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261217&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261217.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261218",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261218&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261218.json",
+      "event_count": 0,
+      "bytes": 2623,
+      "sha256": "a5c5a407d8cdd27e2938f56575bfb80a4317f661175ef412aa57264d404723d9"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261218",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261218&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261218.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261218",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261218&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261218.json",
+      "event_count": 1,
+      "bytes": 14767,
+      "sha256": "769157feb93a0ed1e8e2f04c37b87d02a2e84361ff36232510c6e17626d3dc45"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261218",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261218&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261218.json",
+      "event_count": 2,
+      "bytes": 27098,
+      "sha256": "6b2804f612b35df1b2ab127a932966797986ab46c03844ef88ff3dd193d16bdf"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261218",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261218&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261218.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261219",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261219.json",
+      "event_count": 5,
+      "bytes": 63947,
+      "sha256": "7f793fea84a8a0e8a94074b2996b15068b90b71934d9b4ee242707bf2a2c78f5"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261219",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261219&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261219.json",
+      "event_count": 4,
+      "bytes": 53703,
+      "sha256": "6007ddc2e19ece72adfc089a1d6c425260fa6827d43117fe5f963926f60ff3d8"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261219",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261219&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261219.json",
+      "event_count": 5,
+      "bytes": 62959,
+      "sha256": "eef6be2d56a9083b45ffe3a1b025958fb566c4f6fdf66a6442ae6fb2927f2d7b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261219",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261219&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261219.json",
+      "event_count": 3,
+      "bytes": 39605,
+      "sha256": "660d9ef5ad9de9ebb1701f7920d49096979555b632c5cefa9de6887046436588"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261219",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261219&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261219.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261220",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261220&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261220.json",
+      "event_count": 4,
+      "bytes": 51828,
+      "sha256": "50c532bdcac7f7395d41037c7ce9a016a1dbf29caf6909414f9a146ba04b96df"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261220",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261220&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261220.json",
+      "event_count": 5,
+      "bytes": 65343,
+      "sha256": "384f7d9ef286b91bc35d816a54d6c5ca0127a2d5b71b93b871c9bdf812ec30e2"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261220",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261220&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261220.json",
+      "event_count": 3,
+      "bytes": 39222,
+      "sha256": "b9fd1a822bbe326aece525edc0112abc49a0640c35061936184e8a21ef8df10d"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261220",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261220&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261220.json",
+      "event_count": 5,
+      "bytes": 63581,
+      "sha256": "bedcc3242aaa1dc310870eca8299976ab364b5f3f391e421aa96b1d0773f9c8d"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261220",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261220&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261220.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261221",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261221&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261221.json",
+      "event_count": 1,
+      "bytes": 15108,
+      "sha256": "3988a228c51cca3aae67e8d306e12da63c17ec1aa3af4218e9de6978469a761f"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261221",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261221&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261221.json",
+      "event_count": 1,
+      "bytes": 15371,
+      "sha256": "4734a84cf80a1855546e5ed244db76a9351e0a69d1f673034325b0839d30a6b1"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261221",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261221&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261221.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261221",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261221&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261221.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261221",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261221&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261221.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261222",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261222&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261222.json",
+      "event_count": 0,
+      "bytes": 2623,
+      "sha256": "a5c5a407d8cdd27e2938f56575bfb80a4317f661175ef412aa57264d404723d9"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261222",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261222&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261222.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261222",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261222&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261222.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261222",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261222&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261222.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261222",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261222&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261222.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261223",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261223&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261223.json",
+      "event_count": 0,
+      "bytes": 2623,
+      "sha256": "a5c5a407d8cdd27e2938f56575bfb80a4317f661175ef412aa57264d404723d9"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261223",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261223&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261223.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261223",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261223&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261223.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261223",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261223&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261223.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261223",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261223&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261223.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261224",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261224&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261224.json",
+      "event_count": 0,
+      "bytes": 2623,
+      "sha256": "a5c5a407d8cdd27e2938f56575bfb80a4317f661175ef412aa57264d404723d9"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261224",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261224&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261224.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261224",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261224&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261224.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261224",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261224&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261224.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261224",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261224&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261224.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261225",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261225&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261225.json",
+      "event_count": 0,
+      "bytes": 2623,
+      "sha256": "a5c5a407d8cdd27e2938f56575bfb80a4317f661175ef412aa57264d404723d9"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261225",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261225&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261225.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261225",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261225&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261225.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261225",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261225&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261225.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261225",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261225&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261225.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    },
+    {
+      "league": "Premier League",
+      "slug": "eng.1",
+      "date": "20261226",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "eng_1_20261226.json",
+      "event_count": 7,
+      "bytes": 54753,
+      "sha256": "819a7d3453b0c1152a16dee446a598262e994e4793fe38eef45cd825e2f4aeed"
+    },
+    {
+      "league": "La Liga",
+      "slug": "esp.1",
+      "date": "20261226",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261226&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "esp_1_20261226.json",
+      "event_count": 0,
+      "bytes": 2807,
+      "sha256": "71358ad963966719d732dd506fb34f8aa03574856be9ec748ebebeb2610a4e83"
+    },
+    {
+      "league": "Bundesliga",
+      "slug": "ger.1",
+      "date": "20261226",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261226&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ger_1_20261226.json",
+      "event_count": 0,
+      "bytes": 2332,
+      "sha256": "9a5199d75b57f7af9bdd80b90350b4b9770f006241ede9182813ccf1c1aec25b"
+    },
+    {
+      "league": "Serie A",
+      "slug": "ita.1",
+      "date": "20261226",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261226&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "ita_1_20261226.json",
+      "event_count": 0,
+      "bytes": 2568,
+      "sha256": "2048ebfe872d9a0cca6236e6397c9e0a3044969672cee3a2dfa21cf34c450d5b"
+    },
+    {
+      "league": "Ligue 1",
+      "slug": "fra.1",
+      "date": "20261226",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261226&limit=500",
+      "retrieved_at_utc": "2026-12-12T13:27:03.730066+00:00",
+      "status": "FETCHED",
+      "file": "fra_1_20261226.json",
+      "event_count": 0,
+      "bytes": 2428,
+      "sha256": "40517d657979232c33653a580910bdcee59990751f60f11b0e6d885ecb97210f"
+    }
+  ],
+  "events": [
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879206",
+      "event_name": "Brentford at Fulham",
+      "kickoff_utc": "2026-12-12T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "370",
+          "team": "Fulham",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "337",
+          "team": "Brentford",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878744",
+      "event_name": "Newcastle United at Ipswich Town",
+      "kickoff_utc": "2026-12-12T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "373",
+          "team": "Ipswich Town",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "361",
+          "team": "Newcastle United",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878743",
+      "event_name": "Leeds United at Liverpool",
+      "kickoff_utc": "2026-12-12T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "364",
+          "team": "Liverpool",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "357",
+          "team": "Leeds United",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878742",
+      "event_name": "Chelsea at Manchester City",
+      "kickoff_utc": "2026-12-12T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "382",
+          "team": "Manchester City",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "363",
+          "team": "Chelsea",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882771",
+      "event_name": "Alavés at Levante",
+      "kickoff_utc": "2026-12-12T13:00Z",
+      "status_name": "STATUS_FIRST_HALF",
+      "status_state": "in",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "1538",
+          "team": "Levante",
+          "score": "2"
+        },
+        {
+          "home_away": "away",
+          "team_id": "96",
+          "team": "Alavés",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882767",
+      "event_name": "Rayo Vallecano at Villarreal",
+      "kickoff_utc": "2026-12-12T15:15Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "102",
+          "team": "Villarreal",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "101",
+          "team": "Rayo Vallecano",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882770",
+      "event_name": "Barcelona at Málaga",
+      "kickoff_utc": "2026-12-12T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "99",
+          "team": "Málaga",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "83",
+          "team": "Barcelona",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882775",
+      "event_name": "Racing Santander at Real Betis",
+      "kickoff_utc": "2026-12-12T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "244",
+          "team": "Real Betis",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "87",
+          "team": "Racing Santander",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884709",
+      "event_name": "FC Augsburg at Borussia Dortmund",
+      "kickoff_utc": "2026-12-12T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "124",
+          "team": "Borussia Dortmund",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "3841",
+          "team": "FC Augsburg",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884703",
+      "event_name": "RB Leipzig at FC Cologne",
+      "kickoff_utc": "2026-12-12T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "122",
+          "team": "FC Cologne",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "11420",
+          "team": "RB Leipzig",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884701",
+      "event_name": "SV Elversberg at SC Paderborn 07",
+      "kickoff_utc": "2026-12-12T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "3307",
+          "team": "SC Paderborn 07",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "10388",
+          "team": "SV Elversberg",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884708",
+      "event_name": "1. FC Union Berlin at VfB Stuttgart",
+      "kickoff_utc": "2026-12-12T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "134",
+          "team": "VfB Stuttgart",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "598",
+          "team": "1. FC Union Berlin",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884705",
+      "event_name": "Eintracht Frankfurt at Borussia Mönchengladbach",
+      "kickoff_utc": "2026-12-12T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "268",
+          "team": "Borussia Mönchengladbach",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "125",
+          "team": "Eintracht Frankfurt",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874820",
+      "event_name": "Venezia at Cagliari",
+      "kickoff_utc": "2026-12-12T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "2925",
+          "team": "Cagliari",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "17530",
+          "team": "Venezia",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874982",
+      "event_name": "Sassuolo at Lecce",
+      "kickoff_utc": "2026-12-12T17:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "113",
+          "team": "Lecce",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "3997",
+          "team": "Sassuolo",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874821",
+      "event_name": "Bologna at Como",
+      "kickoff_utc": "2026-12-12T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "2572",
+          "team": "Como",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "107",
+          "team": "Bologna",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Ligue 1",
+      "league_slug": "fra.1",
+      "event_id": "401876370",
+      "event_name": "Paris FC at Paris Saint-Germain",
+      "kickoff_utc": "2026-12-12T16:15Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "160",
+          "team": "Paris Saint-Germain",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "6851",
+          "team": "Paris FC",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Ligue 1",
+      "league_slug": "fra.1",
+      "event_id": "401876376",
+      "event_name": "Strasbourg at Angers",
+      "kickoff_utc": "2026-12-12T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "7868",
+          "team": "Angers",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "180",
+          "team": "Strasbourg",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Ligue 1",
+      "league_slug": "fra.1",
+      "event_id": "401876374",
+      "event_name": "Troyes at Brest",
+      "kickoff_utc": "2026-12-12T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "6997",
+          "team": "Brest",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "170",
+          "team": "Troyes",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Ligue 1",
+      "league_slug": "fra.1",
+      "event_id": "401876373",
+      "event_name": "Le Mans at Le Havre AC",
+      "kickoff_utc": "2026-12-12T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "3236",
+          "team": "Le Havre AC",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "2697",
+          "team": "Le Mans",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Ligue 1",
+      "league_slug": "fra.1",
+      "event_id": "401876371",
+      "event_name": "Lens at Nice",
+      "kickoff_utc": "2026-12-12T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "2502",
+          "team": "Nice",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "175",
+          "team": "Lens",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878746",
+      "event_name": "AFC Bournemouth at Arsenal",
+      "kickoff_utc": "2026-12-13T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "359",
+          "team": "Arsenal",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "349",
+          "team": "AFC Bournemouth",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878745",
+      "event_name": "Everton at Brighton & Hove Albion",
+      "kickoff_utc": "2026-12-13T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "331",
+          "team": "Brighton & Hove Albion",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "368",
+          "team": "Everton",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878741",
+      "event_name": "Nottingham Forest at Sunderland",
+      "kickoff_utc": "2026-12-13T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "366",
+          "team": "Sunderland",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "393",
+          "team": "Nottingham Forest",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879208",
+      "event_name": "Aston Villa at Coventry City",
+      "kickoff_utc": "2026-12-13T16:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "388",
+          "team": "Coventry City",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "362",
+          "team": "Aston Villa",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879207",
+      "event_name": "Manchester United at Crystal Palace",
+      "kickoff_utc": "2026-12-13T19:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "384",
+          "team": "Crystal Palace",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "360",
+          "team": "Manchester United",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882776",
+      "event_name": "Valencia at Atlético Madrid",
+      "kickoff_utc": "2026-12-13T13:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "1068",
+          "team": "Atlético Madrid",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "94",
+          "team": "Valencia",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882774",
+      "event_name": "Athletic Club at Deportivo",
+      "kickoff_utc": "2026-12-13T15:15Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "90",
+          "team": "Deportivo",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "93",
+          "team": "Athletic Club",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882768",
+      "event_name": "Getafe at Real Sociedad",
+      "kickoff_utc": "2026-12-13T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "89",
+          "team": "Real Sociedad",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "2922",
+          "team": "Getafe",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882769",
+      "event_name": "Osasuna at Real Madrid",
+      "kickoff_utc": "2026-12-13T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "86",
+          "team": "Real Madrid",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "97",
+          "team": "Osasuna",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884706",
+      "event_name": "SC Freiburg at Mainz",
+      "kickoff_utc": "2026-12-13T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "2950",
+          "team": "Mainz",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "126",
+          "team": "SC Freiburg",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884707",
+      "event_name": "Bayern Munich at TSG Hoffenheim",
+      "kickoff_utc": "2026-12-13T16:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "7911",
+          "team": "TSG Hoffenheim",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "132",
+          "team": "Bayern Munich",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884702",
+      "event_name": "Bayer Leverkusen at Werder Bremen",
+      "kickoff_utc": "2026-12-13T18:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "137",
+          "team": "Werder Bremen",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "131",
+          "team": "Bayer Leverkusen",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401875007",
+      "event_name": "AS Roma at Lazio",
+      "kickoff_utc": "2026-12-13T11:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "112",
+          "team": "Lazio",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "104",
+          "team": "AS Roma",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874766",
+      "event_name": "Torino at Internazionale",
+      "kickoff_utc": "2026-12-13T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "110",
+          "team": "Internazionale",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "239",
+          "team": "Torino",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874761",
+      "event_name": "Fiorentina at Parma",
+      "kickoff_utc": "2026-12-13T17:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "115",
+          "team": "Parma",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "109",
+          "team": "Fiorentina",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401875028",
+      "event_name": "AC Milan at Napoli",
+      "kickoff_utc": "2026-12-13T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "114",
+          "team": "Napoli",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "103",
+          "team": "AC Milan",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Ligue 1",
+      "league_slug": "fra.1",
+      "event_id": "401876372",
+      "event_name": "Lille at Lorient",
+      "kickoff_utc": "2026-12-13T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "273",
+          "team": "Lorient",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "166",
+          "team": "Lille",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Ligue 1",
+      "league_slug": "fra.1",
+      "event_id": "401876369",
+      "event_name": "AS Monaco at Stade Rennais",
+      "kickoff_utc": "2026-12-13T16:15Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "169",
+          "team": "Stade Rennais",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "174",
+          "team": "AS Monaco",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Ligue 1",
+      "league_slug": "fra.1",
+      "event_id": "401876368",
+      "event_name": "Marseille at Lyon",
+      "kickoff_utc": "2026-12-13T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "167",
+          "team": "Lyon",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "176",
+          "team": "Marseille",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879205",
+      "event_name": "Tottenham Hotspur at Hull City",
+      "kickoff_utc": "2026-12-14T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "306",
+          "team": "Hull City",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "367",
+          "team": "Tottenham Hotspur",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882772",
+      "event_name": "Celta Vigo at Espanyol",
+      "kickoff_utc": "2026-12-14T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "88",
+          "team": "Espanyol",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "85",
+          "team": "Celta Vigo",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401875032",
+      "event_name": "Genoa at Atalanta",
+      "kickoff_utc": "2026-12-14T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "105",
+          "team": "Atalanta",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "3263",
+          "team": "Genoa",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874783",
+      "event_name": "Monza at Juventus",
+      "kickoff_utc": "2026-12-14T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "111",
+          "team": "Juventus",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "4007",
+          "team": "Monza",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884700",
+      "event_name": "Werder Bremen at Bayern Munich",
+      "kickoff_utc": "2026-12-18T19:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "132",
+          "team": "Bayern Munich",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "137",
+          "team": "Werder Bremen",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401875016",
+      "event_name": "Lazio at Frosinone",
+      "kickoff_utc": "2026-12-18T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "4057",
+          "team": "Frosinone",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "112",
+          "team": "Lazio",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874996",
+      "event_name": "Internazionale at Lecce",
+      "kickoff_utc": "2026-12-18T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "113",
+          "team": "Lecce",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "110",
+          "team": "Internazionale",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879203",
+      "event_name": "Newcastle United at Brentford",
+      "kickoff_utc": "2026-12-19T12:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "337",
+          "team": "Brentford",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "361",
+          "team": "Newcastle United",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878740",
+      "event_name": "Coventry City at AFC Bournemouth",
+      "kickoff_utc": "2026-12-19T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "349",
+          "team": "AFC Bournemouth",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "388",
+          "team": "Coventry City",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879201",
+      "event_name": "Fulham at Leeds United",
+      "kickoff_utc": "2026-12-19T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "357",
+          "team": "Leeds United",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "370",
+          "team": "Fulham",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879199",
+      "event_name": "Hull City at Manchester City",
+      "kickoff_utc": "2026-12-19T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "382",
+          "team": "Manchester City",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "306",
+          "team": "Hull City",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879200",
+      "event_name": "Tottenham Hotspur at Liverpool",
+      "kickoff_utc": "2026-12-19T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "364",
+          "team": "Liverpool",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "367",
+          "team": "Tottenham Hotspur",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882758",
+      "event_name": "Racing Santander at Sevilla",
+      "kickoff_utc": "2026-12-19T13:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "243",
+          "team": "Sevilla",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "87",
+          "team": "Racing Santander",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882757",
+      "event_name": "Espanyol at Valencia",
+      "kickoff_utc": "2026-12-19T15:15Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "94",
+          "team": "Valencia",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "88",
+          "team": "Espanyol",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882760",
+      "event_name": "Villarreal at Osasuna",
+      "kickoff_utc": "2026-12-19T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "97",
+          "team": "Osasuna",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "102",
+          "team": "Villarreal",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882762",
+      "event_name": "Real Sociedad at Barcelona",
+      "kickoff_utc": "2026-12-19T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "83",
+          "team": "Barcelona",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "89",
+          "team": "Real Sociedad",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884698",
+      "event_name": "Eintracht Frankfurt at Bayer Leverkusen",
+      "kickoff_utc": "2026-12-19T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "131",
+          "team": "Bayer Leverkusen",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "125",
+          "team": "Eintracht Frankfurt",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884696",
+      "event_name": "SC Paderborn 07 at FC Augsburg",
+      "kickoff_utc": "2026-12-19T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "3841",
+          "team": "FC Augsburg",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "3307",
+          "team": "SC Paderborn 07",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884695",
+      "event_name": "FC Cologne at Mainz",
+      "kickoff_utc": "2026-12-19T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "2950",
+          "team": "Mainz",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "122",
+          "team": "FC Cologne",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884692",
+      "event_name": "Hamburg SV at SV Elversberg",
+      "kickoff_utc": "2026-12-19T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "10388",
+          "team": "SV Elversberg",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "127",
+          "team": "Hamburg SV",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884699",
+      "event_name": "Borussia Dortmund at RB Leipzig",
+      "kickoff_utc": "2026-12-19T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "11420",
+          "team": "RB Leipzig",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "124",
+          "team": "Borussia Dortmund",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874973",
+      "event_name": "Parma at Sassuolo",
+      "kickoff_utc": "2026-12-19T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "3997",
+          "team": "Sassuolo",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "115",
+          "team": "Parma",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401875044",
+      "event_name": "Como at AC Milan",
+      "kickoff_utc": "2026-12-19T17:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "103",
+          "team": "AC Milan",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "2572",
+          "team": "Como",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874813",
+      "event_name": "Juventus at AS Roma",
+      "kickoff_utc": "2026-12-19T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "104",
+          "team": "AS Roma",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "111",
+          "team": "Juventus",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878739",
+      "event_name": "Ipswich Town at Brighton & Hove Albion",
+      "kickoff_utc": "2026-12-20T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "331",
+          "team": "Brighton & Hove Albion",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "373",
+          "team": "Ipswich Town",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879198",
+      "event_name": "Everton at Nottingham Forest",
+      "kickoff_utc": "2026-12-20T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "393",
+          "team": "Nottingham Forest",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "368",
+          "team": "Everton",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878738",
+      "event_name": "Crystal Palace at Sunderland",
+      "kickoff_utc": "2026-12-20T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "366",
+          "team": "Sunderland",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "384",
+          "team": "Crystal Palace",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879204",
+      "event_name": "Manchester United at Arsenal",
+      "kickoff_utc": "2026-12-20T16:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "359",
+          "team": "Arsenal",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "360",
+          "team": "Manchester United",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882759",
+      "event_name": "Málaga at Rayo Vallecano",
+      "kickoff_utc": "2026-12-20T13:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "101",
+          "team": "Rayo Vallecano",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "99",
+          "team": "Málaga",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882764",
+      "event_name": "Atlético Madrid at Celta Vigo",
+      "kickoff_utc": "2026-12-20T15:15Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "85",
+          "team": "Celta Vigo",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "1068",
+          "team": "Atlético Madrid",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882766",
+      "event_name": "Elche at Alavés",
+      "kickoff_utc": "2026-12-20T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "96",
+          "team": "Alavés",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "3751",
+          "team": "Elche",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882761",
+      "event_name": "Levante at Getafe",
+      "kickoff_utc": "2026-12-20T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "2922",
+          "team": "Getafe",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "1538",
+          "team": "Levante",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882763",
+      "event_name": "Real Madrid at Deportivo",
+      "kickoff_utc": "2026-12-20T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "90",
+          "team": "Deportivo",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "86",
+          "team": "Real Madrid",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884697",
+      "event_name": "VfB Stuttgart at SC Freiburg",
+      "kickoff_utc": "2026-12-20T14:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "126",
+          "team": "SC Freiburg",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "134",
+          "team": "VfB Stuttgart",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884694",
+      "event_name": "TSG Hoffenheim at 1. FC Union Berlin",
+      "kickoff_utc": "2026-12-20T16:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "598",
+          "team": "1. FC Union Berlin",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "7911",
+          "team": "TSG Hoffenheim",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Bundesliga",
+      "league_slug": "ger.1",
+      "event_id": "401884693",
+      "event_name": "Borussia Mönchengladbach at Schalke 04",
+      "kickoff_utc": "2026-12-20T18:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "133",
+          "team": "Schalke 04",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "268",
+          "team": "Borussia Mönchengladbach",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874836",
+      "event_name": "Bologna at Fiorentina",
+      "kickoff_utc": "2026-12-20T11:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "109",
+          "team": "Fiorentina",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "107",
+          "team": "Bologna",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874785",
+      "event_name": "Cagliari at Torino",
+      "kickoff_utc": "2026-12-20T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "239",
+          "team": "Torino",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "2925",
+          "team": "Cagliari",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401875118",
+      "event_name": "Monza at Venezia",
+      "kickoff_utc": "2026-12-20T14:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "17530",
+          "team": "Venezia",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "4007",
+          "team": "Monza",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401875045",
+      "event_name": "Udinese at Genoa",
+      "kickoff_utc": "2026-12-20T17:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "3263",
+          "team": "Genoa",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "118",
+          "team": "Udinese",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Serie A",
+      "league_slug": "ita.1",
+      "event_id": "401874777",
+      "event_name": "Napoli at Atalanta",
+      "kickoff_utc": "2026-12-20T19:45Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "105",
+          "team": "Atalanta",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "114",
+          "team": "Napoli",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879202",
+      "event_name": "Aston Villa at Chelsea",
+      "kickoff_utc": "2026-12-21T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "363",
+          "team": "Chelsea",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "362",
+          "team": "Aston Villa",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "La Liga",
+      "league_slug": "esp.1",
+      "event_id": "401882765",
+      "event_name": "Real Betis at Athletic Club",
+      "kickoff_utc": "2026-12-21T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "93",
+          "team": "Athletic Club",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "244",
+          "team": "Real Betis",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878737",
+      "event_name": "Leeds United at Aston Villa",
+      "kickoff_utc": "2026-12-26T12:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "362",
+          "team": "Aston Villa",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "357",
+          "team": "Leeds United",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879197",
+      "event_name": "Sunderland at Everton",
+      "kickoff_utc": "2026-12-26T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "368",
+          "team": "Everton",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "366",
+          "team": "Sunderland",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878734",
+      "event_name": "Brighton & Hove Albion at Fulham",
+      "kickoff_utc": "2026-12-26T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "370",
+          "team": "Fulham",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "331",
+          "team": "Brighton & Hove Albion",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401879196",
+      "event_name": "Brentford at Ipswich Town",
+      "kickoff_utc": "2026-12-26T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "373",
+          "team": "Ipswich Town",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "337",
+          "team": "Brentford",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878731",
+      "event_name": "AFC Bournemouth at Tottenham Hotspur",
+      "kickoff_utc": "2026-12-26T15:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "367",
+          "team": "Tottenham Hotspur",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "349",
+          "team": "AFC Bournemouth",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878733",
+      "event_name": "Liverpool at Hull City",
+      "kickoff_utc": "2026-12-26T17:30Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "306",
+          "team": "Hull City",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "364",
+          "team": "Liverpool",
+          "score": "0"
+        }
+      ]
+    },
+    {
+      "source": "ESPN",
+      "league": "Premier League",
+      "league_slug": "eng.1",
+      "event_id": "401878732",
+      "event_name": "Manchester City at Newcastle United",
+      "kickoff_utc": "2026-12-26T20:00Z",
+      "status_name": "STATUS_SCHEDULED",
+      "status_state": "pre",
+      "completed": false,
+      "teams": [
+        {
+          "home_away": "home",
+          "team_id": "361",
+          "team": "Newcastle United",
+          "score": "0"
+        },
+        {
+          "home_away": "away",
+          "team_id": "382",
+          "team": "Manchester City",
+          "score": "0"
+        }
+      ]
+    }
+  ],
+  "excluded_fields": [
+    "xG",
+    "confirmed_lineups",
+    "injuries",
+    "suspensions",
+    "odds"
+  ],
+  "policy": "Only values present in the source response are stored. Missing values remain null. Scoreboard response is not proof of a confirmed lineup."
+}
