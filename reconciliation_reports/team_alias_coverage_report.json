@@ -1,0 +1,33 @@
+{
+  "schema": "v64-team-alias-coverage-v1",
+  "status": "PARTIAL_EXPLICIT_CROSSWALK",
+  "counts_are_registry_entries_not_verified_team_population_percentages": true,
+  "leagues": {
+    "Premier League": {
+      "OpenFootball": 8,
+      "Open-Matchday": 19,
+      "ESPN": 11
+    },
+    "La Liga": {
+      "OpenFootball": 0,
+      "Open-Matchday": 15,
+      "ESPN": 15
+    },
+    "Bundesliga": {
+      "OpenFootball": 0,
+      "Open-Matchday": 8,
+      "ESPN": 8
+    },
+    "Serie A": {
+      "OpenFootball": 0,
+      "Open-Matchday": 2,
+      "ESPN": 2
+    },
+    "Ligue 1": {
+      "OpenFootball": 0,
+      "Open-Matchday": 14,
+      "ESPN": 14
+    }
+  },
+  "policy": "Exact source- and league-scoped aliases only; no fuzzy auto-acceptance. OpenFootball crosswalk currently only covers Premier League. Team-population coverage requires source roster extraction and season-level reconciliation."
+}
