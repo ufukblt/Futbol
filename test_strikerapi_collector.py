@@ -29,7 +29,7 @@ class StrikerCollectorTests(unittest.TestCase):
     def test_team_stats_and_shot_map_are_budgeted_separately(self):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
-            csvp.write_text("game_id,league,home_team,away_team\\n123,laliga,Home FC,Away FC\\n",encoding="utf-8")
+            csvp.write_text("game_id,league,home_team_id,away_team_id\\n123,laliga,Home FC,Away FC\\n",encoding="utf-8")
             with patch.object(sc,"post",return_value=({"data":{"teams":[],"totals":{},"shots":[]}},200,{})) as mocked:
                 m=sc.collect(csvp,Path(tmp)/"out","key",20,False,False,False,0,True,True,2026,5)
                 self.assertEqual(mocked.call_count,3)
