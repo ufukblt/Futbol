@@ -27,6 +27,11 @@ class WeeklyProbeTests(unittest.TestCase):
             self.assertFalse(result["raw_payloads_committed"])
             self.assertTrue(all(x["xg_for_present"] and x["xg_against_present"] for x in result["team_xg_coverage"]))
 
+    def test_budget_below_minimum_rejected_before_partial_league_sampling(self):
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaisesRegex(ValueError,"11..125"):
+                wp.run(td,"fake",7,10)
+
     def test_budget_too_small_for_team_xg_stops_without_overrun(self):
         def fake_post(endpoint,params,key):
             if endpoint=="get_schedule":
