@@ -180,3 +180,11 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 ## Full normalized SQLite import proof (2026-12-13)
 
 CI run [49041144213](https://github.com/ufukblt/Futbol/actions/runs/49041144213) imported the persisted normalized snapshot into a temporary SQLite database: 1,752/1,752 fixtures; 10,946/11,126 observations imported; 180 skipped for missing source SHA-256 or timezone-aware capture provenance; 661 match results; 1,312 team-stat rows; 0 unmapped leagues; SQLite integrity `ok`; foreign-key check empty. This is a successful ephemeral CI import, not a persistent production deployment.
+
+
+## Latest verified Phase 1 CI evidence
+
+- Pull-request CI run https://github.com/ufukblt/Futbol/actions/runs/49041144213 passed 167 tests on commit 59c83aff584641346c0528ffe7182e655a94cb87.
+- The same run executed strict V2 Open-Matchday↔ESPN reconciliation: both source snapshots FRESH; 90 matches within the 15-minute kickoff gate (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); 1,752 fixtures; 12,440 observations; 0 orphan rows; 0 invalid timestamps.
+- Full SQLite snapshot import test: 1,752/1,752 fixtures, 10,946 observations imported, 180 skipped for missing provenance, 661 results and 1,312 team-stat rows; database integrity and FK checks passed.
+- These results prove the two-source fixture-identity path and structural import only. They do not verify OpenFootball score conflicts, all-season coverage, commercial rights, current xG/lineup/odds data or production model eligibility.
