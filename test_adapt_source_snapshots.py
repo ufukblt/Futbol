@@ -102,7 +102,7 @@ class AdapterTests(unittest.TestCase):
             (root/"espn_snapshots").mkdir()
             (root/"reconciliation_reports").mkdir()
             (root/"data_snapshots"/"snap"/"fixtures.csv").write_text("date,time,home,away\\n2026-12-12,16:00,Team A,Team B\\n",encoding="utf-8")
-            (root/"data_snapshots"/"latest.json").write_text(json.dumps({"source":"open-matchday","season":"2026/27","created_at_utc":"2026-12-12T22:00:00Z","records":{"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"a"*64,"retrieved_at_utc":"2026-12-12T22:00:00Z"}]}),encoding="utf-8")
+            (root/"data_snapshots"/"latest.json").write_text(json.dumps({"source":"open-matchday","season":"2026/27","created_at_utc":"2026-12-12T22:00:00Z","records":[{"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"a"*64,"retrieved_at_utc":"2026-12-12T22:00:00Z"}]}),encoding="utf-8")
             (root/"espn_snapshots"/"latest.json").write_text(json.dumps({"source":"ESPN public site scoreboard API","created_at_utc":"2026-12-12T22:00:00Z"}),encoding="utf-8")
             (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v2","open_matchday_snapshot_status":"STALE","espn_snapshot_status":"FRESH","records":[]}),encoding="utf-8")
             with self.assertRaisesRegex(ValueError,"must be FRESH"):
