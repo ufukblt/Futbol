@@ -124,12 +124,16 @@ class V64NormalizedImporterTests(unittest.TestCase):
             with sqlite3.connect(database) as conn:
                 observation = conn.execute("SELECT source_record_id,event_at_utc FROM match_observations WHERE field_name='home_goals'").fetchone()
                 self.assertEqual(observation, ('internal-home-goals','2026-12-20T15:00:00+00:00'))
-                result = conn.execute('SELECT source_record_id,event_at_utc FROM match_results').fetchone()
-                self.assertTrue(result[0])
-                self.assertEqual(result[1], '2026-12-20T15:00:00+00:00')
-                stat = conn.execute('SELECT source_record_id,event_at_utc FROM team_statistics').fetchone()
-                self.assertTrue(stat[0])
-                self.assertEqual(stat[1], '2026-12-20T15:00:00+00:00')
+                result = conn.execute('SELECT source_record_id,internal_row_id,event_at_utc FROM match_results').fetchone()
+                # Multiple source rows contribute to this aggregate result, so there is
+                # no single provider-native source_record_id for the aggregate.
+                self.assertIsNone(result[0])
+                self.assertTrue(result[1].startswith("row:"))
+                self.assertEqual(result[2], '2026-12-20T15:00:00+00:00')
+                stat = conn.execute('SELECT source_record_id,internal_row_id,event_at_utc FROM team_statistics').fetchone()
+                self.assertEqual(stat[0], 'internal-home-corners')
+                self.assertTrue(stat[1].startswith("row:"))
+                self.assertEqual(stat[2], '2026-12-20T15:00:00+00:00')
     def test_alias_variants_share_canonical_team_id_across_sources(self):
         open_matchday = team_id("premier_league", "Premier League", "Man Utd", "Open-Matchday")
         openfootball = team_id("premier_league", "Premier League", "Manchester United FC", "OpenFootball")
