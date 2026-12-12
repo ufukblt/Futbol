@@ -1,5 +1,5 @@
 import unittest
-from research_validation import metric_block, bootstrap_delta, reliability
+from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches
 
 class ResearchValidationTests(unittest.TestCase):
     def test_metric_block_keeps_top_three_separate(self):
@@ -30,6 +30,21 @@ class ResearchValidationTests(unittest.TestCase):
         self.assertEqual(x["paired_matches"],2)
         self.assertAlmostEqual(x["delta_match_mean"],-0.15)
         self.assertEqual(x["date_clusters"],2)
+
+    def test_duplicate_match_keys_are_rejected(self):
+        row={"date":"2026-01-01","league":"L","home":"A","away":"B"}
+        with self.assertRaises(ValueError):
+            validate_unique_matches([row,row])
+        self.assertEqual(validate_unique_matches([row]),1)
+
+    def test_bootstrap_rejects_duplicate_keys_and_invalid_iterations(self):
+        row={"date":"2026-01-01","league":"L","home":"A","away":"B","log_loss":1.0}
+        with self.assertRaises(ValueError):
+            bootstrap_delta([row,row],[row],iterations=200)
+        for n in (0,99,1.5,True):
+            with self.subTest(iterations=n):
+                with self.assertRaises(ValueError):
+                    bootstrap_delta([row],[row],iterations=n)
 
     def test_reliability_bins_report_observed_exact_rate(self):
         rows=[
