@@ -119,3 +119,9 @@ The StrikerAPI probe now requires exact `team_id` matching and preserves null xG
 
 
 V57 connects sanitized StrikerAPI team-level xG snapshots to the offline forecast engine through `--provider-team-strength`. Exact team/league/venue mapping and freshness gates are mandatory; see [offline model integration instructions](README_OFFLINE_MODEL.md) and [V57 status](SOURCE_INTEGRATION_STATUS_V54.md). Regression run #65 passed 55 tests: https://github.com/ufukblt/Futbol/actions/runs/48977013159.
+
+
+## Latest audit
+
+- V59 canonical workbook audit, model candidate findings, source-rights review and completed-fixture coverage correction: [SOURCE_INTEGRATION_STATUS_V59.md](SOURCE_INTEGRATION_STATUS_V59.md).
+- The 529-match canonical workbook remains read-only. Its venue-aware and ridge team-strength models remain research candidates until prospective validation; the repository core engine is not a byte-for-byte implementation of those candidates.
