@@ -4,8 +4,8 @@
 
 ## 1. Strict reconciliation execution evidence
 
-GitHub Actions run: https://github.com/ufukblt/Futbol/actions/runs/49041144213  
-Tested commit: `59c83aff584641346c0528ffe7182e655a94cb87`
+GitHub Actions run: https://github.com/ufukblt/Futbol/actions/runs/49041322082  
+Tested commit: `5662e937d7915547054d222d4f4c27358b12bfa9`
 
 - Open-Matchday snapshot: FRESH.
 - ESPN snapshot: FRESH.
@@ -104,8 +104,8 @@ These 90 rows are fixture identity/kickoff joins only; they do not independently
 
 ## 7. Fresh strict V2 reconciliation — verified in CI
 
-CI run: https://github.com/ufukblt/Futbol/actions/runs/49041144213  
-Commit: 59c83aff584641346c0528ffe7182e655a94cb87
+CI run: https://github.com/ufukblt/Futbol/actions/runs/49041322082  
+Commit: 5662e937d7915547054d222d4f4c27358b12bfa9
 
 Both source snapshots were FRESH. The strict V2 reconciler produced 90 MATCHED Open-Matchday↔ESPN fixture identity joins after explicit league/source alias mapping and a kickoff delta tolerance of 15 minutes. Per-league counts:
 
