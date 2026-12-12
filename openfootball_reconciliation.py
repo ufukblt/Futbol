@@ -44,10 +44,12 @@ def validate_alias_registry(registry):
                 alias_key, target_key = norm(alias), norm(target)
                 if not alias_key or not target_key:
                     raise ValueError(f"blank alias or canonical key: {league}/{source}")
-                if alias_key in seen:
+                if alias_key in seen and seen[alias_key] != target_key:
                     raise ValueError(
                         f"normalized alias collision maps to multiple teams: {league}/{source}/{alias}"
                     )
+                # Duplicate normalized spellings are harmless only when they resolve
+                # to the same canonical team (e.g. "Man Utd" and "man utd").
                 seen[alias_key] = target_key
     return True
 
