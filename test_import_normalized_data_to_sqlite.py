@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from import_normalized_data_to_sqlite import import_normalized
+from import_normalized_data_to_sqlite import import_normalized, team_id
 from v64_database import initialize_database
 
 
@@ -73,8 +73,17 @@ class V64NormalizedImporterTests(unittest.TestCase):
                 observation = conn.execute("SELECT source_record_id,source_url,data_status FROM match_observations WHERE match_id=? AND field_name='home_goals'", (canonical_id,)).fetchone()
                 self.assertEqual(observation, (None,"https://source/results.csv","UNVERIFIED"))
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM xg_observations").fetchone()[0], 0)
+                aliases = conn.execute("SELECT COUNT(*) FROM team_aliases WHERE approval_status='APPROVED'").fetchone()[0]
+                self.assertEqual(aliases, 2)
                 espn = conn.execute("SELECT data_status,license_status,source_record_id FROM match_observations WHERE source_id='espn'").fetchone()
                 self.assertEqual(espn, ("UNVERIFIED","UNKNOWN","123"))
+
+    def test_alias_variants_share_canonical_team_id_across_sources(self):
+        open_matchday = team_id("PL", "Premier League", "Man Utd", "Open-Matchday")
+        openfootball = team_id("PL", "Premier League", "Manchester United FC", "OpenFootball")
+        espn = team_id("PL", "Premier League", "Manchester United", "ESPN")
+        self.assertEqual(open_matchday, openfootball)
+        self.assertEqual(openfootball, espn)
 
     def test_import_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
