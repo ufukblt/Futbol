@@ -1,5 +1,5 @@
 import unittest
-from openfootball_reconciliation import canonical_team, load_registry, validate_alias_registry
+from openfootball_reconciliation import canonical_team, load_registry, validate_alias_registry, norm
 
 EXPECTED_OPENFOOTBALL_ROSTER = {
     "Premier League": 20,
@@ -48,7 +48,7 @@ class V64AliasRegistryTests(unittest.TestCase):
             for name, target in sources["OpenFootball"].items():
                 self.assertTrue(name.strip(), league)
                 self.assertTrue(target.strip(), league)
-                self.assertEqual(canonical_team(league, "OpenFootball", name, self.registry), target.casefold().replace(" ", ""))
+                self.assertEqual(canonical_team(league, "OpenFootball", name, self.registry), norm(target))
 
     def test_normalized_alias_collisions_are_rejected(self):
         bad = {
