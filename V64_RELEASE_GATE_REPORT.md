@@ -7,7 +7,8 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Separate feature branch; main preserved | PASS | V64 branch and stacked draft PR #3 |
 | V63 history retained | PASS | PR #2 remains open/unmerged; PR #3 targets V63 branch |
 | Conservative source reconciliation code | PASS (code/tests) | Dual-source 72h freshness, exact identity and conflict handling |
-| Complete five-league alias crosswalk | OPEN | Only small reviewed PL crosswalk |
+| Open-Matchday/ESPN explicit alias crosswalk | PASS (listed entries only) | Five leagues; canonical target sets match for all reviewed aliases |
+| OpenFootball five-league alias crosswalk | OPEN | 8 explicit PL aliases only |
 | Fresh OpenFootball verification | FAIL | Upstream data stale |
 | Source/license audit | PARTIAL | Restrictions documented; provider rights still constrain use |
 | Current xG feed | FAIL | No verified current xG rows |
