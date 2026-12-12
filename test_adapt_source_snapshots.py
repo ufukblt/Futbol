@@ -29,7 +29,9 @@ class AdapterTests(unittest.TestCase):
                 fixtures=list(csv.DictReader(f))
             self.assertEqual(len(fixtures),3)
             by_home={x["home_team"]:x for x in fixtures}
-            self.assertEqual(by_home["Team A"]["espn_event_id"],"ESPN1")\n            self.assertEqual(by_home["Team A"]["is_completed"],"false")\n            self.assertEqual(by_home["Team E"]["is_completed"],"true")
+            self.assertEqual(by_home["Team A"]["espn_event_id"],"ESPN1")
+            self.assertEqual(by_home["Team A"]["is_completed"],"false")
+            self.assertEqual(by_home["Team E"]["is_completed"],"true")
             self.assertEqual(by_home["Team C"]["espn_event_id"],"")
             with open(out/"normalized_observations.csv",encoding="utf-8",newline="") as f:
                 obs=list(csv.DictReader(f))
