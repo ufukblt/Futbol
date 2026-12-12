@@ -1,5 +1,5 @@
 import unittest
-from openfootball_reconciliation import reconcile_records, canonical_team, load_registry
+from datetime import datetime, timezone\nfrom openfootball_reconciliation import reconcile_records, canonical_team, load_registry, open_matchday_snapshot_status
 
 REGISTRY = {
     "schema": "team-alias-registry-v1",
@@ -48,7 +48,7 @@ class OpenFootballReconciliationTests(unittest.TestCase):
                "home": "Man Utd", "away": "Arsenal",
                "home_goals": 2, "away_goals": 1}]
         result = reconcile_records(manifest("STALE"), om, REGISTRY)
-        self.assertEqual(result["counts"], {"SOURCE_STALE": 1})
+        self.assertEqual(result["counts"], {"SOURCE_OPENFOOTBALL_STALE": 1})
 
     def test_duplicate_candidates_are_ambiguous(self):
         om = [{"league": "Premier League", "date": "2026-12-20",
@@ -57,6 +57,24 @@ class OpenFootballReconciliationTests(unittest.TestCase):
                "home": "Man Utd", "away": "Arsenal", "home_goals": 2, "away_goals": 1}]
         result = reconcile_records(manifest(), om, REGISTRY)
         self.assertEqual(result["counts"], {"AMBIGUOUS": 1})
+
+    def test_stale_open_matchday_snapshot_blocks_verification(self):
+        om = [{"league": "Premier League", "date": "2026-12-20",
+               "home": "Man Utd", "away": "Arsenal",
+               "home_goals": 2, "away_goals": 1}]
+        result = reconcile_records(manifest(), om, REGISTRY,
+                                   open_matchday_status="STALE")
+        self.assertEqual(result["counts"], {"SOURCE_OPEN_MATCHDAY_STALE": 1})
+
+    def test_open_matchday_snapshot_requires_timezone(self):
+        self.assertEqual(open_matchday_snapshot_status(
+            {"created_at_utc": "2026-12-13T10:00:00"},
+            now=datetime(2026, 12, 13, 11, tzinfo=timezone.utc)), "UNKNOWN")
+
+    def test_open_matchday_snapshot_age_is_checked(self):
+        self.assertEqual(open_matchday_snapshot_status(
+            {"created_at_utc": "2026-12-01T10:00:00Z"},
+            now=datetime(2026, 12, 13, 11, tzinfo=timezone.utc)), "STALE")
 
     def test_unknown_names_are_not_fuzzy_matched(self):
         om = [{"league": "Premier League", "date": "2026-12-20",
