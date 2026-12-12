@@ -131,7 +131,9 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
         payload={
           "forecast_id":fid,"created_at_utc":now.isoformat(),"kickoff_utc":kickoff.isoformat(),
           "input_cutoff_utc":now.isoformat(),"league":league,"home":home,"away":away,
-          "source_event_id":str(event["event_id"]),"model_version":"core-v1-historical-parity",
+          "source_event_id":str(event["event_id"]),"model_version":"repository-core-v1-research-only",
+          "model_code_sha256":sha(ROOT/"offline_model_engine.py"),
+          "lock_pipeline_code_sha256":sha(Path(__file__)),
           "source_snapshot_ids":[f"open-matchday:{op.get('created_at_utc')}:{sha(open_manifest_path)}",
                                  f"espn:{espn.get('created_at_utc')}:{sha(espn_path)}",
                                  f"reconciliation:{rec.get('created_at_utc')}:{sha(reconciliation_path)}",
@@ -154,7 +156,9 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             "bookmaker_odds":"NOT_AVAILABLE",
             "referee_cards":"NOT_AVAILABLE",
             "same_day_history":"EXCLUDED",
-            "model_scope":"FORM_XG_HARMAN50_CORE_V1_ONLY"
+            "model_scope":"FORM_XG_HARMAN50_CORE_V1_ONLY",
+            "model_parity_to_v26_workbook":"NOT_VERIFIED",
+            "production_release_status":"HOLD_RESEARCH_ONLY"
           }
         }
         try:
