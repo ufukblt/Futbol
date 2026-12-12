@@ -8,11 +8,11 @@
 |---|---|
 | `001_v64_core_schema.sql` | Core competition, team, source, fixture, result, observation, xG, odds, lineup, availability, model, prediction, lock, audit and evaluation tables |
 | `002_v64_team_player_referee_stats.sql` | Team statistics, player statistics and referee assignments |
-| `002_v64_team_statistics_utc.sql` | UTC timestamp validation triggers |
+| `005_v64_utc_timestamp_guards.sql` | UTC timestamp validation triggers for fixtures, snapshots, observations, team stats, results, xG and odds |
 | `003_v64_observation_source_record.sql` | Source record ID and source URL on match observations |
 | `004_v64_source_record_provenance.sql` | Source record provenance, event/capture timestamps, license and validation fields |
 
-The migration runner records applied migration names in `schema_migrations` and applies SQL files in sorted order. It is a basic migration ledger; per-file migration checksums are not yet enforced.
+The migration runner records migration names and SHA-256 checksums in `schema_migrations`, applies SQL files in sorted order, rejects checksum drift and upgrades older ledgers with a nullable checksum column.
 
 ## 2. Tables and keys
 
@@ -106,3 +106,8 @@ Latest CI: 167 Python regression tests passed. This is a temporary integration d
 ## Full normalized snapshot import evidence
 
 CI run https://github.com/ufukblt/Futbol/actions/runs/49041141450 passed the real persisted five-league import test: 1,752/1,752 fixtures; 10,946 of 11,126 observation rows imported; 180 skipped for source hash or timezone-aware capture provenance gaps; 661 result rows; 1,312 team-stat rows; 0 unmapped leagues; SQLite integrity and foreign-key checks OK. This test uses a temporary SQLite database and does not alter the Library 529-match workbook.
+
+
+## Migration sequencing and checksum verification
+
+The UTC guard migration is sequenced as `005_v64_utc_timestamp_guards.sql` to avoid duplicate migration sequence numbers. It adds triggers only; the team-statistics tables remain in migration 002. The migration runner rejects changed contents for an already applied migration when its checksum is present. Existing workbook and historical archives are not rewritten.
