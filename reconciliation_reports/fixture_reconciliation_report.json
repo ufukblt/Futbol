@@ -36,8 +36,44 @@
     "espn_candidates": 90,
     "outside_current_espn_window": 1662,
     "approved_canonical_cross_source_joins": 90,
-    "strict_fixture_identity_joins": 90
+    "strict_fixture_identity_joins": 90,
+    "unmatched_or_ambiguous_not_in_matched_set": "See CI reconciliation report; not inferred from matched count"
   },
-  "status": "STRICT_FIXTURE_IDENTITY_JOINED_SCORE_VERIFICATION_NOT_EVALUATED",
-  "note": "90 strict fixture identity/kickoff joins are eligible for ESPN event cross-reference. They are not independent score verifications. The remaining 1,662 full-inventory fixtures are outside the persisted 15-day ESPN comparison window, not failed matches. OpenFootball is stale, so independent score conflict count remains null/NOT_EVALUATED."
+  "status": "STRICT_TWO_SOURCE_FIXTURE_RECONCILIATION_PASS_OPENFOOTBALL_THIRD_SOURCE_PENDING",
+  "note": "90 strict fixture identity/kickoff joins are eligible for ESPN event cross-reference. They are not independent score verifications. The remaining 1,662 full-inventory fixtures are outside the persisted 15-day ESPN comparison window, not failed matches. OpenFootball is stale, so independent score conflict count remains null/NOT_EVALUATED.",
+  "strict_validation": {
+    "run_id": 49041144213,
+    "commit_sha": "59c83aff584641346c0528ffe7182e655a94cb87",
+    "source_snapshot_status": {
+      "open_matchday": "FRESH",
+      "espn": "FRESH"
+    },
+    "counts": {
+      "MATCHED": 90
+    },
+    "counts_by_league": {
+      "Premier League": {
+        "MATCHED": 27
+      },
+      "La Liga": {
+        "MATCHED": 19
+      },
+      "Bundesliga": {
+        "MATCHED": 17
+      },
+      "Serie A": {
+        "MATCHED": 19
+      },
+      "Ligue 1": {
+        "MATCHED": 8
+      }
+    },
+    "normalized_fixtures": 1752,
+    "normalized_observations": 12440,
+    "orphan_observations": 0,
+    "invalid_or_missing_timestamps": 0,
+    "espn_reconciliation_eligible": 90,
+    "method": "Strict fixture-reconciliation-v2; explicit source/league aliases; home/away direction preserved; date candidate +/-1 day; MATCHED only when kickoff delta <=15 minutes; both snapshots fresh.",
+    "status": "VERIFIED_TWO_SOURCE_FIXTURE_IDENTITY"
+  }
 }
