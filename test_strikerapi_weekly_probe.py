@@ -88,4 +88,32 @@ class WeeklyProbeTests(unittest.TestCase):
             self.assertTrue(all(x["credits_required"]>x["remaining"] for x in result["budget_skips"]))
             self.assertLessEqual(result["estimated_credits_used"],110)
 
+
+    def test_wrong_team_id_is_not_accepted_as_requested_team(self):
+        def fake_post(endpoint,params,key):
+            if endpoint=="get_schedule":
+                return schedule("L",params["league"]),200,{}
+            if endpoint=="get_team_stats":
+                return {"data":{"teams":[{"team_id":"wrong-team","xg_for":1.5,"xg_against":0.4,"games":5}]}},200,{}
+            return {"data":{"ok":True}},200,{}
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(wp,"post",side_effect=fake_post):
+                result=wp.run(td,"fake",7,110)
+            self.assertEqual(len(result["data_shape_errors"]),10)
+            self.assertTrue(all(x["data_shape_error"] for x in result["team_xg_coverage"]))
+            self.assertTrue(all(not x["xg_for_present"] for x in result["team_xg_coverage"]))
+
+    def test_null_xg_remains_missing_when_team_identity_matches(self):
+        def fake_post(endpoint,params,key):
+            if endpoint=="get_schedule":
+                return schedule("L",params["league"]),200,{}
+            if endpoint=="get_team_stats":
+                return {"data":{"teams":[{"team_id":params["team"],"xg_for":None,"xg_against":0.7,"games":5}]}},200,{}
+            return {"data":{"ok":True}},200,{}
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(wp,"post",side_effect=fake_post):
+                result=wp.run(td,"fake",7,110)
+            self.assertFalse(result["data_shape_errors"])
+            self.assertTrue(all(not x["xg_for_present"] and x["xg_against_present"] for x in result["team_xg_coverage"]))
+
 if __name__=="__main__": unittest.main()
