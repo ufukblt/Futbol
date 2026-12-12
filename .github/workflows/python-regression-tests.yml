@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run StrikerAPI collector tests
-        run: python -m unittest -v test_strikerapi_collector.py
+        run: python -m unittest -v test_strikerapi_collector.py test_strikerapi_weekly_probe.py
