@@ -62,3 +62,5 @@ Anahtarları sohbet mesajına veya depoya koyma. Sonra Actions → Private provi
 - Team stats istekleri team, league, last, optional season parametrelerini kullanır; her iki takım ayrı çağrılır.
 - Bu veri Form/xG/Harman ana motoruna henüz bağlanmaz. Önce kapsam, timestamp, exact match mapping ve xG discrepancy raporu üretilir.
 - Dokümanlar: https://strikerapi.com/docs/get-team-stats ; https://strikerapi.com/docs/get-shot-map ; https://strikerapi.com/docs/get-data-status
+
+- Competition mapping guard: `Premier League` is mapped to broad `soccer` for match-specific endpoints; `get_team_stats` is skipped for this league because the provider's enum has no dedicated Premier League value. No broad-soccer aggregates are mislabelled as EPL-only.
