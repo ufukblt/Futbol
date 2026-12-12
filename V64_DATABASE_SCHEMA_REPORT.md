@@ -8,7 +8,10 @@
 |---|---|
 | `001_v64_core_schema.sql` | Core competition, team, source, fixture, result, observation, xG, odds, lineup, availability, model, prediction, lock, audit and evaluation tables |
 | `002_v64_team_player_referee_stats.sql` | Team statistics, player statistics and referee assignments |
-| `005_v64_utc_timestamp_guards.sql` | UTC timestamp validation triggers for fixtures, snapshots, observations, team stats, results, xG and odds |
+| `005_v64_utc_timestamp_guards.sql` | UTC timestamp validation triggers for fixtures, snapshots, observations and team statistics |
+| `006_v64_relational_integrity_guards.sql` | League-season-team consistency, team participation and source-snapshot/source-ID matching |
+| `007_v64_internal_row_identity.sql` | Separate internal row IDs from provider-native source record IDs; preserve source-record lists for aggregate evidence |
+| `008_v64_participant_timestamp_guards.sql` | UTC timestamp guards for player statistics, referee assignments, lineups and player availability |
 | `003_v64_observation_source_record.sql` | Source record ID and source URL on match observations |
 | `004_v64_source_record_provenance.sql` | Source record provenance, event/capture timestamps, license and validation fields |
 
@@ -38,7 +41,7 @@ The normalized importer maps the source's external `match_key` to the canonical 
 - Event time and capture time are distinct.
 - License and validation states are explicit.
 - Missing numeric observations remain NULL.
-- UTC guards reject naive/non-UTC kickoff, snapshot, observation and team-stat timestamps in applicable tables.
+- UTC guards reject naive/non-UTC kickoff, snapshot, observation, result, xG, odds, team-stat, player-stat, referee, lineup and player-availability timestamps in applicable tables.
 - Prediction creation must precede kickoff and cannot use a source snapshot captured after prediction time.
 - Lock creation must occur after prediction creation and before kickoff.
 - Locked predictions and audit records are append-only.
@@ -144,7 +147,7 @@ This supersedes the earlier intermediate CI import result of 10,946/11,126 obser
 
 ## Final superseding import and regression evidence — V64 head 4658a5baee1ec7a7a2d8cbc0335932d36ce52970
 
-- [CI run 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634): 168 regression/integration tests passed.
+- [CI run 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634): 177 regression/integration tests passed.
 - Full normalized snapshot import into a temporary SQLite database: 1,752 fixtures, 12,440 observations, 661 result records, 1,312 team-stat rows; 0 skipped observations, 0 unmapped leagues; SQLite integrity OK and foreign-key check clean.
 - The earlier 10,946 imported / 180 skipped result was an intermediate adapter run and is superseded.
 - The CI database is temporary. No persistent production DB, scheduled production backup or production restore rehearsal has been deployed.
@@ -153,9 +156,18 @@ This supersedes the earlier intermediate CI import result of 10,946/11,126 obser
 
 ## Final verified CI checkpoint — 2026-12-13
 
-- PR run: https://github.com/ufukblt/Futbol/actions/runs/49041646586 (commit c3fb03cde48c94bc663d89424e6c521d055c8278): **168 Python tests passed**, strict snapshot reconciliation and normalized QA passed.
+- PR run: https://github.com/ufukblt/Futbol/actions/runs/49041646586 (commit 67d113869bec8fc0d3b59e14d6c0b06342fa6c2d): **177 Python tests passed**, strict snapshot reconciliation and normalized QA passed.
 - Source collector run: https://github.com/ufukblt/Futbol/actions/runs/49041646580: **31 tests passed**.
 - Real SQLite snapshot import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 skipped; 0 unmapped leagues; integrity and foreign-key checks clean.
 - Strict Open-Matchday↔ESPN identity/kickoff joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; <=15-minute kickoff delta.
 
 This is the latest completed passing PR checkpoint at the time of this report. Any newer branch head still requires its own completed CI run before merge.
+
+
+## Latest provenance and temporal integrity checkpoint — 2026-12-13
+
+- Current verified PR head: `67d113869bec8fc0d3b59e14d6c0b06342fa6c2d`.
+- CI: 177 Python tests and 31 source collector tests passed.
+- Full adapter import: 1,752 fixtures, 12,440 observations, 661 results and 1,312 team-stat rows; no missing-provenance skips, no unmapped leagues, SQLite integrity OK and no foreign-key violations.
+- Provider-native IDs are not fabricated from internal hashes. Where the provider supplies no record ID, `source_record_id` remains NULL; deterministic `internal_row_id` remains separate. Aggregate score rows retain contributing source IDs in `source_record_ids_json` and only claim a single provider ID when all score components share that ID.
+- Migrations 006–008 add competition/source relational guards, internal row identity and remaining participant timestamp guards. Applied migration checksum drift is rejected.
