@@ -1,5 +1,5 @@
 import unittest
-from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches
+from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability
 
 class ResearchValidationTests(unittest.TestCase):
     def test_metric_block_keeps_top_three_separate(self):
@@ -45,6 +45,17 @@ class ResearchValidationTests(unittest.TestCase):
             with self.subTest(iterations=n):
                 with self.assertRaises(ValueError):
                     bootstrap_delta([row],[row],iterations=n)
+
+    def test_one_vs_rest_1x2_reliability(self):
+        rows=[
+            {"p_home":0.65,"p_draw":0.20,"p_away":0.15,"actual_outcome":0},
+            {"p_home":0.62,"p_draw":0.23,"p_away":0.15,"actual_outcome":1},
+            {"p_home":0.18,"p_draw":0.22,"p_away":0.60,"actual_outcome":2},
+        ]
+        result=outcome_reliability(rows)
+        self.assertEqual(result["home"][0]["matches"],2)
+        self.assertEqual(result["home"][0]["observed_outcome_pct"],50.0)
+        self.assertEqual(result["away"][0]["observed_outcome_pct"],100.0)
 
     def test_reliability_bins_report_observed_exact_rate(self):
         rows=[
