@@ -13,6 +13,8 @@ on:
       - "test_validate_availability_evidence.py"
       - "strikerapi_schedule_crosswalk.py"
       - "test_strikerapi_schedule_crosswalk.py"
+      - "build_source_quality_report.py"
+      - "test_source_quality_report.py"
       - ".github/workflows/test_pitchapi_collector.yml"
   pull_request:
     paths:
@@ -38,4 +40,4 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run mocked source collector and audit tests
-        run: python -m unittest -v test_pitchapi_collector.py test_strikerapi_collector.py test_audit_source_snapshots.py test_validate_availability_evidence.py test_strikerapi_schedule_crosswalk.py
+        run: python -m unittest -v test_pitchapi_collector.py test_strikerapi_collector.py test_audit_source_snapshots.py test_validate_availability_evidence.py test_strikerapi_schedule_crosswalk.py test_source_quality_report.py
