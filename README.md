@@ -128,3 +128,7 @@ V57 connects sanitized StrikerAPI team-level xG snapshots to the offline forecas
 
 ## V62 chronology safeguard
 The PIT xG history crosswalk now excludes same-day and future matches relative to each target fixture before selecting recent venue-specific history. The regression suite also checks that the collector's model input is accepted by the offline model loader. Latest validation: 65 tests passed in [Actions run #48979195566](https://github.com/ufukblt/Futbol/actions/runs/48979195566). Live API credentials/data remain unverified.
+
+
+## V63 prospective lock readiness gates
+See [SOURCE_INTEGRATION_STATUS_V63.md](SOURCE_INTEGRATION_STATUS_V63.md). The V63 branch adds strict source-snapshot identity/freshness checks, at least 10 strictly-prior matches per team, a 14-day team-history freshness gate, and complete xG across each team's last five matches before the corresponding model arm can lock. Form, xG and Harman50 remain separate; unavailable arms remain null. This is a research-only branch and does not change the canonical workbook or production release status.
