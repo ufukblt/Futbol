@@ -76,38 +76,6 @@ CREATE TABLE IF NOT EXISTS match_observations (
   CHECK(numeric_value IS NULL OR numeric_value = numeric_value)
 );
 CREATE INDEX IF NOT EXISTS idx_observations_match_field ON match_observations(match_id, field_name);
--- Team-level historical statistics are source-scoped and time-aware.
--- Values are nullable: missing statistics are never converted to zero.
-CREATE TABLE IF NOT EXISTS team_statistics (
-  team_stat_id TEXT PRIMARY KEY,
-  team_id TEXT NOT NULL REFERENCES teams(team_id),
-  match_id TEXT NOT NULL REFERENCES matches(match_id),
-  source_id TEXT NOT NULL REFERENCES source_registry(source_id),
-  snapshot_id TEXT NOT NULL REFERENCES source_snapshots(snapshot_id),
-  shots REAL,
-  shots_on_target REAL,
-  corners REAL,
-  fouls REAL,
-  yellow_cards REAL,
-  red_cards REAL,
-  possession REAL,
-  passes REAL,
-  event_at_utc TEXT,
-  captured_at_utc TEXT NOT NULL,
-  data_status TEXT NOT NULL CHECK(data_status IN ('VERIFIED','UNVERIFIED','MISSING','UNKNOWN','CONFLICT')),
-  validation_status TEXT NOT NULL CHECK(validation_status IN ('VERIFIED','UNVERIFIED','MISSING','UNKNOWN','CONFLICT','REJECTED')),
-  license_status TEXT NOT NULL,
-  UNIQUE(team_id, match_id, source_id, snapshot_id)
-);
-CREATE INDEX IF NOT EXISTS idx_team_statistics_history ON team_statistics(team_id, event_at_utc);
-
-CREATE TRIGGER IF NOT EXISTS validate_team_statistics_timestamps
-BEFORE INSERT ON team_statistics
-WHEN julianday(NEW.captured_at_utc) IS NULL
-  OR (NEW.event_at_utc IS NOT NULL AND julianday(NEW.event_at_utc) IS NULL)
-  OR (NEW.captured_at_utc NOT LIKE '%Z' AND NEW.captured_at_utc NOT LIKE '%+__:__' AND NEW.captured_at_utc NOT LIKE '%-__:__')
-BEGIN SELECT RAISE(ABORT, 'team statistics timestamps must be valid and timezone-aware'); END;
-
 CREATE TABLE IF NOT EXISTS match_results (
   match_id TEXT NOT NULL REFERENCES matches(match_id),
   source_id TEXT NOT NULL REFERENCES source_registry(source_id),
