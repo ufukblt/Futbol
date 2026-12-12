@@ -155,5 +155,39 @@ class V64DatabaseSchemaTests(unittest.TestCase):
               VALUES ('O1','NO_MATCH','SRC','SNAP','1X2','HOME','2026-12-13T00:00:00Z','UNKNOWN')""")
 
 
+    def test_player_statistics_rejects_naive_event_timestamp(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "player statistics timestamps must be UTC"):
+            self.db.execute("""INSERT INTO player_statistics
+              (player_stat_id,match_id,team_id,player_name,source_id,snapshot_id,
+               captured_at_utc,event_at_utc,data_status,validation_status,license_status)
+              VALUES ('PS_BAD','M1','A','Player A','SRC','SNAP',
+               '2026-12-13T00:00:00Z','2026-12-13T15:00:00',
+               'UNKNOWN','UNKNOWN','UNKNOWN')""")
+
+    def test_referee_assignment_rejects_naive_published_timestamp(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "referee assignment timestamps must be UTC"):
+            self.db.execute("""INSERT INTO referee_assignments
+              (referee_assignment_id,match_id,referee_name,source_id,snapshot_id,
+               published_at_utc,captured_at_utc,data_status,validation_status,license_status)
+              VALUES ('REF_BAD','M1','Referee A','SRC','SNAP',
+               '2026-12-13T00:00:00','2026-12-13T00:01:00Z',
+               'UNKNOWN','UNKNOWN','UNKNOWN')""")
+
+    def test_lineup_rejects_naive_published_timestamp(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "lineup timestamps must be UTC"):
+            self.db.execute("""INSERT INTO lineups
+              (lineup_id,match_id,team_id,source_id,snapshot_id,lineup_status,
+               published_at_utc,captured_at_utc,payload_json)
+              VALUES ('LU_BAD_TIME','M1','A','SRC','SNAP','UNKNOWN',
+               '2026-12-13T00:00:00','2026-12-13T00:01:00Z','{}')""")
+
+    def test_player_availability_rejects_naive_capture_timestamp(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "player availability timestamps must be UTC"):
+            self.db.execute("""INSERT INTO player_availability
+              (availability_id,match_id,team_id,player_name,status,source_id,snapshot_id,
+               published_at_utc,captured_at_utc,verification_status)
+              VALUES ('AV_BAD','M1','A','Player A','UNKNOWN','SRC','SNAP',
+               '2026-12-13T00:00:00Z','2026-12-13T00:01:00','UNKNOWN')""")
+
 if __name__ == "__main__":
     unittest.main()
