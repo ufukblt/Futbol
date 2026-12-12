@@ -68,3 +68,21 @@ No source is model-ready solely because it exists. Before using a new field:
 
 ## Venue-aware xG and historical timing
 The StrikerAPI weekly coverage probe requests `get_team_stats` with `venue=home` for the home team and `venue=away` for the away team, with `last=5`. This is a venue-specific recent-match sample, not a pure league-only sample; the provider documents per-match aggregates over final matches in the competition feed, including league and cup stages where present. Keep the competition scope visible. The provider also states that standard xG can be revalued when its location model is refitted; do not use current `xg_for/xg_against` values as historical point-in-time backtest inputs. Only a documented point-in-time field may be considered for chronological backtests.
+
+## League-only point-in-time xG route (V60)
+
+The weekly `get_team_stats` aggregate is deliberately not accepted by the model while its league/cup scope is unproven. A separate collector now uses the provider's match-level `get_events(kind=shots)` response and reads only `shot.xg_point_in_time`.
+
+Prepare a CSV from exact `list_games` results with `stage=league`; include:
+`game_id,league,stage,kickoff_utc,home_team,away_team,home_team_id,away_team_id`.
+Do not fuzzy-match IDs. The collector rejects non-league stages, unsupported leagues, duplicate IDs, missing team IDs and timezone-naive kickoffs.
+
+Run in a private environment:
+```bash
+export STRIKERAPI_API_KEY='(set privately in your shell)'
+python strikerapi_pit_xg_collector.py --games /private/path/league_games.csv --out /private/path/pit_xg --max-credits 120
+```
+
+Each match costs 10 credits; the hard run cap is 125 credits. The free account allowance is 500 credits/month, so this is a selective sample rather than full five-league all-match coverage. The collector does not write raw API payloads; it emits `summary.json` and `model_inputs.json` with per-match PIT xG, exact team IDs, venue-specific last-five team aggregates (minimum three games), observation timestamps and SHA-256 source hashes. Only matches with complete PIT xG for both sides contribute to team aggregates. Current/revalued `xg` is not substituted for `xg_point_in_time`.
+
+The output model input uses `competition_scope=league_only` and can be supplied to `offline_model_engine.py --provider-team-strength`, alongside a fixture CSV with timezone-aware `input_cutoff_utc` and `kickoff_utc`. Provider snapshot time must be at or before the forecast cutoff. This route is implemented and mocked-testable; it is not live-verified until the account secret is configured and a real provider run returns valid rows.
