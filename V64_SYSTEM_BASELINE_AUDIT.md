@@ -113,3 +113,6 @@ The observation-row completeness percentages must not be misreported as full fix
 - team_alias_registry_v64.json still explicitly covers only 8 OpenFootball and 8 Open-Matchday Premier League alias entries. Alias coverage for the other leagues and ESPN remains incomplete.
 - openfootball_snapshots/latest.json is absent from V64; independent score conflict count is NOT_EVALUATED (null), not zero.
 - Full 1,752 fixture database import, formal migration ledger, complete alias master data and live source verification remain open.
+
+- Alias registry was extended with explicit Open-Matchday and ESPN crosswalk entries in all five leagues, based on the legacy league-scoped alias table; current inventory: Open-Matchday PL 19, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14; ESPN PL 11, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14. OpenFootball remains PL-only (8 entries). Counts are registry entries, not verified complete team coverage.
+- The dedicated additive migration 002_v64_team_player_referee_stats.sql defines team_statistics, player_statistics and referee_assignments; 002_v64_team_statistics_utc.sql applies UTC timestamp guards. The initial core migration was kept free of a duplicate team_statistics definition.
