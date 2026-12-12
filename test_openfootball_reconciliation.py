@@ -1,0 +1,70 @@
+import unittest
+from openfootball_reconciliation import reconcile_records, canonical_team, load_registry
+
+REGISTRY = {
+    "schema": "team-alias-registry-v1",
+    "aliases": {
+        "Premier League": {
+            "OpenFootball": {"Manchester United FC": "manutd"},
+            "Open-Matchday": {"Man Utd": "manutd"}
+        }
+    }
+}
+
+
+def manifest(freshness="FRESH"):
+    return {
+        "records": [{"league": "Premier League", "freshness_status": freshness,
+                     "model_use_eligible": freshness == "FRESH"}],
+        "matches": [{"league": "Premier League", "date": "2026-12-20",
+                     "home": "Manchester United FC", "away": "Arsenal FC",
+                     "home_goals": 2, "away_goals": 1}]
+    }
+
+
+class OpenFootballReconciliationTests(unittest.TestCase):
+    def test_source_specific_aliases_resolve_same_club(self):
+        self.assertEqual(canonical_team("Premier League", "OpenFootball",
+                                        "Manchester United FC", REGISTRY), "manutd")
+        self.assertEqual(canonical_team("Premier League", "Open-Matchday",
+                                        "Man Utd", REGISTRY), "manutd")
+
+    def test_exact_score_match_is_verified(self):
+        om = [{"league": "Premier League", "date": "2026-12-20",
+               "home": "Man Utd", "away": "Arsenal",
+               "home_goals": 2, "away_goals": 1}]
+        result = reconcile_records(manifest(), om, REGISTRY)
+        self.assertEqual(result["counts"], {"MATCHED_SCORE": 1})
+
+    def test_score_conflict_is_not_silently_overwritten(self):
+        om = [{"league": "Premier League", "date": "2026-12-20",
+               "home": "Man Utd", "away": "Arsenal",
+               "home_goals": 1, "away_goals": 1}]
+        result = reconcile_records(manifest(), om, REGISTRY)
+        self.assertEqual(result["counts"], {"SCORE_CONFLICT": 1})
+
+    def test_stale_source_never_verifies_a_match(self):
+        om = [{"league": "Premier League", "date": "2026-12-20",
+               "home": "Man Utd", "away": "Arsenal",
+               "home_goals": 2, "away_goals": 1}]
+        result = reconcile_records(manifest("STALE"), om, REGISTRY)
+        self.assertEqual(result["counts"], {"SOURCE_STALE": 1})
+
+    def test_duplicate_candidates_are_ambiguous(self):
+        om = [{"league": "Premier League", "date": "2026-12-20",
+               "home": "Man Utd", "away": "Arsenal", "home_goals": 2, "away_goals": 1},
+              {"league": "Premier League", "date": "2026-12-20",
+               "home": "Man Utd", "away": "Arsenal", "home_goals": 2, "away_goals": 1}]
+        result = reconcile_records(manifest(), om, REGISTRY)
+        self.assertEqual(result["counts"], {"AMBIGUOUS": 1})
+
+    def test_unknown_names_are_not_fuzzy_matched(self):
+        om = [{"league": "Premier League", "date": "2026-12-20",
+               "home": "Manchester Utd", "away": "Arsenal",
+               "home_goals": 2, "away_goals": 1}]
+        result = reconcile_records(manifest(), om, REGISTRY)
+        self.assertEqual(result["counts"], {"UNMATCHED": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()
