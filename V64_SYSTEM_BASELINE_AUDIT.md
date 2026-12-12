@@ -107,7 +107,7 @@ The observation-row completeness percentages must not be misreported as full fix
 - V64 PR #3 remains draft and unmerged; base is v63-prospective-lock-readiness. No main-branch write was performed.
 - CI run 49039252619 failed 1 of 116 tests because the stale-source test expected SOURCE_STALE while the implementation emitted SOURCE_OPENFOOTBALL_STALE. The test assertion was corrected; a green rerun is pending.
 - The Library copy of 2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx was inspected: Mac_Duzeyi is 529 rows × 14 columns, no exact duplicate rows. It was not modified.
-- Added team_statistics to migration 001, with source/snapshot foreign keys, nullable values, event/capture timestamps, license and validation status. Added schema tests for NULL preservation and FK rejection.
+- Added source-aware team/player/referee statistics in migration 002 and source-record provenance/license/validation fields across evidence tables in migration 004. UTC guards are applied in migration 002_v64_team_statistics_utc.sql.
 - Added V64_DATA_QUALITY_REPORT.md and V64_DATABASE_SCHEMA_REPORT.md. Current source-quality evidence: 1,752 fixtures, 11,126 observation rows, 0 orphan rows, 0 invalid/missing observation timestamps. Per-league detailed stats coverage: PL 140/380, La Liga 151/380, Bundesliga 108/306, Serie A 140/380, Ligue 1 117/306.
 - Current ESPN comparison window has 90 candidate events. These remain review-required candidates, not approved canonical cross-source joins; 1,662 fixtures are outside the comparison window.
 - team_alias_registry_v64.json still explicitly covers only 8 OpenFootball and 8 Open-Matchday Premier League alias entries. Alias coverage for the other leagues and ESPN remains incomplete.
@@ -116,3 +116,8 @@ The observation-row completeness percentages must not be misreported as full fix
 
 - Alias registry was extended with explicit Open-Matchday and ESPN crosswalk entries in all five leagues, based on the legacy league-scoped alias table; current inventory: Open-Matchday PL 19, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14; ESPN PL 11, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14. OpenFootball remains PL-only (8 entries). Counts are registry entries, not verified complete team coverage.
 - The dedicated additive migration 002_v64_team_player_referee_stats.sql defines team_statistics, player_statistics and referee_assignments; 002_v64_team_statistics_utc.sql applies UTC timestamp guards. The initial core migration was kept free of a duplicate team_statistics definition.
+
+
+## Follow-up migration/provenance update
+
+Migration 004 adds source_record_id and source_url plus event/capture timestamps, license status and validation status where applicable across match results, team/player statistics, referee assignments, xG, odds, lineups and availability. Regression tests assert these metadata columns exist. The 529-row canonical workbook has SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`; its Mac_Duzeyi sheet has 529 rows, 0 duplicate league/date/home/away keys, 0 missing home/away xG rows and 0 negative xG rows. It was not modified.
