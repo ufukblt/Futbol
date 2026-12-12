@@ -188,3 +188,24 @@ CI run [49041144213](https://github.com/ufukblt/Futbol/actions/runs/49041144213)
 - The same run executed strict V2 Open-Matchday↔ESPN reconciliation: both source snapshots FRESH; 90 matches within the 15-minute kickoff gate (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); 1,752 fixtures; 12,440 observations; 0 orphan rows; 0 invalid timestamps.
 - Full SQLite snapshot import test: 1,752/1,752 fixtures, 10,946 observations imported, 180 skipped for missing provenance, 661 results and 1,312 team-stat rows; database integrity and FK checks passed.
 - These results prove the two-source fixture-identity path and structural import only. They do not verify OpenFootball score conflicts, all-season coverage, commercial rights, current xG/lineup/odds data or production model eligibility.
+
+
+## Final Phase 1 engineering evidence — 2026-12-13
+
+This section supersedes earlier intermediate statements about alias coverage and whether the full normalized SQLite import had been tested.
+
+- Repository branches: `main` unchanged; V63 branch unchanged; V64 work remains on `v64-full-system-completion`. PR #3 remains draft and unmerged, based on V63.
+- Latest verified V64 head: `59c83aff584641346c0528ffe7182e655a94cb87`.
+- Latest Python regression CI: [run 49041144213](https://github.com/ufukblt/Futbol/actions/runs/49041144213), 167 tests passed.
+- Latest source collector CI: [run 49041144115](https://github.com/ufukblt/Futbol/actions/runs/49041144115), 31 tests passed.
+- Strict Open-Matchday ↔ ESPN identity/kickoff joins: 90 total (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8). This is not independent score verification.
+- OpenFootball and Open-Matchday identity roster maps: 96/96 teams in each source across five leagues. OpenFootball source commit is stale (2026-09-22); roster map is not current result evidence.
+- ESPN observed-window roster: 94/96; Ligue 1 AJ Auxerre and Toulouse FC remain UNKNOWN/unobserved.
+- Latest normalized adapter output: 1,752 fixtures, 12,440 observations, 0 orphans, 0 invalid/missing timestamps, 165 source-quality groups.
+- Full temporary SQLite import: 1,752 fixtures; 10,946 observations imported; 180 skipped for missing/invalid provenance; 661 results; 1,312 team-stat rows; integrity and foreign-key checks passed.
+- Canonical 529-match workbook read-only integrity: 529 unique league/date/home/away keys, 0 duplicate keys, 0 missing home/away xG pairs, 0 negative xG; SHA-256 unchanged at `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`.
+- No workbook/model coefficient/prediction archive was changed. No model weights were promoted.
+- OpenFootball score reconciliation remains NOT_EVALUATED/null because no fresh eligible OpenFootball result snapshot is available. The 90 ESPN links are fixture identity only.
+- Production database deployment, lawful current xG/lineup/availability/odds/referee inputs, V26 parity, prospective locks and production release gates remain open.
+
+**Phase 1 decision: ENGINEERING SUBSYSTEMS TESTED; SOURCE/LICENSING AND PRODUCTION GATES OPEN. HOLD.**
