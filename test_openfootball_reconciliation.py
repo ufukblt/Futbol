@@ -5,8 +5,8 @@ REGISTRY = {
     "schema": "team-alias-registry-v1",
     "aliases": {
         "Premier League": {
-            "OpenFootball": {"Manchester United FC": "manutd"},
-            "Open-Matchday": {"Man Utd": "manutd"}
+            "OpenFootball": {"Manchester United FC": "manutd", "Arsenal FC": "arsenal"},
+            "Open-Matchday": {"Man Utd": "manutd", "Arsenal": "arsenal"}
         }
     }
 }
