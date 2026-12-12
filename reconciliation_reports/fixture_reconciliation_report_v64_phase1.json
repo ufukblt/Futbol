@@ -1,39 +1,27 @@
 {
-  "schema": "v64-phase1-fixture-reconciliation-status-v1",
-  "status": "NOT_RUN_OPENFOOTBALL_SNAPSHOT_MISSING",
-  "open_matchday_snapshot": {
-    "created_at_utc": "2026-12-12T22:05:06.113140+00:00",
-    "expected_files": 15,
-    "fetched_files": 15,
-    "fixtures_csv_rows_by_league": {
-      "Premier League": 240,
-      "La Liga": 227,
-      "Bundesliga": 197,
-      "Serie A": 239,
-      "Ligue 1": 188
-    },
-    "results_csv_rows_by_league": {
-      "Premier League": 140,
-      "La Liga": 153,
-      "Bundesliga": 109,
-      "Serie A": 141,
-      "Ligue 1": 118
-    }
+  "schema": "v64-phase1-fixture-reconciliation-status-v2",
+  "status": "OPEN_MATCHDAY_ESPN_STRICT_RECONCILIATION_PASSED_OPENFOOTBALL_PENDING",
+  "ci_run": "https://github.com/ufukblt/Futbol/actions/runs/49040925452",
+  "tested_commit": "53a1bfb6e93159627b74df7a4b3d34c1c452ba20",
+  "source_snapshots": {
+    "open_matchday": "FRESH",
+    "espn": "FRESH",
+    "max_age_hours": 72
   },
-  "espn_snapshot": {
-    "created_at_utc": "2026-12-12T22:05:06.925031+00:00",
-    "requests_expected": 75,
-    "requests_fetched": 75,
-    "events": 90
+  "strict_reconciliation": {
+    "MATCHED": 90,
+    "total": 90,
+    "kickoff_tolerance_minutes": 15
   },
-  "normalized_fixtures": 1752,
-  "normalized_observations": 11126,
-  "orphan_observations": 0,
-  "invalid_or_missing_observation_timestamps": 0,
-  "strict_open_matchday_espn_reconciliation": "CODED_BUT_NOT_EXECUTED_AFTER_15_MINUTE_KICKOFF_GATE",
-  "openfootball_manifest_present_in_v64_branch": false,
-  "matched_count": null,
-  "unmatched_count": null,
-  "ambiguous_count": null,
-  "policy": "Null counts mean not computed; do not interpret as zero. No source may overwrite another."
+  "normalized": {
+    "fixtures": 1752,
+    "observations": 12440,
+    "orphan_observations": 0,
+    "invalid_or_missing_timestamps": 0,
+    "source_quality_groups": 165
+  },
+  "openfootball_manifest_present": false,
+  "openfootball_reconciliation": "NOT_RUN",
+  "score_conflict_count": null,
+  "policy": "The 90/90 strict matches cover only the current ESPN comparison window. Null OpenFootball conflict count is not zero."
 }
