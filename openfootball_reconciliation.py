@@ -30,10 +30,33 @@ def load_registry(path=DEFAULT_ALIASES):
     return data
 
 
+def validate_alias_registry(registry):
+    if registry.get("schema") != "team-alias-registry-v1":
+        raise ValueError("unsupported team alias registry schema")
+    for league, sources in registry.get("aliases", {}).items():
+        if not isinstance(sources, dict):
+            raise ValueError(f"alias sources must be a mapping: {league}")
+        for source, mapping in sources.items():
+            if not isinstance(mapping, dict):
+                raise ValueError(f"alias mapping must be a mapping: {league}/{source}")
+            seen = {}
+            for alias, target in mapping.items():
+                alias_key, target_key = norm(alias), norm(target)
+                if not alias_key or not target_key:
+                    raise ValueError(f"blank alias or canonical key: {league}/{source}")
+                if alias_key in seen and seen[alias_key] != target_key:
+                    raise ValueError(
+                        f"normalized alias collision maps to multiple teams: {league}/{source}/{alias}"
+                    )
+                seen[alias_key] = target_key
+    return True
+
+
 def canonical_team(league, source, name, registry):
+    validate_alias_registry(registry)
     raw = norm(name)
-    mapping = (registry.get("aliases", {}).get(league, {}).get(source, {}))
-    normalized = {norm(alias): str(key) for alias, key in mapping.items()}
+    mapping = registry.get("aliases", {}).get(league, {}).get(source, {})
+    normalized = {norm(alias): norm(key) for alias, key in mapping.items()}
     return normalized.get(raw, raw)
 
 
