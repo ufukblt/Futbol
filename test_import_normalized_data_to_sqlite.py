@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from import_normalized_data_to_sqlite import import_normalized, team_id
+from canonical_match_id import canonical_match_id
 from v64_database import initialize_database
 
 
@@ -25,7 +26,10 @@ class V64NormalizedImporterTests(unittest.TestCase):
             fixture = {
                 "match_key": "abc123", "league": "Premier League",
                 "kickoff_utc": "2026-12-20T15:00:00Z",
-                "home_team": "Arsenal", "away_team": "Chelsea",
+                "home_team": "Arsenal", "away_team": "Coventry",
+                "league_id": "premier_league", "season_id": "2026/27",
+                "home_team_id": "premier_league:arsenal", "away_team_id": "premier_league:coventrycity",
+                "canonical_match_id": canonical_match_id("premier_league","2026/27","2026-12-20T15:00:00Z","premier_league:arsenal","premier_league:coventrycity"),
                 "match_status": "COMPLETED", "primary_source": "open-matchday",
                 "primary_snapshot_sha256": sha,
                 "primary_retrieved_at_utc": "2026-12-13T10:00:00Z"
@@ -79,9 +83,9 @@ class V64NormalizedImporterTests(unittest.TestCase):
                 self.assertEqual(espn, ("UNVERIFIED","UNKNOWN","123"))
 
     def test_alias_variants_share_canonical_team_id_across_sources(self):
-        open_matchday = team_id("PL", "Premier League", "Man Utd", "Open-Matchday")
-        openfootball = team_id("PL", "Premier League", "Manchester United FC", "OpenFootball")
-        espn = team_id("PL", "Premier League", "Manchester United", "ESPN")
+        open_matchday = team_id("premier_league", "Premier League", "Man Utd", "Open-Matchday")
+        openfootball = team_id("premier_league", "Premier League", "Manchester United FC", "OpenFootball")
+        espn = team_id("premier_league", "Premier League", "Manchester United", "ESPN")
         self.assertEqual(open_matchday, openfootball)
         self.assertEqual(openfootball, espn)
 
@@ -93,8 +97,10 @@ class V64NormalizedImporterTests(unittest.TestCase):
             database = root / "futbol.sqlite"
             sha = "b" * 64
             fixture = {"match_key":"m2","league":"La Liga","kickoff_utc":"2026-12-20T15:00:00Z",
-                       "home_team":"Barcelona","away_team":"Valencia","match_status":"SCHEDULED",
-                       "primary_source":"open-matchday","primary_snapshot_sha256":sha,
+                       "home_team":"Barcelona","away_team":"Valencia","league_id":"la_liga","season_id":"2026/27",
+                       "home_team_id":"la_liga:barcelona","away_team_id":"la_liga:valencia",
+                       "canonical_match_id":canonical_match_id("la_liga","2026/27","2026-12-20T15:00:00Z","la_liga:barcelona","la_liga:valencia"),
+                       "match_status":"SCHEDULED","primary_source":"open-matchday","primary_snapshot_sha256":sha,
                        "primary_retrieved_at_utc":"2026-12-13T10:00:00Z"}
             self._write_csv(fixture_path,list(fixture),[fixture])
             self._write_csv(observation_path,
