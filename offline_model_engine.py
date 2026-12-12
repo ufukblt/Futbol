@@ -112,6 +112,20 @@ def league_baselines(history,kind):
     if not h or not a: return None
     return sum(h)/len(h),sum(a)/len(a),((sum(h)+sum(a))/(len(h)+len(a)))
 
+def team_history_freshness(history,league,home,away,fixture_date,max_age_days=14):
+    """Return each side's latest strictly-prior match date and age; missing/stale history blocks READY."""
+    target=parse_day(fixture_date)
+    result={}
+    for side,team in (("home",home),("away",away)):
+        dates=[r["date"] for r in history if r["league"]==league and
+               (r.get("home_key",r["home"])==team or r.get("away_key",r["away"])==team) and
+               r["date"]<target]
+        last=max(dates) if dates else None
+        age=(target-last).days if last else None
+        result[side]={"last_match_date":last.isoformat() if last else None,"age_days":age}
+    fresh=all(result[s]["age_days"] is not None and result[s]["age_days"]<=max_age_days for s in ("home","away"))
+    return {"fresh":fresh,"max_age_days":max_age_days,**result}
+
 def predict(history,league,home,away,kind):
     hist=[r for r in history if r["league"]==league]
     base=league_baselines(hist,kind)
@@ -225,6 +239,7 @@ def main():
     ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
     ap.add_argument("--fixtures",help="CSV with league,date,home,away columns for offline prediction")
     ap.add_argument("--provider-team-strength",help="Sanitized StrikerAPI model_inputs.json; exact team/league/venue names only, max age 168h")
+    ap.add_argument("--max-history-age-days",type=int,default=14,help="Maximum age of each team latest prior match for READY status (default: 14)")
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
     provider_supplied=bool(args.provider_team_strength)
@@ -257,14 +272,16 @@ def main():
                 hist=[r for r in rows if r["date"]<d]
                 hk=alias_lookup.get((q["league"],q["home"]),normalize_name(q["home"]))
                 ak=alias_lookup.get((q["league"],q["away"]),normalize_name(q["away"]))
+                freshness=team_history_freshness(hist,q["league"],hk,ak,d,args.max_history_age_days)
                 pf=predict(hist,q["league"],hk,ak,"form")
                 cutoff=q.get("input_cutoff_utc","").strip()
                 kickoff=q.get("kickoff_utc","").strip()
                 px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,cutoff,kickoff) if provider_supplied and cutoff and kickoff else None
                 if px is None and not provider_supplied: px=predict(hist,q["league"],hk,ak,"xg")
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
+                data_status=("STALE_TEAM_HISTORY" if not freshness["fresh"] else ("READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY"))
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
-                  "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY","provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_supplied and (not cutoff or not kickoff) else ("UNMATCHED_STALE_OR_SCOPE_BLOCKED" if provider_supplied else "NOT_SUPPLIED")),"xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
+                  "history_freshness":freshness,"form":pf,"xg":px,"harman50":ph,"data_status":data_status,"provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_supplied and (not cutoff or not kickoff) else ("UNMATCHED_STALE_OR_SCOPE_BLOCKED" if provider_supplied else "NOT_SUPPLIED")),"xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
         (OUT/"offline_forecasts_draft.json").write_text(json.dumps({"schema":"draft-not-locked","forecasts":forecasts},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"historical_matches":len(rows),"backtest":metrics},ensure_ascii=False))
 if __name__=="__main__": main()
