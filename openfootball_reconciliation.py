@@ -161,7 +161,8 @@ def main():
     parser.add_argument("--open-matchday", default="data_snapshots/latest.json")
     parser.add_argument("--root", default=".")
     parser.add_argument("--aliases", default=str(DEFAULT_ALIASES))
-    parser.add_argument("--out", default="reconciliation_reports/openfootball_latest.json")
+    parser.add_argument("--out", default="reconciliation_reports/fixture_reconciliation_latest.json")
+    parser.add_argument("--score-out", default="reconciliation_reports/score_conflicts_latest.json")
     args = parser.parse_args()
     of = json.loads(Path(args.openfootball).read_text(encoding="utf-8"))
     om = json.loads(Path(args.open_matchday).read_text(encoding="utf-8"))
@@ -169,6 +170,14 @@ def main():
     target = Path(args.out)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    score_target = Path(args.score_out)
+    score_target.parent.mkdir(parents=True, exist_ok=True)
+    score_report = {"schema": "score-conflict-report-v1",
+                    "source_freshness_by_league": report["source_freshness_by_league"],
+                    "count": report["counts"].get("SCORE_CONFLICT", 0),
+                    "conflicts": [r for r in report["records"] if r.get("status") == "SCORE_CONFLICT"],
+                    "policy": "Conflicting scores are reported separately; no source overwrites another."}
+    score_target.write_text(json.dumps(score_report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"total": report["total"], "counts": report["counts"],
                       "freshness": report["source_freshness_by_league"]}, ensure_ascii=False))
     return 0
