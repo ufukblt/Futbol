@@ -59,7 +59,7 @@ def canonical_fixture_identity(league, season, kickoff_utc, home, away, registry
     return match_id, home_team_id, away_team_id
 
 
-def derived_source_record_id(source, snapshot_sha256, canonical_match_id, field):
+def derived_internal_row_id(source, snapshot_sha256, canonical_match_id, field):
     """Internal deterministic row ID; not represented as an upstream provider event ID."""
     payload = "|".join((source, snapshot_sha256 or "", canonical_match_id, field))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -167,7 +167,7 @@ def build(root: Path, out: Path):
             fixture_rows.append({
                 "match_key":key,"canonical_match_id":canonical_id,"league":league,"season_id":season_id,
                 "home_team_id":home_team_id,"away_team_id":away_team_id,"kickoff_utc":kickoff,
-                "source_record_id":derived_source_record_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
+                "internal_row_id":derived_internal_row_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
                 "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),
                 "observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
                 "license_status":primary_license_status,"validation_status":"UNVERIFIED_PRIMARY_SOURCE",
@@ -184,7 +184,7 @@ def build(root: Path, out: Path):
                 "kickoff_delta_minutes":rec.get("kickoff_delta_minutes","") if rec else "",
             })
             observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"open-matchday","field":"fixture",
-                "value":f"{home} vs {away}","source_record_id":derived_source_record_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
+                "value":f"{home} vs {away}","internal_row_id":derived_internal_row_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
                 "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
                 "license_status":primary_license_status,"data_status":"UNVERIFIED","validation_status":"UNVERIFIED_PRIMARY_SOURCE",
                 "evidence_status":"SOURCE_FIXTURE","source_event_id":"","source_url":fmeta.get("url",""),
@@ -196,13 +196,13 @@ def build(root: Path, out: Path):
                 espn_url = espn_meta.get("url", "")
                 espn_captured = espn_meta.get("retrieved_at_utc") or espn_manifest.get("created_at_utc", "")
                 observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_event_id",
-                    "value":rec.get("espn_event_id",""),"source_record_id":derived_source_record_id("espn",espn_sha,canonical_id,"espn_event_id"),
+                    "value":rec.get("espn_event_id",""),"internal_row_id":derived_internal_row_id("espn",espn_sha,canonical_id,"espn_event_id"),
                     "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":espn_captured,"observed_at_utc":espn_captured,
                     "license_status":"UNKNOWN","data_status":"UNVERIFIED","validation_status":"EXACT_FIXTURE_CROSSCHECK_ONLY",
                     "evidence_status":"STRICT_MATCHED_FRESH","source_event_id":rec.get("espn_event_id",""),
                     "source_url":espn_url,"snapshot_sha256":espn_sha})
                 observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_kickoff_utc",
-                    "value":rec.get("espn_kickoff_utc",""),"source_record_id":derived_source_record_id("espn",espn_sha,canonical_id,"espn_kickoff_utc"),
+                    "value":rec.get("espn_kickoff_utc",""),"internal_row_id":derived_internal_row_id("espn",espn_sha,canonical_id,"espn_kickoff_utc"),
                     "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":espn_captured,"observed_at_utc":espn_captured,
                     "license_status":"UNKNOWN","data_status":"UNVERIFIED","validation_status":"KICKOFF_CROSSCHECK_ONLY",
                     "evidence_status":"KICKOFF_CROSSCHECK_ONLY","source_event_id":rec.get("espn_event_id",""),
@@ -214,7 +214,7 @@ def build(root: Path, out: Path):
                     if value=="":
                         continue
                     observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"open-matchday","field":field,
-                        "value":value,"source_record_id":derived_source_record_id("open-matchday",results_meta.get("sha256",""),canonical_id,field),
+                        "value":value,"internal_row_id":derived_internal_row_id("open-matchday",results_meta.get("sha256",""),canonical_id,field),
                         "event_at_utc":kickoff,"captured_at_utc":results_meta.get("retrieved_at_utc",""),"observed_at_utc":results_meta.get("retrieved_at_utc",""),
                         "license_status":primary_license_status,"data_status":"UNVERIFIED","validation_status":"UNVERIFIED_SOURCE_STAT",
                         "evidence_status":"COMPLETED_MATCH_STAT","source_event_id":"",
@@ -247,7 +247,7 @@ def build(root: Path, out: Path):
     observation_path=out/"normalized_observations.csv"
     expected_path=out/"expected_source_field_matrix.csv"
     write_csv(fixture_path,fixture_rows,list(fixture_rows[0]))
-    obs_fields=["match_key","canonical_match_id","source","field","value","source_record_id","event_at_utc","captured_at_utc","license_status","data_status","validation_status","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
+    obs_fields=["match_key","canonical_match_id","source","field","value","source_record_id","internal_row_id","event_at_utc","captured_at_utc","license_status","data_status","validation_status","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
     write_csv(observation_path,observation_rows,obs_fields)
     write_csv(expected_path,expected,["league","source","field","scope_column"])
 
