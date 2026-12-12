@@ -1,0 +1,42 @@
+{
+  "schema": "v64-fixture-reconciliation-summary-v1",
+  "created_at_utc": "2026-12-13T00:00:00Z",
+  "source_snapshot_utc": "2026-12-12T22:05:06Z",
+  "season": "2026/27",
+  "method": "Open-Matchday normalized fixture inventory; 15-day ESPN comparison candidates; no fuzzy acceptance.",
+  "league_summary": [
+    {
+      "league": "Premier League",
+      "fixtures": 380,
+      "espn_candidates": 17
+    },
+    {
+      "league": "La Liga",
+      "fixtures": 380,
+      "espn_candidates": 18
+    },
+    {
+      "league": "Bundesliga",
+      "fixtures": 306,
+      "espn_candidates": 17
+    },
+    {
+      "league": "Serie A",
+      "fixtures": 380,
+      "espn_candidates": 18
+    },
+    {
+      "league": "Ligue 1",
+      "fixtures": 306,
+      "espn_candidates": 20
+    }
+  ],
+  "totals": {
+    "fixtures": 1752,
+    "espn_candidates": 90,
+    "outside_current_espn_window": 1662,
+    "approved_canonical_cross_source_joins": 0
+  },
+  "status": "PARTIAL_NOT_VERIFIED",
+  "note": "Existing 90 rows are candidates with review-required note; not promoted to verified canonical joins. OpenFootball latest manifest is absent from this branch."
+}
