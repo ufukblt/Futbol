@@ -1,0 +1,45 @@
+# V64 Data Quality Report — Phase 1
+
+**Evidence snapshot:** 2026-12-12 22:05 UTC. **Status: HOLD / PARTIAL.** Structural QA is not full independent fixture verification.
+
+## Fixture inventory by league (2026/27)
+
+| League | Normalized fixtures | ESPN event comparison | Detailed-stat rows |
+|---|---:|---:|---:|
+| Premier League | 380 | 17 | 140 (36.8%) |
+| La Liga | 380 | 18 | 151 (39.7%) |
+| Bundesliga | 306 | 17 | 108 (35.3%) |
+| Serie A | 380 | 18 | 140 (36.8%) |
+| Ligue 1 | 306 | 20 | 117 (38.2%) |
+| **Total** | **1,752** | **90** | **656** |
+
+ESPN comparison covers a 15-day window only. 1,662 fixtures are outside the current ESPN comparison window, not automatically failed matches.
+
+## Structural checks
+
+- Normalized fixture rows: 1,752.
+- Normalized observation rows: 11,126.
+- Orphan observation rows: 0.
+- Missing/invalid observation timestamps: 0.
+- Detailed-stat row completeness of 98.69–100% refers only to rows that exist, not league-wide availability.
+- xG/xGA, big chances, confirmed/probable lineups, injury/suspension, odds and odds movement: 0% populated in normalized observations at this snapshot; remain UNKNOWN/MISSING.
+- Referee assignments are not verified.
+- Source snapshot timestamps and SHA-256 are retained. Source event IDs are blank for many Open-Matchday stat observations and must not be fabricated.
+
+## Temporal / integrity constraints
+
+- Timestamp parser rejects naive timestamps.
+- Prediction DB trigger requires source snapshot capture no later than prediction creation and prediction before kickoff.
+- Completed-match statistics must not be used as pre-match inputs for the same fixture.
+- Missing numeric values remain NULL/blank; no missing-to-zero conversion is permitted.
+
+## Limitations
+
+- Open-Matchday source snapshot is informational/non-commercial with attribution and underlying provider rights caveat; not cleared for commercial use.
+- OpenFootball latest snapshot manifest is absent from the current V64 branch; independent cross-source score reconciliation cannot be run.
+- Existing Open-Matchday↔ESPN reconciliation has 90 name/date candidates, each marked review-required before model use.
+- Score-conflict count is NOT_EVALUATED, not zero.
+
+## Verdict
+
+Structural checks are mostly clean, but full five-league source verification, current xG, lineups, availability, odds, referee data and independent score reconciliation remain incomplete. Do not release the pipeline.
