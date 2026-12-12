@@ -104,9 +104,9 @@ def collect(games,out,key,max_credits,delay=0.2):
     for m in matches:
         if m["home_xg_point_in_time"] is not None and m["away_xg_point_in_time"] is not None:
             buckets[(m["league"],m["home_team"],m["home_team_id"],"home")].append(
-                (m["kickoff_utc"],m["home_xg_point_in_time"],m["away_xg_point_in_time"],m["source_snapshot_sha256"]))
+                (m["kickoff_utc"],m["home_xg_point_in_time"],m["away_xg_point_in_time"],m["source_snapshot_sha256"],m["observed_at_utc"]))
             buckets[(m["league"],m["away_team"],m["away_team_id"],"away")].append(
-                (m["kickoff_utc"],m["away_xg_point_in_time"],m["home_xg_point_in_time"],m["source_snapshot_sha256"]))
+                (m["kickoff_utc"],m["away_xg_point_in_time"],m["home_xg_point_in_time"],m["source_snapshot_sha256"],m["observed_at_utc"]))
     strengths=[]
     for (league,team,team_id,venue),items in sorted(buckets.items()):
         items=sorted(items,key=lambda x:x[0])[-5:]
@@ -116,7 +116,7 @@ def collect(games,out,key,max_credits,delay=0.2):
             "xg_for":round(sum(x[1] for x in items)/len(items),6),
             "xg_against":round(sum(x[2] for x in items)/len(items),6),
             "games":len(items),"competition_scope":"league_only",
-            "observed_at_utc":max(x[0] for x in items) if False else utc_now(),
+            "observed_at_utc":max(x[4] for x in items),
             "source_snapshot_sha256":dig})
     result={"schema":"strikerapi-pit-xg-collector-v1","created_at_utc":utc_now(),
         "budget_credits":max_credits,"estimated_credits_used":used,
