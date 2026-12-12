@@ -48,6 +48,8 @@ class RealNormalizedSnapshotImportTests(unittest.TestCase):
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM matches").fetchone()[0], 1752)
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM matches m LEFT JOIN leagues l ON l.league_id=m.league_id WHERE l.league_id IS NULL").fetchone()[0], 0)
                 self.assertGreater(conn.execute("SELECT COUNT(*) FROM match_observations").fetchone()[0], 0)
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM match_observations WHERE source_record_id IS NULL").fetchone()[0], 0)
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM match_observations WHERE event_at_utc IS NULL").fetchone()[0], 0)
                 self.assertGreater(conn.execute("SELECT COUNT(*) FROM match_results").fetchone()[0], 0)
                 self.assertGreater(conn.execute("SELECT COUNT(*) FROM team_statistics").fetchone()[0], 0)
                 self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
