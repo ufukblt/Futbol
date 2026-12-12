@@ -129,7 +129,8 @@ def build(root: Path, out: Path):
             fixture_rows.append({
                 "match_key":key,"league":league,"kickoff_utc":kickoff,
                 "home_team":home,"away_team":away,
-                "match_status":"COMPLETED" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "SCHEDULED_OR_UNKNOWN",\n                "is_completed":"true" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "false",
+                "match_status":"COMPLETED" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "SCHEDULED_OR_UNKNOWN",
+                "is_completed":"true" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "false",
                 "primary_source":"open-matchday",
                 "primary_snapshot_sha256":fmeta.get("sha256",""),
                 "primary_retrieved_at_utc":fmeta.get("retrieved_at_utc",""),
