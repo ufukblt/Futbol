@@ -44,7 +44,7 @@ jobs:
               f.write('## StrikerAPI coverage probe\n\n```json\n'+json.dumps(safe,indent=2)+'\n```\n')
           PY
       - name: Upload sanitized model inputs (no raw provider payloads)
-        if: ${{ env.STRIKERAPI_API_KEY != '' }}
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: strikerapi-team-strength-${{ github.run_id }}
