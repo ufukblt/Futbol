@@ -65,3 +65,17 @@ The SQLite helper supports sequential migrations, integrity verification, backup
 - Full 1,752-fixture normalized snapshot import: **PASS IN TEMPORARY TEST DATABASE**.
 - Backup/restore: **PASS IN UNIT TESTS**.
 - Persistent production database and operational backup schedule: **NOT YET DEPLOYED**.
+
+## Full normalized snapshot import evidence (2026-12-13)
+
+The PR CI run `49041144213` imported the persisted normalized snapshot into a temporary SQLite database and passed all assertions:
+
+- Fixtures: 1,752 seen / 1,752 imported.
+- Observations: 11,126 seen; 10,946 imported; 180 skipped because required source SHA-256 or timezone-aware capture provenance was absent.
+- Results: 661 imported.
+- Team-stat rows: 1,312 imported.
+- Unmapped leagues: 0.
+- SQLite integrity: `ok`; foreign-key check: empty.
+- No xG, lineup, injury or odds values were invented. The test asserts missing xG remains absent.
+
+This proves the normalized snapshot importer works on the persisted 1,752-fixture dataset in CI. It does not mean a durable production database has been deployed or committed.
