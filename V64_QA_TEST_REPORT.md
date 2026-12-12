@@ -1,28 +1,28 @@
 # V64 QA Test Report
 
 ## Latest verified CI
-- Workflow run: https://github.com/ufukblt/Futbol/actions/runs/49038545425
-- Commit tested: `141dca2a4902bf64430e54f6177ee816a561f218`
+- Run: https://github.com/ufukblt/Futbol/actions/runs/49039336130
+- Commit: `b191f497898195ec54531aa964de725caca7dfe8`
 - Job: `unittest`
-- Result: **104 tests passed**.
-- Latest full run including scoreline-engine and database temporal-integrity tests: https://github.com/ufukblt/Futbol/actions/runs/49039062076 (**119 tests, OK** (including fresh/stale Open-Matchday snapshot timestamp checks).). (including SQLite schema/immutability tests).
-- Follow-up CI for the current source registry/data dictionary commits is running separately.
-- Runtime: approximately 0.160 seconds.
+- Result: **119 tests passed**.
+- The suite includes reconciliation, scoreline distribution, database schema/immutability, pre-kickoff chronology and SQLite backup/restore tests.
 
 ## V64 test coverage
-- Source-specific team alias resolution.
-- Exact league/date/home-away result reconciliation.
-- Score conflicts remain explicit.
-- Stale/unknown/future source blocks.
-- Duplicate candidates remain ambiguous.
-- Unapproved aliases are not fuzzy-matched.
-- Venue-aware home/away sample selection.
-- Strict pre-date filtering.
-- Insufficient sample rejection.
-- Missing xG remains missing.
-- Challenger is marked NOT_EVALUATED and is not promoted.
+- Explicit source-specific alias resolution.
+- Exact league/date/home-away fixture identity.
+- Score conflict, duplicate ambiguity and unmatched name handling.
+- Stale OpenFootball and stale Open-Matchday snapshot blocking.
+- Open-Matchday timestamp timezone and age validation.
+- Independent Poisson, Dixon-Coles and bivariate Poisson probability-mass consistency.
+- Score matrix, top-3/top-5, 1X2 and goal-market consistency.
+- Database foreign keys, missing xG as NULL, immutable locks, prediction/snapshot chronology and lock-before-kickoff gates.
+- SQLite backup/restore integrity and corrupt backup rejection.
+
+## Failed test history and corrections
+- Initial reconciliation run failed because the synthetic fixture omitted the Arsenal alias; test fixture corrected.
+- Follow-up run exposed a stale-source expected-status mismatch; expected status updated to the explicit source-scoped label.
+- Another run exposed a literal newline in the import line; corrected.
+- Latest 119-test run passed after these corrections.
 
 ## Evidence limitations
-These are unit/regression tests using controlled fixtures and mocked provider responses. They do not prove live provider coverage, licensing, model accuracy, prospective forecast performance or profitability.
-
-The first V64 CI run failed three reconciliation tests because the test fixture omitted the Arsenal alias. The fixture was corrected and subsequent runs passed. The initial failure remains in the audit history.
+All newly added tests use controlled/synthetic fixtures. CI success does not establish live provider coverage, license clearance, model accuracy, prospective forecast performance or profitability.
