@@ -8,13 +8,15 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | V63 history retained | PASS | PR #2 remains open/unmerged; V64 stacked on V63 |
 | Canonical 529-match workbook preserved | PASS | Read-only inspection; hash recorded; no edits |
 | Canonical match ID implementation | PASS | Stable UTC-normalized, direction-preserving IDs |
-| Open-Matchday ↔ ESPN alias inventory | PARTIAL | Explicit aliases across all five leagues; full roster coverage not verified |
-| OpenFootball alias inventory | PARTIAL | 8 Premier League aliases only |
-| Strict source freshness and kickoff reconciliation | PASS | Real persisted-snapshot run: both sources FRESH, 90/90 current-window records MATCHED within <=15m |
-| Fresh OpenFootball verification | FAIL / OPEN | No current OpenFootball manifest in V64 branch; previously inspected upstream state was stale |
-| Data-quality validation | PASS | 167 tests plus normalized snapshot QA |
+| Open-Matchday roster aliases | PASS (identity only) | 96/96 canonical teams across five leagues |
+| OpenFootball roster aliases | PASS (identity only, stale) | 96/96 from upstream roster files committed 2026-09-22; not current result verification |
+| ESPN observed-window roster | PARTIAL | 94/96; AJ Auxerre and Toulouse FC unobserved in Ligue 1 |
+| Strict Open-Matchday ↔ ESPN fixture reconciliation | PASS | Both sources FRESH; 90/90 comparison-window records MATCHED within <=15m; per-league counts reported |
+| OpenFootball current result/score verification | FAIL / OPEN | No current eligible OpenFootball manifest/result snapshot |
+| Score-conflict count | NOT_COMPUTABLE | Null, not zero, because current OpenFootball score pair is unavailable |
+| Data-quality validation | PASS | 167 tests plus strict normalized snapshot QA |
 | SQLite schema and migrations | PASS (test scope) | Core + team/player/referee + provenance + UTC migrations |
-| Full 1,752-fixture normalized import | PASS (temporary test DB) | 1,752 imported; 10,946/11,126 observations imported; 180 skipped for missing provenance; 661 results; 1,312 team stats; 0 FK violations |
+| Full 1,752-fixture normalized import | PASS (temporary test DB) | 1,752 imported; 10,946 observations imported; 180 skipped missing provenance; 661 results; 1,312 team stats; 0 FK orphans |
 | Persistent production database and restore drill | OPEN | No persistent production DB populated or restored |
 | Current licensed xG feed | FAIL | No verified current xG observations |
 | Confirmed lineup/injury feed | FAIL | No verified normalized observations |
