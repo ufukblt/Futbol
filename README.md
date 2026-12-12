@@ -95,3 +95,6 @@ See [SOURCE_INTEGRATION_STATUS_V52.md](SOURCE_INTEGRATION_STATUS_V52.md). The Pi
 
 ## V53 lock and adapter integrity
 See [SOURCE_INTEGRATION_STATUS_V53.md](SOURCE_INTEGRATION_STATUS_V53.md). Forecast locking now enforces the separate Form/xG/Harman50 schema and cutoff chronology; normalized fixture adaptation rejects duplicate exact fixture keys. The regression workflow includes these tests, but the expanded run must complete before they are marked PASS.
+
+
+The StrikerAPI probe now requests venue-specific recent xG (home team at home, away team away) and documents the provider's point-in-time xG limitation. See V53 status and the source connection runbook; live coverage remains unverified until secrets are configured and the private probe is run.
