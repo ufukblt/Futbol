@@ -49,6 +49,26 @@ class V64DatabaseSchemaTests(unittest.TestCase):
         row=self.db.execute("SELECT home_xg,away_xg FROM xg_observations WHERE xg_id='X1'").fetchone()
         self.assertEqual(row,(None,None))
 
+    def _insert_prediction(self, prediction_id, created_at, snapshot_at):
+        self.db.execute("""INSERT INTO predictions VALUES
+          (?, 'M1','MV',2,?,?,?,
+           '{}','[]','{}',1,0)""",
+          (prediction_id, created_at, snapshot_at, 'c'*64))
+
+    def test_prediction_must_precede_kickoff(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self._insert_prediction('P_LATE','2026-12-20T16:00:00Z','2026-12-20T14:00:00Z')
+
+    def test_source_snapshot_must_precede_prediction(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self._insert_prediction('P_LEAK','2026-12-13T10:00:00Z','2026-12-13T10:00:01Z')
+
+    def test_lock_must_precede_kickoff(self):
+        self._insert_prediction('P2','2026-12-13T10:00:00Z','2026-12-13T09:00:00Z')
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("""INSERT INTO prediction_locks VALUES
+              ('L2','P2','2026-12-20T16:00:00Z',?)""", ('e'*64,))
+
     def test_foreign_keys_are_enforced(self):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("""INSERT INTO odds_snapshots
