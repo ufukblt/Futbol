@@ -283,7 +283,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    meta["source_url"], meta["event_at"], meta["captured_at"], meta["license_status"],
                    "row:" + digest_id("match-result-row-v1", match_id, source_id, snapshot_id,
                        *sorted(meta["internal_row_ids"].values())),
-                   json.dumps(sorted(set(x for x in meta["source_record_ids"].values() if x))))
+                   json.dumps(sorted(set(x for x in meta["source_record_ids"].values() if x)))))
                 counts["results_imported"] += 1
             fixture = fixture_index_by_id[match_id]
             for side, team_key in (("home", "home_id"), ("away", "away_id")):
@@ -307,7 +307,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    evidence_metadata[(match_id, source_id, snapshot_id)]["event_at"],
                    "row:" + digest_id("team-stat-row-v1", match_id, source_id, snapshot_id, side,
                        *sorted(team_values[(match_id, source_id, snapshot_id)]["internal_row_ids"][side])),
-                   json.dumps(sorted(set(x for x in team_values[(match_id, source_id, snapshot_id)]["source_record_ids"][side] if x)))))
+                   json.dumps(sorted(set(x for x in team_values[(match_id, source_id, snapshot_id)]["source_record_ids"][side] if x))))))
                 counts["team_stat_rows_imported"] += 1
 
         conn.commit()
