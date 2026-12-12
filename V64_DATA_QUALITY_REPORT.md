@@ -183,3 +183,20 @@ OpenFootball's 96/96 alias map is based on stale upstream roster files (2026-09-
 OpenFootball current score comparison remains NOT_EVALUATED because its upstream snapshot is stale/unavailable. Score conflict count is null, not zero. The normalized snapshot still has no verified current xG/xGA, confirmed/probable lineups, injuries/suspensions, bookmaker odds/movement or match-specific referee assignments. Open-Matchday data remains restricted/non-commercial and is research-only pending license clearance.
 
 The original 529-match workbook remains read-only and unchanged: 529 unique match keys, 0 duplicates, 0 missing home/away xG pairs, 0 negative xG pairs; SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`.
+
+
+## Superseding CI import evidence — 2026-12-13
+
+Latest verified strict CI: [run 49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082), 167 regression tests passed. This supersedes earlier import totals of 10,946 imported / 180 skipped:
+
+- Open-Matchday and ESPN snapshots: FRESH.
+- Strict fixture identity/kickoff joins: 90 MATCHED (PL 27; La Liga 19; Bundesliga 17; Serie A 19; Ligue 1 8); no unmatched/ambiguous/conflicting records in this 90-row comparison set.
+- Normalized fixtures: 1,752; observations: 12,440; orphan observations: 0; invalid/missing timestamps: 0; quality groups: 165.
+- Temporary SQLite import: 1,752 fixtures, 12,440 observations, 661 results and 1,312 team-stat rows; 0 unmapped leagues; 0 observations skipped for missing provenance; integrity OK and foreign-key check clean.
+- Source collector tests: [run 49041321962](https://github.com/ufukblt/Futbol/actions/runs/49041321962), 31 passed.
+
+This remains a temporary CI database, not a persistent production deployment. The 90 joins validate fixture identity/kickoff only, not score agreement. The other 1,662 fixtures are outside the persisted 15-day ESPN comparison window, not unmatched.
+
+The canonical 529-match workbook was independently re-read: 529 data rows, 529 unique league/date/home/away keys, 0 duplicates, 0 missing home/away xG pairs, 0 negative xG pairs. SHA-256 remains `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`.
+
+OpenFootball's five league files still have latest upstream commit 2026-09-22. Therefore current OpenFootball fixture/result comparison and score-conflict count remain NOT_EVALUATED/null, not zero.
