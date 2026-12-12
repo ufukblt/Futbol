@@ -1,0 +1,40 @@
+import tempfile, unittest
+from pathlib import Path
+from unittest.mock import patch
+import strikerapi_weekly_probe as wp
+
+def schedule(label, slug):
+    return {"data":{"games":[{"game_id":slug+"-1","starts_at":"2099-01-01T12:00:00Z","status":"scheduled",
+        "home":{"team_id":slug+"-h","name":label+" Home"},
+        "away":{"team_id":slug+"-a","name":label+" Away"}}]}}
+
+class WeeklyProbeTests(unittest.TestCase):
+    def test_five_league_probe_respects_budget_and_selects_all_leagues(self):
+        def fake_post(endpoint,params,key):
+            if endpoint=="get_schedule":
+                slug=params["league"]
+                labels={v:k for k,v in wp.LEAGUES.items()}
+                return schedule(labels[slug],slug),200,{}
+            if endpoint=="get_team_stats":
+                return {"data":{"teams":[{"xg_for":1.2,"xg_against":0.8,"games":5}]}},200,{}
+            return {"data":{"ok":True}},200,{}
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(wp,"post",side_effect=fake_post):
+                result=wp.run(td,"fake",7,110)
+            self.assertEqual(len(result["selected_matches"]),5)
+            self.assertEqual(len(result["team_xg_coverage"]),10)
+            self.assertLessEqual(result["estimated_credits_used"],110)
+            self.assertFalse(result["raw_payloads_committed"])
+            self.assertTrue(all(x["xg_for_present"] and x["xg_against_present"] for x in result["team_xg_coverage"]))
+
+    def test_budget_too_small_for_team_xg_stops_without_overrun(self):
+        def fake_post(endpoint,params,key):
+            if endpoint=="get_schedule":
+                return schedule("L",params["league"]),200,{}
+            return {"data":{}},200,{}
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(wp,"post",side_effect=fake_post):
+                result=wp.run(td,"fake",7,10)
+            self.assertLessEqual(result["estimated_credits_used"],10)
+
+if __name__=="__main__": unittest.main()
