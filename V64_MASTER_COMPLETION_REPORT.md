@@ -13,15 +13,16 @@ Draft PR: https://github.com/ufukblt/Futbol/pull/3
 - Added SQLite migrations for leagues, seasons, teams, aliases, sources/snapshots, matches, observations, results, xG, odds, lineups, player availability, team statistics, player statistics, referee assignments, model versions, predictions, locks and audits.
 - Added ordered migration tracking and database triggers enforcing pre-kickoff prediction/snapshot/lock chronology and append-only locked predictions, locks and audits.
 - Added SQLite initialization, integrity checking, atomic backup and restore helpers.
+- Added an idempotent normalized CSV-to-SQLite importer. It preserves source SHA-256, capture time, source URL/record ID, license status and missing values; rows without provenance are skipped rather than fabricated.
 - Added structured xG and odds source registries and canonical data dictionary.
 - Added independent scoreline challenger for Poisson, Dixon-Coles and bivariate Poisson, including score matrix, top-1/3/5, 1X2, O/U 2.5, BTTS, total goals and goal-difference outputs. No fitted parameters, promotion or confidence labels.
 - Preserved separate Form, xG and Harman model tracks; no baseline coefficients changed.
 - Updated daily workflow for independent V64 reconciliation and continue-on-error behavior for independent provider/normalization/lock steps.
-- Added the V64 audit/report set: baseline, source/license, fixture, xG, lineup/injury, odds, model performance, score calibration, corner/card/shot, prospective locks, QA, release gate and blockers.
+- Added V64 audit/report set: baseline, source/license, fixture, xG, lineup/injury, odds, model performance, score calibration, corner/card/shot, prospective locks, QA, release gate and blockers.
 
 ## CI evidence
-- Latest verified regression run: https://github.com/ufukblt/Futbol/actions/runs/49039548962
-- Result: **122 tests passed**.
+- Latest verified regression run: https://github.com/ufukblt/Futbol/actions/runs/49039859666
+- Result: **144 tests passed**.
 - These are controlled unit/regression tests, not live-feed or production performance evidence.
 
 ## Existing persisted data coverage
@@ -46,7 +47,7 @@ The 356-match retrospective xG audit is summarized in `V64_MODEL_PERFORMANCE_REP
 - Three chronological per-league walk-forward windows and calibration/bootstrapped confidence intervals.
 - 100 genuine immutable pre-match locks, >=20 per league, across three windows; verified count remains 0.
 - Validated production corner/card/shot models.
-- Production backup/restore drill against the actual archive.
+- Full 1,752-fixture importer run and production backup/restore drill against the actual archive.
 - Successful scheduled daily execution on main with V64 reconciler after merge.
 
 ## Release decision
