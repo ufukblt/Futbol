@@ -213,3 +213,17 @@ Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
 - Full temporary SQLite import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 match-result rows; 1,312 team-stat rows; 0 skipped observations; 0 unmapped leagues; SQLite integrity and foreign-key checks passed.
 
 This supersedes the earlier intermediate CI import result of 10,946/11,126 observations with 180 provenance skips. The latest adapter snapshot now preserves provenance for all 12,440 imported observations. The 529-match Library workbook remains separate and unmodified.
+
+
+
+## Final superseding CI evidence — V64 head 4658a5baee1ec7a7a2d8cbc0335932d36ce52970
+
+- [Regression/integration run 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634): 168 tests passed.
+- [Source collector run 49041533966](https://github.com/ufukblt/Futbol/actions/runs/49041533966): 31 tests passed.
+- Generated CI adapter output: 1,752 fixtures, 12,440 observations, 0 orphan rows, 0 invalid/missing timestamps, 165 quality groups.
+- Temporary SQLite import: 1,752 fixtures, 12,440 observations, 661 results, 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity and FK checks passed.
+- Strict identity/kickoff reconciliation: 90 matches in the current ESPN comparison window (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); it is not score verification.
+- The committed `normalized_data/source_quality_report.json` is an older persisted snapshot (11,126 observations). The 12,440 count is from the CI-generated adapter output; these are distinct evidence artifacts.
+- The canonical 529-match workbook audit remains unchanged: 529 unique fixtures, no duplicate keys, no missing/negative xG, SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`.
+
+OpenFootball remains stale/unavailable for an eligible current comparison. Score conflicts remain NOT_EVALUATED/null, not zero. No current xG, lineup, injury, odds or referee coverage is inferred from these structural tests. Phase 1 remains HOLD.
