@@ -25,19 +25,24 @@ Outputs are written to `offline_outputs/`.
 
 For retrospective model comparisons, run `python research_validation.py --workbook PATH`. It splits the canonical walk-forward predictions into three chronological windows, reports per-league sample sizes, paired date-cluster bootstrap intervals, exact-score/top-three hits and top-score probability reliability. Historical windows are diagnostics only; the first 2026/27 window is underpowered for all-five-league gating. The currently calculated exact-score and top-three results are archived in `audits/CORE_V1_EXACT_SCORE_THREE_WINDOW_2026-12-09.json`. Separate team-strength and Dixon-Coles three-window diagnostics, plus a detected time-decay sheet header/value alignment defect, are documented in `audits/ADVANCED_CANDIDATES_THREE_WINDOW_2026-12-09.json`.
 ### Controlled StrikerAPI team-xG integration
-The private StrikerAPI workflow reports only non-value coverage metadata in its public run summary. It deliberately does not upload model-input artifacts or expose per-team xG values because this repository is public. Run `strikerapi_pit_xg_collector.py` in a private environment with the API key to create a local sanitized `model_inputs.json`; raw provider responses are never written.
-Pass the locally generated file to the model:
-```bash
-python offline_model_engine.py --workbook PATH --fixtures fixtures.csv --provider-team-strength model_inputs.json
-```
-Provider xG requires league-only competition scope, exact league/team/home-away mapping, numeric xG/xGA, at least three games, and snapshots no older than 168 hours relative to the declared input cutoff. The fixture CSV must include timezone-aware `kickoff_utc` and `input_cutoff_utc` columns, with cutoff before kickoff. Provider snapshots later than cutoff are rejected. The current StrikerAPI aggregate can include cup matches, so the collector explicitly labels its scope `league_and_cup_unfiltered`; the model rejects this input until league-only scope is verified. If a provider input file is supplied but its scope, mapping, or freshness is invalid, xG remains unavailable and the engine does not silently fall back to historical xG. Form remains workbook-based. Harman50 is calculated only when both Form and provider xG are available. This is team-level aggregate input, not match-level xG. Confirm provider usage/retention terms before operational use.
 
-For draft predictions, pass a CSV with `league,date,home,away` columns:
-```bash
-python offline_model_engine.py --fixtures fixtures.csv
-```
-Draft predictions are never automatically locked. After independent review and before kickoff, `forecast_locker.py lock forecast.json` can persist a hash-verified immutable record; `forecast_locker.py audit FORECAST_ID actual.json` writes a separate post-kickoff audit. The locker validates IDs, rejects overwrites and detects tampering.
+Two distinct StrikerAPI paths exist and must not be conflated:
 
+1. `strikerapi_weekly_probe.py` / `strikerapi_collector.py` legacy team aggregates can include cup matches. They are labelled `league_and_cup_unfiltered` and are rejected by the model's league-only provider loader.
+2. `strikerapi_pit_game_crosswalk.py` plus `strikerapi_pit_xg_collector.py` is the newer research path. It requests exact `stage=league` final game IDs, filters history to strictly earlier UTC calendar dates than each target fixture, then collects only `shot.xg_point_in_time` from shot events. It uses exact team IDs and venue-specific last-five aggregates, requiring at least three complete matches at that venue. This path emits `competition_scope=league_only` model inputs.
+
+Run the crosswalk and collector only in a private environment with `STRIKERAPI_API_KEY`; the free monthly allowance is limited, so respect the configured credit caps. Do not upload raw responses, model inputs, or per-team xG values as public repository artifacts. The public probe workflow exposes only non-value coverage metadata.
+
+Example local sequence:
+```bash
+python strikerapi_pit_game_crosswalk.py --targets fixtures.csv --out /private/pit_crosswalk --last 4 --max-credits 10
+python strikerapi_pit_xg_collector.py --games /private/pit_crosswalk/pit_games.csv --out /private/pit_xg --max-credits 120
+python offline_model_engine.py --workbook PATH --fixtures fixtures.csv --provider-team-strength /private/pit_xg/model_inputs.json
+```
+
+The provider file is accepted only when its schema, exact league/team/venue keys, IDs, xG values, minimum games, observation timestamps and 168-hour freshness checks pass. Fixture rows must carry timezone-aware `kickoff_utc` and `input_cutoff_utc`, with cutoff before kickoff. If a provider input file is supplied but rejected or unmatched, xG remains null; there is no silent fallback to workbook xG. Harman50 is calculated only when Form and xG both exist. This is a team-level research aggregate, not match-level xG, and it remains unapproved for production until prospective evaluation and provider-use review are complete.
+
+Forecast readiness also checks each side's latest strictly-prior match date. By default, if either team's latest match is more than 14 days before the target fixture, the forecast is labelled `STALE_TEAM_HISTORY`; predictions may remain in the draft for diagnosis but are not READY. Override only with an explicitly justified `--max-history-age-days` value.
 ## Boundaries
 - Does not fetch live data.
 - Does not change the historical workbook or prior forecasts.
