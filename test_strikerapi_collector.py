@@ -26,6 +26,16 @@ class StrikerCollectorTests(unittest.TestCase):
                 self.assertEqual(mocked.call_count,1)
                 self.assertEqual(m["estimated_credits_used"],10)
                 self.assertEqual(m["records"][0]["request_params"]["date"],"2026-12-13")
+    def test_team_stats_and_shot_map_are_budgeted_separately(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csvp=Path(tmp)/"games.csv"
+            csvp.write_text("game_id,league,home_team,away_team\\n123,laliga,Home FC,Away FC\\n",encoding="utf-8")
+            with patch.object(sc,"post",return_value=({"data":{"teams":[],"totals":{},"shots":[]}},200,{})) as mocked:
+                m=sc.collect(csvp,Path(tmp)/"out","key",20,False,False,False,0,True,True,2026,5)
+                self.assertEqual(mocked.call_count,3)
+                self.assertEqual(m["estimated_credits_used"],20)
+                endpoints=[x.args[0] for x in mocked.call_args_list]
+                self.assertEqual(endpoints,["get_team_stats","get_team_stats","get_shot_map"])
     def test_availability_not_called_without_team_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
