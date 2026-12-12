@@ -20,7 +20,7 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Three-window per-league walk-forward | OPEN | Historical research only |
 | Corner/card/shot production models | OPEN | Data/model evidence insufficient |
 | 100 real prospective locks | FAIL | 0 verified |
-| Regression CI | PASS | Run 49039859666: 144 tests passed |
+| Regression CI | PASS | Run 49040450744: 155 tests passed |
 | Daily automation | PARTIAL | V64 step added; actual scheduled run on main not yet proven |
 | Backup/restore helper | PASS (unit tests) | SQLite backup/restore tested; production archive restore drill open |
 | Team/player/referee schema | PASS (migration/tests) | Migration 002 adds normalized tables; no live rows asserted |
