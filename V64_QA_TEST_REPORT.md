@@ -54,9 +54,9 @@ The 90/90 result applies to the current ESPN comparison window, not all 1,752 fi
 
 ## Latest verified branch head QA — 2026-12-13
 
-- V64 head: `59c83aff584641346c0528ffe7182e655a94cb87`.
-- Python regression run: [49041144213](https://github.com/ufukblt/Futbol/actions/runs/49041144213) — **167 tests passed**, 0 failures.
-- Source collector run: [49041144115](https://github.com/ufukblt/Futbol/actions/runs/49041144115) — **31 tests passed**, 0 failures.
+- V64 head: `5662e937d7915547054d222d4f4c27358b12bfa9`.
+- Python regression run: [49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082) — **167 tests passed**, 0 failures.
+- Source collector run: [49041321962](https://github.com/ufukblt/Futbol/actions/runs/49041321962) — **31 tests passed**, 0 failures.
 - Full normalized snapshot integration test: 1,752/1,752 fixtures imported into temporary SQLite; 10,946 observations imported, 180 skipped for missing/invalid provenance, 661 results, 1,312 team-stat rows, integrity OK and foreign-key check clean.
 - Strict reconciliation: 90/90 Open-Matchday ↔ ESPN fixture identity/kickoff joins, all within 15-minute tolerance; not score verification.
 - OpenFootball score comparison: NOT_EVALUATED/null because source is stale/unavailable.
