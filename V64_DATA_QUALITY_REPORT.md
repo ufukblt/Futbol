@@ -139,3 +139,15 @@ This does not reconcile all 1,752 fixtures to ESPN; the 90-match result is the c
 - Strict fixture identity/kickoff joins to ESPN: 90 (PL 27; La Liga 19; Bundesliga 17; Serie A 19; Ligue 1 8). This is not score verification.
 - Python regression suite: 167 passed; source collector suite: 31 passed.
 - Independent score conflicts remain NOT_EVALUATED because the OpenFootball source snapshot is stale; null is not zero.
+
+
+## Fresh CI snapshot QA (2026-12-12 23:37 UTC)
+
+Run: https://github.com/ufukblt/Futbol/actions/runs/49041144213 (commit 59c83aff584641346c0528ffe7182e655a94cb87).
+
+- Strict Open-Matchday↔ESPN reconciliation: 90 MATCHED, with both snapshots FRESH.
+- Per league: Premier League 27; La Liga 19; Bundesliga 17; Serie A 19; Ligue 1 8.
+- Normalized fixtures: 1,752. Normalized observations: 12,440. Orphan observations: 0. Invalid/missing observation timestamps: 0.
+- Full SQLite import test separately imported 1,752/1,752 fixtures, 10,946/11,126 source observations, 661 result rows and 1,312 team-stat rows. 180 observation rows were skipped because source SHA-256 or timezone-aware capture provenance was absent. SQLite integrity and foreign-key checks passed.
+
+Successful import does not grant model-use or commercial rights; source evidence remains restricted/unverified.
