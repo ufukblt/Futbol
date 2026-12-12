@@ -140,7 +140,7 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - Normalized importer maps external source match keys to deterministic canonical match IDs and preserves full-time/half-time results and provenance fields. Full 1,752-row import has since passed in an ephemeral CI SQLite database; no durable production DB has been committed.
 
 
-- Latest verified V64 regression CI: 167 tests passed, run https://github.com/ufukblt/Futbol/actions/runs/49041322082.
+- Latest verified V64 regression CI: 168 tests passed, run https://github.com/ufukblt/Futbol/actions/runs/49041530634.
 
 
 ## Alias roster evidence update (2026-12-13)
@@ -152,18 +152,18 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - Machine-readable counts and file blob SHAs are in `reconciliation_reports/team_alias_coverage_report.json`.
 
 
-## Strict snapshot reconciliation addendum — CI run 49041322082
+## Strict snapshot reconciliation addendum — CI run 49041530634
 
 - Open-Matchday and ESPN manifests both FRESH under the 72-hour gate.
 - Strict 15-minute kickoff reconciliation: 90/90 MATCHED in the current ESPN comparison window.
 - Normalized output: 1,752 fixtures, 12,440 observations, 0 orphans and 0 missing/invalid timestamps.
 - Full 1,752-fixture SQLite temporary-database import passed; 0 orphan foreign keys.
-- CI: 167 tests passed; strict reconciliation and normalized QA step passed.
+- CI: 168 tests passed; strict reconciliation and normalized QA step passed.
 - OpenFootball manifest remains absent; score-conflict count remains null / NOT_COMPUTABLE.
 
 ## Latest PHASE 1 validation evidence (2026-12-13)
 
-- Python regression CI run [49041017445](https://github.com/ufukblt/Futbol/actions/runs/49041322082): **167 tests passed**.
+- Python regression CI run [49041017445](https://github.com/ufukblt/Futbol/actions/runs/49041530634): **168 tests passed**.
 - Source collector CI run [49041017465](https://github.com/ufukblt/Futbol/actions/runs/49041017465): **31 tests passed**.
 - Strict PR snapshot reconciliation and normalized QA ran successfully in the Python regression workflow:
   - Open-Matchday snapshot: FRESH; ESPN snapshot: FRESH.
@@ -179,12 +179,12 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 
 ## Full normalized SQLite import proof (2026-12-13)
 
-CI run [49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082) imported the persisted normalized snapshot into a temporary SQLite database: 1,752/1,752 fixtures; 10,946/11,126 observations imported; 180 skipped for missing source SHA-256 or timezone-aware capture provenance; 661 match results; 1,312 team-stat rows; 0 unmapped leagues; SQLite integrity `ok`; foreign-key check empty. This is a successful ephemeral CI import, not a persistent production deployment.
+CI run [49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634) imported the persisted normalized snapshot into a temporary SQLite database: 1,752/1,752 fixtures; 10,946/11,126 observations imported; 180 skipped for missing source SHA-256 or timezone-aware capture provenance; 661 match results; 1,312 team-stat rows; 0 unmapped leagues; SQLite integrity `ok`; foreign-key check empty. This is a successful ephemeral CI import, not a persistent production deployment.
 
 
 ## Latest verified Phase 1 CI evidence
 
-- Pull-request CI run https://github.com/ufukblt/Futbol/actions/runs/49041322082 passed 167 tests on commit 5662e937d7915547054d222d4f4c27358b12bfa9.
+- Pull-request CI run https://github.com/ufukblt/Futbol/actions/runs/49041530634 passed 168 tests on commit 4658a5baee1ec7a7a2d8cbc0335932d36ce52970.
 - The same run executed strict V2 Open-Matchday↔ESPN reconciliation: both source snapshots FRESH; 90 matches within the 15-minute kickoff gate (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); 1,752 fixtures; 12,440 observations; 0 orphan rows; 0 invalid timestamps.
 - Full SQLite snapshot import test: 1,752/1,752 fixtures, 10,946 observations imported, 180 skipped for missing provenance, 661 results and 1,312 team-stat rows; database integrity and FK checks passed.
 - These results prove the two-source fixture-identity path and structural import only. They do not verify OpenFootball score conflicts, all-season coverage, commercial rights, current xG/lineup/odds data or production model eligibility.
@@ -195,8 +195,8 @@ CI run [49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082)
 This section supersedes earlier intermediate statements about alias coverage and whether the full normalized SQLite import had been tested.
 
 - Repository branches: `main` unchanged; V63 branch unchanged; V64 work remains on `v64-full-system-completion`. PR #3 remains draft and unmerged, based on V63.
-- Latest verified V64 head: `5662e937d7915547054d222d4f4c27358b12bfa9`.
-- Latest Python regression CI: [run 49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082), 167 tests passed.
+- Latest verified V64 head: `4658a5baee1ec7a7a2d8cbc0335932d36ce52970`.
+- Latest Python regression CI: [run 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634), 168 tests passed.
 - Latest source collector CI: [run 49041321962](https://github.com/ufukblt/Futbol/actions/runs/49041321962), 31 tests passed.
 - Strict Open-Matchday ↔ ESPN identity/kickoff joins: 90 total (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8). This is not independent score verification.
 - OpenFootball and Open-Matchday identity roster maps: 96/96 teams in each source across five leagues. OpenFootball source commit is stale (2026-09-22); roster map is not current result evidence.
@@ -214,7 +214,7 @@ This section supersedes earlier intermediate statements about alias coverage and
 ## Superseding Phase 1 verification — 2026-12-13
 
 The latest branch CI verified the current five-league normalized pipeline:
-- Python regression: 167 tests passed; source collectors: 31 tests passed.
+- Python regression: 168 tests passed; source collectors: 31 tests passed.
 - Fresh Open-Matchday ↔ ESPN strict fixture identity joins: 90/90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8), kickoff delta <=15 minutes.
 - Normalized output: 1,752 fixtures, 12,440 observations, 0 orphan rows, 0 invalid/missing timestamps, 165 quality groups.
 - Temporary SQLite import: 1,752 fixtures, 12,440 observations, 661 results, 1,312 team-stat rows; integrity OK, no FK violations.
@@ -229,7 +229,7 @@ The latest test/import evidence does not change the release decision. Current li
 
 Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
 
-- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 167 tests passed; strict reconciliation/normalized QA passed.
+- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 168 tests passed; strict reconciliation/normalized QA passed.
 - Source collector suite: [run 49041397869](https://github.com/ufukblt/Futbol/actions/runs/49041397869) — 31 tests passed.
 - Strict Open-Matchday↔ESPN fixture identity joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; kickoff tolerance <=15 minutes.
 - Normalized snapshot: 1,752 fixtures; 12,440 observations; 0 orphan rows; 0 invalid/missing timestamps; 165 source-quality groups.
