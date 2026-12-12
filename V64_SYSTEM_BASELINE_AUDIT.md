@@ -160,3 +160,19 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - Full 1,752-fixture SQLite temporary-database import passed; 0 orphan foreign keys.
 - CI: 167 tests passed; strict reconciliation and normalized QA step passed.
 - OpenFootball manifest remains absent; score-conflict count remains null / NOT_COMPUTABLE.
+
+## Latest PHASE 1 validation evidence (2026-12-13)
+
+- Python regression CI run [49041017445](https://github.com/ufukblt/Futbol/actions/runs/49041017445): **167 tests passed**.
+- Source collector CI run [49041017465](https://github.com/ufukblt/Futbol/actions/runs/49041017465): **31 tests passed**.
+- Strict PR snapshot reconciliation and normalized QA ran successfully in the Python regression workflow:
+  - Open-Matchday snapshot: FRESH; ESPN snapshot: FRESH.
+  - 1,752 normalized fixtures; league counts 380 / 380 / 306 / 380 / 306.
+  - 12,440 normalized observations; 0 orphan rows; 0 invalid/missing observation timestamps; 165 source-field/league groups.
+  - Strict Open-Matchday ↔ ESPN fixture matches: 90 total — Premier League 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8. These are exact fixture identity/kickoff joins, not score-result verification.
+- OpenFootball 2026/27 roster alias map now covers 96/96 roster teams, and Open-Matchday 96/96 unique canonical teams. ESPN's persisted 15-day scoreboard window covers 94/96; Ligue 1 AJ Auxerre and Toulouse FC remain UNKNOWN/unobserved.
+- OpenFootball roster evidence is still stale (upstream commit 2026-09-22), so independent score conflict count remains NOT_EVALUATED / null, not zero.
+- The 529-row canonical workbook was independently re-read; SHA-256 remains `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`; 529 unique league/date/home/away keys, 0 duplicates, 0 missing xG pairs, 0 negative xG pairs. It remains unmodified and has not been imported into the new SQLite database.
+- Main remains unchanged. PR #3 remains draft/unmerged. No model coefficients or baseline model files were changed by PHASE 1.
+
+**Decision remains PARTIALLY COMPLETE / HOLD.** Live score verification, all-source ESPN roster completeness, full canonical database import, licensed current xG/lineup/availability/odds feeds and prospective release gates remain open.
