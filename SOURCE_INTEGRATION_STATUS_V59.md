@@ -145,3 +145,21 @@ Validation:
 - Python regression run #48978676740: SUCCESS, 65 tests, OK.
 - https://github.com/ufukblt/Futbol/actions/runs/48978676740
 - Still mocked tests only; no provider key or real API response has been verified.
+
+## 10. V62 — Strict historical cutoff in PIT game crosswalk
+
+A chronology review found that the PIT game crosswalk selected each team's latest final matches without first excluding matches on or after the target fixture date. That could introduce same-day/future leakage when building historical inputs for a target slate.
+
+Correction:
+- The crosswalk now parses each provider kickoff as a timezone-aware timestamp.
+- Only matches whose UTC calendar date is strictly earlier than the target fixture date are eligible.
+- Same-day, future, malformed and timezone-naive kickoff records are excluded from team-history selection.
+- The selection is filtered before sorting and applying the requested last-N venue window, so excluded rows cannot crowd out valid earlier matches.
+- A regression fixture includes same-day and future matches and verifies that neither enters pit_games.csv.
+- The PIT collector output is also passed through the actual offline model loader in regression tests, checking the emitted schema/team IDs are accepted by the model's provider input reader.
+
+Validation:
+- Chronology fix commit: 2be30458c811fc56ed9478f49544b95ef2bdf3f9.
+- Latest regression run: #48979195566, SUCCESS; 65 tests.
+- Run URL: https://github.com/ufukblt/Futbol/actions/runs/48979195566
+- This validates mocked/local behavior only. It does not establish live StrikerAPI coverage or forecast quality.
