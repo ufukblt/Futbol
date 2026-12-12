@@ -1,12 +1,14 @@
-# V64 QA Test Report
+# V64 QA Test Report — Phase 1
 
-## Latest verified CI
-- Run: https://github.com/ufukblt/Futbol/actions/runs/49040450744
+## Latest verified GitHub Actions
+- Workflow: Python regression tests
+- Run: https://github.com/ufukblt/Futbol/actions/runs/49040473815
+- Tested branch head: `d9b088de054d722472647388f0dc8e9cd2f87f96`
 - Job: `unittest`
-- Result: **155 tests passed**.
-- Includes source reconciliation freshness, alias crosswalk, scoreline engine, SQLite schema/migrations, temporal integrity, backup/restore, normalized importer and existing provider regression tests.
+- Result: **155 tests passed**
+- Runtime: approximately 0.685 seconds.
 
-## V64-specific coverage
+## V64-specific test coverage
 - Source-specific team alias resolution and cross-source canonical-key equality.
 - Normalized alias collision rejection.
 - Exact league/date/home-away fixture identity.
@@ -21,7 +23,7 @@
 - Normalized CSV-to-SQLite import, provenance preservation, NULL fields and idempotence.
 - Freshness-aware Open-Matchday/ESPN reconciliation adapter tests.
 
-## Failed test history and corrections
+## Failed-test history and corrections
 - Initial reconciliation tests failed because the synthetic fixture omitted an approved alias; corrected.
 - Stale-source expected status and timestamp test imports corrected.
 - Alias canonical IDs unified across OpenFootball/Open-Matchday/ESPN; normalized duplicate aliases removed.
