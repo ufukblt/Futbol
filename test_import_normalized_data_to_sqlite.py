@@ -49,14 +49,17 @@ class V64NormalizedImporterTests(unittest.TestCase):
                  "source_event_id":"","source_url":"https://source/results.csv","snapshot_sha256":sha},
                 {"match_key":"abc123","source":"espn","field":"espn_event_id","value":"123",
                  "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"MATCHED_EXACT_RECONCILIATION",
-                 "source_event_id":"123","source_url":"","snapshot_sha256":""}
+                 "source_event_id":"123","source_url":"https://espn.test/event/123","snapshot_sha256":"b"*64},
+                {"match_key":"abc123","source":"espn","field":"espn_bad_event_id","value":"999",
+                 "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"MATCHED_EXACT_RECONCILIATION",
+                 "source_event_id":"999","source_url":"","snapshot_sha256":""}
             ]
             self._write_csv(observation_path, list(rows[0]), rows)
             initialize_database(database)
             result = import_normalized(fixture_path, observation_path, database,
                                        now="2026-12-13T11:00:00Z")
             self.assertEqual(result["fixtures_imported"], 1)
-            self.assertEqual(result["observations_imported"], 5)
+            self.assertEqual(result["observations_imported"], 6)
             self.assertEqual(result["observations_skipped_missing_provenance"], 1)
             with sqlite3.connect(database) as conn:
                 match = conn.execute("SELECT match_id,match_status FROM matches").fetchone()
@@ -70,6 +73,8 @@ class V64NormalizedImporterTests(unittest.TestCase):
                 observation = conn.execute("SELECT source_record_id,source_url,data_status FROM match_observations WHERE match_id=? AND field_name='home_goals'", (canonical_id,)).fetchone()
                 self.assertEqual(observation, (None,"https://source/results.csv","UNVERIFIED"))
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM xg_observations").fetchone()[0], 0)
+                espn = conn.execute("SELECT data_status,license_status,source_record_id FROM match_observations WHERE source_id='espn'").fetchone()
+                self.assertEqual(espn, ("UNVERIFIED","UNKNOWN","123"))
 
     def test_import_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
