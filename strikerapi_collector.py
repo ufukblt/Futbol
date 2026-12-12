@@ -45,9 +45,6 @@ def provider_league_slug(value):
              "serie a":"seriea","serie a tim":"seriea","ligue 1":"ligue1","ligue 1 uber eats":"ligue1"}
     return aliases.get(key,key.replace(" ",""))
 
-def is_premier_league_scope(value):
-    return str(value or "").strip().casefold() in {"premier league","epl","english premier league"}
-
 def read_games(path):
     with open(path,encoding="utf-8-sig",newline="") as f:
         rows=list(csv.DictReader(f))
@@ -80,7 +77,7 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
                 team=(row.get(f"{side}_team_id") or row.get(f"{side}_team") or "").strip()
                 if team:
                     calls.append(("get_availability",{"team":team,"league":league,"absent_only":False},f"{gid}_{side}_{team}"))
-        if include_team_stats and not is_premier_league_scope(raw_league):
+        if include_team_stats:
             for side in ("home","away"):
                 team=(row.get(f"{side}_team_id") or row.get(f"{side}_team") or "").strip()
                 if team:
