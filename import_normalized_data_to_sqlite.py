@@ -226,7 +226,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                                        row.get("field"), snapshot_id, value)[:32]
             # Preserve only provider-native IDs here. A generated digest belongs in internal_row_id.
             source_record_id = row.get("source_record_id") or row.get("source_event_id") or None
-            internal_row_id = "row:" + digest_id("source-row-v1", source_id, sha, match_id, row.get("field"), value)
+            internal_row_id = row.get("internal_row_id") or ("row:" + digest_id("source-row-v1", source_id, sha, match_id, row.get("field"), value))
             conn.execute("""INSERT OR IGNORE INTO match_observations
               (observation_id,match_id,source_id,snapshot_id,field_name,numeric_value,text_value,
                event_at_utc,captured_at_utc,data_status,validation_status,license_status,
