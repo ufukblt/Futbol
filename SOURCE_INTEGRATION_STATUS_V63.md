@@ -43,6 +43,12 @@ A feature-branch snapshot attempt completed all collection and normalization ste
 The scheduled workflow is now guarded to run only on main, avoiding repeated data commits from this feature branch.
 
 
+## Model parity and release boundary
+
+The repository's current `offline_model_engine.py` is an all-venue last-five Form / xG / Harman50 research engine. Its `means(..., venue, ...)` function does not apply a venue filter; the venue argument is currently unused. It is therefore not the same as the canonical V26 workbook's calibrated team-strength Poisson candidate or the workbook's venue-aware xG candidate. The V26 workbook reports a 303-match historical sample and a 91-match chronological control set; its exact-score calibration experiment worsened score log loss and was not adopted.
+
+V63 does not pretend these implementations are equivalent. Any lock emitted by this repository engine is explicitly tagged `repository-core-v1-research-only`, carries SHA-256 hashes of the model and lock-pipeline code, and records `model_parity_to_v26_workbook=NOT_VERIFIED` plus `production_release_status=HOLD_RESEARCH_ONLY`. These locks may support a separate prospective research track, but they do not validate or replace the V26 workbook model. Model weights and the canonical workbook remain unchanged.
+
 ## Source audit update — 2026-12-13
 
 ### Verified current-season free feed
