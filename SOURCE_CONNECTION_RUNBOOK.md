@@ -36,13 +36,19 @@ The free allowance documented by the provider is 500 credits/month. A date-wide 
 
 Before running the sampler, build an exact-only schedule crosswalk and inspect all statuses. Do not pass ambiguous or unmatched game IDs to the collector. Keep PitchAPI and StrikerAPI IDs in separate columns.
 
-## Manual evidence templates
-- `templates/manual_lineup_evidence.csv`: probable/confirmed lineup evidence, each row with source URL and timezone-aware observation time. Set lineup status exactly as reported; do not promote a prediction to confirmed.
-- `templates/manual_availability_evidence.csv`: injury/availability evidence. Validate with:
-```bash
-python validate_availability_evidence.py templates/manual_availability_evidence.csv --out /private/path/availability_validation.json
+## Manual evidence intake
+Use `availability_evidence.py` with a JSONL file containing one JSON object per line. Required fields are `league`, `team`, `subject`, `evidence_type`, `status`, `source_type`, `source_url`, `published_at_utc`, `captured_at_utc`, and `valid_for_kickoff_utc`. Optional `notes` records the relevant quotation/context without copying long articles.
+
+Example record (replace with a real, verified source; this is a schema example, not a real injury report):
+```json
+{"league":"Premier League","team":"Arsenal","subject":"Player name","evidence_type":"injury","status":"confirmed_out","source_type":"official_club","source_url":"https://club.example/news","published_at_utc":"2026-12-12T10:00:00Z","captured_at_utc":"2026-12-12T10:05:00Z","valid_for_kickoff_utc":"2026-12-13T15:00:00Z","notes":"Official statement"}
 ```
-An empty template means zero observations, not 100% coverage. A squad absence is not an injury diagnosis. Missing means unknown, not available.
+
+Validate:
+```bash
+python availability_evidence.py /private/path/availability.jsonl --out /private/path/validated.json
+```
+An empty input means zero observations, not 100% coverage. A squad absence is not an injury diagnosis. Missing means unknown, not available. `predicted_starter` and `confirmed_starter` are distinct; do not promote a prediction to confirmed. This validator is an evidence quality gate only and does not yet feed the forecasting model.
 
 ## Model promotion gates
 No source is model-ready solely because it exists. Before using a new field:
