@@ -5,6 +5,7 @@ Updated: 2026-12-12
 - Added `build_source_quality_report.py` for a normalized, long-form observation table and canonical fixture table.
 - Fixture input requires `match_key,league,kickoff_utc,home_team,away_team`; observation input requires `match_key,source,field,value,observed_at_utc`.
 - Optional observation metadata: `evidence_status,source_event_id,source_url,snapshot_sha256`.
+- Optional expected matrix CSV (`--expected`) requires `league,source,field`; this is essential to emit zero-coverage combinations even when a source has supplied no observations at all.
 - Report groups coverage by league × source × field and records fixture denominator, rows observed, nonblank values, coverage percentage, duplicate observations, presence conflicts, latest observation time and field-specific freshness.
 - Orphan observations and missing/naive timestamps are counted explicitly.
 - Blank values remain missing; unknown freshness thresholds remain UNKNOWN; duplicate records are flagged rather than silently deduplicated.
@@ -13,7 +14,7 @@ Updated: 2026-12-12
 - Added the test suite to GitHub Actions and included both files in push and pull-request path filters.
 
 ## Important boundary
-This is a reporting foundation, not yet a production feed merger. Existing Open-Matchday, ESPN, PitchAPI and StrikerAPI payloads are not yet transformed into this normalized observation schema. The report will only measure rows supplied to it; it cannot certify source correctness, competition membership, licensing or model eligibility.
+This is a reporting foundation, not yet a production feed merger. Existing Open-Matchday, ESPN, PitchAPI and StrikerAPI payloads are not yet transformed into this normalized observation schema. The report will only measure rows supplied to it and expected combinations explicitly listed in the optional matrix; without that matrix, entirely absent source-field combinations cannot be inferred. It cannot certify source correctness, competition membership, licensing or model eligibility.
 
 ## Validation
 - The test suite is wired into CI; wait for the GitHub Actions run triggered by the V46 commits before marking tests passed.
