@@ -40,6 +40,21 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(result["espn_reconciliation_eligible"],1)
             self.assertEqual(result["espn_not_reconciled"],2)
 
+    def test_rejects_duplicate_fixture_rows_instead_of_overwriting(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            (root/"data_snapshots"/"snap").mkdir(parents=True)
+            (root/"espn_snapshots").mkdir()
+            (root/"reconciliation_reports").mkdir()
+            (root/"data_snapshots"/"snap"/"fixtures.csv").write_text(
+                "date,time,home,away\n2026-12-12,16:00,Team A,Team B\n2026-12-12,16:00,Team A,Team B\n",encoding="utf-8")
+            (root/"data_snapshots"/"latest.json").write_text(json.dumps({"source":"open-matchday","records":[
+                {"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"x","retrieved_at_utc":"2026-12-11T00:00:00Z"}]}),encoding="utf-8")
+            (root/"espn_snapshots"/"latest.json").write_text(json.dumps({"source":"ESPN public site scoreboard API"}),encoding="utf-8")
+            (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v1","records":[]}),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"duplicate exact fixture key"):
+                build(root,root/"out")
+
     def test_match_key_is_stable_and_league_scoped(self):
         self.assertEqual(match_key("Premier League","2026-12-12","A","B"),match_key("Premier League","2026-12-12","A","B"))
         self.assertNotEqual(match_key("Premier League","2026-12-12","A","B"),match_key("La Liga","2026-12-12","A","B"))
