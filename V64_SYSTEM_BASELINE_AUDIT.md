@@ -74,7 +74,14 @@ The observation-row completeness percentages must not be misreported as full fix
 - The original baseline engine and model weights remain untouched. The challenger is `NOT_EVALUATED` and cannot be treated as a model improvement until a same-sample chronological comparison is completed on the canonical workbook.
 - Added six focused regression tests to CI.
 
-## 7. Remaining critical gates
+## 7. V64 additional implementation
+
+- Added normalized SQLite schema migration and database immutability tests.
+- Added structured xG and odds source registries and canonical data dictionary.
+- Added distinct fixture-reconciliation and score-conflict report files.
+- CI run `49038545425` passed 104 tests including SQLite schema tests. The newer source-registry documentation commits triggered follow-up CI runs.
+
+## 8. Remaining critical gates
 
 1. Run the new reconciliation against a genuinely fresh OpenFootball snapshot.
 2. Expand and review aliases for all five leagues; no bulk fuzzy approval.
