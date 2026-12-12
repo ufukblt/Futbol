@@ -4,8 +4,8 @@
 
 ## 1. Strict reconciliation execution evidence
 
-GitHub Actions run: https://github.com/ufukblt/Futbol/actions/runs/49041322082  
-Tested commit: `5662e937d7915547054d222d4f4c27358b12bfa9`
+GitHub Actions run: https://github.com/ufukblt/Futbol/actions/runs/49041530634  
+Tested commit: `4658a5baee1ec7a7a2d8cbc0335932d36ce52970`
 
 - Open-Matchday snapshot: FRESH.
 - ESPN snapshot: FRESH.
@@ -104,8 +104,8 @@ These 90 rows are fixture identity/kickoff joins only; they do not independently
 
 ## 7. Fresh strict V2 reconciliation — verified in CI
 
-CI run: https://github.com/ufukblt/Futbol/actions/runs/49041322082  
-Commit: 5662e937d7915547054d222d4f4c27358b12bfa9
+CI run: https://github.com/ufukblt/Futbol/actions/runs/49041530634  
+Commit: 4658a5baee1ec7a7a2d8cbc0335932d36ce52970
 
 Both source snapshots were FRESH. The strict V2 reconciler produced 90 MATCHED Open-Matchday↔ESPN fixture identity joins after explicit league/source alias mapping and a kickoff delta tolerance of 15 minutes. Per-league counts:
 
@@ -133,7 +133,7 @@ The older alias-entry table and “OpenFootball Premier-League-only” note abov
 - Strict Open-Matchday ↔ ESPN joins: **90** (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8). They validate fixture identity and kickoff only, not scores.
 - OpenFootball current result snapshot: unavailable/stale. OpenFootball fixture matches, unmatched records, ambiguities and score conflicts are **NOT_EVALUATED / null**, not zero.
 - Full 1,752-row SQLite import passed in temporary CI database: 1,752 fixtures, 10,946 observations imported, 180 skipped for missing/invalid provenance, 661 match-result records, 1,312 team-stat rows; database integrity and foreign-key checks passed.
-- Latest Python regression suite: 167 tests passed; source collector suite: 31 tests passed.
+- Latest Python regression suite: 168 tests passed; source collector suite: 31 tests passed.
 
 Machine-readable source of truth: `reconciliation_reports/team_alias_coverage_report.json`, `reconciliation_reports/fixture_reconciliation_report.json`, and `reconciliation_reports/score_conflict_report.json`.
 
@@ -142,7 +142,7 @@ Machine-readable source of truth: `reconciliation_reports/team_alias_coverage_re
 
 Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
 
-- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 167 tests passed; strict reconciliation/normalized QA passed.
+- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 168 tests passed; strict reconciliation/normalized QA passed.
 - Source collector suite: [run 49041397869](https://github.com/ufukblt/Futbol/actions/runs/49041397869) — 31 tests passed.
 - Strict Open-Matchday↔ESPN fixture identity joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; kickoff tolerance <=15 minutes.
 - Normalized snapshot: 1,752 fixtures; 12,440 observations; 0 orphan rows; 0 invalid/missing timestamps; 165 source-quality groups.
