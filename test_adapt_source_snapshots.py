@@ -17,7 +17,7 @@ class AdapterTests(unittest.TestCase):
                 {"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"abc","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"fixture-url"},
                 {"league":"Premier League","dataset":"results","status":"FETCHED","snapshot_dir":"snap","file":"results.csv","sha256":"def","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"result-url"}]}
             em={"source":"ESPN public site scoreboard API","created_at_utc":"2026-12-11T00:01:00Z"}
-            rec={"schema":"fixture-reconciliation-v1","created_at_utc":"2026-12-11T00:02:00Z",
+            rec={"schema":"fixture-reconciliation-v2","open_matchday_snapshot_status":"FRESH","espn_snapshot_status":"FRESH","created_at_utc":"2026-12-11T00:02:00Z",
                 "espn_retrieved_at_utc":"2026-12-11T00:01:00Z","records":[
                     {"league":"Premier League","open_date":"2026-12-12","open_home":"Team A","open_away":"Team B","status":"MATCHED","espn_event_id":"ESPN1","espn_kickoff_utc":"2026-12-12T15:00:00Z","kickoff_delta_minutes":0}]}
             (root/"data_snapshots"/"latest.json").write_text(json.dumps(dm),encoding="utf-8")
@@ -60,6 +60,30 @@ class AdapterTests(unittest.TestCase):
     def test_match_key_is_stable_and_league_scoped(self):
         self.assertEqual(match_key("Premier League","2026-12-12","A","B"),match_key("Premier League","2026-12-12","A","B"))
         self.assertNotEqual(match_key("Premier League","2026-12-12","A","B"),match_key("La Liga","2026-12-12","A","B"))
+
+    def test_rejects_legacy_candidate_only_reconciliation(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            (root/"data_snapshots").mkdir()
+            (root/"espn_snapshots").mkdir()
+            (root/"reconciliation_reports").mkdir()
+            (root/"data_snapshots"/"latest.json").write_text(json.dumps({"source":"open-matchday"}),encoding="utf-8")
+            (root/"espn_snapshots"/"latest.json").write_text(json.dumps({"source":"ESPN public site scoreboard API"}),encoding="utf-8")
+            (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v1","records":[]}),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"freshness-aware"):
+                build(root,root/"out")
+
+    def test_rejects_stale_source_even_when_record_says_matched(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            (root/"data_snapshots").mkdir()
+            (root/"espn_snapshots").mkdir()
+            (root/"reconciliation_reports").mkdir()
+            (root/"data_snapshots"/"latest.json").write_text(json.dumps({"source":"open-matchday"}),encoding="utf-8")
+            (root/"espn_snapshots"/"latest.json").write_text(json.dumps({"source":"ESPN public site scoreboard API"}),encoding="utf-8")
+            (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v2","open_matchday_snapshot_status":"STALE","espn_snapshot_status":"FRESH","records":[]}),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"must be FRESH"):
+                build(root,root/"out")
 
 if __name__=="__main__":
     unittest.main()
