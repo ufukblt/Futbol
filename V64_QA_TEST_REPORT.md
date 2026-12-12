@@ -1,32 +1,26 @@
 # V64 QA Test Report
 
-## Current CI evidence
-- Workflow: Python regression tests.
-- PR #3 workflow run: https://github.com/ufukblt/Futbol/actions/runs/49038338678
-- Result: SUCCESS.
-- Job: `unittest`, SUCCESS.
-- The initial run (49038282508) exposed three reconciliation test failures caused by the test fixture not including the Arsenal alias. The fixture was corrected; failed jobs were rerun.
-- Rerun: all configured regression tests passed. This is repository CI/unit-test evidence, not live data validation.
+## Latest verified CI
+- Workflow run: https://github.com/ufukblt/Futbol/actions/runs/49038545425
+- Commit tested: `141dca2a4902bf64430e54f6177ee816a561f218`
+- Job: `unittest`
+- Result: **104 tests passed**
+- Runtime: approximately 0.160 seconds.
 
-## Added V64 tests
-- Source-specific alias resolution.
-- Exact fixture + score reconciliation.
-- Score conflict remains explicit.
-- Stale source cannot verify results.
-- Duplicate source rows remain ambiguous.
+## V64 test coverage
+- Source-specific team alias resolution.
+- Exact league/date/home-away result reconciliation.
+- Score conflicts remain explicit.
+- Stale/unknown/future source blocks.
+- Duplicate candidates remain ambiguous.
 - Unapproved aliases are not fuzzy-matched.
-- SQLite foreign keys.
-- Locked predictions cannot be updated/deleted.
-- Lock records are append-only.
-- Missing xG remains SQL NULL.
+- Venue-aware home/away sample selection.
+- Strict pre-date filtering.
+- Insufficient sample rejection.
+- Missing xG remains missing.
+- Challenger is marked NOT_EVALUATED and is not promoted.
 
-## Data classification
-- Unit tests use synthetic fixtures.
-- No synthetic row is counted as a real prospective prediction.
-- No live xG, lineup, injury or odds payload was available during this CI run.
+## Evidence limitations
+These are unit/regression tests using controlled fixtures and mocked provider responses. They do not prove live provider coverage, licensing, model accuracy, prospective forecast performance or profitability.
 
-## Known QA gaps
-- Full end-to-end workflow using fresh provider snapshots not yet proven.
-- Backup/restore test not yet executed against an archived production database.
-- Full V26 workbook numerical parity not tested.
-- Real walk-forward evaluation and prospective lock quotas remain open.
+The first V64 CI run failed three reconciliation tests because the test fixture omitted the Arsenal alias. The fixture was corrected and subsequent runs passed. The initial failure remains in the audit history.
