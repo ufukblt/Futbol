@@ -63,6 +63,7 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
               "budget_credits":max_credits,"estimated_credits_used":0,"records":[],"errors":[],
               "availability_semantics":"StrikerAPI get_availability reports recent matchday-squad absence and likely red-card suspension only; it explicitly does not provide injury reports. Never map absent to injured."}
     calls=[]
+    team_stats_seen=set()
     if include_data_status:
         calls.append(("get_data_status",{}, "all_datasets"))
     for row in rows:
@@ -85,7 +86,10 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
                 if team:
                     params={"team":team,"league":league,"last":last}
                     if season is not None: params["season"]=season
-                    calls.append(("get_team_stats",params,f"{gid}_{side}_{team}_last{last}"))
+                    stats_key=(league,team,last,season)
+                    if stats_key not in team_stats_seen:
+                        calls.append(("get_team_stats",params,f"{league}_{team}_last{last}"))
+                        team_stats_seen.add(stats_key)
         if include_shot_map:
             calls.append(("get_shot_map",{"game_id":gid,"league":league,"include_shots":True},gid))
     for endpoint,params,identity in calls:
