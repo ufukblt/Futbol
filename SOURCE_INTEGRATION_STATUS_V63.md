@@ -49,6 +49,22 @@ The repository's current `offline_model_engine.py` is an all-venue last-five For
 
 V63 does not pretend these implementations are equivalent. Any lock emitted by this repository engine is explicitly tagged `repository-core-v1-research-only`, carries SHA-256 hashes of the model and lock-pipeline code, and records `model_parity_to_v26_workbook=NOT_VERIFIED` plus `production_release_status=HOLD_RESEARCH_ONLY`. These locks may support a separate prospective research track, but they do not validate or replace the V26 workbook model. Model weights and the canonical workbook remain unchanged.
 
+## Additional independent fixture source — OpenFootball (CC0)
+
+A separate OpenFootball collector and five-league registry were added to the feature branch. The upstream football.json repository declares its data/schema/scripts public domain and CC0 1.0; its latest-season mirror is refreshed daily, but the upstream Football.TXT inputs are not themselves guaranteed to update daily.
+
+Live file inspection of the 2026/27 JSON endpoints found:
+- Premier League: 380 fixtures, 45 completed scores.
+- La Liga: 380 fixtures, 64 completed scores.
+- Bundesliga: 306 fixtures, 33 completed scores.
+- Serie A: 380 fixtures, 50 completed scores.
+- Ligue 1: 306 fixtures, 41 completed scores.
+- Total: 1,752 fixtures, 233 rows with a valid full-time score.
+
+This completed-result volume is too low to treat OpenFootball as the current results source for the whole season. It is an additional independent cross-check only. It has not yet been joined to Open-Matchday/ESPN in the canonical reconciliation table, and exact team/date/score matching plus an ambiguity-safe alias registry remain required.
+
+A schema issue was found during live inspection: some rows use `score: [0,0]` rather than `score.ft: [home,away]`. The collector now accepts only a validated non-negative integer pair under `score.ft`; other shapes remain UNKNOWN and do not cause a whole-league collector failure. Regression tests were added. The live scheduled collector is restricted to main and will only run after the draft PR is merged.
+
 ## Source audit update — 2026-12-13
 
 ### Verified current-season free feed
