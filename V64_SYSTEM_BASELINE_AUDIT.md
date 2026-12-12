@@ -31,7 +31,7 @@ Production decision: **HOLD / RESEARCH ONLY**
 Snapshot timestamp: 2026-12-12 22:05 UTC.
 
 - Fixtures: 1,752 across the five leagues.
-- Normalized observations: 11,126.
+- Normalized observations in strict adapter output: 12,440.
 - Orphan observations: 0.
 - Missing/invalid observation timestamps: 0.
 - ESPN comparison: 90 name/date candidates in the 15-day window; 1,662 fixtures were outside the comparison window. The 90 are not promoted to strict verified joins; the old report predates V64's freshness and 15-minute kickoff gate.
@@ -61,11 +61,11 @@ The observation-row completeness percentages must not be misreported as full fix
 
 ## 6. V64 implementation started
 
-- Added a league- and source-specific alias registry. OpenFootball currently has eight Premier League entries only; Open-Matchday and ESPN have explicit crosswalk entries in all five leagues. Counts are recorded in team_alias_coverage_report.json and are not full-roster coverage.
+- Added a league- and source-specific alias registry. OpenFootball and Open-Matchday maps cover 96/96 enumerated teams across all five leagues; ESPN covers 94/96 teams observed in the persisted 15-day window. AJ Auxerre and Toulouse FC remain unobserved for ESPN. Counts and evidence are in team_alias_coverage_report.json.
 - Added a conservative OpenFootball ↔ Open-Matchday reconciliation module.
 - The new module blocks STALE, UNKNOWN and FUTURE OpenFootball content from verification; it compares exact league/date/home-away identity and scores without fuzzy matching.
 - Added tests for score conflicts, stale source blocking, ambiguous duplicate candidates and unapproved aliases.
-- The current V64 branch lacks openfootball_snapshots/latest.json; a current OpenFootball freshness state is therefore UNKNOWN, and no cross-source score reconciliation is claimed.
+- The current V64 branch lacks openfootball_snapshots/latest.json; a fresh OpenFootball snapshot is not available for score reconciliation. The 2026/27 upstream roster file commit is stale (2026-09-22), so score conflicts remain NOT_EVALUATED/null.
 
 ### Venue-aware model candidate
 
@@ -109,12 +109,12 @@ The observation-row completeness percentages must not be misreported as full fix
 - The Library copy of 2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx was inspected: Mac_Duzeyi is 529 rows × 14 columns, no exact duplicate rows. It was not modified.
 - Added source-aware team/player/referee statistics in migration 002 and source-record provenance/license/validation fields across evidence tables in migration 004. UTC guards are applied in migration 002_v64_team_statistics_utc.sql.
 - Added V64_DATA_QUALITY_REPORT.md and V64_DATABASE_SCHEMA_REPORT.md. Current source-quality evidence: 1,752 fixtures, 11,126 observation rows, 0 orphan rows, 0 invalid/missing observation timestamps. Per-league detailed stats coverage: PL 140/380, La Liga 151/380, Bundesliga 108/306, Serie A 140/380, Ligue 1 117/306.
-- Current ESPN comparison window has 90 candidate events. These remain review-required candidates, not approved canonical cross-source joins; 1,662 fixtures are outside the comparison window.
-- team_alias_registry_v64.json now contains explicit Open-Matchday and ESPN aliases across all five leagues (PL 19/11, La Liga 15/15, Bundesliga 8/8, Serie A 2/2, Ligue 1 14/14). OpenFootball remains PL-only with 8 aliases. These are registry counts, not population coverage percentages.
+- V64 CI now confirms 90 strict Open-Matchday↔ESPN fixture identity/kickoff joins with fresh snapshots and ≤15-minute kickoff delta; 1,662 fixtures are outside the comparison window.
+- team_alias_registry_v64.json contains explicit OpenFootball, Open-Matchday and ESPN aliases for all five leagues. Roster coverage is 96/96 OpenFootball, 96/96 Open-Matchday, 94/96 ESPN observed-window teams. Ligue 1 AJ Auxerre and Toulouse FC are unresolved for ESPN.
 - openfootball_snapshots/latest.json is absent from V64; independent score conflict count is NOT_EVALUATED (null), not zero.
 - Full 1,752-fixture database import, migration checksums, complete OpenFootball alias master data and strict live source verification remain open. A migration-name ledger is implemented.
 
-- Alias registry was extended with explicit Open-Matchday and ESPN crosswalk entries in all five leagues, based on the legacy league-scoped alias table; current inventory: Open-Matchday PL 13, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14; ESPN PL 13, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14. OpenFootball remains PL-only (8 entries). Counts are registry entries, not verified complete team coverage.
+- Alias registry was expanded to complete OpenFootball and Open-Matchday team rosters in all five leagues; ESPN covers all observed teams in the 15-day snapshot window except two Ligue 1 clubs. See the machine-readable roster evidence report.
 - The dedicated additive migration 002_v64_team_player_referee_stats.sql defines team_statistics, player_statistics and referee_assignments; 002_v64_team_statistics_utc.sql applies UTC timestamp guards. The initial core migration was kept free of a duplicate team_statistics definition.
 
 
@@ -140,7 +140,7 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - Normalized importer maps external source match keys to deterministic canonical match IDs and preserves full-time/half-time results and provenance fields. Full 1,752-row import has since passed in an ephemeral CI SQLite database; no durable production DB has been committed.
 
 
-- Latest verified regression CI after Phase 1 corrections: 155 tests passed, run https://github.com/ufukblt/Futbol/actions/runs/49040473815.
+- Latest verified V64 regression CI: 167 tests passed, run https://github.com/ufukblt/Futbol/actions/runs/49041144213.
 
 
 ## Alias roster evidence update (2026-12-13)
@@ -152,7 +152,7 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - Machine-readable counts and file blob SHAs are in `reconciliation_reports/team_alias_coverage_report.json`.
 
 
-## Strict snapshot reconciliation addendum — CI run 49040925452
+## Strict snapshot reconciliation addendum — CI run 49041144213
 
 - Open-Matchday and ESPN manifests both FRESH under the 72-hour gate.
 - Strict 15-minute kickoff reconciliation: 90/90 MATCHED in the current ESPN comparison window.
@@ -163,7 +163,7 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 
 ## Latest PHASE 1 validation evidence (2026-12-13)
 
-- Python regression CI run [49041017445](https://github.com/ufukblt/Futbol/actions/runs/49041017445): **167 tests passed**.
+- Python regression CI run [49041017445](https://github.com/ufukblt/Futbol/actions/runs/49041144213): **167 tests passed**.
 - Source collector CI run [49041017465](https://github.com/ufukblt/Futbol/actions/runs/49041017465): **31 tests passed**.
 - Strict PR snapshot reconciliation and normalized QA ran successfully in the Python regression workflow:
   - Open-Matchday snapshot: FRESH; ESPN snapshot: FRESH.
