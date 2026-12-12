@@ -17,6 +17,7 @@ import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from canonical_match_id import canonical_match_id
+from openfootball_reconciliation import canonical_team, load_registry, norm as normalize_team_name
 
 LEAGUE_CODES = {
     "Premier League": ("PL", "GB"), "La Liga": ("LALIGA", "ES"),
@@ -65,11 +66,17 @@ def numeric(value):
         return None
 
 
-def team_id(league_id, name):
-    normalized = unicodedata.normalize("NFKD", str(name))
-    normalized = "".join(c for c in normalized if not unicodedata.combining(c)).casefold()
-    normalized = " ".join(normalized.split())
-    return digest_id("team-v1", league_id, normalized)[:32]
+def team_id(league_id, league_name, name, source_name="Open-Matchday", registry=None):
+    registry = registry or load_registry()
+    canonical = canonical_team(league_name, source_name, name, registry)
+    return digest_id("team-v1", league_id, canonical)[:32]
+
+
+def alias_is_explicit(league_name, source_name, name, registry=None):
+    registry = registry or load_registry()
+    mapping = registry.get("aliases", {}).get(league_name, {}).get(source_name, {})
+    key = normalize_team_name(name)
+    return any(normalize_team_name(alias) == key for alias in mapping)
 
 
 def snapshot_freshness(captured_at, now):
@@ -86,6 +93,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
     now = aware_utc(now.isoformat()) if isinstance(now, datetime) else aware_utc(now)
     fixtures = read_csv(fixtures_path)
     observations = read_csv(observations_path)
+    alias_registry = load_registry()
     counts = {"fixtures_seen": len(fixtures), "fixtures_imported": 0,
               "observations_seen": len(observations), "observations_imported": 0,
               "observations_skipped_missing_provenance": 0, "results_imported": 0,
@@ -133,7 +141,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             if not external_match_key or not home_name or not away_name:
                 continue
             season_id = f"{league_id}-{season.replace('/','-')}"
-            home_id, away_id = team_id(league_id, home_name), team_id(league_id, away_name)
+            home_id = team_id(league_id, league, home_name, "Open-Matchday", alias_registry)
+            away_id = team_id(league_id, league, away_name, "Open-Matchday", alias_registry)
             match_id = canonical_match_id(league_id, season_id, kickoff.isoformat(), home_id, away_id)
             conn.execute("INSERT OR IGNORE INTO leagues VALUES (?,?,?,?)",
                          (league_id, league, country_code, now.isoformat()))
@@ -143,6 +152,15 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                          (home_id, league_id, home_name))
             conn.execute("INSERT OR IGNORE INTO teams VALUES (?,?,?)",
                          (away_id, league_id, away_name))
+            for canonical_id, team_name in ((home_id, home_name), (away_id, away_name)):
+                approval = "APPROVED" if alias_is_explicit(league, "Open-Matchday", team_name, alias_registry) else "CANDIDATE"
+                alias_id = digest_id("team-alias-v1", source_id, league_id, team_name)[:32]
+                conn.execute("""INSERT OR IGNORE INTO team_aliases
+                  (alias_id,team_id,source_name,source_team_name,approval_status,evidence_ref,created_at_utc)
+                  VALUES (?,?,?,?,?,?,?)""",
+                  (alias_id, canonical_id, "Open-Matchday", team_name, approval,
+                   "team_alias_registry_v64.json" if approval == "APPROVED" else None,
+                   now.isoformat()))
             conn.execute("""INSERT OR IGNORE INTO source_snapshots
               VALUES (?,?,?,?,?,?,?)""",
               (digest_id("snapshot-v1", source_id, sha)[:32], source_id,
