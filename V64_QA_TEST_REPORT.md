@@ -1,11 +1,11 @@
 # V64 QA Test Report — Phase 1
 
 ## Latest verified GitHub Actions
-- Run: https://github.com/ufukblt/Futbol/actions/runs/49041530634
-- Tested commit: `4658a5baee1ec7a7a2d8cbc0335932d36ce52970`
+- Run: https://github.com/ufukblt/Futbol/actions/runs/49041621093
+- Tested commit: `ebe18f0bb4710a9a085e7f283eaee8dd16e76deb`
 - Workflow: Python regression tests + strict snapshot reconciliation and normalized QA
 - Result: **168 tests passed**
-- Runtime: approximately 2.023 seconds.
+- Runtime: approximately 2.224 seconds.
 - Strict reconciliation and normalized QA step: **PASS**.
 
 ## Strict persisted-snapshot validation
@@ -54,11 +54,11 @@ The 90/90 strict reconciliation applies only to the current ESPN comparison-wind
 
 
 
-## Final superseding verification — V64 head 4658a5baee1ec7a7a2d8cbc0335932d36ce52970
+## Final superseding verification — V64 head ebe18f0bb4710a9a085e7f283eaee8dd16e76deb
 
 The earlier 11,126-row / 180-skipped import figures above are historical intermediate results and are superseded by this run.
 
-- Python regression + strict snapshot integration: [GitHub Actions 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634) — **168 tests passed**, 0 failures.
+- Python regression + strict snapshot integration: [GitHub Actions 49041621093](https://github.com/ufukblt/Futbol/actions/runs/49041621093) — **168 tests passed**, 0 failures.
 - Source collector suite: [GitHub Actions 49041533966](https://github.com/ufukblt/Futbol/actions/runs/49041533966) — **31 tests passed**, 0 failures.
 - Strict Open-Matchday ↔ ESPN reconciliation: **90/90 MATCHED** within the current comparison window; PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8. Both snapshots FRESH; kickoff tolerance <=15 minutes.
 - Generated normalized CI snapshot: 1,752 fixtures; 12,440 observations; 0 orphan observations; 0 invalid/missing timestamps; 165 source-quality groups.
