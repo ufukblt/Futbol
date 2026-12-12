@@ -11,13 +11,23 @@ class PITGameCrosswalkTests(unittest.TestCase):
                 "home":{"name":"Home Club","team_id":"H"},"away":{"name":f"Opponent {i}","team_id":f"O{i}"}})
             games.append({"game_id":f"a{i}","status":"final","starts_at":f"2026-11-2{4-i}T12:00:00Z",
                 "home":{"name":f"Opponent A{i}","team_id":f"OA{i}"},"away":{"name":"Away Club","team_id":"A"}})
-        # Same-day and post-target matches must never enter historical form/xG inputs.\n        games.extend([\n            {"game_id":"same-day","status":"final","starts_at":"2026-12-12T08:00:00Z","home":{"name":"Home Club","team_id":"H"},"away":{"name":"Same Day Opponent","team_id":"SD"}},\n            {"game_id":"future","status":"final","starts_at":"2026-12-13T08:00:00Z","home":{"name":"Home Club","team_id":"H"},"away":{"name":"Future Opponent","team_id":"FU"}},\n        ])\n        payload={"data":{"games":games}}
+        # Same-day and post-target matches must never enter historical form/xG inputs.
+        games.extend([
+            {"game_id":"same-day","status":"final","starts_at":"2026-12-12T08:00:00Z","home":{"name":"Home Club","team_id":"H"},"away":{"name":"Same Day Opponent","team_id":"SD"}},
+            {"game_id":"future","status":"final","starts_at":"2026-12-13T08:00:00Z","home":{"name":"Home Club","team_id":"H"},"away":{"name":"Future Opponent","team_id":"FU"}},
+        ])
+        payload={"data":{"games":games}}
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"targets.csv"
-            p.write_text("date,league,home_team,away_team\n2026-12-12,Premier League,Home Club,Away Club\n",encoding="utf-8")
+            p.write_text("date,league,home_team,away_team
+2026-12-12,Premier League,Home Club,Away Club
+",encoding="utf-8")
             with patch("strikerapi_pit_game_crosswalk.post",return_value=(payload,200,{})) as mock:
                 result=build(read_targets(p),Path(d)/"out","test-key",last=4,max_credits=10)
-            self.assertEqual(result["unique_pit_games"],8)\n            selected=(Path(d)/"out"/"pit_games.csv").read_text()\n            self.assertNotIn("same-day",selected)\n            self.assertNotIn("future",selected)
+            self.assertEqual(result["unique_pit_games"],8)
+            selected=(Path(d)/"out"/"pit_games.csv").read_text()
+            self.assertNotIn("same-day",selected)
+            self.assertNotIn("future",selected)
             self.assertEqual(result["estimated_credits_used"],2)
             self.assertEqual(mock.call_count,1)
             rows=(Path(d)/"out"/"pit_games.csv").read_text().splitlines()
@@ -29,7 +39,9 @@ class PITGameCrosswalkTests(unittest.TestCase):
             "home":{"name":"Manchester United","team_id":"1"},"away":{"name":"Chelsea","team_id":"2"}}]
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"targets.csv"
-            p.write_text("date,league,home_team,away_team\n2026-12-12,Premier League,Man Utd,Chelsea\n",encoding="utf-8")
+            p.write_text("date,league,home_team,away_team
+2026-12-12,Premier League,Man Utd,Chelsea
+",encoding="utf-8")
             with patch("strikerapi_pit_game_crosswalk.post",return_value=({"data":{"games":games}},200,{})):
                 result=build(read_targets(p),Path(d)/"out","test-key",last=4,max_credits=10)
             self.assertEqual(result["unique_pit_games"],1)  # selected only for exact Chelsea away history
