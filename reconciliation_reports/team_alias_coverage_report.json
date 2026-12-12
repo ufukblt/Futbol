@@ -1,34 +1,116 @@
 {
-  "schema": "v64-team-alias-coverage-v1",
-  "status": "PARTIAL_EXPLICIT_CROSSWALK",
-  "counts_are_registry_entries_not_verified_team_population_percentages": true,
+  "schema": "v64-team-alias-coverage-v2",
+  "status": "EXPLICIT_ROSTER_CROSSWALK_WITH_ESPN_WINDOW_GAP",
+  "denominator": "OpenFootball 2026/27 JSON team roster per league; 20 PL, 20 La Liga, 18 Bundesliga, 20 Serie A, 18 Ligue 1.",
+  "source_freshness": "OpenFootball team roster source files are stale: all five paths last upstream committed 2026-09-22T09:33:49Z. They are identity evidence only, not current fixture/result verification.",
+  "counts_are": "unique canonical team IDs, not raw alias spellings; Ligue 1 Open-Matchday has two Rennes spellings mapping to one team.",
   "leagues": {
     "Premier League": {
-      "OpenFootball": 20,
-      "Open-Matchday": 20,
-      "ESPN": 20
+      "roster_teams": 20,
+      "OpenFootball": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      },
+      "Open-Matchday": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      },
+      "ESPN": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      }
     },
     "La Liga": {
-      "OpenFootball": 0,
-      "Open-Matchday": 15,
-      "ESPN": 15
+      "roster_teams": 20,
+      "OpenFootball": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      },
+      "Open-Matchday": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      },
+      "ESPN": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      }
     },
     "Bundesliga": {
-      "OpenFootball": 0,
-      "Open-Matchday": 8,
-      "ESPN": 8
+      "roster_teams": 18,
+      "OpenFootball": {
+        "aliases": 18,
+        "covered_teams": 18,
+        "coverage_pct": 100
+      },
+      "Open-Matchday": {
+        "aliases": 18,
+        "covered_teams": 18,
+        "coverage_pct": 100
+      },
+      "ESPN": {
+        "aliases": 18,
+        "covered_teams": 18,
+        "coverage_pct": 100
+      }
     },
     "Serie A": {
-      "OpenFootball": 0,
-      "Open-Matchday": 2,
-      "ESPN": 2
+      "roster_teams": 20,
+      "OpenFootball": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      },
+      "Open-Matchday": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      },
+      "ESPN": {
+        "aliases": 20,
+        "covered_teams": 20,
+        "coverage_pct": 100
+      }
     },
     "Ligue 1": {
-      "OpenFootball": 0,
-      "Open-Matchday": 14,
-      "ESPN": 14
+      "roster_teams": 18,
+      "OpenFootball": {
+        "aliases": 18,
+        "covered_teams": 18,
+        "coverage_pct": 100
+      },
+      "Open-Matchday": {
+        "aliases": 19,
+        "covered_teams": 18,
+        "coverage_pct": 100
+      },
+      "ESPN": {
+        "aliases": 16,
+        "covered_teams": 16,
+        "coverage_pct": 88.89,
+        "unobserved_roster_teams": [
+          "AJ Auxerre",
+          "Toulouse FC"
+        ]
+      }
     }
   },
-  "policy": "Exact source- and league-scoped aliases only; no fuzzy auto-acceptance. OpenFootball crosswalk currently only covers Premier League. Team-population coverage requires source roster extraction and season-level reconciliation.",
-  "notes": "Counts are explicit source-specific alias entries, not verified team-population coverage percentages. Premier League entries were reconciled to the current 2026/27 20-club fixture roster and canonical IDs agree across all three sources. OpenFootball remains uncovered in La Liga, Bundesliga, Serie A and Ligue 1."
+  "openfootball_upstream_evidence": {
+    "repository": "openfootball/football.json",
+    "commit": "e6744429ee395bc86f247348c6184bb08d4eb361",
+    "committed_at_utc": "2026-09-22T09:33:49Z",
+    "files": {
+      "2026-27/en.1.json": "60e281f0fcc51cfca1a901353666a688cf62a8ba",
+      "2026-27/es.1.json": "daf0d8a5ff04578b06ca32927bfcb6609e50797c",
+      "2026-27/de.1.json": "c8696353819299a131f8041513f8c50ee28522a2",
+      "2026-27/it.1.json": "6b8e10596db7df51f98cd81bb4ea03304e784a1f",
+      "2026-27/fr.1.json": "ac75f05d04f914b95d2e70d7e267fd43c32e5d4f"
+    }
+  },
+  "policy": "Source- and league-specific exact aliases only. OpenFootball alias coverage is roster-complete for the stale 2026/27 roster snapshot. ESPN Ligue 1 is 16/18 within the persisted 15-day scoreboard window; two teams are not observed there and remain unresolved in the ESPN map. No fuzzy auto-acceptance."
 }
