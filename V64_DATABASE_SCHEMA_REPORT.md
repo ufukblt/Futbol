@@ -111,3 +111,18 @@ CI run https://github.com/ufukblt/Futbol/actions/runs/49041141450 passed the rea
 ## Migration sequencing and checksum verification
 
 The UTC guard migration is sequenced as `005_v64_utc_timestamp_guards.sql` to avoid duplicate migration sequence numbers. It adds triggers only; the team-statistics tables remain in migration 002. The migration runner rejects changed contents for an already applied migration when its checksum is present. Existing workbook and historical archives are not rewritten.
+
+
+## Superseding latest CI import result — 2026-12-13
+
+The latest strict import run [49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082) supersedes earlier partial-import totals:
+
+- 1,752 fixtures seen and imported.
+- 12,440 observations seen and imported; 0 skipped for missing provenance.
+- 661 match-result rows imported.
+- 1,312 team-stat rows imported.
+- 0 unmapped leagues.
+- SQLite integrity check `ok`; foreign-key check returned no violations.
+- The database was created under a temporary CI directory and discarded after tests. Persistent production deployment, scheduled backups and a production restore rehearsal remain OPEN.
+
+The run also passed 167 Python regression tests. This proves the importer and schema integration against the persisted normalized snapshot; it does not establish commercial license clearance or production availability.
