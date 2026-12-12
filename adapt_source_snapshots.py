@@ -166,7 +166,7 @@ def build(root: Path, out: Path):
                 "match_key":key,"canonical_match_id":canonical_id,"league":league,"season_id":season_id,
                 "home_team_id":home_team_id,"away_team_id":away_team_id,"kickoff_utc":kickoff,
                 "source_record_id":derived_source_record_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
-                "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
+                "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
                 "license_status":primary_license_status,"validation_status":"UNVERIFIED_PRIMARY_SOURCE",
                 "home_team":home,"away_team":away,
                 "match_status":"COMPLETED" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "SCHEDULED_OR_UNKNOWN",
@@ -195,7 +195,7 @@ def build(root: Path, out: Path):
                     "source_url":"","snapshot_sha256":""})
                 observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_kickoff_utc",
                     "value":rec.get("espn_kickoff_utc",""),"source_record_id":derived_source_record_id("espn","",canonical_id,"espn_kickoff_utc"),
-                    "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
+                    "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":reconciliation.get("espn_retrieved_at_utc",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
                     "license_status":"UNKNOWN","data_status":"UNVERIFIED","validation_status":"KICKOFF_CROSSCHECK_ONLY",
                     "evidence_status":"KICKOFF_CROSSCHECK_ONLY","source_event_id":rec.get("espn_event_id",""),
                     "source_url":"","snapshot_sha256":""})
@@ -215,7 +215,7 @@ def build(root: Path, out: Path):
     if not fixture_rows:
         raise ValueError("No fixtures adapted; verify latest manifests and snapshot files")
     fixture_rows.sort(key=lambda r:(r["league"],r["kickoff_utc"],r["home_team"],r["away_team"]))
-    observation_rows.sort(key=lambda r:(r["match_key"],r["source"],r["field"],r["observed_at_utc"]))
+    observation_rows.sort(key=lambda r:(r["match_key"],r["source"],r["field"],r.get("observed_at_utc",r.get("captured_at_utc",""))))
 
     expected=[]
     expected_fields={
