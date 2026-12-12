@@ -162,3 +162,13 @@ This supersedes the earlier intermediate CI import result of 10,946/11,126 obser
 - OpenFootball current manifest is unavailable/stale. OpenFootball unmatched, ambiguous and score-conflict counts remain NOT_EVALUATED/null, not zero.
 - Source collector tests: [49041533966](https://github.com/ufukblt/Futbol/actions/runs/49041533966), 31 passed.
 - The committed historical source-quality report has 11,126 observations; the 12,440 count belongs to the generated CI adapter output. These are separate snapshots.
+
+
+## Final verified CI checkpoint — 2026-12-13
+
+- PR run: https://github.com/ufukblt/Futbol/actions/runs/49041646586 (commit c3fb03cde48c94bc663d89424e6c521d055c8278): **168 Python tests passed**, strict snapshot reconciliation and normalized QA passed.
+- Source collector run: https://github.com/ufukblt/Futbol/actions/runs/49041646580: **31 tests passed**.
+- Real SQLite snapshot import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 skipped; 0 unmapped leagues; integrity and foreign-key checks clean.
+- Strict Open-Matchday↔ESPN identity/kickoff joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; <=15-minute kickoff delta.
+
+This is the latest completed passing PR checkpoint at the time of this report. Any newer branch head still requires its own completed CI run before merge.
