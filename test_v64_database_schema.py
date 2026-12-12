@@ -1,0 +1,60 @@
+import sqlite3
+import unittest
+from pathlib import Path
+
+MIGRATION = Path(__file__).parent / "migrations" / "001_v64_core_schema.sql"
+
+
+class V64DatabaseSchemaTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.db.executescript(MIGRATION.read_text(encoding="utf-8"))
+        self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.executescript("""
+          INSERT INTO leagues VALUES ('PL','Premier League','GB','2026-12-13T00:00:00Z');
+          INSERT INTO seasons VALUES ('PL-2627','PL','2026/27');
+          INSERT INTO teams VALUES ('A','PL','Arsenal');
+          INSERT INTO teams VALUES ('B','PL','Chelsea');
+          INSERT INTO source_registry VALUES ('SRC','Test source','UNKNOWN','test only',NULL,'2026-12-13T00:00:00Z');
+          INSERT INTO source_snapshots VALUES ('SNAP','SRC','2026-12-13T00:00:00Z',NULL,
+             'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',NULL,'UNKNOWN');
+          INSERT INTO matches VALUES ('M1','PL','PL-2627','2026-12-20T15:00:00Z','A','B','SCHEDULED','2026-12-13T00:00:00Z');
+          INSERT INTO model_versions VALUES ('MV','FORM','v1','{}',
+             'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','BASELINE','2026-12-13T00:00:00Z');
+          INSERT INTO predictions VALUES ('P1','M1','MV',1,'2026-12-13T10:00:00Z','2026-12-13T00:00:00Z',
+             'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc','{}','[]','{}',1,0);
+          INSERT INTO prediction_locks VALUES ('L1','P1','2026-12-13T10:01:00Z',
+             'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd');
+        """)
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_locked_prediction_cannot_be_updated_or_deleted(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE predictions SET predicted_home_goals=9 WHERE prediction_id='P1'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM predictions WHERE prediction_id='P1'")
+
+    def test_lock_is_append_only(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE prediction_locks SET lock_sha256=? WHERE lock_id='L1'", ("e"*64,))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM prediction_locks WHERE lock_id='L1'")
+
+    def test_missing_xg_stays_null(self):
+        self.db.execute("""INSERT INTO xg_observations
+          (xg_id,match_id,source_id,snapshot_id,captured_at_utc,data_status)
+          VALUES ('X1','M1','SRC','SNAP','2026-12-13T00:00:00Z','UNKNOWN')""")
+        row=self.db.execute("SELECT home_xg,away_xg FROM xg_observations WHERE xg_id='X1'").fetchone()
+        self.assertEqual(row,(None,None))
+
+    def test_foreign_keys_are_enforced(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("""INSERT INTO odds_snapshots
+              (odds_id,match_id,source_id,snapshot_id,market,selection,captured_at_utc,data_status)
+              VALUES ('O1','NO_MATCH','SRC','SNAP','1X2','HOME','2026-12-13T00:00:00Z','UNKNOWN')""")
+
+
+if __name__ == "__main__":
+    unittest.main()
