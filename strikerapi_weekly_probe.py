@@ -12,6 +12,8 @@ def unwrap(payload):
     return payload.get("data",payload) if isinstance(payload,dict) else {}
 
 def run(out,key,days,budget):
+    if not 11 <= budget <= 125:
+        raise ValueError("budget must be 11..125 credits to cover data status plus all five league schedules")
     root=Path(out); root.mkdir(parents=True,exist_ok=True)
     used=0; calls=[]; errors=[]; selected=[]
     def call(endpoint,params,identity):
@@ -78,7 +80,7 @@ def main():
     p.add_argument("--out",default="strikerapi_probe")
     a=p.parse_args()
     if not 1<=a.days<=14: p.error("--days must be 1..14")
-    if not 10<=a.max_credits<=125: p.error("--max-credits must be 10..125")
+    if not 11<=a.max_credits<=125: p.error("--max-credits must be 11..125 to query data status and all five league schedules")
     key=os.environ.get("STRIKERAPI_API_KEY")
     if not key: p.error("STRIKERAPI_API_KEY secret is required")
     run(a.out,key,a.days,a.max_credits)
