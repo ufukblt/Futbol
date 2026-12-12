@@ -62,6 +62,14 @@ Live file inspection of the 2026/27 JSON endpoints found:
 
 This completed-result volume is too low to treat OpenFootball as the current results source for the whole season. It is an additional independent cross-check only. It has not yet been joined to Open-Matchday/ESPN in the canonical reconciliation table, and exact team/date/score matching plus an ambiguity-safe alias registry remain required.
 
+### OpenFootball upstream freshness result — critical
+The five 2026/27 league files all resolve to the same latest upstream commit:
+- Commit: e6744429ee395bc86f247348c6184bb08d4eb361
+- Commit time: 2026-09-22 09:33:49 UTC.
+- At this audit date (2026-12-13), the source content is more than 80 days old.
+
+The repository README describes a daily build, but the individual 2026/27 JSON files themselves have not changed since 22 September. A fresh HTTP retrieval timestamp must not be mistaken for fresh source data. The V63 collector now queries GitHub's latest commit metadata for each league file, records source commit SHA/time and source age, and marks sources older than 72 hours STALE/ineligible. The daily OpenFootball collector is therefore an audit capture only unless upstream file commits become fresh.
+
 ### Preliminary OpenFootball ↔ Open-Matchday result comparison
 
 The five OpenFootball JSON files and five Open-Matchday results CSVs were fetched directly and compared by league, match date and conservative team-name normalization. This is a diagnostic comparison, not an accepted reconciliation:
