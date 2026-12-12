@@ -1,48 +1,78 @@
 # V64 Database Schema Report — Phase 1
 
-**Status: PARTIAL / HOLD.** SQLite schema is source-scoped and additive. No existing workbook/archive or model coefficients were modified.
+**Status: PARTIAL / HOLD.** SQLite schema and importer are implemented; full production population is not yet verified.
 
-| Table | Purpose | Key integrity |
-|---|---|---|
-| leagues | competition registry | PK league_id; unique display_name |
-| seasons | league seasons | PK season_id; FK league_id; unique league+label |
-| teams | canonical clubs | PK team_id; FK league_id; unique league+canonical name |
-| team_aliases | source aliases | PK alias_id; FK team_id; unique source/team/name; approval status |
-| source_registry | source and license registry | PK source_id; unique source_name; constrained license status |
-| source_snapshots | source snapshot metadata | PK snapshot_id; FK source_id; SHA-256 check |
-| matches | canonical fixtures | PK match_id; FKs league/season/home/away; unique league/season/kickoff/home/away |
-| match_observations | source-scoped match facts | PK observation_id; FKs match/source/snapshot; event/capture/license/validation |
-| team_statistics | source-scoped team-match stats | PK statistic_id; FKs team/match/source/snapshot; nullable value and event/capture/license/validation |
-| match_results | full-time and half-time scores | composite PK match/source/snapshot; non-negative goals |
-| xg_observations | match-level xG | PK xg_id; FKs match/source/snapshot; nullable xG |
-| odds_snapshots | market selections and prices | PK odds_id; FKs match/source/snapshot; decimal odds > 1 |
-| lineups | probable/confirmed lineups | PK lineup_id; FKs match/team/source/snapshot |
-| player_availability | availability evidence | PK availability_id; FKs match/team and optional source/snapshot |
-| model_versions | model metadata | PK model_version_id; unique family/version; artifact hash |
-| predictions | prediction versions | PK prediction_id; FKs match/model; unique match/model/version |
-| prediction_locks | immutable pre-kickoff locks | PK lock_id; unique prediction and lock hash |
-| prediction_audits | post-match audit layer | PK audit_id; FK prediction; append-only triggers |
-| model_evaluations | walk-forward/research metrics | PK evaluation_id; FK model; explicit evaluation type |
+## 1. Additive migrations
 
-## Safeguards
+| Migration | Scope |
+|---|---|
+| `001_v64_core_schema.sql` | Core competition, team, source, fixture, result, observation, xG, odds, lineup, availability, model, prediction, lock, audit and evaluation tables |
+| `002_v64_team_player_referee_stats.sql` | Team statistics, player statistics and referee assignments |
+| `002_v64_team_statistics_utc.sql` | UTC timestamp validation triggers |
+| `003_v64_observation_source_record.sql` | Source record ID and source URL on match observations |
+| `004_v64_source_record_provenance.sql` | Source record ID/URL, event/capture timestamps, license and validation fields across evidence tables |
 
-- Provider records retain source/snapshot identity; missing numeric values are nullable.
-- Prediction insertion fails if prediction is at/after kickoff or source snapshot is later than prediction.
-- Lock insertion fails if lock is before prediction or at/after kickoff.
-- Locked predictions, locks and audit rows have update/delete prevention triggers.
-- Backup/restore helpers use SQLite online backup, integrity checks and SHA-256.
+The migration runner records applied migration names in `schema_migrations` and applies SQL files in sorted order. It is a basic migration ledger; per-file migration checksums are not yet enforced.
 
-## Limitations
+## 2. Tables and keys
 
-- team_statistics, player_statistics and referee_assignments are defined in additive migration 002; migration 004 adds source-record provenance fields; schema tests cover NULL preservation and FK rejection.
-- Migration application is an initialization script, not yet a versioned multi-step migration ledger.
-- SQLite foreign-key enforcement is connection-level; every application connection must enable PRAGMA foreign_keys=ON.
-- Schema capability is implemented; full 1,752-fixture canonical database import has not been executed.
+- `leagues`, `seasons`, `teams`, `team_aliases`
+- `source_registry`, `source_snapshots`
+- `matches`, `match_observations`, `match_results`
+- `team_statistics`, `player_statistics`, `referee_assignments`
+- `xg_observations`, `odds_snapshots`, `lineups`, `player_availability`
+- `model_versions`, `predictions`, `prediction_locks`, `prediction_audits`, `model_evaluations`
+- `schema_migrations`
 
-- A separate additive migration (002_v64_team_player_referee_stats.sql) defines team_statistics, player_statistics and referee_assignments with source/snapshot foreign keys, nullable metrics and status/license metadata.
-- A separate UTC guard migration validates match kickoff, source snapshot, match observation and team-stat capture/event timestamps.
+Tables use primary keys, foreign keys, unique constraints and source/snapshot references where appropriate. The team-stat table is a per-match, per-team source observation with nullable shot, corner, foul, card and possession metrics; player/referee tables are separate.
 
+## 3. Canonical match identity
 
-## Follow-up migration/provenance update
+`canonical_match_id.py` creates a deterministic SHA-256 ID from:
+- League ID.
+- Season ID.
+- Timezone-aware kickoff normalized to UTC.
+- Canonical home-team ID.
+- Canonical away-team ID.
 
-Migration 004 adds source_record_id and source_url plus event/capture timestamps, license status and validation status where applicable across match results, team/player statistics, referee assignments, xG, odds, lineups and availability. Regression tests assert these metadata columns exist. The 529-row canonical workbook has SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`; its Mac_Duzeyi sheet has 529 rows, 0 duplicate league/date/home/away keys, 0 missing home/away xG rows and 0 negative xG rows. It was not modified.
+Equivalent timestamps expressed with different offsets resolve to the same ID. Home/away direction is part of identity. Naive timestamps and same-team fixtures are rejected.
+
+`import_normalized_data_to_sqlite.py` maps the normalized source `match_key` to this canonical ID. The source key remains an external join key and is not treated as the canonical ID.
+
+## 4. Data provenance and temporal rules
+
+- Source ID, source record ID, source URL, source snapshot ID and SHA-256 are retained where available.
+- Event time and capture time are distinct fields.
+- License and validation states are explicit.
+- Missing numeric observations remain NULL.
+- UTC guards reject naive/non-UTC kickoff, snapshot, observation and team-stat timestamps in applicable tables.
+- Prediction creation must precede kickoff and cannot use a source snapshot captured after prediction time.
+- Lock creation must occur after prediction creation and before kickoff.
+- Locked predictions and audit records are append-only.
+
+## 5. Import, backup and restore
+
+The normalized CSV importer:
+- Requires a timezone-aware capture timestamp and valid source SHA-256.
+- Skips missing provenance with explicit counters.
+- Preserves nulls and source IDs.
+- Is idempotent for the same fixture and evidence snapshot.
+- Writes normalized team statistics into the separate team-stat table.
+
+The SQLite helper applies migrations, checks database integrity and provides backup/restore using the SQLite online backup API, temporary files, integrity checks and SHA-256 output.
+
+## 6. Test coverage and limitations
+
+Regression tests cover:
+- Foreign-key rejection.
+- Missing xG NULL preservation.
+- Immutable prediction and lock records.
+- Prediction/snapshot/kickoff chronology.
+- Team/player/referee table existence.
+- UTC timestamp guards.
+- Migration application and idempotence.
+- Backup/restore and corrupt backup rejection.
+- Normalized CSV import, provenance preservation and idempotence.
+
+These tests use controlled test databases. A full import of the persisted 1,752-fixture snapshot into a production database has not been verified. The 529-match canonical workbook remains a separately preserved Library artifact and has not been imported or modified in this Phase 1.
+
