@@ -32,7 +32,7 @@ class PITGameCrosswalkTests(unittest.TestCase):
             p.write_text("date,league,home_team,away_team\n2026-12-12,Premier League,Man Utd,Chelsea\n",encoding="utf-8")
             with patch("strikerapi_pit_game_crosswalk.post",return_value=({"data":{"games":games}},200,{})):
                 result=build(read_targets(p),Path(d)/"out","test-key",last=4,max_credits=10)
-            self.assertEqual(result["unique_pit_games"],0)
-            self.assertTrue(any(x["error"]=="INSUFFICIENT_EXACT_VENUE_HISTORY" for x in result["errors"]))
+            self.assertEqual(result["unique_pit_games"],1)  # selected only for exact Chelsea away history
+            self.assertTrue(any(x["error"]=="INSUFFICIENT_EXACT_VENUE_HISTORY" and x["home_games"]==0 for x in result["errors"]))
 
 if __name__=="__main__":unittest.main()
