@@ -53,7 +53,7 @@ class AdapterTests(unittest.TestCase):
             (root/"data_snapshots"/"latest.json").write_text(json.dumps({"source":"open-matchday","records":[
                 {"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"x","retrieved_at_utc":"2026-12-11T00:00:00Z"}]}),encoding="utf-8")
             (root/"espn_snapshots"/"latest.json").write_text(json.dumps({"source":"ESPN public site scoreboard API"}),encoding="utf-8")
-            (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v1","records":[]}),encoding="utf-8")
+            (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v2","open_matchday_snapshot_status":"FRESH","espn_snapshot_status":"FRESH","records":[]}),encoding="utf-8")
             with self.assertRaisesRegex(ValueError,"duplicate exact fixture key"):
                 build(root,root/"out")
 
