@@ -129,3 +129,19 @@ Corrective changes:
 - The V60 PIT xG collector writes only a sanitized local output and does not persist raw provider responses.
 
 This safeguard prevents accidental public redistribution. It also means the public workflow cannot hand the model input back as an artifact. A live model run must occur in a private/local environment or a private repository with provider-compliant storage. No live provider request was made in this session.
+
+## 9. V61 — Exact historical league fixture crosswalk
+
+Added `strikerapi_pit_game_crosswalk.py` to close the remaining game-ID preparation gap before the PIT xG collector:
+- Takes target fixtures `date,league,home_team,away_team`.
+- Calls `list_games` once per target league with `stage=league` and `status=final`.
+- Selects the target home club's recent home matches and target away club's recent away matches.
+- Uses exact normalized team names only; no fuzzy aliases or guessed IDs.
+- Deduplicates game IDs and outputs `pit_games.csv` with exact provider team IDs and UTC kickoff values for the PIT xG collector.
+- One target fixture in each of five leagues, last four home/away games, is expected to need up to 10 credits for the five league queries plus up to 400 credits for 40 unique match-event requests. Actual count is determined by exact matches, shared history and provider coverage.
+- Tests cover exact venue history and a name mismatch without promoting it to an alias.
+
+Validation:
+- Python regression run #48978676740: SUCCESS, 65 tests, OK.
+- https://github.com/ufukblt/Futbol/actions/runs/48978676740
+- Still mocked tests only; no provider key or real API response has been verified.
