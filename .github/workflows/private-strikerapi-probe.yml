@@ -43,14 +43,6 @@ jobs:
             with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('## StrikerAPI coverage probe\n\n```json\n'+json.dumps(safe,indent=2)+'\n```\n')
           PY
-      - name: Upload sanitized model inputs (no raw provider payloads)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: strikerapi-team-strength-${{ github.run_id }}
-          path: /tmp/strikerapi_probe/model_inputs.json
-          if-no-files-found: ignore
-          retention-days: 3
-      - name: Remove raw provider responses
+      - name: Remove all provider response and derived input files
         if: always()
         run: rm -rf /tmp/strikerapi_probe
