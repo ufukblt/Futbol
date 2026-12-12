@@ -53,6 +53,26 @@ def source_freshness(manifest, league):
     return "INELIGIBLE"
 
 
+def open_matchday_snapshot_status(manifest, now=None, max_age_hours=72):
+    """Require a timezone-aware, recent Open-Matchday retrieval timestamp."""
+    now = now or datetime.now(timezone.utc)
+    stamp = manifest.get("created_at_utc")
+    if not stamp:
+        return "UNKNOWN"
+    try:
+        captured = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        if captured.tzinfo is None:
+            return "UNKNOWN"
+        age = (now - captured.astimezone(timezone.utc)).total_seconds() / 3600
+    except (TypeError, ValueError):
+        return "UNKNOWN"
+    if age < -5/60:
+        return "FUTURE"
+    if age > max_age_hours:
+        return "STALE"
+    return "FRESH"
+
+
 def validate_rows(rows, source):
     out = []
     for row in rows:
@@ -98,7 +118,7 @@ def read_open_matchday(manifest, root):
     return validate_rows(rows, "Open-Matchday")
 
 
-def reconcile_records(openfootball_manifest, open_matchday_rows, registry):
+def reconcile_records(openfootball_manifest, open_matchday_rows, registry, open_matchday_status="FRESH"):
     of_rows = validate_rows(openfootball_manifest.get("matches", []), "OpenFootball")
     om_rows = validate_rows(open_matchday_rows, "Open-Matchday")
     by_key = defaultdict(list)
@@ -118,8 +138,12 @@ def reconcile_records(openfootball_manifest, open_matchday_rows, registry):
         if row["home_goals"] is not None:
             base["openfootball_score"] = [row["home_goals"], row["away_goals"]]
         if status != "FRESH":
-            results.append({**base, "status": "SOURCE_" + status,
+            results.append({**base, "status": "SOURCE_OPENFOOTBALL_" + status,
                             "reason": "OpenFootball upstream content is not freshness-eligible"})
+            continue
+        if open_matchday_status != "FRESH":
+            results.append({**base, "status": "SOURCE_OPEN_MATCHDAY_" + open_matchday_status,
+                            "reason": "Open-Matchday retrieval snapshot is not freshness-eligible"})
             continue
         key = (league, row["date"],
                canonical_team(league, "OpenFootball", row["home"], registry),
@@ -149,6 +173,7 @@ def reconcile_records(openfootball_manifest, open_matchday_rows, registry):
         counts[row["status"]] += 1
     return {"schema": "openfootball-cross-source-reconciliation-v1",
             "source_freshness_by_league": league_status,
+            "open_matchday_snapshot_status": open_matchday_status,
             "method": "Exact league/date/home-away identity via explicit source-specific aliases; no fuzzy joins; scores compared only after fixture identity match.",
             "counts": dict(sorted(counts.items())), "total": len(results),
             "records": results,
@@ -166,7 +191,9 @@ def main():
     args = parser.parse_args()
     of = json.loads(Path(args.openfootball).read_text(encoding="utf-8"))
     om = json.loads(Path(args.open_matchday).read_text(encoding="utf-8"))
-    report = reconcile_records(of, read_open_matchday(om, args.root), load_registry(args.aliases))
+    om_status = open_matchday_snapshot_status(om)
+    report = reconcile_records(of, read_open_matchday(om, args.root), load_registry(args.aliases),
+                               open_matchday_status=om_status)
     target = Path(args.out)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -174,6 +201,7 @@ def main():
     score_target.parent.mkdir(parents=True, exist_ok=True)
     score_report = {"schema": "score-conflict-report-v1",
                     "source_freshness_by_league": report["source_freshness_by_league"],
+                    "open_matchday_snapshot_status": report["open_matchday_snapshot_status"],
                     "count": report["counts"].get("SCORE_CONFLICT", 0),
                     "conflicts": [r for r in report["records"] if r.get("status") == "SCORE_CONFLICT"],
                     "policy": "Conflicting scores are reported separately; no source overwrites another."}
