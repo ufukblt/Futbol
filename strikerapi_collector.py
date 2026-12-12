@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 BASE = "https://mcp.strikerapi.com/v1"
-COSTS = {"get_odds": 5, "get_lineups": 5, "get_line_movement": 10, "get_availability": 5}
+COSTS = {"get_odds": 5, "get_lineups": 5, "get_line_movement": 10, "get_availability": 5, "get_team_stats": 5, "get_shot_map": 10}
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
@@ -46,7 +46,7 @@ def read_games(path):
         raise ValueError("CSV must include game_id,league; optional home_team,away_team,home_team_id,away_team_id.")
     return rows
 
-def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,include_availability,delay):
+def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,include_availability,delay, include_team_stats=False, include_shot_map=False, season=None, last=5):
     rows=read_games(csv_path)
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
     manifest={"schema":"strikerapi-sampled-snapshot-v1","created_at_utc":utc_now(),
@@ -121,6 +121,10 @@ def main():
     p.add_argument("--include-movement",action="store_true")
     p.add_argument("--include-lineups",action="store_true")
     p.add_argument("--include-availability",action="store_true")
+    p.add_argument("--include-team-stats",action="store_true",help="Fetch per-team recent xG/xGA; 5 credits per team.")
+    p.add_argument("--include-shot-map",action="store_true",help="Fetch post-match shot-level xG; 10 credits per match.")
+    p.add_argument("--season",type=int,help="Season start year for get_team_stats.")
+    p.add_argument("--last",type=int,default=5,help="Recent matches for team stats (default 5).")
     p.add_argument("--delay",type=float,default=0.25)
     a=p.parse_args()
     key=os.environ.get("STRIKERAPI_API_KEY")
@@ -129,6 +133,8 @@ def main():
         collect_date(a.date,a.out,key,a.max_credits)
     else:
         if a.max_credits<5: p.error("--max-credits must be at least 5")
-        collect(a.games,a.out,key,a.max_credits,a.include_movement,a.include_lineups,a.include_availability,a.delay)
+        if a.last < 1 or a.last > 20: p.error("--last must be between 1 and 20")
+        collect(a.games,a.out,key,a.max_credits,a.include_movement,a.include_lineups,a.include_availability,a.delay,
+                a.include_team_stats,a.include_shot_map,a.season,a.last)
 
 if __name__=="__main__": main()
