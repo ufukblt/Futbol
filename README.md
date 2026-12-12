@@ -116,3 +116,6 @@ The latest full regression run after documentation/workflow changes also passed:
 
 
 The StrikerAPI probe now requires exact `team_id` matching and preserves null xG. Final V56 regression passed 51 tests in [Actions run #53](https://github.com/ufukblt/Futbol/actions/runs/48976739932).
+
+
+V57 connects sanitized StrikerAPI team-level xG snapshots to the offline forecast engine through `--provider-team-strength`. Exact team/league/venue mapping and freshness gates are mandatory; see [offline model integration instructions](README_OFFLINE_MODEL.md) and [V57 status](SOURCE_INTEGRATION_STATUS_V54.md). Regression run #65 passed 55 tests: https://github.com/ufukblt/Futbol/actions/runs/48977013159.
