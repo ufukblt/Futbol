@@ -82,6 +82,52 @@ class V64NormalizedImporterTests(unittest.TestCase):
                 espn = conn.execute("SELECT data_status,license_status,source_record_id FROM match_observations WHERE source_id='espn'").fetchone()
                 self.assertEqual(espn, ("UNVERIFIED","UNKNOWN","123"))
 
+    def test_import_preserves_source_record_ids_and_event_timestamps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture_path = root / 'fixtures.csv'
+            observation_path = root / 'observations.csv'
+            database = root / 'futbol.sqlite'
+            sha = 'c' * 64
+            home_id, away_id = 'premier_league:arsenal', 'premier_league:coventrycity'
+            fixture = {
+                'match_key': 'prov1', 'league': 'Premier League',
+                'kickoff_utc': '2026-12-20T15:00:00Z', 'home_team': 'Arsenal', 'away_team': 'Coventry',
+                'season_id': '2026/27', 'home_team_id': home_id, 'away_team_id': away_id,
+                'canonical_match_id': canonical_match_id('premier_league','2026/27','2026-12-20T15:00:00Z',home_id,away_id),
+                'primary_source': 'open-matchday', 'primary_snapshot_sha256': sha,
+                'primary_retrieved_at_utc': '2026-12-13T10:00:00Z', 'match_status': 'COMPLETED'
+            }
+            self._write_csv(fixture_path, list(fixture), [fixture])
+            rows = [
+                {'match_key':'prov1','source':'open-matchday','field':'home_goals','value':'2',
+                 'observed_at_utc':'2026-12-13T10:00:00Z','captured_at_utc':'2026-12-13T10:00:00Z',
+                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'internal-home-goals',
+                 'evidence_status':'COMPLETED_MATCH_STAT','source_event_id':'',
+                 'source_url':'https://source/results.csv','snapshot_sha256':sha},
+                {'match_key':'prov1','source':'open-matchday','field':'away_goals','value':'1',
+                 'observed_at_utc':'2026-12-13T10:00:00Z','captured_at_utc':'2026-12-13T10:00:00Z',
+                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'internal-away-goals',
+                 'evidence_status':'COMPLETED_MATCH_STAT','source_event_id':'',
+                 'source_url':'https://source/results.csv','snapshot_sha256':sha},
+                {'match_key':'prov1','source':'open-matchday','field':'home_corners','value':'7',
+                 'observed_at_utc':'2026-12-13T10:00:00Z','captured_at_utc':'2026-12-13T10:00:00Z',
+                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'internal-home-corners',
+                 'evidence_status':'COMPLETED_MATCH_STAT','source_event_id':'',
+                 'source_url':'https://source/results.csv','snapshot_sha256':sha}
+            ]
+            self._write_csv(observation_path, list(rows[0]), rows)
+            initialize_database(database)
+            import_normalized(fixture_path, observation_path, database, now='2026-12-13T11:00:00Z')
+            with sqlite3.connect(database) as conn:
+                observation = conn.execute("SELECT source_record_id,event_at_utc FROM match_observations WHERE field_name='home_goals'").fetchone()
+                self.assertEqual(observation, ('internal-home-goals','2026-12-20T15:00:00+00:00'))
+                result = conn.execute('SELECT source_record_id,event_at_utc FROM match_results').fetchone()
+                self.assertTrue(result[0])
+                self.assertEqual(result[1], '2026-12-20T15:00:00+00:00')
+                stat = conn.execute('SELECT source_record_id,event_at_utc FROM team_statistics').fetchone()
+                self.assertTrue(stat[0])
+                self.assertEqual(stat[1], '2026-12-20T15:00:00+00:00')
     def test_alias_variants_share_canonical_team_id_across_sources(self):
         open_matchday = team_id("premier_league", "Premier League", "Man Utd", "Open-Matchday")
         openfootball = team_id("premier_league", "Premier League", "Manchester United FC", "OpenFootball")
