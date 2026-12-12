@@ -1,22 +1,32 @@
 # V64 Fixture Reconciliation Report — Phase 1
 
-**Status: PARTIAL / HOLD.** Reconciliation code and explicit crosswalks are implemented, but a fresh OpenFootball snapshot is not present in the branch, so a complete three-source run cannot be claimed.
+**Status: Open-Matchday ↔ ESPN strict reconciliation PASS; OpenFootball cross-source reconciliation PARTIAL / HOLD.**
 
-## 1. Current persisted source snapshot evidence
+## 1. Strict reconciliation execution evidence
 
-- Open-Matchday snapshot: 2026-12-12 22:05:06 UTC.
-- ESPN snapshot: 2026-12-12 22:05:06 UTC.
-- Open-Matchday files fetched: 15/15.
-- Normalized fixture rows: 1,752.
-- Normalized observations: 11,126.
-- Orphan observations: 0.
-- Missing/invalid observation timestamps: 0.
-- ESPN event set in comparison window: 90.
-- Prior persisted reconciliation reported 90 name/date candidates; 1,662 fixtures were outside that comparison window.
+GitHub Actions run: https://github.com/ufukblt/Futbol/actions/runs/49040925452  
+Tested commit: `53a1bfb6e93159627b74df7a4b3d34c1c452ba20`
 
-The prior 90-candidate report predates the strict V64 15-minute kickoff gate. It must not be relabelled as 90 newly verified strict matches.
+- Open-Matchday snapshot: FRESH.
+- ESPN snapshot: FRESH.
+- Maximum allowed snapshot age: 72 hours.
+- Kickoff matching tolerance: 15 minutes.
+- Current comparison-window records: **90**.
+- Strict status counts: **MATCHED 90**.
+- ESPN eligible matches: **90**.
+- No AMBIGUOUS, KICKOFF_UNKNOWN, KICKOFF_CONFLICT or NO_ESPN_MATCH records in this 90-record comparison set.
 
-## 2. Open-Matchday source-file row counts
+This is a verified match for the current ESPN comparison window, not all 1,752 fixtures. The 1,662 fixtures outside the previous 15-day ESPN comparison window were not counted as failed matches.
+
+## 2. Normalized five-league snapshot
+
+- Normalized fixtures: **1,752**.
+- Normalized observations after strict adapter run: **12,440**.
+- Orphan observations: **0**.
+- Missing/invalid observation timestamps: **0**.
+- Source quality groups generated: **165**.
+
+## 3. Open-Matchday source-file row counts
 
 | League | Fixture CSV rows | Results CSV rows |
 |---|---:|---:|
@@ -28,7 +38,7 @@ The prior 90-candidate report predates the strict V64 15-minute kickoff gate. It
 
 These are source CSV row counts, not reconciled canonical fixture counts.
 
-## 3. Explicit alias inventory
+## 4. Explicit alias inventory
 
 | League | OpenFootball | Open-Matchday | ESPN |
 |---|---:|---:|---:|
@@ -38,55 +48,41 @@ These are source CSV row counts, not reconciled canonical fixture counts.
 | Serie A | 0 | 2 | 2 |
 | Ligue 1 | 0 | 14 | 14 |
 
-Counts are explicit alias entries, not full team roster coverage. Open-Matchday ↔ ESPN alias target sets are equal for the currently listed mappings in all five leagues. OpenFootball explicit aliases currently cover only Premier League.
+Counts represent registry entries, not full team roster coverage percentages. Open-Matchday ↔ ESPN aliases are represented in all five leagues. OpenFootball aliases currently cover Premier League only.
 
-Aliases are league- and source-scoped. Canonical target for Manchester United is `manutd` across the listed sources. The validator rejects any duplicate normalized alias key; the committed registry has been deduplicated. Unknown names remain unmatched.
-
-## 4. Reconciliation rules implemented
-
-- Both Open-Matchday and ESPN source manifests require timezone-aware retrieval timestamps in the existing V2 reconciler.
-- Snapshots older than 72 hours are STALE; missing/naive timestamps are UNKNOWN; future timestamps are FUTURE.
-- ESPN kickoff parsing rejects naive timestamps.
-- Exact league, source-scoped team identity and home/away direction are preserved.
-- Date +/-1 day is only a candidate filter.
-- Final MATCHED requires an explicit kickoff delta within 15 minutes.
-- Missing kickoff time becomes KICKOFF_UNKNOWN.
-- Larger kickoff delta becomes KICKOFF_CONFLICT.
-- Ambiguous duplicate candidates remain AMBIGUOUS.
-- V64 OpenFootball cross-check additionally requires both OpenFootball and Open-Matchday snapshots to be timezone-aware and <=72 hours old.
-- No fuzzy auto-join and no source overwrites canonical data.
-
-The V64 strict reconciliation logic has unit tests for freshness, naive timestamps, kickoff parsing, time-delta tolerance, conflicts and ambiguity. It has not yet been executed against a fresh OpenFootball snapshot after the new gates.
+The registry now rejects normalized alias collisions only when a source alias maps to different canonical targets. Duplicate spellings are allowed when targets agree.
 
 ## 5. OpenFootball and score conflicts
 
-The V64 branch does not contain a current `openfootball_snapshots/latest.json` manifest. Therefore:
+The V64 branch does not contain `openfootball_snapshots/latest.json`. Therefore:
 - OpenFootball freshness cannot be established from a current committed manifest.
-- Full OpenFootball ↔ Open-Matchday reconciliation is NOT RUN.
+- OpenFootball ↔ Open-Matchday fixture/score reconciliation is NOT RUN.
 - Compared fixture count is null.
 - Score conflict count is null, NOT zero.
-- Unmatched and ambiguous counts are null, NOT zero.
+- OpenFootball unmatched and ambiguous counts are null, NOT zero.
 
-Machine-readable outputs are generated by `openfootball_reconciliation.py`:
-- `reconciliation_reports/fixture_reconciliation_latest.json`
-- `reconciliation_reports/score_conflicts_latest.json`
+Machine-readable status files:
+- `reconciliation_reports/fixture_reconciliation_report_v64_phase1.json`
+- `reconciliation_reports/score_conflict_report_v64_phase1.json`
+- `reconciliation_reports/team_alias_coverage_report.json`
 
-## 6. Remaining Phase 1 work
+## 6. Reconciliation rules
 
-- Run strict Open-Matchday ↔ ESPN reconciliation on a fresh persisted snapshot.
-- Obtain a fresh OpenFootball upstream snapshot and commit its manifest/raw bytes only where permitted.
+- Both source manifests require timezone-aware retrieval timestamps.
+- Snapshots older than 72 hours are STALE; missing/naive timestamps are UNKNOWN; future timestamps are FUTURE.
+- ESPN kickoff parsing rejects naive timestamps.
+- Exact source-scoped team identity and home/away direction are preserved.
+- Date +/-1 day is only a candidate filter.
+- Final MATCHED requires explicit kickoff delta within 15 minutes.
+- Missing kickoff time becomes KICKOFF_UNKNOWN.
+- Larger kickoff delta becomes KICKOFF_CONFLICT.
+- Duplicate candidates remain AMBIGUOUS.
+- No fuzzy auto-join and no source overwrites canonical data.
+
+## 7. Remaining Phase 1 work
+
+- Obtain a fresh eligible OpenFootball snapshot.
 - Complete OpenFootball aliases for La Liga, Bundesliga, Serie A and Ligue 1 from observed source rosters.
-- Produce actual per-league matched/unmatched/ambiguous and score-conflict counts.
-- Keep every unresolved identity as UNKNOWN/UNMATCHED; do not infer.
+- Run OpenFootball ↔ Open-Matchday exact fixture and score reconciliation.
+- Produce actual per-league OpenFootball matched/unmatched/ambiguous and score-conflict counts.
 
-## Canonical ID and provenance adapter update
-
-The normalized adapter now emits a deterministic `canonical_match_id` derived from league, season, timezone-normalized kickoff and direction-preserving canonical home/away team IDs. It retains the earlier source-local `match_key` for backwards compatibility. Observation rows now carry a derived stable `source_record_id`, event time, capture time, license status, data status and validation status. Derived row hashes are explicitly internal IDs, not claimed provider event IDs.
-
-
-## Alias roster completion (2026-12-13)
-
-- OpenFootball: 96/96 roster names explicitly mapped across five leagues; upstream files last committed 2026-09-22 and are stale for result verification.
-- Open-Matchday: 96/96 unique teams mapped from the persisted 2026/27 fixture CSV rosters.
-- ESPN: PL 20/20, La Liga 20/20, Bundesliga 18/18, Serie A 20/20, Ligue 1 16/18 in the 2026-12-12 persisted 15-day scoreboard window. Ligue 1 AJ Auxerre and Toulouse FC are not observed and are deliberately not guessed.
-- See `reconciliation_reports/team_alias_coverage_report.json` for exact alias counts, canonical team counts and upstream blob SHAs.
