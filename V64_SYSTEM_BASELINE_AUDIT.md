@@ -61,7 +61,7 @@ The observation-row completeness percentages must not be misreported as full fix
 
 ## 6. V64 implementation started
 
-- Added a source-specific alias registry for a small set of manually reviewed Premier League name variants.
+- Added a source-specific alias registry for a explicit source-specific aliases: OpenFootball is currently PL-only; Open-Matchday and ESPN have explicit crosswalk entries in all five leagues, with counts recorded in team_alias_coverage_report.json.
 - Added a conservative OpenFootball ↔ Open-Matchday reconciliation module.
 - The new module blocks STALE, UNKNOWN and FUTURE OpenFootball content from verification; it compares exact league/date/home-away identity and scores without fuzzy matching.
 - Added tests for score conflicts, stale source blocking, ambiguous duplicate candidates and unapproved aliases.
@@ -114,7 +114,7 @@ The observation-row completeness percentages must not be misreported as full fix
 - openfootball_snapshots/latest.json is absent from V64; independent score conflict count is NOT_EVALUATED (null), not zero.
 - Full 1,752-fixture database import, migration checksums, complete OpenFootball alias master data and strict live source verification remain open. A migration-name ledger is implemented.
 
-- Alias registry was extended with explicit Open-Matchday and ESPN crosswalk entries in all five leagues, based on the legacy league-scoped alias table; current inventory: Open-Matchday PL 19, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14; ESPN PL 11, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14. OpenFootball remains PL-only (8 entries). Counts are registry entries, not verified complete team coverage.
+- Alias registry was extended with explicit Open-Matchday and ESPN crosswalk entries in all five leagues, based on the legacy league-scoped alias table; current inventory: Open-Matchday PL 13, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14; ESPN PL 13, La Liga 15, Bundesliga 8, Serie A 2, Ligue 1 14. OpenFootball remains PL-only (8 entries). Counts are registry entries, not verified complete team coverage.
 - The dedicated additive migration 002_v64_team_player_referee_stats.sql defines team_statistics, player_statistics and referee_assignments; 002_v64_team_statistics_utc.sql applies UTC timestamp guards. The initial core migration was kept free of a duplicate team_statistics definition.
 
 
