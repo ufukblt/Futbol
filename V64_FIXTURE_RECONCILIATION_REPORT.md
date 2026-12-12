@@ -86,3 +86,18 @@ Machine-readable status files:
 - Run OpenFootball ↔ Open-Matchday exact fixture and score reconciliation.
 - Produce actual per-league OpenFootball matched/unmatched/ambiguous and score-conflict counts.
 
+
+## Latest strict fixture join run (2026-12-13)
+
+Both Open-Matchday and ESPN snapshots were timezone-aware and FRESH at execution. The PR CI executed the v2 reconciliation with exact league, source-specific team aliases, home/away direction and kickoff delta <=15 minutes.
+
+| League | Strict fixture joins |
+|---|---:|
+| Premier League | 27 |
+| La Liga | 19 |
+| Bundesliga | 17 |
+| Serie A | 19 |
+| Ligue 1 | 8 |
+| **Total** | **90** |
+
+These 90 rows are fixture identity/kickoff joins only; they do not independently verify match scores. The other 1,662 fixtures in the full 1,752-row inventory were outside the persisted 15-day ESPN comparison window, not failed joins. OpenFootball's stale 2026/27 upstream snapshot prevents an eligible independent score comparison; score conflicts remain NOT_EVALUATED/null.
