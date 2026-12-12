@@ -100,3 +100,21 @@ python strikerapi_pit_xg_collector.py --games /private/path/pit_crosswalk/pit_ga
 ```
 
 One target fixture in each of the five leagues normally selects up to 40 unique history matches (four home matches for each home team plus four away matches for each away team): 10 credits for five league queries and up to 400 credits for shot events. This fits within the documented 500-credit monthly free allowance, before any odds or lineup calls. Actual selected count may be lower due to shared matches, missing history, exact-name mismatches or provider coverage. The crosswalk does not fuzzy-match team names; unmatched/insufficient teams remain reported and no guessed IDs are used. A league-specific alias should be added only after independently verifying the club identity.
+
+## Point-in-time league-only xG path (V60/V61)
+
+For a research-grade xG input, do not use the legacy season aggregate endpoint as if it were league-only: its documented aggregation may include cup stages. The separate PIT path uses:
+
+1. `strikerapi_pit_game_crosswalk.py` to call `list_games` with `stage=league` and `status=final`, exact normalized team-name matches, exact provider team IDs and only matches strictly earlier than the target fixture's UTC calendar date.
+2. `strikerapi_pit_xg_collector.py` to call `get_events(kind=shots)` and sum `shot.xg_point_in_time` only. It ignores current/revalued `shot.xg`, preserves null when PIT xG is incomplete, and builds home/away venue-specific aggregates from up to five completed league matches (minimum three).
+
+Private local sequence:
+```bash
+python strikerapi_pit_game_crosswalk.py --targets /private/fixtures.csv --out /private/pit_crosswalk --last 4 --max-credits 10
+python strikerapi_pit_xg_collector.py --games /private/pit_crosswalk/pit_games.csv --out /private/pit_xg --max-credits 120
+python offline_model_engine.py --workbook /private/canonical.xlsx --fixtures /private/fixtures.csv --provider-team-strength /private/pit_xg/model_inputs.json
+```
+
+The free StrikerAPI allowance is limited (documented as 500 credits/month); five league list calls consume 10 credits, and each shot-event match call consumes 10 credits. Actual costs and provider terms must be checked before each operational use. Never paste the key into chat or commit it. Never upload raw responses or derived per-team values to this public repository.
+
+The model's `--max-history-age-days` defaults to 14. A team without a strictly-prior match inside that window makes the fixture `STALE_TEAM_HISTORY`, not READY. This is a data-quality block, not a prediction failure. No forecast should be locked while team history is stale or required source fields are unverified.
