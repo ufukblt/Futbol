@@ -43,3 +43,16 @@ ESPN comparison covers a 15-day window only. 1,662 fixtures are outside the curr
 ## Verdict
 
 Structural checks are mostly clean, but full five-league source verification, current xG, lineups, availability, odds, referee data and independent score reconciliation remain incomplete. Do not release the pipeline.
+
+## Alias crosswalk coverage (registry inventory)
+
+| League | Open-Matchday explicit entries | ESPN explicit entries | OpenFootball explicit entries |
+|---|---:|---:|---:|
+| Premier League | 19 | 11 | 8 |
+| La Liga | 15 | 15 | 0 |
+| Bundesliga | 8 | 8 | 0 |
+| Serie A | 2 | 2 | 0 |
+| Ligue 1 | 14 | 14 | 0 |
+
+These are explicit crosswalk entry counts, not verified team-population coverage percentages. The OpenFootball registry remains Premier-League-only. The other source maps were carried forward from the existing league-scoped explicit crosswalk in reconcile_fixtures.py; source-season spellings still require full roster reconciliation. Unknown names remain unresolved; fuzzy matching is not used for acceptance.
+
