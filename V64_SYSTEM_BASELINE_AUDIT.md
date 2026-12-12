@@ -209,3 +209,17 @@ This section supersedes earlier intermediate statements about alias coverage and
 - Production database deployment, lawful current xG/lineup/availability/odds/referee inputs, V26 parity, prospective locks and production release gates remain open.
 
 **Phase 1 decision: ENGINEERING SUBSYSTEMS TESTED; SOURCE/LICENSING AND PRODUCTION GATES OPEN. HOLD.**
+
+
+## Superseding Phase 1 verification — 2026-12-13
+
+The latest branch CI verified the current five-league normalized pipeline:
+- Python regression: 167 tests passed; source collectors: 31 tests passed.
+- Fresh Open-Matchday ↔ ESPN strict fixture identity joins: 90/90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8), kickoff delta <=15 minutes.
+- Normalized output: 1,752 fixtures, 12,440 observations, 0 orphan rows, 0 invalid/missing timestamps, 165 quality groups.
+- Temporary SQLite import: 1,752 fixtures, 12,440 observations, 661 results, 1,312 team-stat rows; integrity OK, no FK violations.
+- Alias roster inventory: OpenFootball 96/96 and Open-Matchday 96/96; ESPN 94/96 in observed window. AJ Auxerre and Toulouse FC remain UNKNOWN/unobserved.
+- OpenFootball upstream files remain stale at 2026-09-22; score conflict count is NOT_EVALUATED/null.
+- Canonical 529-match workbook independently re-read: 529 unique rows, no duplicates, no missing/negative xG; SHA-256 unchanged.
+
+The latest test/import evidence does not change the release decision. Current licensed xG, lineup/availability, odds, referee, persistent production DB, restore rehearsal, V26 parity and prospective locks remain open. **PHASE 1 remains PARTIAL / HOLD; PHASE 2 must not start.**
