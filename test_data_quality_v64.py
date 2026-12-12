@@ -25,7 +25,8 @@ class V64DataQualityTests(unittest.TestCase):
     def test_missing_value_is_not_imputed(self):
         row={"source_id":"S","source_record_id":"R","snapshot_id":"P","captured_at_utc":"2026-12-20T14:30:00Z","event_at_utc":None,"data_status":"MISSING","license_status":"OPEN","validation_status":"PASS","numeric_value":None}
         result=validate_observation(row,"2026-12-20T15:00:00Z","2026-12-20T16:00:00Z")
-        self.assertTrue(result["eligible"])
+        self.assertTrue(result["record_valid"])
+        self.assertFalse(result["model_eligible"])
 
     def test_negative_numeric_value_is_rejected(self):
         row={"source_id":"S","source_record_id":"R","snapshot_id":"P","captured_at_utc":"2026-12-20T14:30:00Z","event_at_utc":None,"data_status":"VERIFIED","license_status":"OPEN","validation_status":"PASS","numeric_value":-0.1}
