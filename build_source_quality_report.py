@@ -14,6 +14,7 @@ from pathlib import Path
 
 FIXTURE_REQUIRED = {"match_key", "league", "kickoff_utc", "home_team", "away_team"}
 OBS_REQUIRED = {"match_key", "source", "field", "value", "observed_at_utc"}
+EXPECTED_REQUIRED = {"league", "source", "field"}
 FRESHNESS_HOURS = {
     "fixture": 24, "kickoff": 24, "xg": 168, "xga": 168,
     "lineup": 36, "probable_lineup": 36, "confirmed_lineup": 12,
@@ -41,7 +42,7 @@ def read_csv(path: str, required: set[str]):
             raise ValueError(f"{path}: missing required columns: {','.join(missing)}")
         return list(reader)
 
-def build_report(fixtures, observations, now=None):
+def build_report(fixtures, observations, now=None, expected=None):
     now = now or datetime.now(timezone.utc)
     fixture_map = {}
     for row in fixtures:
@@ -76,8 +77,17 @@ def build_report(fixtures, observations, now=None):
             "evidence_status": status, "source_event_id": (row.get("source_event_id") or "").strip(),
         })
 
+    expected_keys = set()
+    for item in (expected or []):
+        league = (item.get("league") or "").strip()
+        source = (item.get("source") or "").strip()
+        field = (item.get("field") or "").strip().casefold()
+        if not league or not source or not field:
+            raise ValueError("expected matrix rows require nonblank league, source and field")
+        expected_keys.add((league, source, field))
     report_groups = []
-    for (league, source, field), rows in sorted(groups.items()):
+    for (league, source, field) in sorted(set(groups) | expected_keys):
+        rows = groups.get((league, source, field), [])
         by_match = defaultdict(list)
         for row in rows:
             by_match[row["match_key"]].append(row)
@@ -136,11 +146,13 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--fixtures", required=True, help="CSV with match_key,league,kickoff_utc,home_team,away_team")
     p.add_argument("--observations", required=True, help="Long CSV with match_key,source,field,value,observed_at_utc")
+    p.add_argument("--expected", help="Optional CSV with league,source,field to report zero-coverage combinations")
     p.add_argument("--out", default="source_quality_report.json")
     a = p.parse_args()
     fixtures = read_csv(a.fixtures, FIXTURE_REQUIRED)
     observations = read_csv(a.observations, OBS_REQUIRED)
-    report = build_report(fixtures, observations)
+    expected = read_csv(a.expected, EXPECTED_REQUIRED) if a.expected else []
+    report = build_report(fixtures, observations, expected=expected)
     Path(a.out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
         "fixture_count": report["fixture_count"],
