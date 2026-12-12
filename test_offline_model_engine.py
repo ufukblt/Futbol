@@ -100,10 +100,10 @@ class OfflineModelTests(unittest.TestCase):
 
     def test_provider_team_strength_loads_exact_league_team_venue_and_freshness(self):
         now=datetime.now(timezone.utc)
-        payload={"schema":"strikerapi-team-strength-input-v1","created_at_utc":now.isoformat(),
+        payload={"schema":"strikerapi-team-strength-input-v1","competition_scope":"league_only","created_at_utc":now.isoformat(),
           "team_strength":[
-            {"league":"Premier League","team":"Arsenal","team_id":"1","venue":"home","xg_for":1.8,"xg_against":0.7,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"a"*64},
-            {"league":"Premier League","team":"Chelsea","team_id":"2","venue":"away","xg_for":1.2,"xg_against":1.1,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64}]}
+            {"league":"Premier League","team":"Arsenal","team_id":"1","venue":"home","competition_scope":"league_only","xg_for":1.8,"xg_against":0.7,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"a"*64},
+            {"league":"Premier League","team":"Chelsea","team_id":"2","venue":"away","competition_scope":"league_only","xg_for":1.2,"xg_against":1.1,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64}]}
         with tempfile.TemporaryDirectory() as td:
             path=Path(td)/"inputs.json"; path.write_text(json.dumps(payload))
             data=load_provider_team_strength(path)
@@ -144,6 +144,14 @@ class OfflineModelTests(unittest.TestCase):
     def test_provider_xg_rejects_missing_or_invalid_cutoff_order(self):
         now=datetime.now(timezone.utc)
         self.assertIsNone(predict_xg_provider([],"Premier League","Arsenal","Chelsea",{},now.isoformat(),now.isoformat()))
+
+
+    def test_provider_loader_rejects_unfiltered_league_and_cup_aggregate(self):
+        now=datetime.now(timezone.utc)
+        payload={"schema":"strikerapi-team-strength-input-v1","competition_scope":"league_and_cup_unfiltered","created_at_utc":now.isoformat(),"team_strength":[{"league":"Premier League","team":"Arsenal","team_id":"1","venue":"home","competition_scope":"league_and_cup_unfiltered","xg_for":1.8,"xg_against":0.7,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"a"*64}]}
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"inputs.json"; path.write_text(json.dumps(payload))
+            self.assertEqual(load_provider_team_strength(path),{})
 
 if __name__=="__main__":
     unittest.main()
