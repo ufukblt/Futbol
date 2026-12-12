@@ -1,6 +1,6 @@
 # V64 Fixture Reconciliation Report
 
-V64 adds `openfootball_reconciliation.py` and a source-specific alias registry. The reconciler requires exact league, date and home/away team identity, uses explicit aliases only, and separately labels score conflicts, ambiguous duplicates, unmatched rows and stale-source records. It never overwrites canonical source data.
+V64 adds `openfootball_reconciliation.py` and a source-specific alias registry. The CLI writes separate fixture-reconciliation and score-conflict JSON reports. The reconciler requires exact league, date and home/away team identity, uses explicit aliases only, and separately labels score conflicts, ambiguous duplicates, unmatched rows and stale-source records. It never overwrites canonical source data.
 
 The reviewed alias crosswalk is intentionally limited to a small set of Premier League variants; it is not a complete five-league alias registry. The latest inspected OpenFootball 2026/27 upstream files had last changed on 2026-09-22 and fail the 72-hour freshness gate. Therefore the new reconciler correctly blocks them from verifying current fixtures/results.
 
