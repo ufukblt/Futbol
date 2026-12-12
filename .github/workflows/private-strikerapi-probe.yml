@@ -8,7 +8,7 @@ on:
         default: "7"
         type: string
       max_credits:
-        description: "Hard per-run credit cap (10-125)"
+        description: "Hard per-run credit cap (11-125)"
         required: true
         default: "110"
         type: string
