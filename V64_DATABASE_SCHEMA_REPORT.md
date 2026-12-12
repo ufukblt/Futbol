@@ -12,7 +12,7 @@
 | `003_v64_observation_source_record.sql` | Source record ID and source URL on match observations |
 | `004_v64_source_record_provenance.sql` | Source record ID/URL, event/capture timestamps, license and validation fields across evidence tables |
 
-The migration runner records applied migration names in `schema_migrations` and applies SQL files in sorted order. It is a basic migration ledger; per-file migration checksums are not yet enforced.
+The migration runner records applied migration names and SHA-256 checksums in `schema_migrations`, applies SQL files in sorted order, and rejects a checksum change for an already-applied migration. Existing legacy ledger rows with no checksum are upgraded by recording the current file digest; this does not retroactively prove their historical contents.
 
 ## 2. Tables and keys
 
@@ -37,7 +37,7 @@ Tables use primary keys, foreign keys, unique constraints and source/snapshot re
 
 Equivalent timestamps expressed with different offsets resolve to the same ID. Home/away direction is part of identity. Naive timestamps and same-team fixtures are rejected.
 
-`import_normalized_data_to_sqlite.py` maps the normalized source `match_key` to this canonical ID. The source key remains an external join key and is not treated as the canonical ID.
+`import_normalized_data_to_sqlite.py` maps the normalized source `match_key` to this canonical ID. The source key remains an external join key and is not treated as the canonical ID. Team IDs are derived from the source- and league-scoped canonical alias registry; explicit source aliases are written to `team_aliases` with APPROVED status, while unlisted names remain CANDIDATE.
 
 ## 4. Data provenance and temporal rules
 
@@ -89,3 +89,10 @@ These tests use controlled test databases. A full import of the persisted 1,752-
 ## Team history features
 
 `team_match_history.py` builds last-5/last-10 overall and home/away venue windows, goals-for/goals-against and elapsed rest days. It rejects target cutoffs at/after kickoff, excludes later-captured observations and requires both goals from one source snapshot. Incomplete windows are NULL/incomplete, not imputed. The current Open-Matchday source is restricted; derived history is research-only until licensing is resolved.
+
+
+## Phase 1 alias and import follow-up (2026-12-13)
+
+- OpenFootball team IDs now resolve through the same versioned canonical crosswalk used by Open-Matchday and ESPN; the importer persists source team spellings in `team_aliases`.
+- Import tests assert that `Man Utd` (Open-Matchday), `Manchester United FC` (OpenFootball) and `Manchester United` (ESPN) resolve to the same canonical team ID, and that source aliases are stored.
+- The schema and import tests remain fixture-driven. A full 1,752-fixture production database load has not been run or promoted.
