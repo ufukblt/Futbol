@@ -1,25 +1,26 @@
-# V64 Remaining Blockers — Phase 1
+# V64 Remaining Blockers
 
-Status: OPEN — production HOLD.
+Status: **OPEN — production HOLD**.
 
 | Blocker | Current evidence | Required closure evidence |
 |---|---|---|
-| OpenFootball current fixtures/results | Team identity roster is crosswalked 96/96 from upstream 2026/27 files, but the source commit is stale (2026-09-22); no fresh eligible OpenFootball result snapshot is present | Fresh upstream snapshot within 72h, raw SHA-256 and exact row-level fixture/score reconciliation |
-| ESPN Ligue 1 roster window | ESPN observed-window roster is 94/96; AJ Auxerre and Toulouse FC are unobserved and remain UNKNOWN | Fresh ESPN scoreboard window or other licensed source observing both teams with exact IDs |
-| OpenFootball ↔ Open-Matchday result reconciliation | Cannot verify scores without a current OpenFootball result snapshot | Persisted exact fixture and score reconciliation with per-league matched/unmatched/ambiguous/conflict counts |
-| Score conflicts | Current eligible OpenFootball score source unavailable; conflict count null, not zero | Eligible source-pair comparison with exact fixture identity and score evidence |
-| Strict Open-Matchday ↔ ESPN fixture reconciliation | PASS: both snapshots FRESH, 90/90 current-window joins pass the <=15m kickoff rule; PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8 | Maintain daily fresh snapshots; extend coverage beyond the current ESPN window |
-| Full SQLite production archive | Full 1,752 normalized snapshot import passes in a temporary DB: 1,752 fixtures, 10,946 observations imported, 180 provenance-incomplete observations skipped, 661 results, 1,312 team stats, 0 FK orphans | Persistent production database deployment, scheduled backup and restore drill |
-| Migration integrity | Migration-name ledger implemented; no migration checksum verification | Add checksum protection and test migration drift before production DB use |
-| Current xG | No live verified xG observations in normalized snapshot | Licensed provider payloads, point-in-time timestamps, five-league coverage and QA |
-| Confirmed lineups | No verified normalized lineup observations | Provider/official team sheets with published/captured timestamps and exact fixture joins |
-| Injuries/suspensions | No verified manual/provider evidence in normalized snapshot | Evidence-backed records; squad absence must not be called injury |
-| Odds/open-close movement | No verified normalized odds observations | Licensed time-stamped odds snapshots and movement series |
-| Referee/card features | Match-specific appointments and historical joins unverified | Exact fixture appointment join and referee-match card history |
-| V26 model parity | Canonical workbook exists in Library; parity not run in this Phase 1 | Secure execution and numerical parity report |
-| Prospective locks | 0 genuine locks verified | >=100 genuine locks; >=20 per league; three chronological windows |
-| Corner/card/shot models | Current source coverage incomplete; no validated independent production models | Sufficient eligible historical samples and out-of-sample metric reports |
-| Scoreline calibration | Challenger distribution code is implemented and unit-tested; confidence is not assigned | Three-window genuine walk-forward evaluation, per-league reliability curves and bootstrap intervals |
-| Release gate | Research-only / HOLD | All required gates in V64 release report PASS |
+| Fresh OpenFootball result snapshot | Current roster map covers 96/96 teams, but upstream snapshot commit is 2026-09-22 and stale | Fresh <=72h source manifest and raw snapshot, then exact fixture and score reconciliation |
+| OpenFootball score conflicts | NOT_EVALUATED / null because no eligible current source pair | Actual source-pair comparison with verified canonical fixture identity |
+| ESPN roster coverage | 94/96 in observed window; AJ Auxerre and Toulouse FC unknown | Fresh official/authorized ESPN or other source observations; never infer |
+| Full-season ESPN reconciliation | 90/90 strict joins in current 15-day comparison window; 1,662 fixtures outside window | Expanded time-window snapshots and exact fixture joins |
+| Current xG/xGA | No verified current xG rows | Licensed provider payloads, point-in-time snapshots, five-league coverage and QA |
+| Confirmed lineups | No verified normalized lineup observations | Official team sheets/provider feed with publish/capture timestamps and exact fixture joins |
+| Injuries/suspensions | No verified evidence-backed records | Reliable source evidence; inferred absence must not be called injury |
+| Odds/open-close movement | No verified odds observations | Licensed time-stamped opening/current/closing odds and movement history |
+| Referee/card history | Match-specific referee joins unverified | Exact fixture assignments and referee historical cards |
+| Persistent SQLite production archive | Full 1,752 fixture import passes in temporary CI database | Owner-controlled persistent deployment, count reconciliation, scheduled backup and restore drill |
+| Model parity | Canonical 529-match workbook read-only audited; numerical V26 parity not run | Secure model execution and numerical parity report |
+| Walk-forward validation | Existing 356-match retrospective research only | Three chronological windows, per-league metrics and bootstrap intervals |
+| Scoreline calibration | Poisson/DC/bivariate challenger code passes mathematical tests; no confidence labels | Genuine out-of-sample calibration and per-league reliability evidence |
+| Corner/card/shot models | Source coverage partial; no validated production models | Eligible historical data and independent walk-forward metrics |
+| Prospective locks | 0 genuine locks verified | >=100 genuine locks, >=20 per league, three chronological windows |
+| Production release | Multiple critical gates remain open | Every release gate PASS; no synthetic-test substitution |
 
-Do not close any row based on synthetic tests, stale roster data, source availability alone, or provider marketing claims.
+The following are already implemented and test-verified: deterministic canonical match IDs, five-league identity alias maps, strict 90-match ESPN comparison-window joins, full temporary SQLite import, checksummed migrations, database temporal guards and backup/restore helpers.
+
+Do not close any blocker based only on unit tests, stale source availability, or inferred values.
