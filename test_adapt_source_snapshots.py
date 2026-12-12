@@ -27,15 +27,16 @@ class AdapterTests(unittest.TestCase):
             result=build(root,out)
             with open(out/"normalized_fixtures.csv",encoding="utf-8",newline="") as f:
                 fixtures=list(csv.DictReader(f))
-            self.assertEqual(len(fixtures),2)
+            self.assertEqual(len(fixtures),3)
             self.assertEqual(fixtures[0]["espn_event_id"],"ESPN1")
             self.assertEqual(fixtures[1]["espn_event_id"],"")
             with open(out/"normalized_observations.csv",encoding="utf-8",newline="") as f:
                 obs=list(csv.DictReader(f))
             self.assertFalse(any(x["field"]=="xg" for x in obs))
             self.assertTrue(any(x["field"]=="home_shots" and x["value"]=="10" for x in obs))
+            self.assertTrue(any(x["field"]=="home_goals" and x["value"]=="1" for x in obs))
             self.assertEqual(result["espn_matched"],1)
-            self.assertEqual(result["espn_unmatched"],1)
+            self.assertEqual(result["espn_unmatched"],2)
 
     def test_match_key_is_stable_and_league_scoped(self):
         self.assertEqual(match_key("Premier League","2026-12-12","A","B"),match_key("Premier League","2026-12-12","A","B"))
