@@ -57,5 +57,25 @@ class ProspectivePipelineTests(unittest.TestCase):
             locked=json.loads((lock_root/"eng-1-e1.json").read_text())
             self.assertEqual(locked["predictions"]["form"]["score"],"1-0")
 
+
+    def test_partial_model_lock_preserves_unavailable_tracks_as_null(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); now=datetime(2026,12,9,16,tzinfo=timezone.utc)
+            workbook=root/"source.xlsx"; workbook.write_bytes(b"test")
+            kickoff=now+timedelta(days=1)
+            rec={"records":[{"status":"MATCHED","espn_event_id":"e2","league":"Premier League","open_home":"A","open_away":"B"}]}
+            espn={"created_at_utc":now.isoformat(),"events":[{"event_id":"e2","league_slug":"eng.1","kickoff_utc":kickoff.isoformat(),"status_state":"pre","completed":False}]}
+            op={"created_at_utc":now.isoformat()}
+            for name,obj in [("rec.json",rec),("espn.json",espn),("open.json",op)]:
+                (root/name).write_text(json.dumps(obj))
+            history=[{"league":"Premier League","home":"A","away":"B","home_key":"a","away_key":"b","date":now.date()-timedelta(days=1),"hg":1,"ag":0,"hxg":None,"axg":None}]
+            with patch("create_prospective_locks.load_matches",return_value=history), patch("create_prospective_locks.predict",side_effect=[{"score":"1-0"},None]):
+                result=create_locks(workbook,root/"rec.json",root/"espn.json",root/"open.json",now=now,lock_root=root/"locks")
+            self.assertEqual(result["created"],1)
+            locked=json.loads((root/"locks"/"eng-1-e2.json").read_text())
+            self.assertEqual(locked["predictions"]["form"]["score"],"1-0")
+            self.assertIsNone(locked["predictions"]["xg"])
+            self.assertIsNone(locked["predictions"]["harman50"])
+
 if __name__=="__main__":
     unittest.main()
