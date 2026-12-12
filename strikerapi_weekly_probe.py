@@ -67,7 +67,20 @@ def run(out,key,days,budget):
                 shape_error="Expected non-empty data.teams list containing an object"
                 data_shape_errors.append({"endpoint":"get_team_stats","identity":f"{slug}_{team}_{venue}","error":shape_error,"top_level_keys":sorted(data.keys()) if isinstance(data,dict) else []})
             elif isinstance(rows,list) and rows:
-                row=rows[0]
+                matches=[candidate for candidate in rows if str(candidate.get("team_id"))==str(team)]
+                if len(matches)!=1:
+                    shape_error="Expected exactly one team row matching requested team_id"
+                    data_shape_errors.append({"endpoint":"get_team_stats","identity":f"{slug}_{team}_{venue}","error":shape_error,
+                                              "returned_team_ids":[str(x.get("team_id")) for x in rows]})
+                else:
+                    row=matches[0]
+                    for field in ("xg_for","xg_against"):
+                        value=row.get(field)
+                        if value is not None and (isinstance(value,bool) or not isinstance(value,(int,float))):
+                            shape_error=f"{field} must be numeric or null"
+                            data_shape_errors.append({"endpoint":"get_team_stats","identity":f"{slug}_{team}_{venue}","error":shape_error})
+                            row={}
+                            break
             xg_coverage.append({"league":label,"team_id":str(team),"venue":venue,
                                 "xg_for_present":row.get("xg_for") is not None,
                                 "xg_against_present":row.get("xg_against") is not None,
