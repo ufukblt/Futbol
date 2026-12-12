@@ -68,3 +68,7 @@ See [SOURCE_INTEGRATION_STATUS_V44.md](SOURCE_INTEGRATION_STATUS_V44.md) for the
 
 ## V45 source integration update
 See [SOURCE_INTEGRATION_STATUS_V45.md](SOURCE_INTEGRATION_STATUS_V45.md) for the low-credit StrikerAPI schedule ID crosswalk, exact-only matching rules, PitchAPI provider error classification and current validation gates.
+
+
+## V46 normalized source quality reporting
+See [SOURCE_INTEGRATION_STATUS_V46.md](SOURCE_INTEGRATION_STATUS_V46.md). `build_source_quality_report.py` creates league × source × field coverage/freshness reports from normalized fixture and observation CSVs. It flags missing, stale, duplicate and orphan observations without imputing values or altering forecasts. The adapters from current raw source snapshots into this normalized schema are the next integration step.
