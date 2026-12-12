@@ -258,8 +258,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             if stat and number is not None:
                 side, field = stat
                 team_values[key][side][field] = number
-                if source_record_id:
-                    team_values[key]["source_record_ids"][side].append(source_record_id)
+                team_values[key]["source_record_ids"][side].append(source_record_id)
                 team_values[key]["internal_row_ids"][side].append(internal_row_id)
                 team_values[key]["captured_at"] = captured.isoformat()
 
@@ -279,8 +278,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    int(away_goals) if away_goals is not None and away_goals.is_integer() else None,
                    int(half_home_goals) if half_home_goals is not None and half_home_goals.is_integer() else None,
                    int(half_away_goals) if half_away_goals is not None and half_away_goals.is_integer() else None,
-                   (lambda ids: ids[0] if len(ids) == 1 else None)(
-                       sorted(set(x for x in meta["source_record_ids"].values() if x))),
+                   (lambda ids: ids[0] if ids and all(ids) and len(set(ids)) == 1 else None)(
+                       list(meta["source_record_ids"].values())),
                    meta["source_url"], meta["event_at"], meta["captured_at"], meta["license_status"],
                    "row:" + digest_id("match-result-row-v1", match_id, source_id, snapshot_id,
                        *sorted(meta["internal_row_ids"].values()))))
@@ -301,8 +300,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    fields.get("corners"), fields.get("yellow_cards"), fields.get("red_cards"),
                    evidence_metadata[(match_id, source_id, snapshot_id)]["captured_at"],
                    "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", source_policies[source_id],
-                   (lambda ids: ids[0] if len(ids) == 1 else None)(
-                       sorted(set(team_values[(match_id, source_id, snapshot_id)]["source_record_ids"][side]))),
+                   (lambda ids: ids[0] if ids and all(ids) and len(set(ids)) == 1 else None)(
+                       team_values[(match_id, source_id, snapshot_id)]["source_record_ids"][side]),
                    evidence_metadata[(match_id, source_id, snapshot_id)]["source_url"],
                    evidence_metadata[(match_id, source_id, snapshot_id)]["event_at"],
                    "row:" + digest_id("team-stat-row-v1", match_id, source_id, snapshot_id, side,
