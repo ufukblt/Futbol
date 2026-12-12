@@ -22,7 +22,7 @@ This is a feature branch based on the current main repository. It does not modif
 ## Validation
 
 - GitHub Actions Offline Model QA run: https://github.com/ufukblt/Futbol/actions/runs/49037499286 — SUCCESS, 50 tests passed.
-- GitHub Actions Python regression run: https://github.com/ufukblt/Futbol/actions/runs/49037748004 — SUCCESS, 87 tests passed, including the OpenFootball score-shape parser tests.
+- GitHub Actions Python regression run: https://github.com/ufukblt/Futbol/actions/runs/49037954987 — SUCCESS, 88 tests passed, including the OpenFootball score-shape parser tests.
 - New checks include 10-match minimum, stale-history rejection, same-day/other-league exclusion, reconciliation/source timestamp mismatch rejection, and safe handling of malformed OpenFootball score shapes.
 
 ## Live data run
