@@ -58,6 +58,7 @@ The normalized CSV importer:
 - Preserves nulls and source IDs.
 - Is idempotent for the same fixture and evidence snapshot.
 - Writes normalized team statistics into the separate team-stat table.
+- Stores full-time and half-time score fields separately with source record, source URL, capture time, license and validation metadata where available.
 
 The SQLite helper applies migrations, checks database integrity and provides backup/restore using the SQLite online backup API, temporary files, integrity checks and SHA-256 output.
 
@@ -79,8 +80,12 @@ These tests use controlled test databases. A full import of the persisted 1,752-
 
 ## Phase 1 engineering follow-up (2026-12-13)
 
-- Added `team_statistics` with source/snapshot foreign keys, nullable numeric/text values, event/capture timestamps and explicit license/validation/data statuses.
+- `team_statistics`, `player_statistics` and `referee_assignments` are defined in additive migration 002 with source/snapshot foreign keys and explicit evidence states.
 - Added UTC guards for match kickoff, source snapshot capture, match observations, team statistics, result evidence, xG and odds evidence.
 - Migration runner records per-file SHA-256 and rejects checksum drift; backup/restore verify SQLite integrity and foreign-key integrity.
 - Backup/restore tests verify data round-trip, corruption rejection, migration idempotency and changed-migration checksum rejection.
 - The canonical 529-match workbook is not imported into SQLite by this phase; schema readiness is not proof of full archive ingestion.
+
+## Team history features
+
+`team_match_history.py` builds last-5/last-10 overall and home/away venue windows, goals-for/goals-against and elapsed rest days. It rejects target cutoffs at/after kickoff, excludes later-captured observations and requires both goals from one source snapshot. Incomplete windows are NULL/incomplete, not imputed. The current Open-Matchday source is restricted; derived history is research-only until licensing is resolved.
