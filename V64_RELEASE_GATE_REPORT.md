@@ -11,7 +11,7 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Five-league identity alias registry | PASS (identity only) | OpenFootball 96/96; Open-Matchday 96/96; ESPN 94/96; AJ Auxerre/Toulouse unknown |
 | Strict Open-Matchday ↔ ESPN reconciliation | PASS (comparison window only) | 90/90 current-window records matched; both snapshots FRESH; kickoff tolerance <=15m |
 | Fresh OpenFootball result verification | FAIL / OPEN | Upstream roster snapshot dated 2026-09-22; no current eligible result manifest |
-| Data-quality validation | PASS | 167 tests plus strict persisted-snapshot QA |
+| Data-quality validation | PASS | 168 tests plus strict persisted-snapshot QA |
 | SQLite schema and migrations | PASS (test scope) | Core, team/player/referee, provenance and UTC migrations; checksummed migration ledger |
 | Full 1,752-fixture normalized import | PASS (temporary test DB) | 1,752 fixtures; 10,946 observations; 180 skipped for provenance gaps; 661 results; 1,312 team-stat rows; 0 FK violations |
 | Persistent production database and restore drill | OPEN | No persistent production DB populated or restored |
@@ -23,7 +23,7 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Three-window per-league walk-forward | OPEN | Historical research only |
 | Corner/card/shot production models | OPEN | Data/model evidence insufficient |
 | 100 real prospective locks | FAIL | 0 verified |
-| Regression CI and strict snapshot QA | PASS | Run 49041340541: 167 tests + strict QA; source collector run 49041340542 passed |
+| Regression CI and strict snapshot QA | PASS | Run 49041340541: 168 tests + strict QA; source collector run 49041340542 passed |
 | Daily automation | PARTIAL | V64 workflow changes tested on PR; successful scheduled production run on main not proven |
 
 Passing CI does not override failed data, licensing or prospective evidence gates.
