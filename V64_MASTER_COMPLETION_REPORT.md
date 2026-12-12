@@ -22,7 +22,7 @@ Draft PR: https://github.com/ufukblt/Futbol/pull/3
 
 ## CI evidence
 - Latest verified regression run: https://github.com/ufukblt/Futbol/actions/runs/49039859666
-- Result: **144 tests passed**.
+- Result: **155 tests passed**..
 - These are controlled unit/regression tests, not live-feed or production performance evidence.
 
 ## Existing persisted data coverage
