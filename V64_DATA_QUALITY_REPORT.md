@@ -74,3 +74,29 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 ## Team match history and rest features
 
 `team_match_history.py` now computes last-5/last-10 overall and venue-specific goals-for/goals-against summaries plus elapsed rest days. It only uses completed earlier fixtures with both scores captured no later than the prediction cutoff. Insufficient windows and missing score pairs remain NULL/incomplete. Because current Open-Matchday terms are restricted, the helper labels these features RESEARCH_ONLY_RESTRICTED_SOURCE and sets model_eligible=false.
+
+
+## Canonical workbook archive rows by league
+
+| League | Mac_Duzeyi rows |
+|---|---:|
+| Premier League | 107 |
+| La Liga | 124 |
+| Bundesliga | 88 |
+| Serie A | 114 |
+| Ligue 1 | 96 |
+| **Total** | **529** |
+
+Read-only integrity audit: 529 unique match keys, 0 duplicates, 0 missing home/away xG, 0 negative xG and 0 invalid/negative scores. The workbook is a Library artifact and is not stored in the public GitHub repository.
+
+## Raw Open-Matchday source rows
+
+| League | Fixture CSV | Results CSV |
+|---|---:|---:|
+| Premier League | 240 | 140 |
+| La Liga | 227 | 153 |
+| Bundesliga | 197 | 109 |
+| Serie A | 239 | 141 |
+| Ligue 1 | 188 | 118 |
+
+These are raw source-file rows, not reconciled canonical fixture counts.
