@@ -16,6 +16,13 @@ class V64DatabaseSchemaTests(unittest.TestCase):
           INSERT INTO seasons VALUES ('PL-2627','PL','2026/27');
           INSERT INTO teams VALUES ('A','PL','Arsenal');
           INSERT INTO teams VALUES ('B','PL','Chelsea');
+          INSERT INTO teams VALUES ('C','PL','Manchester City');
+          INSERT INTO leagues VALUES ('ES','La Liga','ES','2026-12-13T00:00:00Z');
+          INSERT INTO seasons VALUES ('ES-2627','ES','2026/27');
+          INSERT INTO teams VALUES ('X','ES','Barcelona');
+          INSERT INTO source_registry VALUES ('SRC2','Other source','UNKNOWN','test only',NULL,'2026-12-13T00:00:00Z');
+          INSERT INTO source_snapshots VALUES ('SNAP2','SRC2','2026-12-13T00:00:00Z',NULL,
+             'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',NULL,'UNKNOWN');
           INSERT INTO source_registry VALUES ('SRC','Test source','UNKNOWN','test only',NULL,'2026-12-13T00:00:00Z');
           INSERT INTO source_snapshots VALUES ('SNAP','SRC','2026-12-13T00:00:00Z',NULL,
              'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',NULL,'UNKNOWN');
@@ -80,6 +87,39 @@ class V64DatabaseSchemaTests(unittest.TestCase):
         for table, required in expected.items():
             columns = {row[1] for row in self.db.execute(f"PRAGMA table_info({table})")}
             self.assertTrue(required.issubset(columns), f"{table} missing {required - columns}")
+
+    def test_match_rejects_season_from_another_league(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "same competition"):
+            self.db.execute("""INSERT INTO matches VALUES
+              ('M_BAD_SEASON','PL','ES-2627','2026-12-21T15:00:00Z','A','B','SCHEDULED','2026-12-13T00:00:00Z')""")
+
+    def test_match_rejects_team_from_another_league(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "same competition"):
+            self.db.execute("""INSERT INTO matches VALUES
+              ('M_BAD_TEAM','PL','PL-2627','2026-12-21T15:00:00Z','A','X','SCHEDULED','2026-12-13T00:00:00Z')""")
+
+    def test_team_statistics_rejects_non_participant_team(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "participate"):
+            self.db.execute("""INSERT INTO team_statistics
+              (team_stat_id,match_id,team_id,source_id,snapshot_id,captured_at_utc,
+               data_status,validation_status,license_status)
+              VALUES ('TS_BAD','M1','C','SRC','SNAP','2026-12-13T00:00:00Z',
+                      'UNKNOWN','UNKNOWN','UNKNOWN')""")
+
+    def test_lineup_rejects_non_participant_team(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "participate"):
+            self.db.execute("""INSERT INTO lineups
+              (lineup_id,match_id,team_id,source_id,snapshot_id,lineup_status,
+               captured_at_utc,payload_json)
+              VALUES ('LU_BAD','M1','C','SRC','SNAP','UNKNOWN','2026-12-13T00:00:00Z','{}')""")
+
+    def test_observation_rejects_mismatched_source_snapshot(self):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "source_id must match"):
+            self.db.execute("""INSERT INTO match_observations
+              (observation_id,match_id,source_id,snapshot_id,field_name,captured_at_utc,
+               data_status,validation_status,license_status)
+              VALUES ('OBS_BAD','M1','SRC','SNAP2','home_goals','2026-12-13T00:00:00Z',
+                      'UNKNOWN','UNKNOWN','UNKNOWN')""")
 
     def test_missing_xg_stays_null(self):
         self.db.execute("""INSERT INTO xg_observations
