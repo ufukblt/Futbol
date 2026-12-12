@@ -44,3 +44,11 @@ HOLD / RESEARCH ONLY. 529 maçlık canonical workbook değiştirilmedi. Form, xG
 - Yinelenen kanıt kayıtları hash ile tespit edilir; geçersiz satırlar raporlanır.
 - `test_availability_evidence.py` altı doğrulama testiyle CI'a eklendi.
 - Bu katman şu anda yalnızca kanıt deposu/kalite kapısıdır; tahmin motoruna otomatik veri aktarımı kapalıdır. Henüz gerçek oyuncu kanıtı toplanmadığı için sakatlık kapsamı tamamlandı denemez.
+
+## V53 son doğrulama — 2026-12-12
+- GitHub Actions run #37: SUCCESS.
+- 46 test çalıştı; sonuç: OK.
+- Test kapsamı: PitchAPI collector, StrikerAPI collector ve beş lig probe, forecast locker, normalize fixture adapter, offline model çekirdeği, lig bazlı alias eşlemesi, tarihsel research validation ve availability evidence validator.
+- Workflow artık `requirements.txt` dosyasındaki bağımlılıkları kurmadan test başlatmaz.
+- Run: https://github.com/ufukblt/Futbol/actions/runs/48976299273
+- Önceki #34 koşusunda bulunan eksik `openpyxl` kurulumu CI'a eklendi; #37'de tüm 46 test geçti.
