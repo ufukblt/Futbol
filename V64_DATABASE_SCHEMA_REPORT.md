@@ -79,3 +79,25 @@ The PR CI run `49041144213` imported the persisted normalized snapshot into a te
 - No xG, lineup, injury or odds values were invented. The test asserts missing xG remains absent.
 
 This proves the normalized snapshot importer works on the persisted 1,752-fixture dataset in CI. It does not mean a durable production database has been deployed or committed.
+
+
+## Superseding final migration and import evidence — 2026-12-13
+
+The current migration set is additive and ordered:
+
+1. `001_v64_core_schema.sql` — core league, season, team, source, match, results, observations, model, prediction, lock and audit entities.
+2. `002_v64_team_player_referee_stats.sql` — team/player statistics and referee assignments.
+3. `003_v64_observation_source_record.sql` — observation source record ID and source URL.
+4. `004_v64_source_record_provenance.sql` — provenance metadata for evidence tables.
+5. `005_v64_utc_timestamp_guards.sql` — UTC timestamp enforcement triggers.
+
+The migration runner records a SHA-256 checksum per migration, rejects checksum drift for an already-applied migration, enables foreign keys, runs integrity and foreign-key checks, and supports legacy migration-ledger upgrade. This supersedes the earlier “checksums not enforced” intermediate note.
+
+Latest full-snapshot CI import evidence:
+- 1,752 fixtures seen and imported.
+- 10,946 observations imported; 180 skipped because required provenance was missing/invalid (not imputed).
+- 661 match results and 1,312 team-stat rows imported.
+- 0 unmapped leagues; SQLite integrity OK; foreign-key check clean.
+- Backup/restore and corruption-rejection unit tests passed.
+
+Latest CI: 167 Python regression tests passed. This is a temporary integration database test, not a persistent production database or operational backup drill. Persistent deployment, scheduled backups and restore rehearsal remain open.
