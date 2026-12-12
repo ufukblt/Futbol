@@ -56,3 +56,8 @@ Structural checks are mostly clean, but full five-league source verification, cu
 
 These are explicit crosswalk entry counts, not verified team-population coverage percentages. The OpenFootball registry remains Premier-League-only. The other source maps were carried forward from the existing league-scoped explicit crosswalk in reconcile_fixtures.py; source-season spellings still require full roster reconciliation. Unknown names remain unresolved; fuzzy matching is not used for acceptance.
 
+
+
+## Follow-up migration/provenance update
+
+Migration 004 adds source_record_id and source_url plus event/capture timestamps, license status and validation status where applicable across match results, team/player statistics, referee assignments, xG, odds, lineups and availability. Regression tests assert these metadata columns exist. The 529-row canonical workbook has SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`; its Mac_Duzeyi sheet has 529 rows, 0 duplicate league/date/home/away keys, 0 missing home/away xG rows and 0 negative xG rows. It was not modified.
