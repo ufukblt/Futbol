@@ -30,9 +30,25 @@ def lock_forecast(payload, now=None, root=LOCKS):
     if kickoff<=now: raise ValueError("cannot lock after kickoff")
     if cutoff>now: raise ValueError("input cutoff cannot be in the future")
     if cutoff>=kickoff: raise ValueError("input cutoff must precede kickoff")
-    for k in ("forecast_id","league","home","away","model_version","predictions","source_snapshot_ids"):
+    created=utc(payload["created_at_utc"]) if payload.get("created_at_utc") else None
+    if created is None: raise ValueError("missing required field: created_at_utc")
+    if created>cutoff: raise ValueError("created_at_utc cannot be later than input_cutoff_utc")
+    required=("forecast_id","league","home","away","model_version","predictions","source_snapshot_ids","data_quality")
+    for k in required:
         if k not in payload: raise ValueError(f"missing required field: {k}")
-    if not payload["predictions"]: raise ValueError("predictions cannot be empty")
+    if not isinstance(payload["source_snapshot_ids"],list) or not payload["source_snapshot_ids"]:
+        raise ValueError("source_snapshot_ids must be a non-empty list")
+    if not isinstance(payload["data_quality"],dict):
+        raise ValueError("data_quality must be an object")
+    predictions=payload["predictions"]
+    if not isinstance(predictions,dict):
+        raise ValueError("predictions must be an object with separate form, xg and harman50 outputs")
+    model_keys=("form","xg","harman50")
+    missing_models=[name for name in model_keys if name not in predictions]
+    if missing_models:
+        raise ValueError("predictions must preserve separate model keys: "+",".join(missing_models))
+    if any(value is not None and not isinstance(value,dict) for value in predictions.values()):
+        raise ValueError("each model prediction must be an object or null; unavailable models remain null")
     forecast_id=validate_forecast_id(payload["forecast_id"])
     root=Path(root); root.mkdir(parents=True,exist_ok=True)
     path=root/(forecast_id+".json")
