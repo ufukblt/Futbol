@@ -21,6 +21,19 @@ class V64DatabaseBackupTests(unittest.TestCase):
                 row = conn.execute("SELECT display_name FROM leagues WHERE league_id='PL'").fetchone()
                 self.assertEqual(row, ("Premier League",))
 
+    def test_all_migrations_are_applied_and_recorded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = initialize_database(Path(tmp) / "schema.sqlite")
+            with sqlite3.connect(source) as conn:
+                applied = {row[0] for row in conn.execute(
+                    "SELECT migration_name FROM schema_migrations")}
+                self.assertIn("001_v64_core_schema.sql", applied)
+                self.assertIn("002_v64_team_player_referee_stats.sql", applied)
+                tables = {row[0] for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'")}
+                self.assertTrue({"team_statistics", "player_statistics",
+                                 "referee_assignments"}.issubset(tables))
+
     def test_backup_refuses_to_overwrite_source_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = initialize_database(Path(tmp) / "source.sqlite")
