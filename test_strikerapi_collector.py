@@ -31,11 +31,11 @@ class StrikerCollectorTests(unittest.TestCase):
             csvp=Path(tmp)/"games.csv"
             csvp.write_text("game_id,league,home_team_id,away_team_id\n123,laliga,Home FC,Away FC\n",encoding="utf-8")
             with patch.object(sc,"post",return_value=({"data":{"teams":[],"totals":{},"shots":[]}},200,{})) as mocked:
-                m=sc.collect(csvp,Path(tmp)/"out","key",20,False,False,False,0,True,True,2026,5)
+                m=sc.collect(csvp,Path(tmp)/"out","key",25,False,False,False,0,True,True,2026,5)
                 self.assertEqual(mocked.call_count,3)
-                self.assertEqual(m["estimated_credits_used"],20)
+                self.assertEqual(m["estimated_credits_used"],25)
                 endpoints=[x.args[0] for x in mocked.call_args_list]
-                self.assertEqual(endpoints,["get_team_stats","get_team_stats","get_shot_map"])
+                self.assertEqual(endpoints,["get_odds","get_team_stats","get_team_stats","get_shot_map"])
     def test_data_status_is_budgeted_as_one_credit_preflight(self):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
@@ -54,7 +54,7 @@ class StrikerCollectorTests(unittest.TestCase):
                 calls=[x for x in mocked.call_args_list if x.args[0]=="get_team_stats"]
                 self.assertEqual(len(calls),3)
                 self.assertTrue(all(x.args[1]["league"]=="soccer" for x in calls))
-                self.assertEqual(m["estimated_credits_used"],15)
+                self.assertEqual(m["estimated_credits_used"],25)
     def test_availability_not_called_without_team_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
