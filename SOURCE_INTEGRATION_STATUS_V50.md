@@ -14,7 +14,7 @@ Güncel sağlayıcı dokümanı ücretsiz planın 77 yarışma, 44 endpoint, şu
 
 ### StrikerAPI — odds birincil, xG çapraz kontrol ve kadro/availability adayı
 Ücretsiz plan 500 kredi/ay. get_odds 5 kredi, date-wide odds 10 kredi; get_line_movement 10 kredi. Dokümanda get_team_stats endpoint'i maç başına takım xG/xGA ortalamaları ve son N maç filtresi sunuyor (5 kredi/çağrı); get_shot_map ise maç bazında şut koordinatları ve xG veriyor (10 kredi). get_lineups 5 kredi. Coverage lig/sezon bazında kısmi olabilir; get_data_status ile veri güncelliği ve known gaps önce kontrol edilmeli.
-- Collector genişletildi: --include-team-stats, --include-shot-map, --include-lineups, --include-movement, --include-availability seçenekleri.
+- Collector genişletildi: --include-data-status, --include-team-stats, --include-shot-map, --include-lineups, --include-movement, --include-availability seçenekleri. Önce get_data_status ile veri tazeliği/known gaps sorgulanabilir (1 kredi).
 - Kredi tavanı aşılmadan xG son 5 maç takım/venue sorguları ve maç shot-map örneklemesi yapılabilir.
 - Availability alanı sakatlık teşhisi sayılmaz. 500 kredi ile tüm liglerde her maça tüm uç noktaları çağırmak mümkün değil; maç seçimi ve bütçe zorunlu.
 - Secret: STRIKERAPI_API_KEY
