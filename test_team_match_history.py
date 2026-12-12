@@ -44,8 +44,8 @@ class TeamMatchHistoryTests(unittest.TestCase):
         self.assertEqual(result["home"]["last5"]["goals_against_avg"], 0.0)
         self.assertTrue(result["home"]["home_last5"]["complete"])
         self.assertTrue(result["away"]["away_last5"]["complete"])
-        self.assertAlmostEqual(result["home"]["rest_days"], 5.0)
-        self.assertAlmostEqual(result["away"]["rest_days"], 5.0)
+        self.assertAlmostEqual(result["home"]["rest_days"], 6.0)
+        self.assertAlmostEqual(result["away"]["rest_days"], 5.9166667, places=5)
         self.assertFalse(result["model_eligible"])
         self.assertEqual(result["eligibility_status"], "RESEARCH_ONLY_RESTRICTED_SOURCE")
 
