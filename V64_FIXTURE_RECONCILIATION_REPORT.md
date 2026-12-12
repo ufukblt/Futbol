@@ -4,8 +4,8 @@
 
 ## 1. Strict reconciliation execution evidence
 
-GitHub Actions run: https://github.com/ufukblt/Futbol/actions/runs/49040925452  
-Tested commit: `53a1bfb6e93159627b74df7a4b3d34c1c452ba20`
+GitHub Actions run: https://github.com/ufukblt/Futbol/actions/runs/49041144213  
+Tested commit: `59c83aff584641346c0528ffe7182e655a94cb87`
 
 - Open-Matchday snapshot: FRESH.
 - ESPN snapshot: FRESH.
@@ -40,15 +40,15 @@ These are source CSV row counts, not reconciled canonical fixture counts.
 
 ## 4. Explicit alias inventory
 
-| League | OpenFootball | Open-Matchday | ESPN |
+| League | OpenFootball roster | Open-Matchday roster | ESPN observed roster |
 |---|---:|---:|---:|
-| Premier League | 8 | 13 | 13 |
-| La Liga | 0 | 15 | 15 |
-| Bundesliga | 0 | 8 | 8 |
-| Serie A | 0 | 2 | 2 |
-| Ligue 1 | 0 | 14 | 14 |
+| Premier League | 20/20 | 20/20 | 20/20 |
+| La Liga | 20/20 | 20/20 | 20/20 |
+| Bundesliga | 18/18 | 18/18 | 18/18 |
+| Serie A | 20/20 | 20/20 | 20/20 |
+| Ligue 1 | 18/18 | 18/18 unique teams | 16/18 |
 
-Counts represent registry entries, not full team roster coverage percentages. Open-Matchday ↔ ESPN aliases are represented in all five leagues. OpenFootball aliases currently cover Premier League only.
+OpenFootball aliases cover the full enumerated 2026/27 roster across all five leagues. Open-Matchday aliases cover all observed fixture-roster teams. ESPN's 15-day event window covers 16/18 Ligue 1 teams; AJ Auxerre and Toulouse FC were not observed and remain unresolved for ESPN. Counts and source evidence are in `team_alias_coverage_report.json`.
 
 The registry now rejects normalized alias collisions only when a source alias maps to different canonical targets. Duplicate spellings are allowed when targets agree.
 
@@ -81,10 +81,9 @@ Machine-readable status files:
 
 ## 7. Remaining Phase 1 work
 
-- Obtain a fresh eligible OpenFootball snapshot.
-- Complete OpenFootball aliases for La Liga, Bundesliga, Serie A and Ligue 1 from observed source rosters.
-- Run OpenFootball ↔ Open-Matchday exact fixture and score reconciliation.
-- Produce actual per-league OpenFootball matched/unmatched/ambiguous and score-conflict counts.
+- Obtain a fresh eligible OpenFootball snapshot and persist its manifest/raw evidence.
+- Run OpenFootball ↔ Open-Matchday exact fixture and score reconciliation; the current upstream commit is stale (2026-09-22), so score conflicts cannot yet be computed.
+- Resolve ESPN Ligue 1 AJ Auxerre and Toulouse FC through an authoritative ESPN roster endpoint, not guesswork.
 
 
 ## Latest strict fixture join run (2026-12-13)
