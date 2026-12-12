@@ -236,3 +236,20 @@ Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
 - Full temporary SQLite import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 match-result rows; 1,312 team-stat rows; 0 skipped observations; 0 unmapped leagues; SQLite integrity and foreign-key checks passed.
 
 This supersedes the earlier intermediate CI import result of 10,946/11,126 observations with 180 provenance skips. The latest adapter snapshot now preserves provenance for all 12,440 imported observations. The 529-match Library workbook remains separate and unmodified.
+
+
+
+## Final superseding V64 head verification — 2026-12-13
+
+- Branch head: `4658a5baee1ec7a7a2d8cbc0335932d36ce52970`; PR #3 remains draft and unmerged, based on V63.
+- Main branch was not modified. No workbook/model coefficient changes are present in the PR file list.
+- CI [49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634): 168 tests passed; strict reconciliation, normalization and full temporary SQLite import passed.
+- Source collector CI [49041533966](https://github.com/ufukblt/Futbol/actions/runs/49041533966): 31 tests passed.
+- Import: 1,752 fixtures, 12,440 observations, 661 result rows, 1,312 team-stat rows; no provenance skips, unmapped leagues or FK violations.
+- Strict Open-Matchday ↔ ESPN joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8), fresh snapshots, kickoff <=15 minutes.
+- Alias roster inventory: OpenFootball 96/96, Open-Matchday 96/96, ESPN 94/96 in its observed window. ESPN Ligue 1 AJ Auxerre and Toulouse FC remain UNKNOWN/unobserved.
+- The committed normalized source-quality JSON is a distinct older snapshot (11,126 observations); 12,440 is the CI-generated adapter output.
+- OpenFootball 2026/27 upstream snapshot remains stale at 2026-09-22; fixture/score reconciliation and score-conflict counts remain NOT_EVALUATED/null.
+- Canonical Library workbook re-read: 529 rows, 529 unique keys, 0 duplicate keys, 0 missing xG pairs, 0 negative xG rows; SHA-256 unchanged.
+
+**Decision: PHASE 1 PARTIAL / HOLD.** Engineering and integration tests pass, but source verification, OpenFootball score comparison, ESPN roster gaps, persistent DB/restore drill, licensing, V26 parity and prospective locks remain unresolved. Do not start Phase 2.
