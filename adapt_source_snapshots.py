@@ -91,11 +91,30 @@ def build(root: Path, out: Path):
                 raise ValueError(f"duplicate exact result key: {league} {k}")
             result_index[k]=rr
 
+        fixture_index={}
         for row in fixtures:
             day=(row.get("date") or "").strip()
             clock=(row.get("time") or "").strip()
             home=(row.get("home") or "").strip()
             away=(row.get("away") or "").strip()
+            if not all((day,clock,home,away)):
+                continue
+            k=(day,home,away)
+            fixture_index[k]=row
+
+        # Union upcoming fixture rows and completed result rows. Result rows often no longer
+        # appear in the upcoming fixture feed, so they must still enter the common match table.
+        match_rows={}
+        for k,row in fixture_index.items():
+            match_rows[k]={"fixture":row,"result":result_index.get(k)}
+        for k,rr in result_index.items():
+            if k not in match_rows:
+                match_rows[k]={"fixture":rr,"result":rr}
+
+        for (day,home,away),pair in match_rows.items():
+            row=pair["fixture"]
+            rr=pair["result"]
+            clock=(row.get("time") or (rr.get("time") if rr else "") or "").strip()
             if not all((day,clock,home,away)):
                 continue
             key=match_key(league,day,home,away)
@@ -104,6 +123,7 @@ def build(root: Path, out: Path):
             fixture_rows.append({
                 "match_key":key,"league":league,"kickoff_utc":kickoff,
                 "home_team":home,"away_team":away,
+                "match_status":"COMPLETED" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "SCHEDULED_OR_UNKNOWN",
                 "primary_source":"open-matchday",
                 "primary_snapshot_sha256":fmeta.get("sha256",""),
                 "primary_retrieved_at_utc":fmeta.get("retrieved_at_utc",""),
@@ -126,7 +146,6 @@ def build(root: Path, out: Path):
                     "evidence_status":"KICKOFF_CROSSCHECK_ONLY","source_event_id":rec.get("espn_event_id",""),
                     "source_url":"","snapshot_sha256":""})
 
-            rr=result_index.get((day,home,away))
             if rr:
                 for source_col,field in STAT_FIELDS.items():
                     value=(rr.get(source_col) or "").strip()
