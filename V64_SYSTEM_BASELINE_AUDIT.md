@@ -257,8 +257,8 @@ This supersedes the earlier intermediate CI import result of 10,946/11,126 obser
 
 ## Final verified CI checkpoint — 2026-12-13
 
-- PR run: https://github.com/ufukblt/Futbol/actions/runs/49042536974 (commit 67d113869bec8fc0d3b59e14d6c0b06342fa6c2d): **177 Python tests passed**, strict snapshot reconciliation and normalized QA passed.
-- Source collector run: https://github.com/ufukblt/Futbol/actions/runs/49042536891: **31 tests passed**.
+- PR run: https://github.com/ufukblt/Futbol/actions/runs/49042903916 (commit b3d0b5b622e35c85e400e83a2828fa374ea890b1): **177 Python tests passed**, strict snapshot reconciliation and normalized QA passed.
+- Source collector run: https://github.com/ufukblt/Futbol/actions/runs/49042903923: **31 tests passed**.
 - Real SQLite snapshot import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 skipped; 0 unmapped leagues; integrity and foreign-key checks clean.
 - Strict Open-Matchday↔ESPN identity/kickoff joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; <=15-minute kickoff delta.
 
@@ -267,9 +267,9 @@ This is the latest completed passing PR checkpoint at the time of this report. A
 
 ## Superseding final Phase 1 CI evidence — 2026-12-13
 
-- Verified V64 PR head: `67d113869bec8fc0d3b59e14d6c0b06342fa6c2d`.
-- Python regression and strict snapshot QA: [run 49042536974](https://github.com/ufukblt/Futbol/actions/runs/49042536974), **177 tests passed**.
-- Source collector regression: [run 49042536891](https://github.com/ufukblt/Futbol/actions/runs/49042536891), **31 tests passed**.
+- Verified V64 PR head: `b3d0b5b622e35c85e400e83a2828fa374ea890b1`.
+- Python regression and strict snapshot QA: [run 49042903916](https://github.com/ufukblt/Futbol/actions/runs/49042903916), **177 tests passed**.
+- Source collector regression: [run 49042903923](https://github.com/ufukblt/Futbol/actions/runs/49042903923), **31 tests passed**.
 - Temporary SQLite integration: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity OK; foreign-key check clean.
 - Migrations 006–008 add relational consistency, internal-vs-provider record identity and UTC timestamp guards for participant evidence.
 - This does not change the unresolved OpenFootball score reconciliation, licensing, live xG/lineup/availability/odds/referee, persistent deployment or prospective-lock blockers.
