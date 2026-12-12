@@ -35,3 +35,12 @@ HOLD / RESEARCH ONLY. 529 maçlık canonical workbook değiştirilmedi. Form, xG
 - StrikerAPI beş lig örneklemesinin tam olarak başlayabilmesi için minimum 11 kredi gerekir: data status (1) + beş lig schedule (10).
 - Önceki 10 kredi alt sınırı son lig schedule isteğini sessizce atlayabilirdi. Probe ve CLI artık 11 altındaki bütçeyi reddeder; özel workflow açıklaması 11–125 aralığını gösterir.
 - Bu koruma kısmi lig örneklemesinin yanlışlıkla beş lig kapsamı gibi yorumlanmasını önler.
+
+## V53 ek aşama — kaynak kanıtlı sakatlık/ceza/kadro kayıt katmanı
+- `availability_evidence.py` eklendi. Sakatlık, ceza, genel uygunluk ve kadro durumlarını zaman damgalı kaynak kanıtıyla doğrular.
+- Kayıtlar lig, takım, oyuncu, kanıt türü, durum, kaynak türü, HTTPS kaynak adresi, yayın zamanı, yakalama zamanı ve hedef maç başlama zamanını zorunlu tutar.
+- `confirmed_starter` ile `predicted_starter` ayrı durumlar; `confirmed_out` ancak kaynak kaydıyla girilebilir. Eksik kaynak/oyuncu bilgisi yokluğu sakatlık sayılmaz.
+- Kanıtın yayın zamanı yakalama zamanından, yakalama zamanı maç başlangıcından sonra olamaz.
+- Yinelenen kanıt kayıtları hash ile tespit edilir; geçersiz satırlar raporlanır.
+- `test_availability_evidence.py` altı doğrulama testiyle CI'a eklendi.
+- Bu katman şu anda yalnızca kanıt deposu/kalite kapısıdır; tahmin motoruna otomatik veri aktarımı kapalıdır. Henüz gerçek oyuncu kanıtı toplanmadığı için sakatlık kapsamı tamamlandı denemez.
