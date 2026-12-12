@@ -74,3 +74,25 @@ Resmi README, kullanımını informational/non-commercial olarak tanımlıyor; k
 - Tahmin kilidi: üç model alanı mevcut; kullanılamayan model null olarak kalır.
 - 100+ gerçek, ileriye dönük ve değişmez maç kilidi olmadan üretim/bahis güvenilirliği iddia edilmez.
 
+
+## 6. V59 uygulama ve son çalışma kanıtı
+
+- Adapter/coverage fix commit: `6d4242f6786936b7d3e2c018120839c1002fa32b`.
+- Source collector tests: SUCCESS, run #48978207650.
+- Python regression tests: SUCCESS, run #48978207639.
+- Daily five-league snapshot: SUCCESS, run #48978207653.
+- Follow-up Python regression after report documentation: SUCCESS, run #48978241298.
+- Final Python regression after README link: SUCCESS, run #48978251141.
+
+Latest daily snapshot (12 Dec 2026 13:11 UTC):
+- 1,752 fixtures across five leagues; 11,126 observations.
+- 0 orphan observation rows; 0 invalid/missing observation timestamps.
+- ESPN exact reconciliation: 90 eligible matches reconciled; 1,662 fixtures outside reconciliation window (not classified as unmatched).
+- Completed-match home-shot coverage, now measured against completed matches only:
+  - Premier League: 140/140 (100.00%)
+  - La Liga: 151/153 (98.69%)
+  - Bundesliga: 108/109 (99.08%)
+  - Serie A: 140/141 (99.29%)
+  - Ligue 1: 117/118 (99.15%)
+- These are Open-Matchday completed-match statistics, not xG. Provider xG, lineup, injuries and odds remain at zero observed coverage in the current normalized layer.
+- Canonical workbook is not installed under repository `data/`; daily forecast-lock step correctly skipped. No live model forecasts were fabricated or locked.
