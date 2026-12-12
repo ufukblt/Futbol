@@ -227,3 +227,13 @@ This supersedes the earlier intermediate CI import result of 10,946/11,126 obser
 - The canonical 529-match workbook audit remains unchanged: 529 unique fixtures, no duplicate keys, no missing/negative xG, SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`.
 
 OpenFootball remains stale/unavailable for an eligible current comparison. Score conflicts remain NOT_EVALUATED/null, not zero. No current xG, lineup, injury, odds or referee coverage is inferred from these structural tests. Phase 1 remains HOLD.
+
+
+## Final verified CI checkpoint — 2026-12-13
+
+- PR run: https://github.com/ufukblt/Futbol/actions/runs/49041646586 (commit c3fb03cde48c94bc663d89424e6c521d055c8278): **168 Python tests passed**, strict snapshot reconciliation and normalized QA passed.
+- Source collector run: https://github.com/ufukblt/Futbol/actions/runs/49041646580: **31 tests passed**.
+- Real SQLite snapshot import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 skipped; 0 unmapped leagues; integrity and foreign-key checks clean.
+- Strict Open-Matchday↔ESPN identity/kickoff joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; <=15-minute kickoff delta.
+
+This is the latest completed passing PR checkpoint at the time of this report. Any newer branch head still requires its own completed CI run before merge.
