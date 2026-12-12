@@ -9,7 +9,7 @@ Draft PR: https://github.com/ufukblt/Futbol/pull/3
 - Created an isolated V64 branch stacked on V63 PR #2. Main branch remains unchanged.
 - Added conservative OpenFootball ↔ Open-Matchday reconciliation with explicit source-scoped aliases, exact league/date/home-away identity, dual-source freshness gates (both snapshots timezone-aware and <=72h), conflict/ambiguity states and no canonical overwrite.
 - Added separate fixture-reconciliation and score-conflict JSON outputs.
-- Added an initial explicit Premier League alias crosswalk; the full five-league crosswalk remains incomplete.
+- Added explicit Open-Matchday↔ESPN alias crosswalks across all five leagues with matching canonical target sets for reviewed aliases; OpenFootball explicit aliases remain limited to 8 Premier League names. See `V64_ALIAS_CROSSWALK_REPORT.md`.
 - Added SQLite migrations for leagues, seasons, teams, aliases, sources/snapshots, matches, observations, results, xG, odds, lineups, player availability, team statistics, player statistics, referee assignments, model versions, predictions, locks and audits.
 - Added ordered migration tracking and database triggers enforcing pre-kickoff prediction/snapshot/lock chronology and append-only locked predictions, locks and audits.
 - Added SQLite initialization, integrity checking, atomic backup and restore helpers.
