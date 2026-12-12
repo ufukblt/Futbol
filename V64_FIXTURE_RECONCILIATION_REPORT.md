@@ -149,3 +149,16 @@ Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
 - Full temporary SQLite import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 match-result rows; 1,312 team-stat rows; 0 skipped observations; 0 unmapped leagues; SQLite integrity and foreign-key checks passed.
 
 This supersedes the earlier intermediate CI import result of 10,946/11,126 observations with 180 provenance skips. The latest adapter snapshot now preserves provenance for all 12,440 imported observations. The 529-match Library workbook remains separate and unmodified.
+
+
+
+## Final superseding verification — V64 head 4658a5baee1ec7a7a2d8cbc0335932d36ce52970
+
+- [Strict reconciliation and full import CI 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634) passed with 168 tests.
+- Strict Open-Matchday ↔ ESPN fixture joins: 90 MATCHED (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8), both snapshots fresh, kickoff delta <=15 minutes.
+- Generated normalized CI output: 1,752 fixtures and 12,440 observations; 0 orphan observations; 0 invalid/missing timestamps; 165 quality groups.
+- Temporary SQLite import: 1,752 fixtures, 12,440 observations, 661 results and 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity/FK checks passed.
+- The 90 joins are identity/kickoff verification only. No score agreement is claimed.
+- OpenFootball current manifest is unavailable/stale. OpenFootball unmatched, ambiguous and score-conflict counts remain NOT_EVALUATED/null, not zero.
+- Source collector tests: [49041533966](https://github.com/ufukblt/Futbol/actions/runs/49041533966), 31 passed.
+- The committed historical source-quality report has 11,126 observations; the 12,440 count belongs to the generated CI adapter output. These are separate snapshots.
