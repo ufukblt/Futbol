@@ -69,7 +69,7 @@ class AdapterTests(unittest.TestCase):
             (root/"reconciliation_reports").mkdir()
             (root/"data_snapshots"/"latest.json").write_text(json.dumps({"source":"open-matchday"}),encoding="utf-8")
             (root/"espn_snapshots"/"latest.json").write_text(json.dumps({"source":"ESPN public site scoreboard API"}),encoding="utf-8")
-            (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v2","open_matchday_snapshot_status":"FRESH","espn_snapshot_status":"FRESH","records":[]}),encoding="utf-8")
+            (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v1","records":[]}),encoding="utf-8")
             with self.assertRaisesRegex(ValueError,"freshness-aware"):
                 build(root,root/"out")
 
