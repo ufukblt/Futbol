@@ -46,7 +46,7 @@ class ProspectivePipelineTests(unittest.TestCase):
             payload={"forecast_id":"eng-1-e1","created_at_utc":(kickoff-timedelta(hours=2)).isoformat(),
                 "kickoff_utc":kickoff.isoformat(),"input_cutoff_utc":(kickoff-timedelta(hours=2)).isoformat(),
                 "league":"Premier League","home":"A","away":"B","model_version":"v1",
-                "source_event_id":"e1","source_snapshot_ids":["snap"],"predictions":{"form":{"score":"1-0"}}}
+                "source_event_id":"e1","source_snapshot_ids":["snap"],"data_quality":{},"predictions":{"form":{"score":"1-0"},"xg":None,"harman50":None}}
             lock_forecast(payload,now=kickoff-timedelta(hours=1),root=lock_root)
             espn=p/"espn.json"
             espn.write_text(json.dumps({"created_at_utc":now.isoformat(),"events":[{"event_id":"e1","completed":True,
