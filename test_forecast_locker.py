@@ -9,7 +9,7 @@ class LockTests(unittest.TestCase):
         return {"forecast_id":"test-001","created_at_utc":now.isoformat(),
           "kickoff_utc":(now+timedelta(days=1)).isoformat(),"input_cutoff_utc":now.isoformat(),
           "league":"Test League","home":"Home","away":"Away","model_version":"v1",
-          "source_snapshot_ids":["snap-1"],"predictions":{"form":{"score":"1-0"}},
+          "source_snapshot_ids":["snap-1"],"predictions":{"form":{"score":"1-0"},"xg":None,"harman50":None},
           "data_quality":{"xg":"MISSING"}}
     def test_lock_and_immutable(self):
         with tempfile.TemporaryDirectory() as d:
@@ -17,6 +17,20 @@ class LockTests(unittest.TestCase):
             rec=lock_forecast(self.payload(),now,Path(d))
             self.assertTrue(rec["record_sha256"])
             with self.assertRaises(FileExistsError): lock_forecast(self.payload(),now,Path(d))
+    def test_requires_separate_models_and_null_for_unavailable(self):
+        with tempfile.TemporaryDirectory() as d:
+            now=datetime(2026,12,1,tzinfo=timezone.utc)
+            payload=self.payload()
+            del payload["predictions"]["xg"]
+            with self.assertRaises(ValueError):
+                lock_forecast(payload,now,Path(d))
+    def test_rejects_created_after_input_cutoff(self):
+        with tempfile.TemporaryDirectory() as d:
+            now=datetime(2026,12,1,tzinfo=timezone.utc)
+            payload=self.payload()
+            payload["created_at_utc"]=(now+timedelta(hours=1)).isoformat()
+            with self.assertRaises(ValueError):
+                lock_forecast(payload,now,Path(d))
     def test_reject_after_kickoff(self):
         with tempfile.TemporaryDirectory() as d:
             now=datetime(2026,12,3,tzinfo=timezone.utc)
