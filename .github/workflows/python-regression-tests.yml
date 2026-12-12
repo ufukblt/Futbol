@@ -23,7 +23,7 @@ jobs:
         run: |
           python reconcile_fixtures.py
           python adapt_source_snapshots.py --root . --out normalized_data_v64_ci
-          python build_source_quality_report.py --fixtures normalized_data_v64_ci/normalized_fixtures.csv --observations normalized_data_v64_ci/normalized_observations.csv --expected normalized_data_v64_ci/expected_source_fields.csv --out normalized_data_v64_ci/source_quality_report.json
+          python build_source_quality_report.py --fixtures normalized_data_v64_ci/normalized_fixtures.csv --observations normalized_data_v64_ci/normalized_observations.csv --expected normalized_data_v64_ci/expected_source_field_matrix.csv --out normalized_data_v64_ci/source_quality_report.json
           python - <<'PY'
           import json
           from pathlib import Path
