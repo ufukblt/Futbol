@@ -223,3 +223,16 @@ The latest branch CI verified the current five-league normalized pipeline:
 - Canonical 529-match workbook independently re-read: 529 unique rows, no duplicates, no missing/negative xG; SHA-256 unchanged.
 
 The latest test/import evidence does not change the release decision. Current licensed xG, lineup/availability, odds, referee, persistent production DB, restore rehearsal, V26 parity and prospective locks remain open. **PHASE 1 remains PARTIAL / HOLD; PHASE 2 must not start.**
+
+
+## Superseding latest PR CI evidence — 2026-12-13
+
+Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
+
+- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 167 tests passed; strict reconciliation/normalized QA passed.
+- Source collector suite: [run 49041397869](https://github.com/ufukblt/Futbol/actions/runs/49041397869) — 31 tests passed.
+- Strict Open-Matchday↔ESPN fixture identity joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; kickoff tolerance <=15 minutes.
+- Normalized snapshot: 1,752 fixtures; 12,440 observations; 0 orphan rows; 0 invalid/missing timestamps; 165 source-quality groups.
+- Full temporary SQLite import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 match-result rows; 1,312 team-stat rows; 0 skipped observations; 0 unmapped leagues; SQLite integrity and foreign-key checks passed.
+
+This supersedes the earlier intermediate CI import result of 10,946/11,126 observations with 180 provenance skips. The latest adapter snapshot now preserves provenance for all 12,440 imported observations. The 529-match Library workbook remains separate and unmodified.
