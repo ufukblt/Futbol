@@ -11,6 +11,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Enforce Phase 1 scope boundary
+        run: |
+          forbidden=(
+            lineup_data_pipeline.py
+            odds_snapshot_pipeline.py
+            source_quality_report.py
+            v64_provider_adapters.py
+            xg_source_registry.json
+            test_v64_phase2.py
+            .github/workflows/v64-phase2-tests.yml
+          )
+          for path in "${forbidden[@]}"; do
+            if [ -e "$path" ]; then
+              echo "Out-of-scope Phase 2 artifact detected: $path"
+              exit 1
+            fi
+          done
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
