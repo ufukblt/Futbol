@@ -102,3 +102,16 @@ Read-only integrity audit: 529 unique match keys, 0 duplicates, 0 missing home/a
 These are raw source-file rows, not reconciled canonical fixture counts.
 
 - Premier League alias coverage was expanded against the actual 2026/27 Open-Matchday fixture roster (20 distinct clubs). OpenFootball, Open-Matchday and ESPN now each have 20 explicit source-name entries mapped to the same 20 canonical IDs; the roster consistency test verifies set equality. This does not extend OpenFootball coverage to the other four leagues.
+
+
+## Alias roster evidence update (2026-12-13)
+
+| League | OpenFootball | Open-Matchday | ESPN observed window |
+|---|---:|---:|---:|
+| Premier League | 20/20 | 20/20 | 20/20 |
+| La Liga | 20/20 | 20/20 | 20/20 |
+| Bundesliga | 18/18 | 18/18 | 18/18 |
+| Serie A | 20/20 | 20/20 | 20/20 |
+| Ligue 1 | 18/18 | 18/18 unique teams | 16/18 |
+
+OpenFootball names come from upstream files sharing commit `e6744429ee395bc86f247348c6184bb08d4eb361` (`2026-09-22T09:33:49Z`), stale for current match verification. ESPN's 15-day window did not contain AJ Auxerre or Toulouse FC; these remain unknown for ESPN rather than being filled by inference. Full details and blob SHAs: `reconciliation_reports/team_alias_coverage_report.json`.
