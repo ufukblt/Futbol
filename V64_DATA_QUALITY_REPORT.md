@@ -37,7 +37,7 @@ ESPN comparison covers a 15-day window only. 1,662 fixtures are outside the curr
 
 - Open-Matchday source snapshot is informational/non-commercial with attribution and underlying provider rights caveat; not cleared for commercial use.
 - OpenFootball latest snapshot manifest is absent from the current V64 branch; independent cross-source score reconciliation cannot be run.
-- Existing Open-Matchday↔ESPN reconciliation has 90 name/date candidates, each marked review-required before model use.
+- Existing Open-Matchday↔ESPN reconciliation has 90 name/date candidates; they are review-required and not approved strict joins. V64 requires a fresh v2 report and kickoff delta ≤15 minutes before linkage.
 - Score-conflict count is NOT_EVALUATED, not zero.
 
 ## Verdict
@@ -48,7 +48,7 @@ Structural checks are mostly clean, but full five-league source verification, cu
 
 | League | Open-Matchday explicit entries | ESPN explicit entries | OpenFootball explicit entries |
 |---|---:|---:|---:|
-| Premier League | 19 | 14 | 8 |
+| Premier League | 13 | 13 | 8 |
 | La Liga | 15 | 15 | 0 |
 | Bundesliga | 8 | 8 | 0 |
 | Serie A | 2 | 2 | 0 |
@@ -68,5 +68,9 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - Deterministic canonical match-ID helper added. It normalizes timezone offsets to UTC, preserves home/away direction, includes league and season, and rejects naive kickoff timestamps and identical home/away IDs.
 - Fail-closed fixture/observation validators added. Missing observations may be structurally valid but remain explicitly ineligible for model use; no missing-to-zero conversion.
 - Source alias canonical ID consistency tests added. Premier League ESPN explicit registry now includes Arsenal and Sunderland; Manchester United uses one canonical key across the three source maps.
-- Alias entry counts are not team-population coverage. OpenFootball aliases remain 8 Premier League entries and 0 entries in the other four leagues; no complete five-league alias coverage claim is made.
+- Alias entry counts are not team-population coverage. OpenFootball aliases remain 8 Premier League entries and 0 entries in the other four leagues; no complete three-source five-league alias coverage claim is made.
 - Full OpenFootball score reconciliation remains NOT_EVALUATED because no current eligible OpenFootball manifest is present. Score conflict count is null, not zero.
+
+## Team match history and rest features
+
+`team_match_history.py` now computes last-5/last-10 overall and venue-specific goals-for/goals-against summaries plus elapsed rest days. It only uses completed earlier fixtures with both scores captured no later than the prediction cutoff. Insufficient windows and missing score pairs remain NULL/incomplete. Because current Open-Matchday terms are restricted, the helper labels these features RESEARCH_ONLY_RESTRICTED_SOURCE and sets model_eligible=false.
