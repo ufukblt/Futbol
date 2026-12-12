@@ -109,17 +109,17 @@ class V64NormalizedImporterTests(unittest.TestCase):
             rows = [
                 {'match_key':'prov1','source':'open-matchday','field':'home_goals','value':'2',
                  'observed_at_utc':'2026-12-13T10:00:00Z','captured_at_utc':'2026-12-13T10:00:00Z',
-                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'internal-home-goals',
+                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'provider-home-goals',
                  'evidence_status':'COMPLETED_MATCH_STAT','source_event_id':'',
                  'source_url':'https://source/results.csv','snapshot_sha256':sha},
                 {'match_key':'prov1','source':'open-matchday','field':'away_goals','value':'1',
                  'observed_at_utc':'2026-12-13T10:00:00Z','captured_at_utc':'2026-12-13T10:00:00Z',
-                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'internal-away-goals',
+                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'provider-away-goals',
                  'evidence_status':'COMPLETED_MATCH_STAT','source_event_id':'',
                  'source_url':'https://source/results.csv','snapshot_sha256':sha},
                 {'match_key':'prov1','source':'open-matchday','field':'home_corners','value':'7',
                  'observed_at_utc':'2026-12-13T10:00:00Z','captured_at_utc':'2026-12-13T10:00:00Z',
-                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'internal-home-corners',
+                 'event_at_utc':'2026-12-20T15:00:00Z','source_record_id':'provider-home-corners',
                  'evidence_status':'COMPLETED_MATCH_STAT','source_event_id':'',
                  'source_url':'https://source/results.csv','snapshot_sha256':sha}
             ]
@@ -128,19 +128,19 @@ class V64NormalizedImporterTests(unittest.TestCase):
             import_normalized(fixture_path, observation_path, database, now='2026-12-13T11:00:00Z')
             with sqlite3.connect(database) as conn:
                 observation = conn.execute("SELECT source_record_id,event_at_utc FROM match_observations WHERE field_name='home_goals'").fetchone()
-                self.assertEqual(observation, ('internal-home-goals','2026-12-20T15:00:00+00:00'))
+                self.assertEqual(observation, ('provider-home-goals','2026-12-20T15:00:00+00:00'))
                 result = conn.execute('SELECT source_record_id,internal_row_id,event_at_utc,source_record_ids_json FROM match_results').fetchone()
                 # Multiple source rows contribute to this aggregate result, so there is
                 # no single provider-native source_record_id for the aggregate.
                 self.assertIsNone(result[0])
                 self.assertTrue(result[1].startswith("row:"))
                 self.assertEqual(result[2], '2026-12-20T15:00:00+00:00')
-                self.assertEqual(json.loads(result[3]), ["internal-away-goals", "internal-home-goals"])
+                self.assertEqual(json.loads(result[3]), ["provider-away-goals", "provider-home-goals"])
                 stat = conn.execute('SELECT source_record_id,internal_row_id,event_at_utc,source_record_ids_json FROM team_statistics').fetchone()
-                self.assertEqual(stat[0], 'internal-home-corners')
+                self.assertEqual(stat[0], 'provider-home-corners')
                 self.assertTrue(stat[1].startswith("row:"))
                 self.assertEqual(stat[2], '2026-12-20T15:00:00+00:00')
-                self.assertEqual(json.loads(stat[3]), ["internal-home-corners"])
+                self.assertEqual(json.loads(stat[3]), ["provider-home-corners"])
     def test_alias_variants_share_canonical_team_id_across_sources(self):
         open_matchday = team_id("premier_league", "Premier League", "Man Utd", "Open-Matchday")
         openfootball = team_id("premier_league", "Premier League", "Manchester United FC", "OpenFootball")
