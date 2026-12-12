@@ -44,7 +44,7 @@ def validate_alias_registry(registry):
                 alias_key, target_key = norm(alias), norm(target)
                 if not alias_key or not target_key:
                     raise ValueError(f"blank alias or canonical key: {league}/{source}")
-                if alias_key in seen and seen[alias_key] != target_key:
+                if alias_key in seen:
                     raise ValueError(
                         f"normalized alias collision maps to multiple teams: {league}/{source}/{alias}"
                     )
