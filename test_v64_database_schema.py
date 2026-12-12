@@ -77,12 +77,12 @@ class V64DatabaseSchemaTests(unittest.TestCase):
 
     def test_evidence_tables_have_source_record_and_license_metadata(self):
         expected = {
-            "match_results": {"source_record_id", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
-            "team_statistics": {"source_record_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
-            "xg_observations": {"source_record_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
-            "odds_snapshots": {"source_record_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
-            "lineups": {"source_record_id", "source_url", "captured_at_utc", "license_status", "validation_status"},
-            "player_availability": {"source_record_id", "source_url", "captured_at_utc", "license_status", "validation_status"},
+            "match_results": {"source_record_id", "internal_row_id", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
+            "team_statistics": {"source_record_id", "internal_row_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
+            "xg_observations": {"source_record_id", "internal_row_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
+            "odds_snapshots": {"source_record_id", "internal_row_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
+            "lineups": {"source_record_id", "internal_row_id", "source_url", "captured_at_utc", "license_status", "validation_status"},
+            "player_availability": {"source_record_id", "internal_row_id", "source_url", "captured_at_utc", "license_status", "validation_status"},
         }
         for table, required in expected.items():
             columns = {row[1] for row in self.db.execute(f"PRAGMA table_info({table})")}
