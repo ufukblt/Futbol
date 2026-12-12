@@ -37,7 +37,8 @@ class AdapterTests(unittest.TestCase):
             self.assertTrue(any(x["field"]=="home_shots" and x["value"]=="10" for x in obs))
             self.assertTrue(any(x["field"]=="home_goals" and x["value"]=="1" for x in obs))
             self.assertEqual(result["espn_matched"],1)
-            self.assertEqual(result["espn_unmatched"],2)
+            self.assertEqual(result["espn_reconciliation_eligible"],1)
+            self.assertEqual(result["espn_not_reconciled"],2)
 
     def test_match_key_is_stable_and_league_scoped(self):
         self.assertEqual(match_key("Premier League","2026-12-12","A","B"),match_key("Premier League","2026-12-12","A","B"))
