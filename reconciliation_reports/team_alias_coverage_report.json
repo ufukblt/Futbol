@@ -6,7 +6,7 @@
     "Premier League": {
       "OpenFootball": 8,
       "Open-Matchday": 19,
-      "ESPN": 11
+      "ESPN": 14
     },
     "La Liga": {
       "OpenFootball": 0,
@@ -29,5 +29,6 @@
       "ESPN": 14
     }
   },
-  "policy": "Exact source- and league-scoped aliases only; no fuzzy auto-acceptance. OpenFootball crosswalk currently only covers Premier League. Team-population coverage requires source roster extraction and season-level reconciliation."
+  "policy": "Exact source- and league-scoped aliases only; no fuzzy auto-acceptance. OpenFootball crosswalk currently only covers Premier League. Team-population coverage requires source roster extraction and season-level reconciliation.",
+  "notes": "Counts are explicit alias registry entries, not verified team-population coverage percentages. OpenFootball remains Premier-League-only. Open-Matchday and ESPN canonical IDs are cross-checked for consistency; aliases are not a complete roster."
 }
