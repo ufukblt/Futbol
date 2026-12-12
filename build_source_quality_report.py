@@ -20,6 +20,10 @@ FRESHNESS_HOURS = {
     "lineup": 36, "probable_lineup": 36, "confirmed_lineup": 12,
     "injury": 48, "availability": 48, "odds": 24, "odds_movement": 6,
     "shots": 168, "shots_on_target": 168, "big_chances": 168,
+    "home_shots": 168, "away_shots": 168, "home_shots_on_target": 168, "away_shots_on_target": 168,
+    "home_fouls": 168, "away_fouls": 168, "home_corners": 168, "away_corners": 168,
+    "home_goals": 168, "away_goals": 168, "home_yellow_cards": 168, "away_yellow_cards": 168,
+    "home_red_cards": 168, "away_red_cards": 168,
 }
 
 def parse_utc(value: str):
