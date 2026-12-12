@@ -25,7 +25,7 @@ Draft PR: https://github.com/ufukblt/Futbol/pull/3
 
 ## CI and data QA evidence
 - Latest run: https://github.com/ufukblt/Futbol/actions/runs/49040925452
-- Result: **167 tests passed**.
+- Result: **168 tests passed**.
 - Strict source reconciliation and normalized QA also passed in the same run.
 - These are infrastructure/data QA tests, not model predictive-performance evidence.
 
@@ -57,13 +57,13 @@ This addendum supersedes the earlier intermediate alias counts and the earlier s
 - OpenFootball current result snapshot is stale/unavailable; score conflict count remains null / NOT_EVALUATED.
 - Normalized adapter: 1,752 fixtures, 12,440 observations, 0 orphan rows, 0 invalid/missing timestamps, 165 quality groups.
 - Temporary SQLite import: 1,752 fixtures; 10,946 observations imported; 180 skipped for missing/invalid provenance; 661 results; 1,312 team statistics; integrity OK; no foreign-key violations.
-- CI latest branch head `5662e937d7915547054d222d4f4c27358b12bfa9`: 167 Python regression tests and 31 source collector tests passed.
+- CI latest branch head `4658a5baee1ec7a7a2d8cbc0335932d36ce52970`: 167 Python regression tests and 31 source collector tests passed.
 - Canonical 529-match workbook unchanged and read-only audited. Main branch, model weights and historical archives remain unchanged.
 
 **PHASE 1 engineering: substantially implemented and test-verified. Overall Phase 1: PARTIAL / HOLD** until a fresh OpenFootball score source, production database deployment/backup drill, and remaining provenance/source-licensing gates are closed. Do not start Phase 2.
 
 ## Final Phase 1 import and CI confirmation
 
-- Latest full Python CI [49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082): 167 tests passed, including strict reconciliation, normalized QA and full 1,752-fixture SQLite import.
+- Latest full Python CI [49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634): 168 tests passed, including strict reconciliation, normalized QA and full 1,752-fixture SQLite import.
 - Source collector CI [49041321962](https://github.com/ufukblt/Futbol/actions/runs/49041321962): 31 tests passed.
 - Import result: 1,752 fixtures imported; 10,946/11,126 observations imported; 180 skipped due to missing provenance; 661 results and 1,312 team-stat rows; integrity OK, zero FK violations. Temporary CI database only.
