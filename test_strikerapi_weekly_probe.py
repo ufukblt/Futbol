@@ -47,4 +47,42 @@ class WeeklyProbeTests(unittest.TestCase):
             self.assertEqual(len([x for x in result["calls"] if x["endpoint"]=="get_schedule"]),5)
             self.assertFalse(any(x["endpoint"]=="get_team_stats" for x in result["calls"]))
 
+
+    def test_malformed_team_stats_shape_is_reported_not_as_missing_xg(self):
+        def fake_post(endpoint,params,key):
+            if endpoint=="get_schedule":
+                return schedule("L",params["league"]),200,{}
+            if endpoint=="get_team_stats":
+                return {"data":{"unexpected":[]} },200,{}
+            return {"data":{"ok":True}},200,{}
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(wp,"post",side_effect=fake_post):
+                result=wp.run(td,"fake",7,110)
+            self.assertEqual(len(result["data_shape_errors"]),10)
+            self.assertTrue(all(x["data_shape_error"] for x in result["team_xg_coverage"]))
+            self.assertTrue(all(not x["xg_for_present"] for x in result["team_xg_coverage"]))
+
+    def test_malformed_schedule_shape_is_reported(self):
+        def fake_post(endpoint,params,key):
+            if endpoint=="get_schedule":
+                return {"data":{"unexpected":[]}},200,{}
+            return {"data":{"ok":True}},200,{}
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(wp,"post",side_effect=fake_post):
+                result=wp.run(td,"fake",7,110)
+            self.assertEqual(len(result["data_shape_errors"]),5)
+            self.assertEqual(result["selected_matches"],[])
+
+    def test_budget_skips_are_explicit_in_summary(self):
+        def fake_post(endpoint,params,key):
+            if endpoint=="get_schedule":
+                return schedule("L",params["league"]),200,{}
+            return {"data":{"teams":[{"xg_for":1.1,"xg_against":0.9,"games":5}]}},200,{}
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(wp,"post",side_effect=fake_post):
+                result=wp.run(td,"fake",7,110)
+            self.assertTrue(result["budget_skips"])
+            self.assertTrue(all(x["credits_required"]>x["remaining"] for x in result["budget_skips"]))
+            self.assertLessEqual(result["estimated_credits_used"],110)
+
 if __name__=="__main__": unittest.main()
