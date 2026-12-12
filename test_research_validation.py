@@ -1,5 +1,5 @@
 import unittest
-from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability
+from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability, outcome_reliability_by_league
 
 class ResearchValidationTests(unittest.TestCase):
     def test_metric_block_keeps_top_three_separate(self):
@@ -58,6 +58,15 @@ class ResearchValidationTests(unittest.TestCase):
         self.assertEqual(home_bin["matches"],2)
         self.assertEqual(home_bin["observed_outcome_pct"],50.0)
         self.assertEqual(away_bin["observed_outcome_pct"],100.0)
+
+    def test_league_level_reliability_keeps_leagues_separate(self):
+        details={"form":[
+            {"league":"L1","p_home":0.6,"p_draw":0.2,"p_away":0.2,"actual_outcome":0},
+            {"league":"L2","p_home":0.6,"p_draw":0.2,"p_away":0.2,"actual_outcome":2}],
+            "xg":[]}
+        result=outcome_reliability_by_league(details)
+        self.assertEqual(result["L1"]["form"]["home"][0]["observed_outcome_pct"],100.0)
+        self.assertEqual(result["L2"]["form"]["home"][0]["observed_outcome_pct"],0.0)
 
     def test_reliability_bins_report_observed_exact_rate(self):
         rows=[
