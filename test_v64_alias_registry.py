@@ -41,7 +41,15 @@ class V64AliasRegistryTests(unittest.TestCase):
         for league, sources in self.registry["aliases"].items():
             om_ids = {value for value in sources["Open-Matchday"].values()}
             espn_ids = {value for value in sources["ESPN"].values()}
-            self.assertEqual(om_ids, espn_ids, league)
+            self.assertEqual({value for value in sources["OpenFootball"].values()}, om_ids, league)
+            self.assertTrue(espn_ids.issubset(om_ids), league)
+
+    def test_ligue1_espn_roster_gaps_are_not_filled_by_guessing(self):
+        espn = self.registry["aliases"]["Ligue 1"]["ESPN"]
+        self.assertIn("AS Monaco", espn)
+        self.assertNotIn("AJ Auxerre", espn)
+        self.assertNotIn("Toulouse FC", espn)
+        self.assertEqual(len({norm(x) for x in espn}), 16)
 
     def test_every_openfootball_team_maps_to_a_nonblank_canonical_id(self):
         for league, sources in self.registry["aliases"].items():
