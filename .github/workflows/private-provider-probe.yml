@@ -14,7 +14,6 @@ permissions:
   contents: read
 jobs:
   pitchapi-probe:
-    if: ${{ secrets.PITCHAPI_API_KEY != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -22,13 +21,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Collect into ephemeral runner storage
+      - name: Collect privately and publish sanitized summary
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+          FROM_DATE: ${{ inputs.from_date }}
+          TO_DATE: ${{ inputs.to_date }}
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
         run: |
-          python pitchapi_collector.py --from "${{ inputs.from_date }}" --to "${{ inputs.to_date }}" --out /tmp/pitchapi_probe
-      - name: Publish sanitized probe summary only
-        run: |
+          if [ -z "$PITCHAPI_API_KEY" ]; then
+            echo "PITCHAPI_API_KEY secret is not configured; no provider request was made." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_probe
           python - <<'PY'
           import json, pathlib, os
           p=pathlib.Path('/tmp/pitchapi_probe/manifest.json')
@@ -53,6 +57,4 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
             f.write('## PitchAPI private probe\n\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
           PY
-      - name: Remove temporary provider responses
-        if: always()
-        run: rm -rf /tmp/pitchapi_probe
+          rm -rf /tmp/pitchapi_probe
