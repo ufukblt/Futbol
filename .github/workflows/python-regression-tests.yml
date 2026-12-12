@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run provider collector regression tests
-        run: python -m unittest -v test_pitchapi_collector.py test_strikerapi_collector.py test_strikerapi_weekly_probe.py
+        run: python -m unittest -v test_pitchapi_collector.py test_strikerapi_collector.py test_strikerapi_weekly_probe.py test_forecast_locker.py
