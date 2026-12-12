@@ -107,6 +107,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                "https://github.com/oladeeayo/open-matchday" if source_id=="open-matchday" else None,
                now.isoformat()))
 
+        source_policies = {"open-matchday": "RESTRICTED", "espn": "UNKNOWN"}
         fixture_index = {}
         fixture_index_by_id = {}
         for row in fixtures:
@@ -181,7 +182,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 counts["observations_skipped_missing_provenance"] += 1
                 continue
             # No synthetic or placeholder digest is created for source rows without a raw snapshot hash.
-            if not fixture or source_id != "open-matchday" or not valid_sha(sha):
+            if not fixture or source_id not in source_policies or not valid_sha(sha):
                 counts["observations_skipped_missing_provenance"] += 1
                 continue
             snapshot_id = digest_id("snapshot-v1", source_id, sha)[:32]
@@ -192,7 +193,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             value = row.get("value")
             number = numeric(value)
             evidence = row.get("evidence_status") or ""
-            data_status = "VERIFIED" if evidence == "MATCHED_EXACT_RECONCILIATION" else "UNVERIFIED"
+            # Legacy MATCHED labels are candidate-era evidence. Only the strict v2 token is eligible.
+            data_status = "VERIFIED" if evidence == "STRICT_MATCHED_FRESH" else "UNVERIFIED"
             observation_id = digest_id("observation-v1", match_id, source_id,
                                        row.get("field"), snapshot_id, value)[:32]
             conn.execute("""INSERT OR IGNORE INTO match_observations
@@ -203,7 +205,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
               (observation_id, match_id, source_id, snapshot_id, row.get("field"),
                number, None if number is not None else (value or None), None,
                captured.isoformat(), data_status, evidence or "NORMALIZED_UNVERIFIED",
-               "RESTRICTED", row.get("source_event_id") or None, row.get("source_url") or None))
+               source_policies[source_id], row.get("source_event_id") or None, row.get("source_url") or None))
             counts["observations_imported"] += 1
             key = (match_id, source_id, snapshot_id)
             result_values.setdefault(key, {})
@@ -211,7 +213,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             evidence_metadata[key] = {"source_record_id": row.get("source_event_id") or None,
                                       "source_url": row.get("source_url") or None,
                                       "captured_at": captured.isoformat(),
-                                      "license_status": "RESTRICTED"}
+                                      "license_status": source_policies[source_id]}
             team_values.setdefault(key, {"home": {}, "away": {}, "captured_at": captured.isoformat()})
             stat = TEAM_STATS.get(row.get("field"))
             if stat and number is not None:
@@ -253,7 +255,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    fields.get("shots"), fields.get("shots_on_target"), fields.get("fouls"),
                    fields.get("corners"), fields.get("yellow_cards"), fields.get("red_cards"),
                    evidence_metadata[(match_id, source_id, snapshot_id)]["captured_at"],
-                   "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", "RESTRICTED",
+                   "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", source_policies[source_id],
                    evidence_metadata[(match_id, source_id, snapshot_id)]["source_record_id"],
                    evidence_metadata[(match_id, source_id, snapshot_id)]["source_url"], None))
                 counts["team_stat_rows_imported"] += 1
