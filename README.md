@@ -76,3 +76,7 @@ See [SOURCE_INTEGRATION_STATUS_V46.md](SOURCE_INTEGRATION_STATUS_V46.md). `build
 
 ## V47 live normalized integration
 The daily workflow now creates normalized five-league fixture/observation tables and a field-level quality report under `normalized_data/`. See [SOURCE_INTEGRATION_STATUS_V47.md](SOURCE_INTEGRATION_STATUS_V47.md) for actual coverage, CI runs, exact ESPN reconciliation scope, remaining PitchAPI/StrikerAPI/manual-evidence gaps and model HOLD status.
+
+
+## V48 source connection runbook and acceptance gates
+See [SOURCE_CONNECTION_RUNBOOK.md](SOURCE_CONNECTION_RUNBOOK.md) for secure provider-key setup, local collectors, manual evidence templates and storage/licensing rules. [SOURCE_INTEGRATION_STATUS_V48.md](SOURCE_INTEGRATION_STATUS_V48.md) records what is verified and what still requires external credentials, source evidence or prospective validation. Templates: [manual lineup evidence](templates/manual_lineup_evidence.csv) and [manual availability evidence](templates/manual_availability_evidence.csv).
