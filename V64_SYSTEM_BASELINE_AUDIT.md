@@ -141,3 +141,12 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 
 
 - Latest verified regression CI after Phase 1 corrections: 155 tests passed, run https://github.com/ufukblt/Futbol/actions/runs/49040473815.
+
+
+## Alias roster evidence update (2026-12-13)
+
+- Retrieved the five OpenFootball 2026/27 JSON files through the GitHub repository API and enumerated distinct team names. Their common upstream commit is `e6744429ee395bc86f247348c6184bb08d4eb361`, committed `2026-09-22T09:33:49Z`; this is stale against the 72-hour gate. The roster is suitable for identity crosswalk construction only, not live score verification.
+- OpenFootball alias roster coverage: 96/96 teams across the five leagues.
+- Open-Matchday source fixture roster coverage: 96/96 unique canonical teams (the Ligue 1 CSV includes two Rennes spellings mapped to one canonical team).
+- ESPN persisted scoreboard window roster coverage: PL 20/20, La Liga 20/20, Bundesliga 18/18, Serie A 20/20, Ligue 1 16/18 (88.89%). AJ Auxerre and Toulouse FC were not observed in the 15-day ESPN event window; they remain unresolved for ESPN, not guessed.
+- Machine-readable counts and file blob SHAs are in `reconciliation_reports/team_alias_coverage_report.json`.
