@@ -122,3 +122,18 @@ Both source snapshots were FRESH. The strict V2 reconciler produced 90 MATCHED O
 The same CI run adapted 1,752 fixtures and 12,440 observations. Source-quality QA reported 0 orphan observations and 0 invalid/missing timestamps. This validates two-source fixture identity for the comparison window only; it does not establish all-season ESPN coverage, score agreement, xG availability or three-source verification.
 
 OpenFootball remains the missing third source: no current eligible OpenFootball manifest exists in the V64 branch. Score conflicts remain NOT_EVALUATED (null), not zero.
+ 
+
+## Superseding Phase 1 evidence — latest verified branch state (2026-12-13)
+
+The older alias-entry table and “OpenFootball Premier-League-only” note above are historical intermediate states and are superseded by the final roster audit below.
+
+- OpenFootball identity roster: **96/96 teams mapped** across the five 2026/27 league rosters. The upstream commit is 2026-09-22 and is stale; this is identity-only evidence.
+- Open-Matchday roster: **96/96 unique canonical teams mapped** from the persisted 2026/27 fixture CSV rosters.
+- ESPN observed-window roster: **94/96 mapped** — PL 20/20, La Liga 20/20, Bundesliga 18/18, Serie A 20/20, Ligue 1 16/18. AJ Auxerre and Toulouse FC remain UNKNOWN/unobserved in the persisted ESPN window.
+- Strict Open-Matchday ↔ ESPN joins: **90** (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8). They validate fixture identity and kickoff only, not scores.
+- OpenFootball current result snapshot: unavailable/stale. OpenFootball fixture matches, unmatched records, ambiguities and score conflicts are **NOT_EVALUATED / null**, not zero.
+- Full 1,752-row SQLite import passed in temporary CI database: 1,752 fixtures, 10,946 observations imported, 180 skipped for missing/invalid provenance, 661 match-result records, 1,312 team-stat rows; database integrity and foreign-key checks passed.
+- Latest Python regression suite: 167 tests passed; source collector suite: 31 tests passed.
+
+Machine-readable source of truth: `reconciliation_reports/team_alias_coverage_report.json`, `reconciliation_reports/fixture_reconciliation_report.json`, and `reconciliation_reports/score_conflict_report.json`.
