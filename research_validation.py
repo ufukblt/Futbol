@@ -31,7 +31,23 @@ def metric_block(rows):
       "within1_score_pct":round(100*sum(bool(x["within1"]) for x in rows)/n,2),
     }
 
+def match_key(row):
+    return (row["date"],row["league"],row["home"],row["away"])
+
+def validate_unique_matches(rows):
+    seen=set()
+    for row in rows:
+        k=match_key(row)
+        if k in seen:
+            raise ValueError(f"duplicate match key: {k}")
+        seen.add(k)
+    return len(seen)
+
 def bootstrap_delta(a,b,key="log_loss",iterations=BOOTSTRAPS,seed=SEED):
+    if isinstance(iterations,bool) or not isinstance(iterations,int) or iterations<100:
+        raise ValueError("iterations must be an integer >= 100")
+    validate_unique_matches(a)
+    validate_unique_matches(b)
     aa={ (x["date"],x["league"],x["home"],x["away"]):x for x in a}
     bb={ (x["date"],x["league"],x["home"],x["away"]):x for x in b}
     keys=sorted(set(aa)&set(bb))
@@ -69,6 +85,7 @@ def main():
     ap.add_argument("--min-league-window",type=int,default=20)
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
+    validate_unique_matches([{"date":r["date"].isoformat(),"league":r["league"],"home":r["home"],"away":r["away"]} for r in rows])
     summary,details=evaluate(rows)
     all_dates=sorted({r["date"] for arr in details.values() for r in arr})
     chunks=[]
