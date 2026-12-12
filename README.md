@@ -110,3 +110,6 @@ Latest consolidated status: [SOURCE_INTEGRATION_STATUS_V54.md](SOURCE_INTEGRATIO
 
 
 StrikerAPI coverage probe now reports malformed schedule/team-stat response shapes separately from missing values and lists calls skipped by the credit cap. The expanded regression suite passes 49 tests in [Actions run #46](https://github.com/ufukblt/Futbol/actions/runs/48976515373).
+
+
+The latest full regression run after documentation/workflow changes also passed: [Actions run #48](https://github.com/ufukblt/Futbol/actions/runs/48976552943).
