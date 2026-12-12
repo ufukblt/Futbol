@@ -79,7 +79,7 @@ def build(targets,out,key,last=4,max_credits=10,from_date=None,to_date=None):
         "target_fixtures":len(targets),"league_queries":len(manifests),"estimated_credits_used":len(manifests)*COST_PER_LEAGUE,
         "unique_pit_games":len(selected),"last_venue_matches_requested":last,
         "queries":manifests,"errors":errors,"output":"pit_games.csv",
-        "policy":"Exact normalized team-name match only; no aliases or fuzzy matches; league stage only; duplicate game IDs deduplicated."}
+        "policy":"Exact normalized team-name match only; no aliases or fuzzy matches; league stage only; strictly earlier UTC calendar dates than each target fixture; duplicate game IDs deduplicated."}
     (out/"summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     return result
 
