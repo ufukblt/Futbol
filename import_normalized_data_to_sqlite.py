@@ -223,13 +223,18 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             home_goals, away_goals = values.get("home_goals"), values.get("away_goals")
             if home_goals is not None or away_goals is not None:
                 meta = evidence_metadata[(match_id, source_id, snapshot_id)]
+                half_home_goals = values.get("half_home_goals")
+                half_away_goals = values.get("half_away_goals")
                 conn.execute("""INSERT OR IGNORE INTO match_results
-                  (match_id,source_id,snapshot_id,home_goals,away_goals,verification_status,
-                   source_record_id,source_url,event_at_utc,captured_at_utc,license_status,validation_status)
-                  VALUES (?,?,?,?,?,'UNVERIFIED',?,?,?,?,?,'UNVERIFIED')""",
+                  (match_id,source_id,snapshot_id,home_goals,away_goals,half_home_goals,half_away_goals,
+                   verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,
+                   license_status,validation_status)
+                  VALUES (?,?,?,?,?,?,?,'UNVERIFIED',?,?,?,?,?,'UNVERIFIED')""",
                   (match_id, source_id, snapshot_id,
                    int(home_goals) if home_goals is not None and home_goals.is_integer() else None,
                    int(away_goals) if away_goals is not None and away_goals.is_integer() else None,
+                   int(half_home_goals) if half_home_goals is not None and half_home_goals.is_integer() else None,
+                   int(half_away_goals) if half_away_goals is not None and half_away_goals.is_integer() else None,
                    meta["source_record_id"], meta["source_url"], None,
                    meta["captured_at"], meta["license_status"]))
                 counts["results_imported"] += 1
