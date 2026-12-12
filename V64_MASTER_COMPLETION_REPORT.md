@@ -15,6 +15,10 @@ This is not a complete production system. The main remaining constraints are ext
 
 - Created branch `v64-full-system-completion` from the latest V63 PR head.
 - Added `openfootball_reconciliation.py`.
+- Added `migrations/001_v64_core_schema.sql`: normalized relational schema for fixtures, provenance, xG, odds, lineups, player availability, models, predictions, locks and audits; lock/audit immutability triggers.
+- Added `test_v64_database_schema.py` for foreign keys, NULL xG preservation and immutable locks.
+- Added `xg_source_registry_v64.json`, `odds_source_registry_v64.json` and `V64_DATA_DICTIONARY.md`.
+- Added separate fixture-reconciliation and score-conflict report outputs.
 - Added `team_alias_registry_v64.json` with a limited, explicit Premier League crosswalk.
 - Added tests for exact matches, score conflicts, stale-source blocking, ambiguity and unapproved aliases.
 - Added `venue_aware_model_candidate.py` as a separate challenger; baseline model code and weights are unchanged.
