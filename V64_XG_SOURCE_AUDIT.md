@@ -46,3 +46,15 @@ Home/away xG and xGA remain source-specific. Penalty, non-penalty, open-play and
 5. Penalty/npxG values require complete shots and verified penalty flags.
 6. Missing xG remains NULL/UNKNOWN; team xGA means opponent shot xG, not goals conceded.
 7. No current provider is certified for complete timestamped 2026/27 five-league pre-match xG coverage.
+
+
+## Addendum — current provider evidence (2026-12-13)
+
+- **XGMind public archive:** current repository README reports 25,494 completed fixtures with non-null xg_home/xg_away; last automated sync 2026-12-09 20:30 UTC; open distribution has a 30-day lag. Match-level xG/xGA and technical match stats are documented. Shot-level xG and penalty/npxG are not established by the public match table. Repository and Harvard Dataverse catalogue list CC BY 4.0. Historical challenger only; record-level pre-kickoff availability is not proven.
+- **OpenPlay:** official repository reports 26,536 matches with event data and 669,404 shots with xG in v0.1.0 preview. Five-league event coverage: PL 4,556/4,560 (99.91%), La Liga 4,559/4,560 (99.98%), Serie A 4,549/4,561 (99.74%), Bundesliga 3,670/3,672 (99.95%), Ligue 1 4,229/4,236 (99.83%). Static 2014/15–2025/26 snapshot, no 2026/27 feed. Data CC BY 4.0; attribution "openplay (Noah Bair)". Review upstream data provenance before commercial use.
+- **PitchAPI:** official docs advertise 77 competitions, shot-level xG/xGOT, lineups and events; Free tier 15,000 requests/day, 600/minute (live snapshot 60/minute), current plus previous season. Pro opens archive to 2021; Data adds bulk exports. Terms updated 29 Nov 2026 allow commercial/internal/research and redistribution of API outputs, but product docs explicitly say it is not a licensed feed for betting integration. Strong private internal-model probe candidate, not a licensed betting integration feed. Third-party league rights are not granted.
+- **11footy:** official repo confirms five top European leagues, shots with xG, lineups and stats; rebuilt after each round; CC BY-NC 4.0. Non-commercial historical validation only.
+- **StatsBomb Open Data:** selected competition-season static event data with shot-level xG, not a complete live five-league feed. Review the exact Public Data User Agreement before commercial/model deployment; public download is not blanket commercial permission.
+- **XGMind live API:** live five-league coverage, exact endpoints, timestamp semantics, credit costs, quotas and storage/model/redistribution terms remain UNKNOWN until credentials, current provider terms and representative payloads are inspected.
+
+Sources: https://github.com/ddzyx/xgmind-football-xg-dataset ; https://doi.org/10.7910/DVN/IJ84J8 ; https://github.com/nlbair/openplay ; https://github.com/nlbair/openplay/releases ; https://pitchapi.dev/terms ; https://pitchapi.dev/docs ; https://pitchapi.dev/pricing ; https://github.com/fm-devlab/11footy-dataset
