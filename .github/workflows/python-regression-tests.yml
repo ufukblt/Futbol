@@ -32,6 +32,7 @@ jobs:
           quality=json.loads(Path("normalized_data_v64_ci/source_quality_report.json").read_text())
           print(json.dumps({
               "strict_reconciliation": rec.get("counts"),
+              "strict_reconciliation_by_league": rec.get("counts_by_league"),
               "snapshot_status": {"open_matchday": rec.get("open_matchday_snapshot_status"), "espn": rec.get("espn_snapshot_status")},
               "normalized_fixtures": adapter.get("fixture_count"),
               "espn_matched": adapter.get("espn_matched"),
