@@ -79,6 +79,21 @@ def reliability(rows):
               "observed_top1_exact_pct":round(100*sum(bool(x["exact"]) for x in part)/len(part),2)})
     return bins
 
+def outcome_reliability(rows):
+    """One-vs-rest calibration bins for home/draw/away probabilities."""
+    edges=[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1.000001]
+    result={}
+    for outcome_id,label,field in ((0,"home","p_home"),(1,"draw","p_draw"),(2,"away","p_away")):
+        bins=[]
+        for lo,hi in zip(edges[:-1],edges[1:]):
+            part=[r for r in rows if r.get(field) is not None and lo<=r[field]<hi]
+            if part:
+                bins.append({"probability_bin":f"{lo:.1f}-{min(hi,1):.1f}","matches":len(part),
+                    "mean_predicted_probability":round(mean(part,field),4),
+                    "observed_outcome_pct":round(100*sum(r["actual_outcome"]==outcome_id for r in part)/len(part),2)})
+        result[label]=bins
+    return result
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
@@ -121,7 +136,7 @@ def main():
       "overall_canonical_metrics":summary,
       "windows":windows,
       "paired_comparisons":comparisons,
-      "top1_score_probability_reliability":{m:reliability(a) for m,a in details.items()},
+      "top1_score_probability_reliability":{m:reliability(a) for m,a in details.items()},\n      "one_vs_rest_1x2_reliability":{m:outcome_reliability(a) for m,a in details.items()},
       "release_gate":{"historical_window_coverage":all(w["league_window_minimums_met"] for w in windows),
         "prospective_locks":0,"minimum_prospective_locks_required":100,
         "decision":"HOLD","reason":"Retrospective windows cannot replace prospective, timestamped forecast locks; no model is promoted."}
