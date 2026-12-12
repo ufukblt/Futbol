@@ -181,8 +181,10 @@ def build(root: Path, out: Path):
     }
     for league in LEAGUES:
         for source,fields in expected_fields.items():
-            scope_column=("espn_reconciliation_eligible" if source=="espn" else ("is_completed" if source=="open-matchday" and field not in {"fixture"} else ""))
-            expected.extend({"league":league,"source":source,"field":field,"scope_column":scope_column} for field in fields)
+            for field in fields:
+                scope_column=("espn_reconciliation_eligible" if source=="espn" else
+                              ("is_completed" if source=="open-matchday" and field not in {"fixture"} else ""))
+                expected.append({"league":league,"source":source,"field":field,"scope_column":scope_column})
 
     out.mkdir(parents=True,exist_ok=True)
     fixture_path=out/"normalized_fixtures.csv"
