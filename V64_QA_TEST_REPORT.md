@@ -5,7 +5,7 @@
 - Commit tested: `141dca2a4902bf64430e54f6177ee816a561f218`
 - Job: `unittest`
 - Result: **104 tests passed**.
-- Latest full run including scoreline-engine and database temporal-integrity tests: https://github.com/ufukblt/Futbol/actions/runs/49039062076 (**116 tests, OK**). (including SQLite schema/immutability tests).
+- Latest full run including scoreline-engine and database temporal-integrity tests: https://github.com/ufukblt/Futbol/actions/runs/49039062076 (**119 tests, OK** (including fresh/stale Open-Matchday snapshot timestamp checks).). (including SQLite schema/immutability tests).
 - Follow-up CI for the current source registry/data dictionary commits is running separately.
 - Runtime: approximately 0.160 seconds.
 
