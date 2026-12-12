@@ -204,7 +204,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             sha = row.get("snapshot_sha256")
             try:
                 captured = aware_utc(row.get("captured_at_utc") or row.get("observed_at_utc"))
-                event_at = aware_utc(row.get("event_at_utc")) if row.get("event_at_utc") else None
+                event_at = aware_utc(row.get("event_at_utc") or (fixture.get("event_at") if fixture else None))
             except ValueError:
                 counts["observations_skipped_missing_provenance"] += 1
                 continue
@@ -224,7 +224,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             data_status = "VERIFIED" if evidence == "STRICT_MATCHED_FRESH" else "UNVERIFIED"
             observation_id = digest_id("observation-v1", match_id, source_id,
                                        row.get("field"), snapshot_id, value)[:32]
-            source_record_id = row.get("source_record_id") or row.get("source_event_id") or None
+            source_record_id = (row.get("source_record_id") or row.get("source_event_id") or
+                "derived:" + digest_id("source-row-v1", source_id, sha, match_id, row.get("field"), value))
             conn.execute("""INSERT OR IGNORE INTO match_observations
               (observation_id,match_id,source_id,snapshot_id,field_name,numeric_value,text_value,
                event_at_utc,captured_at_utc,data_status,validation_status,license_status,
@@ -233,7 +234,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
               (observation_id, match_id, source_id, snapshot_id, row.get("field"),
                number, None if number is not None else (value or None),
                event_at.isoformat() if event_at else None, captured.isoformat(), data_status,
-               evidence or "NORMALIZED_UNVERIFIED", source_policies[source_id],
+               row.get("validation_status") or evidence or "NORMALIZED_UNVERIFIED", source_policies[source_id],
                source_record_id, row.get("source_url") or None))
             counts["observations_imported"] += 1
             key = (match_id, source_id, snapshot_id)
