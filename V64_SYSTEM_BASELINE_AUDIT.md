@@ -100,3 +100,16 @@ The observation-row completeness percentages must not be misreported as full fix
 - Source coverage figures refer to the persisted 2026-12-12 snapshot, not a live 2026-12-13 refresh.
 - Provider coverage is not claimed without credentials and returned payloads.
 - This baseline audit is not a release approval.
+
+
+## Phase 1 continuation audit (2026-12-13)
+
+- V64 PR #3 remains draft and unmerged; base is v63-prospective-lock-readiness. No main-branch write was performed.
+- CI run 49039252619 failed 1 of 116 tests because the stale-source test expected SOURCE_STALE while the implementation emitted SOURCE_OPENFOOTBALL_STALE. The test assertion was corrected; a green rerun is pending.
+- The Library copy of 2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx was inspected: Mac_Duzeyi is 529 rows × 14 columns, no exact duplicate rows. It was not modified.
+- Added team_statistics to migration 001, with source/snapshot foreign keys, nullable values, event/capture timestamps, license and validation status. Added schema tests for NULL preservation and FK rejection.
+- Added V64_DATA_QUALITY_REPORT.md and V64_DATABASE_SCHEMA_REPORT.md. Current source-quality evidence: 1,752 fixtures, 11,126 observation rows, 0 orphan rows, 0 invalid/missing observation timestamps. Per-league detailed stats coverage: PL 140/380, La Liga 151/380, Bundesliga 108/306, Serie A 140/380, Ligue 1 117/306.
+- Current ESPN comparison window has 90 candidate events. These remain review-required candidates, not approved canonical cross-source joins; 1,662 fixtures are outside the comparison window.
+- team_alias_registry_v64.json still explicitly covers only 8 OpenFootball and 8 Open-Matchday Premier League alias entries. Alias coverage for the other leagues and ESPN remains incomplete.
+- openfootball_snapshots/latest.json is absent from V64; independent score conflict count is NOT_EVALUATED (null), not zero.
+- Full 1,752 fixture database import, formal migration ledger, complete alias master data and live source verification remain open.
