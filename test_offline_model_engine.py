@@ -1,5 +1,7 @@
-import unittest
-from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict
+import unittest, tempfile, json
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider
 
 class OfflineModelTests(unittest.TestCase):
     def test_poisson_mass_grid_normalized(self):
@@ -94,6 +96,41 @@ class OfflineModelTests(unittest.TestCase):
         self.assertEqual(outcome(2,1),0)
         self.assertEqual(outcome(1,1),1)
         self.assertEqual(outcome(0,2),2)
+
+
+    def test_provider_team_strength_loads_exact_league_team_venue_and_freshness(self):
+        now=datetime.now(timezone.utc)
+        payload={"schema":"strikerapi-team-strength-input-v1","created_at_utc":now.isoformat(),
+          "team_strength":[
+            {"league":"Premier League","team":"Arsenal","team_id":"1","venue":"home","xg_for":1.8,"xg_against":0.7,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"a"*64},
+            {"league":"Premier League","team":"Chelsea","team_id":"2","venue":"away","xg_for":1.2,"xg_against":1.1,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64}]}
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"inputs.json"; path.write_text(json.dumps(payload))
+            data=load_provider_team_strength(path)
+        self.assertIn(("Premier League","arsenal","home"),data)
+        self.assertIn(("Premier League","chelsea","away"),data)
+        self.assertNotIn(("La Liga","arsenal","home"),data)
+
+    def test_provider_xg_prediction_requires_exact_team_and_venue(self):
+        now=datetime.now(timezone.utc)
+        history=[{"league":"Premier League","home":"A","away":"B","hg":1,"ag":1,"hxg":1.0,"axg":1.0} for _ in range(5)]
+        provider={
+          ("Premier League","arsenal","home"):{"xg_for":1.8,"xg_against":0.7,"observed":now,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"a"*64},
+          ("Premier League","chelsea","away"):{"xg_for":1.2,"xg_against":1.1,"observed":now,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64}}
+        p=predict_xg_provider(history,"Premier League","Arsenal","Chelsea",provider,now)
+        self.assertIsNotNone(p)
+        self.assertEqual(p["input_source"],"strikerapi_team_last5")
+        self.assertEqual(len(p["source_snapshot_ids"]),2)
+        self.assertIsNone(predict_xg_provider(history,"Premier League","Arsenal","Tottenham",provider,now))
+
+    def test_provider_xg_rejects_stale_snapshot(self):
+        now=datetime.now(timezone.utc)
+        old=now-timedelta(hours=169)
+        history=[{"league":"Premier League","home":"A","away":"B","hg":1,"ag":1,"hxg":1.0,"axg":1.0} for _ in range(5)]
+        provider={
+          ("Premier League","arsenal","home"):{"xg_for":1.8,"xg_against":0.7,"observed":old,"observed_at_utc":old.isoformat(),"source_snapshot_sha256":"a"*64},
+          ("Premier League","chelsea","away"):{"xg_for":1.2,"xg_against":1.1,"observed":now,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64}}
+        self.assertIsNone(predict_xg_provider(history,"Premier League","Arsenal","Chelsea",provider,now))
 
 if __name__=="__main__":
     unittest.main()
