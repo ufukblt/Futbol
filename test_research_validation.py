@@ -53,9 +53,11 @@ class ResearchValidationTests(unittest.TestCase):
             {"p_home":0.18,"p_draw":0.22,"p_away":0.60,"actual_outcome":2},
         ]
         result=outcome_reliability(rows)
-        self.assertEqual(result["home"][0]["matches"],2)
-        self.assertEqual(result["home"][0]["observed_outcome_pct"],50.0)
-        self.assertEqual(result["away"][0]["observed_outcome_pct"],100.0)
+        home_bin=next(x for x in result["home"] if x["probability_bin"]=="0.6-0.7")
+        away_bin=next(x for x in result["away"] if x["probability_bin"]=="0.6-0.7")
+        self.assertEqual(home_bin["matches"],2)
+        self.assertEqual(home_bin["observed_outcome_pct"],50.0)
+        self.assertEqual(away_bin["observed_outcome_pct"],100.0)
 
     def test_reliability_bins_report_observed_exact_rate(self):
         rows=[
