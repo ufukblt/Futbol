@@ -5,23 +5,23 @@
     "Premier League": {
       "OpenFootball": {
         "Arsenal FC": "arsenal",
-        "Coventry City FC": "coventry",
-        "Hull City AFC": "hull",
-        "Manchester United FC": "manutd",
-        "Ipswich Town FC": "ipswich",
+        "Coventry City FC": "coventrycity",
+        "Hull City AFC": "hullcity",
+        "Manchester United FC": "manchesterunited",
+        "Ipswich Town FC": "ipswichtown",
         "Sunderland AFC": "sunderland",
         "Nottingham Forest FC": "nottinghamforest",
-        "Leeds United FC": "leeds"
+        "Leeds United FC": "leedsunited"
       },
       "Open-Matchday": {
         "Arsenal": "arsenal",
-        "Coventry": "coventry",
-        "Hull": "hull",
-        "Man Utd": "manutd",
-        "Ipswich": "ipswich",
+        "Coventry": "coventrycity",
+        "Hull": "hullcity",
+        "Man Utd": "manchesterunited",
+        "Ipswich": "ipswichtown",
         "Sunderland": "sunderland",
         "Nott'm Forest": "nottinghamforest",
-        "Leeds": "leeds",
+        "Leeds": "leedsunited",
         "bournemouth": "afcbournemouth",
         "brighton": "brightonhovealbion",
         "coventry": "coventrycity",
