@@ -4,11 +4,12 @@ Status: OPEN — production HOLD.
 
 | Blocker | Current evidence | Required closure evidence |
 |---|---|---|
-| OpenFootball snapshot | No current `openfootball_snapshots/latest.json` in V64 branch; previously inspected upstream files were stale | Fresh upstream snapshot within 72h, raw SHA-256 and exact row-level reconciliation |
-| Complete team roster alias coverage | Open-Matchday ↔ ESPN aliases exist in all five leagues; OpenFootball aliases only PL 8 entries | Full observed source rosters, reviewed aliases and zero unresolved ambiguous joins on eligible fixtures |
-| OpenFootball ↔ Open-Matchday reconciliation | Cannot run without a current OpenFootball manifest | Persisted exact fixture/score reconciliation with per-league counts |
-| Score conflicts | Current OpenFootball source pair unavailable; conflict count null, not zero | Eligible source-pair comparison with exact fixture identity and score conflict evidence |
-| Full SQLite production archive | Full 1,752 normalized snapshot import passes in a temporary DB | Persistent production database import, count reconciliation, scheduled backup and restore drill |
+| OpenFootball current fixtures/results | Team identity roster is crosswalked 96/96 from upstream 2026/27 files, but the source commit is stale (2026-09-22); no fresh eligible OpenFootball result snapshot is present | Fresh upstream snapshot within 72h, raw SHA-256 and exact row-level fixture/score reconciliation |
+| ESPN Ligue 1 roster window | ESPN observed-window roster is 94/96; AJ Auxerre and Toulouse FC are unobserved and remain UNKNOWN | Fresh ESPN scoreboard window or other licensed source observing both teams with exact IDs |
+| OpenFootball ↔ Open-Matchday result reconciliation | Cannot verify scores without a current OpenFootball result snapshot | Persisted exact fixture and score reconciliation with per-league matched/unmatched/ambiguous/conflict counts |
+| Score conflicts | Current eligible OpenFootball score source unavailable; conflict count null, not zero | Eligible source-pair comparison with exact fixture identity and score evidence |
+| Strict Open-Matchday ↔ ESPN fixture reconciliation | PASS: both snapshots FRESH, 90/90 current-window joins pass the <=15m kickoff rule; PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8 | Maintain daily fresh snapshots; extend coverage beyond the current ESPN window |
+| Full SQLite production archive | Full 1,752 normalized snapshot import passes in a temporary DB: 1,752 fixtures, 10,946 observations imported, 180 provenance-incomplete observations skipped, 661 results, 1,312 team stats, 0 FK orphans | Persistent production database deployment, scheduled backup and restore drill |
 | Migration integrity | Migration-name ledger implemented; no migration checksum verification | Add checksum protection and test migration drift before production DB use |
 | Current xG | No live verified xG observations in normalized snapshot | Licensed provider payloads, point-in-time timestamps, five-league coverage and QA |
 | Confirmed lineups | No verified normalized lineup observations | Provider/official team sheets with published/captured timestamps and exact fixture joins |
@@ -21,4 +22,4 @@ Status: OPEN — production HOLD.
 | Scoreline calibration | Challenger distribution code is implemented and unit-tested; confidence is not assigned | Three-window genuine walk-forward evaluation, per-league reliability curves and bootstrap intervals |
 | Release gate | Research-only / HOLD | All required gates in V64 release report PASS |
 
-Do not close any row based on synthetic tests, source availability alone, or provider marketing claims.
+Do not close any row based on synthetic tests, stale roster data, source availability alone, or provider marketing claims.
