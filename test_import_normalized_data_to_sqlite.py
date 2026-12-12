@@ -38,6 +38,12 @@ class V64NormalizedImporterTests(unittest.TestCase):
                 {"match_key":"abc123","source":"open-matchday","field":"away_goals","value":"1",
                  "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"COMPLETED_MATCH_STAT",
                  "source_event_id":"","source_url":"https://source/results.csv","snapshot_sha256":sha},
+                {"match_key":"abc123","source":"open-matchday","field":"half_home_goals","value":"1",
+                 "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"COMPLETED_MATCH_STAT",
+                 "source_event_id":"","source_url":"https://source/results.csv","snapshot_sha256":sha},
+                {"match_key":"abc123","source":"open-matchday","field":"half_away_goals","value":"0",
+                 "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"COMPLETED_MATCH_STAT",
+                 "source_event_id":"","source_url":"https://source/results.csv","snapshot_sha256":sha},
                 {"match_key":"abc123","source":"open-matchday","field":"home_corners","value":"7",
                  "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"COMPLETED_MATCH_STAT",
                  "source_event_id":"","source_url":"https://source/results.csv","snapshot_sha256":sha},
@@ -50,15 +56,15 @@ class V64NormalizedImporterTests(unittest.TestCase):
             result = import_normalized(fixture_path, observation_path, database,
                                        now="2026-12-13T11:00:00Z")
             self.assertEqual(result["fixtures_imported"], 1)
-            self.assertEqual(result["observations_imported"], 3)
+            self.assertEqual(result["observations_imported"], 5)
             self.assertEqual(result["observations_skipped_missing_provenance"], 1)
             with sqlite3.connect(database) as conn:
                 match = conn.execute("SELECT match_id,match_status FROM matches").fetchone()
                 self.assertTrue(match[0].startswith("match_"))
                 self.assertEqual(match[1], "COMPLETED")
                 canonical_id = match[0]
-                score = conn.execute("SELECT home_goals,away_goals,verification_status,source_url,captured_at_utc,license_status,validation_status FROM match_results").fetchone()
-                self.assertEqual(score, (2,1,"UNVERIFIED","https://source/results.csv","2026-12-13T10:00:00+00:00","RESTRICTED","UNVERIFIED"))
+                score = conn.execute("SELECT home_goals,away_goals,half_home_goals,half_away_goals,verification_status,source_url,captured_at_utc,license_status,validation_status FROM match_results").fetchone()
+                self.assertEqual(score, (2,1,1,0,"UNVERIFIED","https://source/results.csv","2026-12-13T10:00:00+00:00","RESTRICTED","UNVERIFIED"))
                 stats = conn.execute("SELECT corners,source_url,captured_at_utc,license_status,validation_status FROM team_statistics WHERE team_id=(SELECT team_id FROM teams WHERE canonical_name='Arsenal')").fetchone()
                 self.assertEqual(stats, (7.0,"https://source/results.csv","2026-12-13T10:00:00+00:00","RESTRICTED","NORMALIZED_SINGLE_SOURCE"))
                 observation = conn.execute("SELECT source_record_id,source_url,data_status FROM match_observations WHERE match_id=? AND field_name='home_goals'", (canonical_id,)).fetchone()
