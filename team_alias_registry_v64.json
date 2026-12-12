@@ -1,0 +1,29 @@
+{
+  "schema": "team-alias-registry-v1",
+  "description": "Source-specific, league-scoped, manually reviewed aliases. Unknown names remain exact-normalized only; no fuzzy matching. Add an alias only after verifying that it denotes the same club in the same competition and season.",
+  "aliases": {
+    "Premier League": {
+      "OpenFootball": {
+        "Arsenal FC": "arsenal",
+        "Coventry City FC": "coventry",
+        "Hull City AFC": "hull",
+        "Manchester United FC": "manutd",
+        "Ipswich Town FC": "ipswich",
+        "Sunderland AFC": "sunderland",
+        "Nottingham Forest FC": "nottinghamforest",
+        "Leeds United FC": "leeds"
+      },
+      "Open-Matchday": {
+        "Arsenal": "arsenal",
+        "Coventry": "coventry",
+        "Hull": "hull",
+        "Man Utd": "manutd",
+        "Ipswich": "ipswich",
+        "Sunderland": "sunderland",
+        "Nott'm Forest": "nottinghamforest",
+        "Leeds": "leeds"
+      }
+    }
+  },
+  "policy": "Only listed aliases are manually approved. Exact normalized names may match without an alias. Aliases are competition-scoped and source-scoped."
+}
