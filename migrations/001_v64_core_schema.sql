@@ -76,6 +76,25 @@ CREATE TABLE IF NOT EXISTS match_observations (
   CHECK(numeric_value IS NULL OR numeric_value = numeric_value)
 );
 CREATE INDEX IF NOT EXISTS idx_observations_match_field ON match_observations(match_id, field_name);
+-- Team-level historical statistics are source-scoped and time-aware.
+-- Values are nullable: missing statistics are never converted to zero.
+CREATE TABLE IF NOT EXISTS team_statistics (
+  statistic_id TEXT PRIMARY KEY,
+  team_id TEXT NOT NULL REFERENCES teams(team_id),
+  match_id TEXT NOT NULL REFERENCES matches(match_id),
+  source_id TEXT NOT NULL REFERENCES source_registry(source_id),
+  snapshot_id TEXT NOT NULL REFERENCES source_snapshots(snapshot_id),
+  statistic_name TEXT NOT NULL,
+  numeric_value REAL,
+  text_value TEXT,
+  event_at_utc TEXT,
+  captured_at_utc TEXT NOT NULL,
+  license_status TEXT NOT NULL,
+  validation_status TEXT NOT NULL CHECK(validation_status IN ('VERIFIED','UNVERIFIED','MISSING','UNKNOWN','CONFLICT','REJECTED')),
+  UNIQUE(team_id, match_id, source_id, snapshot_id, statistic_name)
+);
+CREATE INDEX IF NOT EXISTS idx_team_statistics_history ON team_statistics(team_id, statistic_name, event_at_utc);
+
 CREATE TABLE IF NOT EXISTS match_results (
   match_id TEXT NOT NULL REFERENCES matches(match_id),
   source_id TEXT NOT NULL REFERENCES source_registry(source_id),
