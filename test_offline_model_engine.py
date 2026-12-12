@@ -57,6 +57,30 @@ class OfflineModelTests(unittest.TestCase):
         self.assertFalse(stale["fresh"])
         self.assertIsNone(stale["away"]["age_days"])
 
+    def test_team_history_freshness_rejects_invalid_age_threshold(self):
+        for value in (-1, 1.5, True):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    team_history_freshness([], "Premier League", "arsenal", "chelsea", date(2026,12,12), value)
+
+    def test_team_history_freshness_ignores_same_day_future_and_other_league(self):
+        target=date(2026,12,12)
+        history=[
+          {"league":"Premier League","date":date(2026,12,12),"home":"Arsenal","away":"Chelsea","home_key":"arsenal","away_key":"chelsea"},
+          {"league":"Premier League","date":date(2026,12,13),"home":"Arsenal","away":"Chelsea","home_key":"arsenal","away_key":"chelsea"},
+          {"league":"UEFA Champions League","date":date(2026,12,10),"home":"Arsenal","away":"Chelsea","home_key":"arsenal","away_key":"chelsea"}]
+        result=team_history_freshness(history,"Premier League","arsenal","chelsea",target,14)
+        self.assertFalse(result["fresh"])
+        self.assertIsNone(result["home"]["last_match_date"])
+        self.assertIsNone(result["away"]["last_match_date"])
+
+    def test_team_history_freshness_accepts_exact_age_boundary(self):
+        target=date(2026,12,12)
+        history=[{"league":"Premier League","date":date(2026,11,28),"home":"Arsenal","away":"Chelsea","home_key":"arsenal","away_key":"chelsea"}]
+        result=team_history_freshness(history,"Premier League","arsenal","chelsea",target,14)
+        self.assertTrue(result["fresh"])
+        self.assertEqual(result["home"]["age_days"],14)
+
     def test_team_history_freshness_rejects_both_teams_when_old(self):
         target=date(2026,12,12)
         history=[{"league":"Premier League","date":date(2026,11,1),"home":"Arsenal","away":"Chelsea","home_key":"arsenal","away_key":"chelsea","hg":1,"ag":0,"hxg":1.2,"axg":0.4}]
