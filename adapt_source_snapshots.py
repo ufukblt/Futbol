@@ -13,7 +13,7 @@ from pathlib import Path
 LEAGUES = ("Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1")
 OPEN_OFFSET = timezone(timedelta(hours=1))
 STAT_FIELDS = {
-    "ft_home":"home_goals", "ft_away":"away_goals",
+    "ft_home":"home_goals", "ft_away":"away_goals", "ht_home":"half_home_goals", "ht_away":"half_away_goals",
     "home_shots":"home_shots", "away_shots":"away_shots",
     "home_target":"home_shots_on_target", "away_target":"away_shots_on_target",
     "home_fouls":"home_fouls", "away_fouls":"away_fouls",
