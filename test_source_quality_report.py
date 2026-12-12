@@ -68,5 +68,21 @@ class SourceQualityReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate fixture"):
             build_report(self.fixtures + [self.fixtures[0]], [], self.now)
 
+
+    def test_completed_match_stats_use_completed_fixture_denominator(self):
+        fixtures = [
+            {"match_key":"P1","league":"Premier League","kickoff_utc":"2026-12-01T15:00:00Z","home_team":"A","away_team":"B","is_completed":"true"},
+            {"match_key":"P2","league":"Premier League","kickoff_utc":"2026-12-20T15:00:00Z","home_team":"C","away_team":"D","is_completed":"false"},
+            {"match_key":"P3","league":"Premier League","kickoff_utc":"2026-12-27T15:00:00Z","home_team":"E","away_team":"F","is_completed":"false"},
+        ]
+        observations = [{"match_key":"P1","source":"open-matchday","field":"home_shots","value":"12","observed_at_utc":"2026-12-12T10:00:00Z"}]
+        expected = [{"league":"Premier League","source":"open-matchday","field":"home_shots","scope_column":"is_completed"}]
+        r = build_report(fixtures, observations, self.now, expected=expected)
+        g = r["groups"][0]
+        self.assertEqual(g["fixture_count"],1)
+        self.assertEqual(g["total_league_fixture_count"],3)
+        self.assertEqual(g["matches_with_value"],1)
+        self.assertEqual(g["coverage_pct"],100.0)
+
 if __name__ == "__main__":
     unittest.main()
