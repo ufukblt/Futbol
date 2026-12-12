@@ -15,11 +15,13 @@ def run(out,key,days,budget):
     if not 11 <= budget <= 125:
         raise ValueError("budget must be 11..125 credits to cover data status plus all five league schedules")
     root=Path(out); root.mkdir(parents=True,exist_ok=True)
-    used=0; calls=[]; errors=[]; selected=[]
+    used=0; calls=[]; errors=[]; budget_skips=[]; data_shape_errors=[]; selected=[]
     def call(endpoint,params,identity):
         nonlocal used
         price=COST[endpoint]
-        if used+price>budget: return None
+        if used+price>budget:
+            budget_skips.append({"endpoint":endpoint,"identity":identity,"credits_required":price,"remaining":budget-used})
+            return None
         stamp=utc_now()
         try:
             payload,status,headers=post(endpoint,params,key)
@@ -35,7 +37,10 @@ def run(out,key,days,budget):
     for label,slug in LEAGUES.items():
         payload=call("get_schedule",{"days":days,"league":slug},slug)
         data=unwrap(payload) if payload is not None else {}
-        games=data.get("games",[]) if isinstance(data,dict) else []
+        games=data.get("games") if isinstance(data,dict) else None
+        if payload is not None and not isinstance(games,list):
+            data_shape_errors.append({"endpoint":"get_schedule","identity":slug,"error":"Expected data.games to be a list","top_level_keys":sorted(data.keys()) if isinstance(data,dict) else []})
+            games=[]
         now=datetime.now(timezone.utc); upcoming=[]
         for g in games:
             h=g.get("home") or {}; a=g.get("away") or {}
@@ -55,12 +60,18 @@ def run(out,key,days,budget):
             venue="home" if side=="home" else "away"
             payload=call("get_team_stats",{"team":str(team),"league":slug,"last":5,"venue":venue},f"{slug}_{team}_{venue}_last5")
             data=unwrap(payload) if payload is not None else {}
-            rows=data.get("teams",[]) if isinstance(data,dict) else []
-            row=rows[0] if rows else {}
+            rows=data.get("teams") if isinstance(data,dict) else None
+            row={}
+            shape_error=None
+            if payload is not None and (not isinstance(rows,list) or not rows or not isinstance(rows[0],dict)):
+                shape_error="Expected non-empty data.teams list containing an object"
+                data_shape_errors.append({"endpoint":"get_team_stats","identity":f"{slug}_{team}_{venue}","error":shape_error,"top_level_keys":sorted(data.keys()) if isinstance(data,dict) else []})
+            elif isinstance(rows,list) and rows:
+                row=rows[0]
             xg_coverage.append({"league":label,"team_id":str(team),"venue":venue,
                                 "xg_for_present":row.get("xg_for") is not None,
                                 "xg_against_present":row.get("xg_against") is not None,
-                                "games":row.get("games")})
+                                "games":row.get("games"),"data_shape_error":shape_error})
         game_id=str(g["game_id"])
         call("get_odds",{"game_id":game_id,"league":slug},game_id)
         if 0 <= (kickoff-datetime.now(timezone.utc)).total_seconds() <= 86400:
@@ -71,6 +82,7 @@ def run(out,key,days,budget):
             "home":(g.get("home") or {}).get("name"),"away":(g.get("away") or {}).get("name")}
             for label,slug,kickoff,g in selected],
         "team_xg_coverage":xg_coverage,"calls":calls,"errors":errors,
+        "data_shape_errors":data_shape_errors,"budget_skips":budget_skips,
         "raw_payloads_committed":False,"note":"This is a provider coverage probe, not model-ready normalized data."}
     (root/"summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
