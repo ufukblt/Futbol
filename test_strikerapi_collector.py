@@ -45,6 +45,16 @@ class StrikerCollectorTests(unittest.TestCase):
                 self.assertEqual(mocked.call_count,2)
                 self.assertEqual(mocked.call_args_list[0].args[0],"get_data_status")
                 self.assertEqual(m["estimated_credits_used"],6)
+    def test_premier_league_team_stats_are_collected_once_per_team(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csvp=Path(tmp)/"games.csv"
+            csvp.write_text("game_id,league,home_team_id,away_team_id\n123,Premier League,H1,A1\n124,Premier League,H1,A2\n",encoding="utf-8")
+            with patch.object(sc,"post",return_value=({"data":{"teams":[]}},200,{})) as mocked:
+                m=sc.collect(csvp,Path(tmp)/"out","key",25,False,False,False,0,True,False,None,5)
+                calls=[x for x in mocked.call_args_list if x.args[0]=="get_team_stats"]
+                self.assertEqual(len(calls),3)
+                self.assertTrue(all(x.args[1]["league"]=="soccer" for x in calls))
+                self.assertEqual(m["estimated_credits_used"],15)
     def test_availability_not_called_without_team_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
