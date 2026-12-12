@@ -4,9 +4,9 @@
   "counts_are_registry_entries_not_verified_team_population_percentages": true,
   "leagues": {
     "Premier League": {
-      "OpenFootball": 8,
-      "Open-Matchday": 13,
-      "ESPN": 13
+      "OpenFootball": 20,
+      "Open-Matchday": 20,
+      "ESPN": 20
     },
     "La Liga": {
       "OpenFootball": 0,
@@ -30,5 +30,5 @@
     }
   },
   "policy": "Exact source- and league-scoped aliases only; no fuzzy auto-acceptance. OpenFootball crosswalk currently only covers Premier League. Team-population coverage requires source roster extraction and season-level reconciliation.",
-  "notes": "Counts are explicit alias registry entries, not verified team-population coverage percentages. OpenFootball remains Premier-League-only. Open-Matchday and ESPN canonical IDs are cross-checked for consistency; aliases are not a complete roster."
+  "notes": "Counts are explicit source-specific alias entries, not verified team-population coverage percentages. Premier League entries were reconciled to the current 2026/27 20-club fixture roster and canonical IDs agree across all three sources. OpenFootball remains uncovered in La Liga, Bundesliga, Serie A and Ligue 1."
 }
