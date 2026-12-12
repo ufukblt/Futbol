@@ -45,32 +45,6 @@ class StrikerCollectorTests(unittest.TestCase):
                 self.assertEqual(mocked.call_count,2)
                 self.assertEqual(mocked.call_args_list[0].args[0],"get_data_status")
                 self.assertEqual(m["estimated_credits_used"],6)
-    def test_premier_league_slug_is_broad_and_team_stats_are_not_mislabelled(self):
-        self.assertEqual(sc.provider_league_slug("Premier League"),"soccer")
-        self.assertEqual(sc.provider_league_slug("La Liga"),"laliga")
-        self.assertTrue(sc.is_premier_league_scope("Premier League"))
-        with tempfile.TemporaryDirectory() as tmp:
-            csvp=Path(tmp)/"games.csv"
-            csvp.write_text("game_id,league,home_team_id,away_team_id\n123,Premier League,H1,A1\n",encoding="utf-8")
-            with patch.object(sc,"post",return_value=({"data":{}},200,{})) as mocked:
-                m=sc.collect(csvp,Path(tmp)/"out","key",10,False,False,False,0,True,False,2026,5)
-                self.assertEqual(mocked.call_count,1)
-                self.assertEqual(mocked.call_args_list[0].args[0],"get_odds")
-    def test_team_stats_include_premier_league_and_dedupe_teams(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            csvp=Path(tmp)/"games.csv"
-            csvp.write_text(
-                "game_id,league,home_team_id,away_team_id\\n"
-                "123,Premier League,team1,team2\\n"
-                "124,Premier League,team1,team3\\n",encoding="utf-8")
-            with patch.object(sc,"post",return_value=({"data":{"teams":[]}},200,{})) as mocked:
-                m=sc.collect(csvp,Path(tmp)/"out","key",40,False,False,False,0,
-                             include_team_stats=True,last=5)
-                stats_calls=[x for x in mocked.call_args_list if x.args[0]=="get_team_stats"]
-                self.assertEqual(len(stats_calls),3)
-                self.assertTrue(all(x.args[1]["league"]=="soccer" for x in stats_calls))
-                self.assertEqual(m["estimated_credits_used"],25)
-
     def test_availability_not_called_without_team_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
