@@ -137,7 +137,7 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 
 - `team_match_history.py` computes last-5/last-10 overall and venue splits, goals-for/goals-against and rest days using only completed prior fixtures captured by prediction cutoff. Incomplete windows remain NULL; Open-Matchday features remain restricted/research-only and are not model eligible.
 - `adapt_source_snapshots.py` now rejects legacy v1 candidate reports and requires a fresh v2 reconciliation with both source snapshots marked FRESH and kickoff delta within 15 minutes before creating ESPN links.
-- Normalized importer maps external source match keys to deterministic canonical match IDs and preserves full-time/half-time results and provenance fields. Full 1,752-row import remains unverified.
+- Normalized importer maps external source match keys to deterministic canonical match IDs and preserves full-time/half-time results and provenance fields. Full 1,752-row import has since passed in an ephemeral CI SQLite database; no durable production DB has been committed.
 
 
 - Latest verified regression CI after Phase 1 corrections: 155 tests passed, run https://github.com/ufukblt/Futbol/actions/runs/49040473815.
@@ -176,3 +176,7 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - Main remains unchanged. PR #3 remains draft/unmerged. No model coefficients or baseline model files were changed by PHASE 1.
 
 **Decision remains PARTIALLY COMPLETE / HOLD.** Live score verification, all-source ESPN roster completeness, full canonical database import, licensed current xG/lineup/availability/odds feeds and prospective release gates remain open.
+
+## Full normalized SQLite import proof (2026-12-13)
+
+CI run [49041144213](https://github.com/ufukblt/Futbol/actions/runs/49041144213) imported the persisted normalized snapshot into a temporary SQLite database: 1,752/1,752 fixtures; 10,946/11,126 observations imported; 180 skipped for missing source SHA-256 or timezone-aware capture provenance; 661 match results; 1,312 team-stat rows; 0 unmapped leagues; SQLite integrity `ok`; foreign-key check empty. This is a successful ephemeral CI import, not a persistent production deployment.
