@@ -224,32 +224,35 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             data_status = "VERIFIED" if evidence == "STRICT_MATCHED_FRESH" else "UNVERIFIED"
             observation_id = digest_id("observation-v1", match_id, source_id,
                                        row.get("field"), snapshot_id, value)[:32]
-            source_record_id = (row.get("source_record_id") or row.get("source_event_id") or
-                "derived:" + digest_id("source-row-v1", source_id, sha, match_id, row.get("field"), value))
+            # Preserve only provider-native IDs here. A generated digest belongs in internal_row_id.
+            source_record_id = row.get("source_record_id") or row.get("source_event_id") or None
+            internal_row_id = "row:" + digest_id("source-row-v1", source_id, sha, match_id, row.get("field"), value)
             conn.execute("""INSERT OR IGNORE INTO match_observations
               (observation_id,match_id,source_id,snapshot_id,field_name,numeric_value,text_value,
                event_at_utc,captured_at_utc,data_status,validation_status,license_status,
-               source_record_id,source_url)
-              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               source_record_id,source_url,internal_row_id)
+              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
               (observation_id, match_id, source_id, snapshot_id, row.get("field"),
                number, None if number is not None else (value or None),
                event_at.isoformat() if event_at else None, captured.isoformat(), data_status,
                row.get("validation_status") or evidence or "NORMALIZED_UNVERIFIED", source_policies[source_id],
-               source_record_id, row.get("source_url") or None))
+               source_record_id, row.get("source_url") or None, internal_row_id))
             counts["observations_imported"] += 1
             key = (match_id, source_id, snapshot_id)
             result_values.setdefault(key, {})
             result_values[key][row.get("field")] = number
             meta = evidence_metadata.setdefault(key, {
-                "source_record_ids": {}, "source_url": row.get("source_url") or None,
+                "source_record_ids": {}, "internal_row_ids": {}, "source_url": row.get("source_url") or None,
                 "captured_at": captured.isoformat(), "event_at": event_at.isoformat() if event_at else None,
                 "license_status": source_policies[source_id]})
             meta["source_record_ids"][row.get("field") or "unknown"] = source_record_id
+            meta["internal_row_ids"][row.get("field") or "unknown"] = internal_row_id
             if not meta["source_url"] and row.get("source_url"):
                 meta["source_url"] = row.get("source_url")
             if not meta["event_at"] and event_at:
                 meta["event_at"] = event_at.isoformat()
             team_values.setdefault(key, {"home": {}, "away": {}, "source_record_ids": {"home": [], "away": []},
+                                         "internal_row_ids": {"home": [], "away": []},
                                          "captured_at": captured.isoformat()})
             stat = TEAM_STATS.get(row.get("field"))
             if stat and number is not None:
@@ -257,6 +260,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 team_values[key][side][field] = number
                 if source_record_id:
                     team_values[key]["source_record_ids"][side].append(source_record_id)
+                team_values[key]["internal_row_ids"][side].append(internal_row_id)
                 team_values[key]["captured_at"] = captured.isoformat()
 
         for (match_id, source_id, snapshot_id), values in result_values.items():
@@ -268,17 +272,18 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 conn.execute("""INSERT OR IGNORE INTO match_results
                   (match_id,source_id,snapshot_id,home_goals,away_goals,half_home_goals,half_away_goals,
                    verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,
-                   license_status,validation_status)
-                  VALUES (?,?,?,?,?,?,?,'UNVERIFIED',?,?,?,?,?,'UNVERIFIED')""",
+                   license_status,validation_status,internal_row_id)
+                  VALUES (?,?,?,?,?,?,?,'UNVERIFIED',?,?,?,?,?,'UNVERIFIED',?)""",
                   (match_id, source_id, snapshot_id,
                    int(home_goals) if home_goals is not None and home_goals.is_integer() else None,
                    int(away_goals) if away_goals is not None and away_goals.is_integer() else None,
                    int(half_home_goals) if half_home_goals is not None and half_home_goals.is_integer() else None,
                    int(half_away_goals) if half_away_goals is not None and half_away_goals.is_integer() else None,
-                   digest_id("match-result-evidence-v1", match_id, source_id, snapshot_id,
-                             *sorted(x for x in meta["source_record_ids"].values() if x))
-                       if any(meta["source_record_ids"].values()) else None,
-                   meta["source_url"], meta["event_at"], meta["captured_at"], meta["license_status"]))
+                   (lambda ids: ids[0] if len(ids) == 1 else None)(
+                       sorted(set(x for x in meta["source_record_ids"].values() if x))),
+                   meta["source_url"], meta["event_at"], meta["captured_at"], meta["license_status"],
+                   "row:" + digest_id("match-result-row-v1", match_id, source_id, snapshot_id,
+                       *sorted(meta["internal_row_ids"].values()))))
                 counts["results_imported"] += 1
             fixture = fixture_index_by_id[match_id]
             for side, team_key in (("home", "home_id"), ("away", "away_id")):
@@ -289,18 +294,19 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 conn.execute("""INSERT OR IGNORE INTO team_statistics
                   (team_stat_id,match_id,team_id,source_id,snapshot_id,shots,shots_on_target,
                    fouls,corners,yellow_cards,red_cards,captured_at_utc,data_status,
-                   validation_status,license_status,source_record_id,source_url,event_at_utc)
-                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   validation_status,license_status,source_record_id,source_url,event_at_utc,internal_row_id)
+                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                   (stat_id, match_id, fixture[team_key], source_id, snapshot_id,
                    fields.get("shots"), fields.get("shots_on_target"), fields.get("fouls"),
                    fields.get("corners"), fields.get("yellow_cards"), fields.get("red_cards"),
                    evidence_metadata[(match_id, source_id, snapshot_id)]["captured_at"],
                    "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", source_policies[source_id],
-                   digest_id("team-stat-evidence-v1", match_id, source_id, snapshot_id, side,
-                             *sorted(set(team_values[(match_id, source_id, snapshot_id)]["source_record_ids"][side])))
-                       if team_values[(match_id, source_id, snapshot_id)]["source_record_ids"][side] else None,
+                   (lambda ids: ids[0] if len(ids) == 1 else None)(
+                       sorted(set(team_values[(match_id, source_id, snapshot_id)]["source_record_ids"][side]))),
                    evidence_metadata[(match_id, source_id, snapshot_id)]["source_url"],
-                   evidence_metadata[(match_id, source_id, snapshot_id)]["event_at"]))
+                   evidence_metadata[(match_id, source_id, snapshot_id)]["event_at"],
+                   "row:" + digest_id("team-stat-row-v1", match_id, source_id, snapshot_id, side,
+                       *sorted(team_values[(match_id, source_id, snapshot_id)]["internal_row_ids"][side]))))
                 counts["team_stat_rows_imported"] += 1
 
         conn.commit()
