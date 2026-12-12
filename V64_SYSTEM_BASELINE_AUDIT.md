@@ -1,0 +1,88 @@
+# V64 System Baseline Audit
+
+Date: 2026-12-13  
+Repository: `ufukblt/Futbol`  
+Implementation branch: `v64-full-system-completion`  
+Base: V63 PR #2 head `212bc1c12c5a0241ac9c06b89bd9c25850efe7fa`  
+Production decision: **HOLD / RESEARCH ONLY**
+
+## 1. Repository and branch integrity
+
+- Main branch was not modified.
+- V63 draft PR #2 remains open and unmerged.
+- V64 work is isolated on a new branch created from the latest V63 PR head.
+- Existing canonical workbook, historical archives and model weights have not been modified by this V64 baseline work.
+
+## 2. Existing verified components
+
+- Open-Matchday collector: `collect_free_data.py`
+- ESPN scoreboard and summary collectors: `collect_espn_scoreboard.py`, `collect_espn_summaries.py`
+- Fixture reconciliation for Open-Matchday ↔ ESPN: `reconcile_fixtures.py`
+- Normalization and source observations: `adapt_source_snapshots.py`
+- Coverage/freshness report: `build_source_quality_report.py`
+- OpenFootball independent collector: `openfootball_collector.py`
+- Chronological research engine: `offline_model_engine.py`
+- Append-only forecast storage and separate audit: `forecast_locker.py`
+- Prospective lock gates: `create_prospective_locks.py`
+- Private provider collectors/probes: PitchAPI and StrikerAPI modules and manually triggered workflows.
+
+## 3. Latest persisted source coverage inspected
+
+Snapshot timestamp: 2026-12-12 22:05 UTC.
+
+- Fixtures: 1,752 across the five leagues.
+- Normalized observations: 11,126.
+- Orphan observations: 0.
+- Missing/invalid observation timestamps: 0.
+- ESPN reconciliation: 90 eligible fixtures matched; 1,662 fixtures were outside the comparison window, not failed matches.
+- Whole-league completed-match detailed statistics coverage: approximately 35.3%–39.7% depending on league in the measured normalized source-quality report.
+- xG, xGA, big chances, confirmed/probable lineups, injuries/availability and bookmaker odds/movement: no verified populated observations in that normalized snapshot.
+
+The observation-row completeness percentages must not be misreported as full fixture coverage.
+
+## 4. Provider and licensing blockers
+
+- Open-Matchday is documented upstream as informational/non-commercial with attribution and underlying provider rights. It is not cleared as a commercial feed.
+- OpenFootball declares CC0/public-domain data, but the 2026/27 files were last changed upstream on 2026-09-22 and are stale against the 72-hour gate.
+- XGMind is lagged historical research data, not a fresh matchday feed.
+- 11footy carries CC BY-NC 4.0 restrictions; no commercial or public raw-data distribution.
+- StrikerAPI requires the account owner's private API key; no key was available to this run. Its free allowance is limited and provider-derived data must not be publicly redistributed.
+- PitchAPI remains excluded from the betting-oriented input path pending written clarification of the provider's stated restrictions.
+- No verified fully open, current, timestamped five-league odds feed was found in the existing audit.
+- Official referee appointment pages exist, but match-specific coverage and historical referee-card joins remain unverified.
+
+## 5. Model and forecast limitations
+
+- Form, xG and Harman50 are separate in the research engine.
+- The current repository research engine is not parity-verified with the canonical V26 workbook model.
+- The venue argument in the research engine's recent-form helper is not currently applied as a venue filter; venue-aware behavior must not be claimed.
+- No genuine prospective forecast locks were created in the V63 public runner because the private canonical workbook was absent.
+- Passing unit/offline tests does not prove live provider coverage, model accuracy or profitability.
+
+## 6. V64 implementation started
+
+- Added a source-specific alias registry for a small set of manually reviewed Premier League name variants.
+- Added a conservative OpenFootball ↔ Open-Matchday reconciliation module.
+- The new module blocks STALE, UNKNOWN and FUTURE OpenFootball content from verification; it compares exact league/date/home-away identity and scores without fuzzy matching.
+- Added tests for score conflicts, stale source blocking, ambiguous duplicate candidates and unapproved aliases.
+- The actual latest OpenFootball source remains stale; the new reconciliation cannot promote it until upstream content is fresh.
+
+## 7. Remaining critical gates
+
+1. Run the new reconciliation against a genuinely fresh OpenFootball snapshot.
+2. Expand and review aliases for all five leagues; no bulk fuzzy approval.
+3. Obtain and run private StrikerAPI probe with owner-managed secret, within provider credit cap.
+4. Resolve PitchAPI intended-use permission in writing or keep excluded.
+5. Access the private canonical workbook in a controlled environment and verify V26 model parity.
+6. Collect point-in-time xG and test coverage before any xG model promotion.
+7. Obtain lawful timestamped lineup, availability, odds and referee inputs or preserve UNKNOWN.
+8. Build at least 100 genuine pre-kickoff immutable locks, 20 per league and three chronological windows.
+9. Validate corner/card/shot models on eligible historical data.
+10. Complete all release gates; until then remain HOLD.
+
+## Evidence classification
+
+- Repository facts and CI outcomes are directly verifiable from GitHub.
+- Source coverage figures refer to the persisted 2026-12-12 snapshot, not a live 2026-12-13 refresh.
+- Provider coverage is not claimed without credentials and returned payloads.
+- This baseline audit is not a release approval.
