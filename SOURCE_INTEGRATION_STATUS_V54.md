@@ -64,3 +64,13 @@ Son karar: Yazılım ve mocked-regression katmanı tamamlandı; gerçek provider
 
 - V56 final regression: GitHub Actions run #53 SUCCESS; 51 tests, OK. Includes exact StrikerAPI team_id mapping and null xG preservation.
 - https://github.com/ufukblt/Futbol/actions/runs/48976739932
+
+
+## V57 — StrikerAPI xG model handoff
+- Private StrikerAPI probe emits a sanitized `model_inputs.json`: validated team-level last-five xG/xGA, exact team ID/name, venue, games, retrieval timestamp and raw snapshot SHA-256. It is not match-level xG.
+- Private workflow publishes this input as a short-lived 3-day Actions artifact; raw provider responses remain temporary and are deleted.
+- Offline engine accepts `--provider-team-strength`. Provider xG requires exact league/team-name/home-away venue mapping, both teams available, numeric xG/xGA, at least 3 games, and snapshots no older than 168 hours.
+- If provider input is supplied but either team is unmapped/stale, xG remains unavailable; no silent fallback to workbook xG. Form remains separate; Harman50 requires both Form and xG.
+- Source snapshot hashes and timestamps are retained. Canonical workbook remains read-only.
+- Regression run #65 SUCCESS: 55 tests, OK. https://github.com/ufukblt/Futbol/actions/runs/48977013159
+- Live credentials and real data remain unverified; this is a tested integration path, not a claim that live data has entered forecasts.
