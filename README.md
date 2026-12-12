@@ -80,3 +80,7 @@ The daily workflow now creates normalized five-league fixture/observation tables
 
 ## V48 source connection runbook and acceptance gates
 See [SOURCE_CONNECTION_RUNBOOK.md](SOURCE_CONNECTION_RUNBOOK.md) for secure provider-key setup, local collectors, manual evidence templates and storage/licensing rules. [SOURCE_INTEGRATION_STATUS_V48.md](SOURCE_INTEGRATION_STATUS_V48.md) records what is verified and what still requires external credentials, source evidence or prospective validation. Templates: [manual lineup evidence](templates/manual_lineup_evidence.csv) and [manual availability evidence](templates/manual_availability_evidence.csv).
+
+
+## V50 selected providers and private probe
+See [SOURCE_INTEGRATION_STATUS_V50.md](SOURCE_INTEGRATION_STATUS_V50.md). PitchAPI is selected as the primary free xG/lineup candidate; StrikerAPI remains the low-credit odds candidate; OpenFootAPI free is only a fixture/standings fallback (xG/lineups require Developer); Football Charts is an optional benchmark. The manual [private provider probe](.github/workflows/private-provider-probe.yml) writes raw PitchAPI responses only to ephemeral runner storage and publishes a sanitized summary. Add `PITCHAPI_API_KEY` under GitHub Actions Secrets before running it. No provider coverage or model promotion is claimed until real responses are inspected.
