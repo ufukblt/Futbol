@@ -1,28 +1,30 @@
-# V64 Release Gate Report
+# V64 Release Gate Report — Phase 1
 
 Decision: **PARTIALLY COMPLETE / HOLD**
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Separate feature branch; main preserved | PASS | V64 branch and stacked draft PR #3 |
-| V63 history retained | PASS | PR #2 remains open/unmerged; PR #3 targets V63 branch |
-| Conservative source reconciliation code | PASS (code/tests) | Dual-source 72h freshness, exact identity and conflict handling |
-| Open-Matchday/ESPN explicit alias crosswalk | PASS (listed entries only) | Five leagues; canonical target sets match for all reviewed aliases |
-| OpenFootball five-league alias crosswalk | OPEN | 8 explicit PL aliases only |
-| Fresh OpenFootball verification | FAIL | Upstream data stale |
-| Source/license audit | PARTIAL | Restrictions documented; provider rights still constrain use |
-| Current xG feed | FAIL | No verified current xG rows |
-| Lineup/injury feed | FAIL | No verified normalized observations |
+| Separate V64 branch; main preserved | PASS | V64 branch and draft PR #3 |
+| V63 history retained | PASS | PR #2 remains open/unmerged; V64 stacked on V63 |
+| Canonical 529-match workbook preserved | PASS | Read-only inspection; hash recorded; no edits |
+| Canonical match ID implementation | PASS (code/tests) | Stable UTC-normalized, direction-preserving IDs |
+| Open-Matchday ↔ ESPN alias inventory | PARTIAL | Explicit aliases across all five leagues; roster coverage not fully reconciled |
+| OpenFootball alias inventory | PARTIAL | 8 Premier League aliases only |
+| Strict source freshness and kickoff reconciliation | PASS (code/tests), NOT RUN live | 72h snapshots and <=15m kickoff gate |
+| Fresh OpenFootball verification | FAIL / OPEN | No current OpenFootball manifest in V64 branch; previously inspected upstream state was stale |
+| Data-quality validation | PASS (code/tests) | 155-test suite includes time, identity, missing-data checks |
+| SQLite schema and migrations | PASS (code/tests) | Core + team/player/referee + provenance + UTC migrations |
+| Full 1,752-fixture SQLite import | OPEN | Controlled importer tests pass; production snapshot import not verified |
+| Database backup/restore production drill | OPEN | Unit tests pass; no production archive restore drill |
+| Current licensed xG feed | FAIL | No verified current xG observations |
+| Confirmed lineup/injury feed | FAIL | No verified normalized observations |
 | Timestamped odds | FAIL | No verified odds snapshots |
-| Scoreline distribution math | PASS (implementation/tests only) | Poisson, Dixon-Coles and bivariate Poisson challenger; no calibration/promotion |
-| Normalized SQLite importer | PASS (synthetic integration tests) | Provenance and idempotence covered; full persisted dataset import not run |
-| Form/xG/Harman parity to V26 workbook | OPEN | Private workbook unavailable in public runner |
+| Referee assignment/history | OPEN | Match-specific joins unverified |
+| V26 model parity | OPEN | Workbook exists in Library; numerical parity not run in this phase |
 | Three-window per-league walk-forward | OPEN | Historical research only |
 | Corner/card/shot production models | OPEN | Data/model evidence insufficient |
 | 100 real prospective locks | FAIL | 0 verified |
-| Regression CI | PASS | Run 49040450744: 155 tests passed |
-| Daily automation | PARTIAL | V64 step added; actual scheduled run on main not yet proven |
-| Backup/restore helper | PASS (unit tests) | SQLite backup/restore tested; production archive restore drill open |
-| Team/player/referee schema | PASS (migration/tests) | Migration 002 adds normalized tables; no live rows asserted |
+| Regression CI | PASS | Run 49040473815: 155 tests passed |
+| Daily automation | PARTIAL | V64 code added; successful scheduled production run on main not proven |
 
 Passing CI does not override failed data, licensing or prospective evidence gates.
