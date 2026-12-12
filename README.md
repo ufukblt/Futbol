@@ -101,3 +101,6 @@ The StrikerAPI probe now requests venue-specific recent xG (home team at home, a
 
 
 Availability evidence is handled by a separate timestamped validator (`availability_evidence.py`). It distinguishes confirmed from predicted lineups and rejects unsupported injury/absence claims. Evidence remains excluded from model inputs until real source coverage and audit rules are verified.
+
+
+Full regression validation now passes: GitHub Actions run #37 executed 46 tests successfully across provider collectors, forecast locking, normalized fixture adaptation, offline model, historical research validation and availability evidence. The workflow installs `requirements.txt` before running the suite. See [run #37](https://github.com/ufukblt/Futbol/actions/runs/48976299273).
