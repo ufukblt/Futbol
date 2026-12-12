@@ -129,6 +129,7 @@ class WeeklyProbeTests(unittest.TestCase):
                 result=wp.run(td,"fake",7,110)
             model=json.loads((Path(td)/"model_inputs.json").read_text())
             self.assertEqual(model["schema"],"strikerapi-team-strength-input-v1")
+            self.assertEqual(model["competition_scope"],"league_and_cup_unfiltered")
             self.assertEqual(len(model["team_strength"]),10)
             self.assertTrue(all(x["source_snapshot_sha256"] for x in model["team_strength"]))
             self.assertTrue(all(x["xg_for"]==1.25 and x["xg_against"]==0.95 for x in model["team_strength"]))
