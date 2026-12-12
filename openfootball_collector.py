@@ -23,6 +23,17 @@ def fetch(url):
  with urlopen(req,timeout=30) as res:
   if res.status!=200: raise RuntimeError(f"HTTP {res.status}")
   return res.read()
+
+def extract_full_time_score(match):
+ """Return a validated FT score pair; unknown score shapes remain missing."""
+ score_obj=match.get("score")
+ if not isinstance(score_obj,dict):
+  return None
+ ft=score_obj.get("ft")
+ if (not isinstance(ft,list) or len(ft)!=2
+     or any(isinstance(x,bool) or not isinstance(x,int) or x<0 for x in ft)):
+  return None
+ return [ft[0],ft[1]]
 def main():
  now=datetime.now(timezone.utc); stamp=now.strftime("%Y%m%dT%H%M%SZ")
  folder=OUT/stamp; folder.mkdir(parents=True,exist_ok=False)
@@ -38,13 +49,13 @@ def main():
    digest=hashlib.sha256(raw).hexdigest()
    done=0
    for m in matches:
-    score=(m.get("score") or {}).get("ft")
-    if isinstance(score,list) and len(score)==2 and all(isinstance(x,int) for x in score):
+    score=extract_full_time_score(m)
+    if score is not None:
      done+=1
     normalized.append({"source":"OpenFootball","league":league,"date":m.get("date"),
       "home":m.get("team1"),"away":m.get("team2"),
-      "home_goals":score[0] if isinstance(score,list) and len(score)==2 else None,
-      "away_goals":score[1] if isinstance(score,list) and len(score)==2 else None,
+      "home_goals":score[0] if score is not None else None,
+      "away_goals":score[1] if score is not None else None,
       "round":m.get("round"),"kickoff_time":m.get("time"),
       "retrieved_at_utc":now.isoformat(),"source_file_sha256":digest})
    item.update({"status":"FETCHED","file":filename,"rows":len(matches),
