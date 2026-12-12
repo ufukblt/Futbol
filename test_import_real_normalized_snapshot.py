@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -23,6 +24,7 @@ class RealNormalizedSnapshotImportTests(unittest.TestCase):
             self.assertEqual(result["fixtures_seen"], 1752)
             self.assertEqual(result["fixtures_imported"], 1752)
             self.assertEqual(result["integrity"], "ok")
+            print("REAL_NORMALIZED_SNAPSHOT_IMPORT=" + json.dumps(result, ensure_ascii=False, sort_keys=True))
             with sqlite3.connect(database) as conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM matches").fetchone()[0], 1752)
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM matches m LEFT JOIN leagues l ON l.league_id=m.league_id WHERE l.league_id IS NULL").fetchone()[0], 0)
