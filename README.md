@@ -98,3 +98,6 @@ See [SOURCE_INTEGRATION_STATUS_V53.md](SOURCE_INTEGRATION_STATUS_V53.md). Foreca
 
 
 The StrikerAPI probe now requests venue-specific recent xG (home team at home, away team away) and documents the provider's point-in-time xG limitation. See V53 status and the source connection runbook; live coverage remains unverified until secrets are configured and the private probe is run.
+
+
+Availability evidence is handled by a separate timestamped validator (`availability_evidence.py`). It distinguishes confirmed from predicted lineups and rejects unsupported injury/absence claims. Evidence remains excluded from model inputs until real source coverage and audit rules are verified.
