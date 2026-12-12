@@ -101,3 +101,8 @@ Latest full-snapshot CI import evidence:
 - Backup/restore and corruption-rejection unit tests passed.
 
 Latest CI: 167 Python regression tests passed. This is a temporary integration database test, not a persistent production database or operational backup drill. Persistent deployment, scheduled backups and restore rehearsal remain open.
+
+
+## Full normalized snapshot import evidence
+
+CI run https://github.com/ufukblt/Futbol/actions/runs/49041141450 passed the real persisted five-league import test: 1,752/1,752 fixtures; 10,946 of 11,126 observation rows imported; 180 skipped for source hash or timezone-aware capture provenance gaps; 661 result rows; 1,312 team-stat rows; 0 unmapped leagues; SQLite integrity and foreign-key checks OK. This test uses a temporary SQLite database and does not alter the Library 529-match workbook.
