@@ -23,3 +23,10 @@ Bu V53 değişikliklerinin ardından GitHub Actions run sonucu bu oturumda henü
 
 ## Model kararı
 HOLD / RESEARCH ONLY. 529 maçlık canonical workbook değiştirilmedi. Form, xG ve Harman50 ayrı; eksik xG veya kadro sıfıra/sağlam oyuncuya dönüştürülmez. 100+ prospective immutable lock ve kronolojik kalibrasyon olmadan model terfi ettirilmez.
+
+## V53 ek düzeltme — saha bazlı xG örnekleme
+- StrikerAPI weekly probe, ev sahibi için `venue=home`, deplasman takımı için `venue=away` ile son beş maç xG/xGA ister.
+- Coverage özeti venue bilgisini ayrı saklar; iki tarafın iç/dış saha örnekleri birbirine karıştırılmaz.
+- StrikerAPI dokümanında `get_team_stats` için venue filtresi ve bu filtreye göre son N maç semantiği doğrulanmıştır.
+- Sağlayıcı, standart xG değerlerinin sezonlar arası yeniden değerlenebildiğini; tarihsel backtest için `xg_point_in_time` alanının gerektiğini bildirir. Bu nedenle standart `xg_for/xg_against` alanları tarihsel backtest girdisi olarak kullanılmayacaktır.
+- Örnekleme testleri home/away venue değerlerini kontrol edecek şekilde güncellendi. Yeni test çalışması henüz PASS olarak doğrulanmadı.
