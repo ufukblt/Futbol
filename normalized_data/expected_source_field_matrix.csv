@@ -1,0 +1,156 @@
+league,source,field
+Premier League,open-matchday,fixture
+Premier League,open-matchday,home_goals
+Premier League,open-matchday,away_goals
+Premier League,open-matchday,home_shots
+Premier League,open-matchday,away_shots
+Premier League,open-matchday,home_shots_on_target
+Premier League,open-matchday,away_shots_on_target
+Premier League,open-matchday,home_fouls
+Premier League,open-matchday,away_fouls
+Premier League,open-matchday,home_corners
+Premier League,open-matchday,away_corners
+Premier League,open-matchday,home_yellow_cards
+Premier League,open-matchday,away_yellow_cards
+Premier League,open-matchday,home_red_cards
+Premier League,open-matchday,away_red_cards
+Premier League,espn,espn_event_id
+Premier League,espn,espn_kickoff_utc
+Premier League,pitchapi,xg
+Premier League,pitchapi,xga
+Premier League,pitchapi,shots
+Premier League,pitchapi,shots_on_target
+Premier League,pitchapi,big_chances
+Premier League,pitchapi,probable_lineup
+Premier League,pitchapi,confirmed_lineup
+Premier League,strikerapi,odds
+Premier League,strikerapi,odds_movement
+Premier League,strikerapi,lineup
+Premier League,strikerapi,availability
+Premier League,manual,injury
+Premier League,manual,suspension
+Premier League,manual,probable_lineup
+La Liga,open-matchday,fixture
+La Liga,open-matchday,home_goals
+La Liga,open-matchday,away_goals
+La Liga,open-matchday,home_shots
+La Liga,open-matchday,away_shots
+La Liga,open-matchday,home_shots_on_target
+La Liga,open-matchday,away_shots_on_target
+La Liga,open-matchday,home_fouls
+La Liga,open-matchday,away_fouls
+La Liga,open-matchday,home_corners
+La Liga,open-matchday,away_corners
+La Liga,open-matchday,home_yellow_cards
+La Liga,open-matchday,away_yellow_cards
+La Liga,open-matchday,home_red_cards
+La Liga,open-matchday,away_red_cards
+La Liga,espn,espn_event_id
+La Liga,espn,espn_kickoff_utc
+La Liga,pitchapi,xg
+La Liga,pitchapi,xga
+La Liga,pitchapi,shots
+La Liga,pitchapi,shots_on_target
+La Liga,pitchapi,big_chances
+La Liga,pitchapi,probable_lineup
+La Liga,pitchapi,confirmed_lineup
+La Liga,strikerapi,odds
+La Liga,strikerapi,odds_movement
+La Liga,strikerapi,lineup
+La Liga,strikerapi,availability
+La Liga,manual,injury
+La Liga,manual,suspension
+La Liga,manual,probable_lineup
+Bundesliga,open-matchday,fixture
+Bundesliga,open-matchday,home_goals
+Bundesliga,open-matchday,away_goals
+Bundesliga,open-matchday,home_shots
+Bundesliga,open-matchday,away_shots
+Bundesliga,open-matchday,home_shots_on_target
+Bundesliga,open-matchday,away_shots_on_target
+Bundesliga,open-matchday,home_fouls
+Bundesliga,open-matchday,away_fouls
+Bundesliga,open-matchday,home_corners
+Bundesliga,open-matchday,away_corners
+Bundesliga,open-matchday,home_yellow_cards
+Bundesliga,open-matchday,away_yellow_cards
+Bundesliga,open-matchday,home_red_cards
+Bundesliga,open-matchday,away_red_cards
+Bundesliga,espn,espn_event_id
+Bundesliga,espn,espn_kickoff_utc
+Bundesliga,pitchapi,xg
+Bundesliga,pitchapi,xga
+Bundesliga,pitchapi,shots
+Bundesliga,pitchapi,shots_on_target
+Bundesliga,pitchapi,big_chances
+Bundesliga,pitchapi,probable_lineup
+Bundesliga,pitchapi,confirmed_lineup
+Bundesliga,strikerapi,odds
+Bundesliga,strikerapi,odds_movement
+Bundesliga,strikerapi,lineup
+Bundesliga,strikerapi,availability
+Bundesliga,manual,injury
+Bundesliga,manual,suspension
+Bundesliga,manual,probable_lineup
+Serie A,open-matchday,fixture
+Serie A,open-matchday,home_goals
+Serie A,open-matchday,away_goals
+Serie A,open-matchday,home_shots
+Serie A,open-matchday,away_shots
+Serie A,open-matchday,home_shots_on_target
+Serie A,open-matchday,away_shots_on_target
+Serie A,open-matchday,home_fouls
+Serie A,open-matchday,away_fouls
+Serie A,open-matchday,home_corners
+Serie A,open-matchday,away_corners
+Serie A,open-matchday,home_yellow_cards
+Serie A,open-matchday,away_yellow_cards
+Serie A,open-matchday,home_red_cards
+Serie A,open-matchday,away_red_cards
+Serie A,espn,espn_event_id
+Serie A,espn,espn_kickoff_utc
+Serie A,pitchapi,xg
+Serie A,pitchapi,xga
+Serie A,pitchapi,shots
+Serie A,pitchapi,shots_on_target
+Serie A,pitchapi,big_chances
+Serie A,pitchapi,probable_lineup
+Serie A,pitchapi,confirmed_lineup
+Serie A,strikerapi,odds
+Serie A,strikerapi,odds_movement
+Serie A,strikerapi,lineup
+Serie A,strikerapi,availability
+Serie A,manual,injury
+Serie A,manual,suspension
+Serie A,manual,probable_lineup
+Ligue 1,open-matchday,fixture
+Ligue 1,open-matchday,home_goals
+Ligue 1,open-matchday,away_goals
+Ligue 1,open-matchday,home_shots
+Ligue 1,open-matchday,away_shots
+Ligue 1,open-matchday,home_shots_on_target
+Ligue 1,open-matchday,away_shots_on_target
+Ligue 1,open-matchday,home_fouls
+Ligue 1,open-matchday,away_fouls
+Ligue 1,open-matchday,home_corners
+Ligue 1,open-matchday,away_corners
+Ligue 1,open-matchday,home_yellow_cards
+Ligue 1,open-matchday,away_yellow_cards
+Ligue 1,open-matchday,home_red_cards
+Ligue 1,open-matchday,away_red_cards
+Ligue 1,espn,espn_event_id
+Ligue 1,espn,espn_kickoff_utc
+Ligue 1,pitchapi,xg
+Ligue 1,pitchapi,xga
+Ligue 1,pitchapi,shots
+Ligue 1,pitchapi,shots_on_target
+Ligue 1,pitchapi,big_chances
+Ligue 1,pitchapi,probable_lineup
+Ligue 1,pitchapi,confirmed_lineup
+Ligue 1,strikerapi,odds
+Ligue 1,strikerapi,odds_movement
+Ligue 1,strikerapi,lineup
+Ligue 1,strikerapi,availability
+Ligue 1,manual,injury
+Ligue 1,manual,suspension
+Ligue 1,manual,probable_lineup

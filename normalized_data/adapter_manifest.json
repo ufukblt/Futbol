@@ -1,0 +1,25 @@
+{
+  "schema": "normalized-source-adapter-run-v1",
+  "generated_at_utc": "2026-12-12T12:02:47.976172Z",
+  "primary_snapshot_utc": "2026-12-12T12:02:24.745452+00:00",
+  "espn_snapshot_utc": "2026-12-12T12:02:26.821038+00:00",
+  "reconciliation_utc": "2026-12-12T12:02:47.670870+00:00",
+  "fixture_count": 1752,
+  "league_counts": {
+    "Premier League": 380,
+    "La Liga": 380,
+    "Bundesliga": 306,
+    "Serie A": 380,
+    "Ligue 1": 306
+  },
+  "espn_matched": 90,
+  "espn_unmatched": 1662,
+  "observation_count": 11126,
+  "source_field_matrix_rows": 155,
+  "outputs": {
+    "fixtures": "normalized_data/normalized_fixtures.csv",
+    "observations": "normalized_data/normalized_observations.csv",
+    "expected_matrix": "normalized_data/expected_source_field_matrix.csv"
+  },
+  "policy": "No fuzzy joins; no inference; source IDs remain separate; ESPN match only from existing MATCHED reconciliation; xG/lineups/injuries/odds remain absent until source adapters provide verified records."
+}
