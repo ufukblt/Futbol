@@ -91,3 +91,7 @@ V51 supersedes the older StrikerAPI-only-odds status above. The collector now sa
 
 ## V52 PitchAPI contract and regression coverage
 See [SOURCE_INTEGRATION_STATUS_V52.md](SOURCE_INTEGRATION_STATUS_V52.md). The PitchAPI date-response schema is checked against the official OpenAPI contract; malformed `data.matches` responses are flagged rather than treated as empty days. Provider regression CI now runs PitchAPI and StrikerAPI mocked tests together. This is contract/test hardening only: live API coverage and private raw-data ingestion still require secrets, storage permission and real provider responses.
+
+
+## V53 lock and adapter integrity
+See [SOURCE_INTEGRATION_STATUS_V53.md](SOURCE_INTEGRATION_STATUS_V53.md). Forecast locking now enforces the separate Form/xG/Harman50 schema and cutoff chronology; normalized fixture adaptation rejects duplicate exact fixture keys. The regression workflow includes these tests, but the expanded run must complete before they are marked PASS.
