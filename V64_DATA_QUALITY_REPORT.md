@@ -151,3 +151,35 @@ Run: https://github.com/ufukblt/Futbol/actions/runs/49041144213 (commit 59c83aff
 - Full SQLite import test separately imported 1,752/1,752 fixtures, 10,946/11,126 source observations, 661 result rows and 1,312 team-stat rows. 180 observation rows were skipped because source SHA-256 or timezone-aware capture provenance was absent. SQLite integrity and foreign-key checks passed.
 
 Successful import does not grant model-use or commercial rights; source evidence remains restricted/unverified.
+
+
+## Superseding final Phase 1 evidence — 2026-12-13
+
+This section supersedes earlier intermediate statements that OpenFootball aliases were limited to the Premier League and the older 11,126-observation/155-group snapshot when describing the strict adapter run.
+
+### Five-league roster and strict joins
+
+| League | Fixtures | OpenFootball roster aliases | Open-Matchday roster aliases | ESPN observed-window aliases | Strict ESPN fixture joins |
+|---|---:|---:|---:|---:|---:|
+| Premier League | 380 | 20/20 | 20/20 | 20/20 | 27 |
+| La Liga | 380 | 20/20 | 20/20 | 20/20 | 19 |
+| Bundesliga | 306 | 18/18 | 18/18 | 18/18 | 17 |
+| Serie A | 380 | 20/20 | 20/20 | 20/20 | 19 |
+| Ligue 1 | 306 | 18/18 | 18/18 unique teams | 16/18 | 8 |
+| **Total** | **1,752** | **96/96** | **96/96** | **94/96** | **90** |
+
+OpenFootball's 96/96 alias map is based on stale upstream roster files (2026-09-22); it proves identity crosswalk coverage only, not current fixtures/results. ESPN's two unobserved Ligue 1 clubs remain unresolved.
+
+### Strict normalized adapter and database import
+
+- Strict adapter CI output: 1,752 fixtures, 12,440 observations, 0 orphan observations, 0 missing/invalid observation timestamps, 165 source-quality groups.
+- Strict ESPN joins: 90/90 records in the persisted 15-day comparison window; PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8. Not score verification.
+- Temporary SQLite import: 1,752/1,752 fixtures imported; 10,946 observations imported; 180 observations skipped for absent/invalid provenance; 661 results; 1,312 team-stat rows; 0 unmapped leagues; integrity check OK; no foreign-key violations.
+- The 180 skipped observations are intentionally not assigned fabricated source hashes or timestamps.
+- CI: 167 Python regression tests and 31 source-collector tests passed on the latest verified branch head.
+
+### Score and model-input limitations
+
+OpenFootball current score comparison remains NOT_EVALUATED because its upstream snapshot is stale/unavailable. Score conflict count is null, not zero. The normalized snapshot still has no verified current xG/xGA, confirmed/probable lineups, injuries/suspensions, bookmaker odds/movement or match-specific referee assignments. Open-Matchday data remains restricted/non-commercial and is research-only pending license clearance.
+
+The original 529-match workbook remains read-only and unchanged: 529 unique match keys, 0 duplicates, 0 missing home/away xG pairs, 0 negative xG pairs; SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`.
