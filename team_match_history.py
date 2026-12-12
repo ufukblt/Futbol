@@ -145,6 +145,8 @@ def build_team_history_features(target_fixture, fixtures, observations, predicti
             "last10": _summary(team_matches, team, window=10),
             "home_last5": _summary(home_matches, team, venue="home", window=5),
             "away_last5": _summary(away_matches, team, venue="away", window=5),
+            "home_last10": _summary(home_matches, team, venue="home", window=10),
+            "away_last10": _summary(away_matches, team, venue="away", window=10),
             "rest_days": rest_days,
             "prior_match_count": len(team_matches),
             "latest_prior_match_utc": latest["kickoff"].isoformat().replace("+00:00", "Z") if latest else None,
