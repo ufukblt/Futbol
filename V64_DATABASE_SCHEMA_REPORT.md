@@ -139,3 +139,13 @@ Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
 - Full temporary SQLite import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 match-result rows; 1,312 team-stat rows; 0 skipped observations; 0 unmapped leagues; SQLite integrity and foreign-key checks passed.
 
 This supersedes the earlier intermediate CI import result of 10,946/11,126 observations with 180 provenance skips. The latest adapter snapshot now preserves provenance for all 12,440 imported observations. The 529-match Library workbook remains separate and unmodified.
+
+
+
+## Final superseding import and regression evidence — V64 head 4658a5baee1ec7a7a2d8cbc0335932d36ce52970
+
+- [CI run 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634): 168 regression/integration tests passed.
+- Full normalized snapshot import into a temporary SQLite database: 1,752 fixtures, 12,440 observations, 661 result records, 1,312 team-stat rows; 0 skipped observations, 0 unmapped leagues; SQLite integrity OK and foreign-key check clean.
+- The earlier 10,946 imported / 180 skipped result was an intermediate adapter run and is superseded.
+- The CI database is temporary. No persistent production DB, scheduled production backup or production restore rehearsal has been deployed.
+- Canonical 529-match workbook was independently audited read-only and not imported/modified by this CI test.
