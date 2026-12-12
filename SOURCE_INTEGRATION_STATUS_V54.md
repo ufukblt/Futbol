@@ -74,3 +74,13 @@ Son karar: Yazılım ve mocked-regression katmanı tamamlandı; gerçek provider
 - Source snapshot hashes and timestamps are retained. Canonical workbook remains read-only.
 - Regression run #65 SUCCESS: 55 tests, OK. https://github.com/ufukblt/Futbol/actions/runs/48977013159
 - Live credentials and real data remain unverified; this is a tested integration path, not a claim that live data has entered forecasts.
+
+
+## V58 — Nokta-zamanı ve lig kapsamı güvenlik denetimi
+- İncelemede provider xG'nin önceki uygulamasında tahmin anı yerine çalışma anı kullanılarak geçmiş tarihli fikstürlere daha yeni sağlayıcı verisinin girebilmesi riski bulundu. Motor artık fixture CSV'de timezone-aware `input_cutoff_utc` ve `kickoff_utc` olmadan sağlayıcı xG kabul etmiyor; cutoff kickoff'tan önce olmalı ve iki takımın snapshot'ı cutoff anında mevcut olmalı.
+- StrikerAPI team-level aggregate'larının lig + kupa maçlarını içerebilme riski nedeniyle probe girdisi `competition_scope=league_and_cup_unfiltered` olarak işaretleniyor. Motor yalnızca `league_only` kapsamını kabul ediyor; mevcut probe çıktısı bu nedenle xG katmanına alınmıyor.
+- Sağlayıcı dosyası verilmiş fakat kapsam/eşleşme/tazelik nedeniyle reddedilmişse geçmiş workbook xG'sine sessiz fallback engellendi; xG o maç için unavailable kalır.
+- Negatif xG, geçersiz SHA-256, team_id eksikliği ve yetersiz maç sayısı kabul edilmiyor.
+- README'de yeni cutoff ve scope koşulları belgelendi.
+- GitHub Actions run #76 SUCCESS: 58 tests, OK. https://github.com/ufukblt/Futbol/actions/runs/48977433109
+- Sonuç: kod güvenlik testleri geçti. Ancak StrikerAPI'nin league-only veri sağlayabildiği henüz kanıtlanmadı; gerçek API bağlantısı ve lisans doğrulaması hâlâ bekliyor. Bu nedenle canlı provider xG model girişi bilinçli olarak kapalıdır.
