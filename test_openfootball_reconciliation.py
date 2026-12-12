@@ -72,6 +72,16 @@ class OpenFootballReconciliationTests(unittest.TestCase):
             {"created_at_utc": "2026-12-13T10:00:00"},
             now=datetime(2026, 12, 13, 11, tzinfo=timezone.utc)), "UNKNOWN")
 
+    def test_open_matchday_recent_aware_snapshot_is_fresh(self):
+        self.assertEqual(open_matchday_snapshot_status(
+            {"created_at_utc": "2026-12-13T10:00:00Z"},
+            now=datetime(2026, 12, 13, 11, tzinfo=timezone.utc)), "FRESH")
+
+    def test_open_matchday_future_snapshot_is_rejected(self):
+        self.assertEqual(open_matchday_snapshot_status(
+            {"created_at_utc": "2026-12-13T12:00:00Z"},
+            now=datetime(2026, 12, 13, 11, tzinfo=timezone.utc)), "FUTURE")
+
     def test_open_matchday_snapshot_age_is_checked(self):
         self.assertEqual(open_matchday_snapshot_status(
             {"created_at_utc": "2026-12-01T10:00:00Z"},
