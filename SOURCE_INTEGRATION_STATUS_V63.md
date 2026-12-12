@@ -42,6 +42,48 @@ A feature-branch snapshot attempt completed all collection and normalization ste
 
 The scheduled workflow is now guarded to run only on main, avoiding repeated data commits from this feature branch.
 
+
+## Source audit update — 2026-12-13
+
+### Verified current-season free feed
+The latest persisted main-branch normalized snapshot inspected for this audit was retrieved at 2026-12-12 22:05 UTC:
+- 1,752 fixtures across the five leagues.
+- 11,126 observations.
+- 0 orphan observations and 0 invalid/missing observation timestamps.
+- ESPN reconciliation: 90/90 reconciliation-eligible fixtures matched. The remaining 1,662 fixtures were outside the ESPN reconciliation window, not unmatched.
+- Completed-match shots, shots-on-target, corners, fouls and cards are present at approximately 98.69%–100% coverage by league.
+- This is Open-Matchday match statistics, not xG. Open-Matchday is informational/non-commercial with attribution; underlying provider rights remain applicable. It is not a commercial data feed.
+
+### Best candidate for private model inputs: StrikerAPI
+Current official docs show:
+- 500 free credits per month.
+- get_lineups: 5 credits; announced starting XI, formation and bench are read before kickoff once the club publishes the team sheet, usually about one hour before.
+- get_availability: 5 credits for a club; its absent status means missing from at least two recent matchday squads. It is not a medical injury diagnosis and must not be mapped to injured.
+- get_events: 10 credits; shot events include xg_point_in_time, intended for historical backtests using earlier-season model fitting. Current/revalued xg is not point-in-time.
+- get_odds: 5 credits per match or 10 credits per day; line movement: 10 credits per match. Opening and closing captures are pre-kickoff only.
+- The 500-credit allowance is insufficient for full all-fixture, all-endpoint coverage. Use a transparent sampling budget; no data is inferred for unqueried matches.
+- Terms permit storing/deriving data and using it for research/model training, but prohibit redistributing raw or bulk odds/feed data. Keep provider-derived values private and do not publish them in this public repository.
+
+### PitchAPI decision
+The current PitchAPI terms page (updated 29 Nov 2026) broadly permits internal tools, research and redistribution, but its product documentation explicitly says it is not a licensed feed for betting integration. Because those statements conflict for this project's intended use, PitchAPI remains excluded from the betting-oriented model input path until the provider clarifies the permitted purpose in writing. It may be evaluated separately for non-betting research if terms and provider rights are confirmed.
+
+### Official referee appointment sources
+Free official appointment sources were located for all five leagues:
+- Premier League: official Premier League matchweek referee appointments.
+- La Liga: RFEF Comité Técnico de Árbitros designation pages and PDFs.
+- Bundesliga: DFB referee appointment schedule.
+- Serie A: Lega Serie A referee designation notices.
+- Ligue 1: official Ligue 1 referee appointment articles.
+
+These sources can support a separately timestamped referee-identity layer after exact fixture reconciliation. They do not by themselves provide historical referee card averages. Historical referee-match identity still needs to be collected and joined to match card totals; no referee feature is active in the model yet.
+
+### Still unavailable in the normalized layer
+- PitchAPI xG / shots / big chances: 0 observed records.
+- StrikerAPI xG / odds / odds movement / lineups / availability: 0 observed records.
+- Manual confirmed/probable lineup, injury and suspension evidence: 0 observed records.
+- Big chances: 0 observed records from current normalized feeds.
+- No real API credentials were used in this audit.
+
 ## Current release decision
 
 **HOLD / RESEARCH ONLY.**
