@@ -66,7 +66,8 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
     if include_data_status:
         calls.append(("get_data_status",{}, "all_datasets"))
     for row in rows:
-        gid=row["game_id"].strip(); league=row["league"].strip().lower()
+        gid=row["game_id"].strip(); raw_league=row["league"].strip()
+        league=provider_league_slug(raw_league)
         if not gid or not league: continue
         calls.append(("get_odds",{"game_id":gid,"league":league},gid))
         if include_lineups:
@@ -78,6 +79,15 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
                 team=(row.get(f"{side}_team_id") or row.get(f"{side}_team") or "").strip()
                 if team:
                     calls.append(("get_availability",{"team":team,"league":league,"absent_only":False},f"{gid}_{side}_{team}"))
+        if include_team_stats and not is_premier_league_scope(raw_league):
+            for side in ("home","away"):
+                team=(row.get(f"{side}_team_id") or row.get(f"{side}_team") or "").strip()
+                if team:
+                    params={"team":team,"league":league,"last":last}
+                    if season is not None: params["season"]=season
+                    calls.append(("get_team_stats",params,f"{gid}_{side}_{team}_last{last}"))
+        if include_shot_map:
+            calls.append(("get_shot_map",{"game_id":gid,"league":league,"include_shots":True},gid))
     for endpoint,params,identity in calls:
         cost=COSTS[endpoint]
         if manifest["estimated_credits_used"]+cost>max_credits:
