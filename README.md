@@ -125,3 +125,6 @@ V57 connects sanitized StrikerAPI team-level xG snapshots to the offline forecas
 
 - V59 canonical workbook audit, model candidate findings, source-rights review and completed-fixture coverage correction: [SOURCE_INTEGRATION_STATUS_V59.md](SOURCE_INTEGRATION_STATUS_V59.md).
 - The 529-match canonical workbook remains read-only. Its venue-aware and ridge team-strength models remain research candidates until prospective validation; the repository core engine is not a byte-for-byte implementation of those candidates.
+
+## V62 chronology safeguard
+The PIT xG history crosswalk now excludes same-day and future matches relative to each target fixture before selecting recent venue-specific history. The regression suite also checks that the collector's model input is accepted by the offline model loader. Latest validation: 65 tests passed in [Actions run #48979195566](https://github.com/ufukblt/Futbol/actions/runs/48979195566). Live API credentials/data remain unverified.
