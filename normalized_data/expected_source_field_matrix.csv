@@ -1,19 +1,19 @@
 league,source,field,scope_column
 Premier League,open-matchday,fixture,
-Premier League,open-matchday,home_goals,
-Premier League,open-matchday,away_goals,
-Premier League,open-matchday,home_shots,
-Premier League,open-matchday,away_shots,
-Premier League,open-matchday,home_shots_on_target,
-Premier League,open-matchday,away_shots_on_target,
-Premier League,open-matchday,home_fouls,
-Premier League,open-matchday,away_fouls,
-Premier League,open-matchday,home_corners,
-Premier League,open-matchday,away_corners,
-Premier League,open-matchday,home_yellow_cards,
-Premier League,open-matchday,away_yellow_cards,
-Premier League,open-matchday,home_red_cards,
-Premier League,open-matchday,away_red_cards,
+Premier League,open-matchday,home_goals,is_completed
+Premier League,open-matchday,away_goals,is_completed
+Premier League,open-matchday,home_shots,is_completed
+Premier League,open-matchday,away_shots,is_completed
+Premier League,open-matchday,home_shots_on_target,is_completed
+Premier League,open-matchday,away_shots_on_target,is_completed
+Premier League,open-matchday,home_fouls,is_completed
+Premier League,open-matchday,away_fouls,is_completed
+Premier League,open-matchday,home_corners,is_completed
+Premier League,open-matchday,away_corners,is_completed
+Premier League,open-matchday,home_yellow_cards,is_completed
+Premier League,open-matchday,away_yellow_cards,is_completed
+Premier League,open-matchday,home_red_cards,is_completed
+Premier League,open-matchday,away_red_cards,is_completed
 Premier League,espn,espn_event_id,espn_reconciliation_eligible
 Premier League,espn,espn_kickoff_utc,espn_reconciliation_eligible
 Premier League,pitchapi,xg,
@@ -31,20 +31,20 @@ Premier League,manual,injury,
 Premier League,manual,suspension,
 Premier League,manual,probable_lineup,
 La Liga,open-matchday,fixture,
-La Liga,open-matchday,home_goals,
-La Liga,open-matchday,away_goals,
-La Liga,open-matchday,home_shots,
-La Liga,open-matchday,away_shots,
-La Liga,open-matchday,home_shots_on_target,
-La Liga,open-matchday,away_shots_on_target,
-La Liga,open-matchday,home_fouls,
-La Liga,open-matchday,away_fouls,
-La Liga,open-matchday,home_corners,
-La Liga,open-matchday,away_corners,
-La Liga,open-matchday,home_yellow_cards,
-La Liga,open-matchday,away_yellow_cards,
-La Liga,open-matchday,home_red_cards,
-La Liga,open-matchday,away_red_cards,
+La Liga,open-matchday,home_goals,is_completed
+La Liga,open-matchday,away_goals,is_completed
+La Liga,open-matchday,home_shots,is_completed
+La Liga,open-matchday,away_shots,is_completed
+La Liga,open-matchday,home_shots_on_target,is_completed
+La Liga,open-matchday,away_shots_on_target,is_completed
+La Liga,open-matchday,home_fouls,is_completed
+La Liga,open-matchday,away_fouls,is_completed
+La Liga,open-matchday,home_corners,is_completed
+La Liga,open-matchday,away_corners,is_completed
+La Liga,open-matchday,home_yellow_cards,is_completed
+La Liga,open-matchday,away_yellow_cards,is_completed
+La Liga,open-matchday,home_red_cards,is_completed
+La Liga,open-matchday,away_red_cards,is_completed
 La Liga,espn,espn_event_id,espn_reconciliation_eligible
 La Liga,espn,espn_kickoff_utc,espn_reconciliation_eligible
 La Liga,pitchapi,xg,
@@ -62,20 +62,20 @@ La Liga,manual,injury,
 La Liga,manual,suspension,
 La Liga,manual,probable_lineup,
 Bundesliga,open-matchday,fixture,
-Bundesliga,open-matchday,home_goals,
-Bundesliga,open-matchday,away_goals,
-Bundesliga,open-matchday,home_shots,
-Bundesliga,open-matchday,away_shots,
-Bundesliga,open-matchday,home_shots_on_target,
-Bundesliga,open-matchday,away_shots_on_target,
-Bundesliga,open-matchday,home_fouls,
-Bundesliga,open-matchday,away_fouls,
-Bundesliga,open-matchday,home_corners,
-Bundesliga,open-matchday,away_corners,
-Bundesliga,open-matchday,home_yellow_cards,
-Bundesliga,open-matchday,away_yellow_cards,
-Bundesliga,open-matchday,home_red_cards,
-Bundesliga,open-matchday,away_red_cards,
+Bundesliga,open-matchday,home_goals,is_completed
+Bundesliga,open-matchday,away_goals,is_completed
+Bundesliga,open-matchday,home_shots,is_completed
+Bundesliga,open-matchday,away_shots,is_completed
+Bundesliga,open-matchday,home_shots_on_target,is_completed
+Bundesliga,open-matchday,away_shots_on_target,is_completed
+Bundesliga,open-matchday,home_fouls,is_completed
+Bundesliga,open-matchday,away_fouls,is_completed
+Bundesliga,open-matchday,home_corners,is_completed
+Bundesliga,open-matchday,away_corners,is_completed
+Bundesliga,open-matchday,home_yellow_cards,is_completed
+Bundesliga,open-matchday,away_yellow_cards,is_completed
+Bundesliga,open-matchday,home_red_cards,is_completed
+Bundesliga,open-matchday,away_red_cards,is_completed
 Bundesliga,espn,espn_event_id,espn_reconciliation_eligible
 Bundesliga,espn,espn_kickoff_utc,espn_reconciliation_eligible
 Bundesliga,pitchapi,xg,
@@ -93,20 +93,20 @@ Bundesliga,manual,injury,
 Bundesliga,manual,suspension,
 Bundesliga,manual,probable_lineup,
 Serie A,open-matchday,fixture,
-Serie A,open-matchday,home_goals,
-Serie A,open-matchday,away_goals,
-Serie A,open-matchday,home_shots,
-Serie A,open-matchday,away_shots,
-Serie A,open-matchday,home_shots_on_target,
-Serie A,open-matchday,away_shots_on_target,
-Serie A,open-matchday,home_fouls,
-Serie A,open-matchday,away_fouls,
-Serie A,open-matchday,home_corners,
-Serie A,open-matchday,away_corners,
-Serie A,open-matchday,home_yellow_cards,
-Serie A,open-matchday,away_yellow_cards,
-Serie A,open-matchday,home_red_cards,
-Serie A,open-matchday,away_red_cards,
+Serie A,open-matchday,home_goals,is_completed
+Serie A,open-matchday,away_goals,is_completed
+Serie A,open-matchday,home_shots,is_completed
+Serie A,open-matchday,away_shots,is_completed
+Serie A,open-matchday,home_shots_on_target,is_completed
+Serie A,open-matchday,away_shots_on_target,is_completed
+Serie A,open-matchday,home_fouls,is_completed
+Serie A,open-matchday,away_fouls,is_completed
+Serie A,open-matchday,home_corners,is_completed
+Serie A,open-matchday,away_corners,is_completed
+Serie A,open-matchday,home_yellow_cards,is_completed
+Serie A,open-matchday,away_yellow_cards,is_completed
+Serie A,open-matchday,home_red_cards,is_completed
+Serie A,open-matchday,away_red_cards,is_completed
 Serie A,espn,espn_event_id,espn_reconciliation_eligible
 Serie A,espn,espn_kickoff_utc,espn_reconciliation_eligible
 Serie A,pitchapi,xg,
@@ -124,20 +124,20 @@ Serie A,manual,injury,
 Serie A,manual,suspension,
 Serie A,manual,probable_lineup,
 Ligue 1,open-matchday,fixture,
-Ligue 1,open-matchday,home_goals,
-Ligue 1,open-matchday,away_goals,
-Ligue 1,open-matchday,home_shots,
-Ligue 1,open-matchday,away_shots,
-Ligue 1,open-matchday,home_shots_on_target,
-Ligue 1,open-matchday,away_shots_on_target,
-Ligue 1,open-matchday,home_fouls,
-Ligue 1,open-matchday,away_fouls,
-Ligue 1,open-matchday,home_corners,
-Ligue 1,open-matchday,away_corners,
-Ligue 1,open-matchday,home_yellow_cards,
-Ligue 1,open-matchday,away_yellow_cards,
-Ligue 1,open-matchday,home_red_cards,
-Ligue 1,open-matchday,away_red_cards,
+Ligue 1,open-matchday,home_goals,is_completed
+Ligue 1,open-matchday,away_goals,is_completed
+Ligue 1,open-matchday,home_shots,is_completed
+Ligue 1,open-matchday,away_shots,is_completed
+Ligue 1,open-matchday,home_shots_on_target,is_completed
+Ligue 1,open-matchday,away_shots_on_target,is_completed
+Ligue 1,open-matchday,home_fouls,is_completed
+Ligue 1,open-matchday,away_fouls,is_completed
+Ligue 1,open-matchday,home_corners,is_completed
+Ligue 1,open-matchday,away_corners,is_completed
+Ligue 1,open-matchday,home_yellow_cards,is_completed
+Ligue 1,open-matchday,away_yellow_cards,is_completed
+Ligue 1,open-matchday,home_red_cards,is_completed
+Ligue 1,open-matchday,away_red_cards,is_completed
 Ligue 1,espn,espn_event_id,espn_reconciliation_eligible
 Ligue 1,espn,espn_kickoff_utc,espn_reconciliation_eligible
 Ligue 1,pitchapi,xg,
