@@ -48,7 +48,7 @@ Structural checks are mostly clean, but full five-league source verification, cu
 
 | League | Open-Matchday explicit entries | ESPN explicit entries | OpenFootball explicit entries |
 |---|---:|---:|---:|
-| Premier League | 19 | 13 | 8 |
+| Premier League | 19 | 14 | 8 |
 | La Liga | 15 | 15 | 0 |
 | Bundesliga | 8 | 8 | 0 |
 | Serie A | 2 | 2 | 0 |
