@@ -12,13 +12,16 @@ Güncel sağlayıcı dokümanı ücretsiz planın 77 yarışma, 44 endpoint, şu
 - Mevcut collector: pitchapi_collector.py
 - Secret: PITCHAPI_API_KEY
 
-### StrikerAPI — bookmaker oranı ve hareketi için birincil düşük maliyetli aday
-Mevcut collector ve kredi tavanı korunur. 500 kredi/ay ile tüm maçlarda yoğun line-movement taraması yapılmaz; önce maç başına tek odds snapshot, kritik maçlarda sınırlı hareket örneklemesi. Availability alanı sakatlık teşhisi sayılmaz.
+### StrikerAPI — odds birincil, xG çapraz kontrol ve kadro/availability adayı
+Ücretsiz plan 500 kredi/ay. get_odds 5 kredi, date-wide odds 10 kredi; get_line_movement 10 kredi. Dokümanda get_team_stats endpoint'i maç başına takım xG/xGA ortalamaları ve son N maç filtresi sunuyor (5 kredi/çağrı); get_shot_map ise maç bazında şut koordinatları ve xG veriyor (10 kredi). get_lineups 5 kredi. Coverage lig/sezon bazında kısmi olabilir; get_data_status ile veri güncelliği ve known gaps önce kontrol edilmeli.
+- Collector genişletildi: --include-team-stats, --include-shot-map, --include-lineups, --include-movement, --include-availability seçenekleri.
+- Kredi tavanı aşılmadan xG son 5 maç takım/venue sorguları ve maç shot-map örneklemesi yapılabilir.
+- Availability alanı sakatlık teşhisi sayılmaz. 500 kredi ile tüm liglerde her maça tüm uç noktaları çağırmak mümkün değil; maç seçimi ve bütçe zorunlu.
 - Secret: STRIKERAPI_API_KEY
 - Ham yanıtlar public repoya yazılmaz.
 
 ### OpenFootAPI — ücretsiz planla yalnızca fixture/standings yedek adayı
-Ücretsiz Starter 5.000 istek/ay fixtures, scores, standings, search sağlar. xG shot maps ve confirmed lineups Developer planında ($14/ay) listeleniyor. Ücretli plana geçmeden xG/kadro kaynağı olarak kullanılmayacak.
+Ücretsiz Starter 5.000 istek/ay fixtures, scores, standings, search sağlar. xG shot maps ve starting XI Developer planında $14/ay olarak listeleniyor. Ücretli plana geçmeden xG/kadro kaynağı olarak kullanılmayacak.
 - Docs: https://openfootapi.com/docs
 - Pricing: https://openfootapi.com/pricing
 
@@ -50,3 +53,12 @@ GitHub Settings → Secrets and variables → Actions:
 - STRIKERAPI_API_KEY
 
 Anahtarları sohbet mesajına veya depoya koyma. Sonra Actions → Private provider probe → Run workflow ile iki günlük örnek tarih aralığını çalıştır. Bu ilk probe ücretsiz PitchAPI planının gerçek erişimini ölçer; ücretli OpenFootAPI/Football Charts planı başlatılmaz.
+
+
+## V50.1 — StrikerAPI xG entegrasyonu
+- StrikerAPI docs doğrulandı: get_team_stats 5 kredi; xg_for/xg_against, last N ve venue filtreleri mevcut. Metodoloji notu: sezon/filtre kapsamındaki maç başına ortalama; league and cup stages alike ifade edildiğinden lig bazlı kapsam doğrulanmadan doğrudan beş büyük lig maç xG'si olarak yorumlanmaz.
+- get_shot_map 10 kredi; maç bazlı shot-level xG ve xg_point_in_time sağlar.
+- Collector bu iki endpoint'i kredi tavanı altında isteğe bağlı çağıracak şekilde genişletildi.
+- Team stats istekleri team, league, last, optional season parametrelerini kullanır; her iki takım ayrı çağrılır.
+- Bu veri Form/xG/Harman ana motoruna henüz bağlanmaz. Önce kapsam, timestamp, exact match mapping ve xG discrepancy raporu üretilir.
+- Dokümanlar: https://strikerapi.com/docs/get-team-stats ; https://strikerapi.com/docs/get-shot-map ; https://strikerapi.com/docs/get-data-status
