@@ -59,3 +59,6 @@ No source is model-ready solely because it exists. Before using a new field:
 - Provider storage/redistribution rights have not been approved for public-repository retention.
 - No manually sourced lineup/injury evidence has been supplied.
 - Therefore live provider coverage and model promotion remain unverified/HOLD. These are not software defects that can be truthfully marked complete without credentials, provider responses and rights approval.
+
+## Venue-aware xG and historical timing
+The StrikerAPI weekly coverage probe requests `get_team_stats` with `venue=home` for the home team and `venue=away` for the away team, with `last=5`. This is a venue-specific recent-match sample, not a pure league-only sample; the provider documents per-match aggregates over final matches in the competition feed, including league and cup stages where present. Keep the competition scope visible. The provider also states that standard xG can be revalued when its location model is refitted; do not use current `xg_for/xg_against` values as historical point-in-time backtest inputs. Only a documented point-in-time field may be considered for chronological backtests.
