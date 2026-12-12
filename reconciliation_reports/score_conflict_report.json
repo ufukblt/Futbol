@@ -6,5 +6,6 @@
   "score_conflicts": null,
   "score_conflicts_status": "NOT_EVALUATED",
   "records": [],
-  "reason": "OpenFootball latest manifest is absent from V64; no independent source pair was available for score comparison. Null is intentional, not zero."
+  "reason": "No OpenFootball current snapshot manifest is committed in V64. The 2026/27 OpenFootball roster files were inspected only for alias construction and share a stale upstream commit from 2026-09-22, so they are not eligible for result/score verification. Null is intentional, not zero.",
+  "alias_roster_evidence_status": "IDENTITY_ONLY_STALE_UPSTREAM"
 }
