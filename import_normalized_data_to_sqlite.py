@@ -108,6 +108,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                now.isoformat()))
 
         fixture_index = {}
+        fixture_index_by_id = {}
         for row in fixtures:
             league = row.get("league")
             league_entry = LEAGUE_CODES.get(league)
@@ -162,7 +163,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                              "snapshot_id": digest_id("snapshot-v1", source_id, sha)[:32],
                              "captured_at": captured.isoformat()}
             fixture_index[external_match_key] = fixture_data
-            fixture_index[match_id] = fixture_data
+            fixture_index_by_id[match_id] = fixture_data
             counts["fixtures_imported"] += 1
 
         result_values = {}
@@ -232,7 +233,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    meta["source_record_id"], meta["source_url"], None,
                    meta["captured_at"], meta["license_status"]))
                 counts["results_imported"] += 1
-            fixture = fixture_index[match_id]
+            fixture = fixture_index_by_id[match_id]
             for side, team_key in (("home", "home_id"), ("away", "away_id")):
                 fields = team_values[(match_id, source_id, snapshot_id)][side]
                 if not fields:
