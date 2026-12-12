@@ -15,6 +15,8 @@ Status: OPEN — production HOLD.
 | Private workbook access | Not present in public GitHub runner | Owner-controlled secure execution; never commit private workbook publicly |
 | Prospective locks | 0 genuine locks in V63 public runner | >=100 genuine locks; >=20 per league; three chronological windows |
 | Corner/card/shot models | Current source coverage incomplete; no validated independent production models | Sufficient eligible historical samples and out-of-sample metric reports |
+| Scoreline calibration | Challenger distribution code is implemented and unit-tested; confidence is not assigned | Three-window genuine walk-forward evaluation, per-league reliability curves and bootstrap intervals |
+| Backup/restore | SQLite backup/restore helper and unit tests added | Execute scheduled backups and restore drills against the actual production archive |
 | Release gate | Research-only / HOLD | All required gates in V64 release report PASS |
 
 Do not close any row based on synthetic tests, source availability alone, or a provider's marketing claims.
