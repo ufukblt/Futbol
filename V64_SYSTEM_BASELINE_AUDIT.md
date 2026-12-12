@@ -150,3 +150,13 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - Open-Matchday source fixture roster coverage: 96/96 unique canonical teams (the Ligue 1 CSV includes two Rennes spellings mapped to one canonical team).
 - ESPN persisted scoreboard window roster coverage: PL 20/20, La Liga 20/20, Bundesliga 18/18, Serie A 20/20, Ligue 1 16/18 (88.89%). AJ Auxerre and Toulouse FC were not observed in the 15-day ESPN event window; they remain unresolved for ESPN, not guessed.
 - Machine-readable counts and file blob SHAs are in `reconciliation_reports/team_alias_coverage_report.json`.
+
+
+## Strict snapshot reconciliation addendum — CI run 49040925452
+
+- Open-Matchday and ESPN manifests both FRESH under the 72-hour gate.
+- Strict 15-minute kickoff reconciliation: 90/90 MATCHED in the current ESPN comparison window.
+- Normalized output: 1,752 fixtures, 12,440 observations, 0 orphans and 0 missing/invalid timestamps.
+- Full 1,752-fixture SQLite temporary-database import passed; 0 orphan foreign keys.
+- CI: 167 tests passed; strict reconciliation and normalized QA step passed.
+- OpenFootball manifest remains absent; score-conflict count remains null / NOT_COMPUTABLE.
