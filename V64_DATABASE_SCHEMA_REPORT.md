@@ -68,7 +68,7 @@ The SQLite helper supports sequential migrations, integrity verification, backup
 
 ## Full normalized snapshot import evidence (2026-12-13)
 
-The PR CI run `49041144213` imported the persisted normalized snapshot into a temporary SQLite database and passed all assertions:
+The PR CI run `49041322082` imported the persisted normalized snapshot into a temporary SQLite database and passed all assertions:
 
 - Fixtures: 1,752 seen / 1,752 imported.
 - Observations: 11,126 seen; 10,946 imported; 180 skipped because required source SHA-256 or timezone-aware capture provenance was absent.
