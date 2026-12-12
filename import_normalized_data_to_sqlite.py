@@ -20,9 +20,9 @@ from canonical_match_id import canonical_match_id
 from openfootball_reconciliation import canonical_team, load_registry, norm as normalize_team_name
 
 LEAGUE_CODES = {
-    "Premier League": ("PL", "GB"), "La Liga": ("LALIGA", "ES"),
-    "Bundesliga": ("BUNDESLIGA", "DE"), "Serie A": ("SERIEA", "IT"),
-    "Ligue 1": ("LIGUE1", "FR"),
+    "Premier League": ("premier_league", "GB"), "La Liga": ("la_liga", "ES"),
+    "Bundesliga": ("bundesliga", "DE"), "Serie A": ("serie_a", "IT"),
+    "Ligue 1": ("ligue_1", "FR"),
 }
 TEAM_STATS = {
     "home_shots": ("home", "shots"), "away_shots": ("away", "shots"),
@@ -69,7 +69,7 @@ def numeric(value):
 def team_id(league_id, league_name, name, source_name="Open-Matchday", registry=None):
     registry = registry or load_registry()
     canonical = canonical_team(league_name, source_name, name, registry)
-    return digest_id("team-v1", league_id, canonical)[:32]
+    return f"{league_id}:{canonical}"
 
 
 def alias_is_explicit(league_name, source_name, name, registry=None):
@@ -140,10 +140,15 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             home_name, away_name = row.get("home_team"), row.get("away_team")
             if not external_match_key or not home_name or not away_name:
                 continue
-            season_id = f"{league_id}-{season.replace('/','-')}"
-            home_id = team_id(league_id, league, home_name, "Open-Matchday", alias_registry)
-            away_id = team_id(league_id, league, away_name, "Open-Matchday", alias_registry)
-            match_id = canonical_match_id(league_id, season_id, kickoff.isoformat(), home_id, away_id)
+            season_label = str(row.get("season_id") or season)
+            season_id = f"{league_id}:{season_label}"
+            home_id = str(row.get("home_team_id") or team_id(league_id, league, home_name, "Open-Matchday", alias_registry))
+            away_id = str(row.get("away_team_id") or team_id(league_id, league, away_name, "Open-Matchday", alias_registry))
+            computed_match_id = canonical_match_id(league_id, season_label, kickoff.isoformat(), home_id, away_id)
+            provided_match_id = str(row.get("canonical_match_id") or "")
+            if not provided_match_id or provided_match_id != computed_match_id:
+                raise ValueError(f"normalized canonical_match_id mismatch for external key {external_match_key}")
+            match_id = provided_match_id
             conn.execute("INSERT OR IGNORE INTO leagues VALUES (?,?,?,?)",
                          (league_id, league, country_code, now.isoformat()))
             conn.execute("INSERT OR IGNORE INTO seasons VALUES (?,?,?)",
