@@ -17,6 +17,7 @@ This is not a complete production system. The main remaining constraints are ext
 - Added `openfootball_reconciliation.py`.
 - Added `migrations/001_v64_core_schema.sql`: normalized relational schema for fixtures, provenance, xG, odds, lineups, player availability, models, predictions, locks and audits; lock/audit immutability triggers.
 - Added `v64_database.py` with SQLite initialization, integrity check, atomic backup and restore helpers; backup/restore tests are included in CI.
+- Added database-level temporal triggers: prediction and input snapshot must predate kickoff, snapshot must predate prediction, and lock must occur after prediction but before kickoff.
 - Added `test_v64_database_schema.py` for foreign keys, NULL xG preservation and immutable locks.
 - Added `xg_source_registry_v64.json`, `odds_source_registry_v64.json` and `V64_DATA_DICTIONARY.md`.
 - Added separate fixture-reconciliation and score-conflict report outputs.
