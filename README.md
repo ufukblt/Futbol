@@ -87,3 +87,7 @@ See [SOURCE_INTEGRATION_STATUS_V50.md](SOURCE_INTEGRATION_STATUS_V50.md). PitchA
 
 ## V51 StrikerAPI five-league private probe
 V51 supersedes the older StrikerAPI-only-odds status above. The collector now samples team xG/xGA for all five major leagues (including Premier League via the documented `soccer` slug), one odds snapshot per selected match, data freshness, and near-kickoff lineups under a hard per-run credit cap. See [SOURCE_INTEGRATION_STATUS_V51.md](SOURCE_INTEGRATION_STATUS_V51.md). Run manually from [Private StrikerAPI weekly probe](.github/workflows/private-strikerapi-probe.yml) after adding `STRIKERAPI_API_KEY` in GitHub Actions Secrets. Raw responses are ephemeral and are not committed or published as artifacts. Mocked regression tests passed: [Python regression tests run #5](https://github.com/ufukblt/Futbol/actions/runs/48974959109). This is still a source-coverage probe, not production model ingestion; model status remains HOLD pending real provider data and prospective validation.
+
+
+## V52 PitchAPI contract and regression coverage
+See [SOURCE_INTEGRATION_STATUS_V52.md](SOURCE_INTEGRATION_STATUS_V52.md). The PitchAPI date-response schema is checked against the official OpenAPI contract; malformed `data.matches` responses are flagged rather than treated as empty days. Provider regression CI now runs PitchAPI and StrikerAPI mocked tests together. This is contract/test hardening only: live API coverage and private raw-data ingestion still require secrets, storage permission and real provider responses.
