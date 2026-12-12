@@ -24,6 +24,15 @@ class V64AliasRegistryTests(unittest.TestCase):
         self.assertEqual(canonical_team("La Liga", "Open-Matchday", "Celta", self.registry), "celtavigo")
         self.assertNotEqual(canonical_team("Serie A", "Open-Matchday", "Celta", self.registry), "celtavigo")
 
+
+    def test_open_matchday_and_espn_alias_inventory_has_consistent_canonical_ids(self):
+        for league, sources in self.registry["aliases"].items():
+            om_ids = {value for value in sources["Open-Matchday"].values()}
+            espn_ids = {value for value in sources["ESPN"].values()}
+            self.assertEqual(om_ids, espn_ids, league)
+            if "OpenFootball" in sources:
+                self.assertTrue(set(sources["OpenFootball"].values()).issubset(om_ids), league)
+
     def test_openfootball_scope_is_not_claimed_complete(self):
         aliases = self.registry["aliases"]
         self.assertEqual(len(aliases["Premier League"].get("OpenFootball", {})), 8)
