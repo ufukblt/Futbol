@@ -15,7 +15,7 @@ def run(out,key,days,budget):
     if not 11 <= budget <= 125:
         raise ValueError("budget must be 11..125 credits to cover data status plus all five league schedules")
     root=Path(out); root.mkdir(parents=True,exist_ok=True)
-    used=0; calls=[]; errors=[]; budget_skips=[]; data_shape_errors=[]; selected=[]
+    used=0; calls=[]; errors=[]; budget_skips=[]; data_shape_errors=[]; selected=[]; snapshots={}; team_strength=[]
     def call(endpoint,params,identity):
         nonlocal used
         price=COST[endpoint]
@@ -28,6 +28,7 @@ def run(out,key,days,budget):
             rec=persist(root,endpoint,identity,payload,status,headers)
             used+=price
             calls.append({"endpoint":endpoint,"identity":identity,"credits":price,"http_status":status,"sha256":rec["sha256"]})
+            snapshots[(endpoint,identity)]={"sha256":rec["sha256"],"retrieved_at_utc":rec["retrieved_at_utc"]}
             return payload
         except RuntimeError as exc:
             errors.append({"endpoint":endpoint,"identity":identity,"error":str(exc)})
@@ -85,6 +86,12 @@ def run(out,key,days,budget):
                                 "xg_for_present":row.get("xg_for") is not None,
                                 "xg_against_present":row.get("xg_against") is not None,
                                 "games":row.get("games"),"data_shape_error":shape_error})
+            if row and shape_error is None:
+                snap=snapshots.get(("get_team_stats",f"{slug}_{team}_{venue}_last5"),{})
+                team_strength.append({"league":label,"team":(g.get(side) or {}).get("name"),"team_id":str(team),
+                    "venue":venue,"xg_for":row.get("xg_for"),"xg_against":row.get("xg_against"),
+                    "games":row.get("games"),"fixture_game_id":str(g["game_id"]),
+                    "observed_at_utc":snap.get("retrieved_at_utc"),"source_snapshot_sha256":snap.get("sha256")})
         game_id=str(g["game_id"])
         call("get_odds",{"game_id":game_id,"league":slug},game_id)
         if 0 <= (kickoff-datetime.now(timezone.utc)).total_seconds() <= 86400:
@@ -92,12 +99,14 @@ def run(out,key,days,budget):
     result={"schema":"strikerapi-five-league-probe-v1","created_at_utc":utc_now(),
         "budget_credits":budget,"estimated_credits_used":used,"remaining_run_budget":budget-used,
         "selected_matches":[{"league":label,"game_id":str(g["game_id"]),"kickoff_utc":kickoff.isoformat(),
-            "home":(g.get("home") or {}).get("name"),"away":(g.get("away") or {}).get("name")}
+            "home":(g.get("home") or {}).get("name"),"away":(g.get("away") or {}).get("name"),
+            "home_team_id":str((g.get("home") or {}).get("team_id")),"away_team_id":str((g.get("away") or {}).get("team_id"))}
             for label,slug,kickoff,g in selected],
-        "team_xg_coverage":xg_coverage,"calls":calls,"errors":errors,
+        "team_xg_coverage":xg_coverage,"team_strength":team_strength,"calls":calls,"errors":errors,
         "data_shape_errors":data_shape_errors,"budget_skips":budget_skips,
-        "raw_payloads_committed":False,"note":"This is a provider coverage probe, not model-ready normalized data."}
+        "raw_payloads_committed":False,"note":"Sanitized team-level last-five xG inputs; not match-level xG."}
     (root/"summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    (root/"model_inputs.json").write_text(json.dumps({"schema":"strikerapi-team-strength-input-v1","created_at_utc":result["created_at_utc"],"source":"strikerapi","team_strength":team_strength,"selected_matches":result["selected_matches"],"note":result["note"]},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
     return result
 
