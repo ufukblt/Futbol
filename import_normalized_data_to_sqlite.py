@@ -164,6 +164,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             counts["fixtures_imported"] += 1
 
         result_values = {}
+        evidence_metadata = {}
         team_values = {}
         for row in observations:
             external_match_key = row.get("match_key")
@@ -204,6 +205,10 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             key = (match_id, source_id, snapshot_id)
             result_values.setdefault(key, {})
             result_values[key][row.get("field")] = number
+            evidence_metadata[key] = {"source_record_id": row.get("source_event_id") or None,
+                                      "source_url": row.get("source_url") or None,
+                                      "captured_at": captured.isoformat(),
+                                      "license_status": "RESTRICTED"}
             team_values.setdefault(key, {"home": {}, "away": {}, "captured_at": captured.isoformat()})
             stat = TEAM_STATS.get(row.get("field"))
             if stat and number is not None:
@@ -214,12 +219,16 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
         for (match_id, source_id, snapshot_id), values in result_values.items():
             home_goals, away_goals = values.get("home_goals"), values.get("away_goals")
             if home_goals is not None or away_goals is not None:
+                meta = evidence_metadata[(match_id, source_id, snapshot_id)]
                 conn.execute("""INSERT OR IGNORE INTO match_results
-                  (match_id,source_id,snapshot_id,home_goals,away_goals,verification_status)
-                  VALUES (?,?,?,?,?,'UNVERIFIED')""",
+                  (match_id,source_id,snapshot_id,home_goals,away_goals,verification_status,
+                   source_record_id,source_url,event_at_utc,captured_at_utc,license_status,validation_status)
+                  VALUES (?,?,?,?,?,'UNVERIFIED',?,?,?,?,?,'UNVERIFIED')""",
                   (match_id, source_id, snapshot_id,
                    int(home_goals) if home_goals is not None and home_goals.is_integer() else None,
-                   int(away_goals) if away_goals is not None and away_goals.is_integer() else None))
+                   int(away_goals) if away_goals is not None and away_goals.is_integer() else None,
+                   meta["source_record_id"], meta["source_url"], None,
+                   meta["captured_at"], meta["license_status"]))
                 counts["results_imported"] += 1
             fixture = fixture_index[match_id]
             for side, team_key in (("home", "home_id"), ("away", "away_id")):
@@ -230,13 +239,15 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 conn.execute("""INSERT OR IGNORE INTO team_statistics
                   (team_stat_id,match_id,team_id,source_id,snapshot_id,shots,shots_on_target,
                    fouls,corners,yellow_cards,red_cards,captured_at_utc,data_status,
-                   validation_status,license_status)
-                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   validation_status,license_status,source_record_id,source_url,event_at_utc)
+                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                   (stat_id, match_id, fixture[team_key], source_id, snapshot_id,
                    fields.get("shots"), fields.get("shots_on_target"), fields.get("fouls"),
                    fields.get("corners"), fields.get("yellow_cards"), fields.get("red_cards"),
-                   team_values[(match_id, source_id, snapshot_id)]["captured_at"],
-                   "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", "RESTRICTED"))
+                   evidence_metadata[(match_id, source_id, snapshot_id)]["captured_at"],
+                   "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", "RESTRICTED",
+                   evidence_metadata[(match_id, source_id, snapshot_id)]["source_record_id"],
+                   evidence_metadata[(match_id, source_id, snapshot_id)]["source_url"], None))
                 counts["team_stat_rows_imported"] += 1
 
         conn.commit()
