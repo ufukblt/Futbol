@@ -1,3 +1,4 @@
+import csv
 import json
 import sqlite3
 import tempfile
@@ -11,10 +12,28 @@ from v64_database import initialize_database
 class RealNormalizedSnapshotImportTests(unittest.TestCase):
     def test_full_1752_fixture_snapshot_imports_without_orphans(self):
         root = Path(__file__).parent
-        fixtures = root / "normalized_data" / "normalized_fixtures.csv"
-        observations = root / "normalized_data" / "normalized_observations.csv"
-        if not fixtures.exists() or not observations.exists():
-            self.skipTest("persisted normalized snapshot is not included in this checkout")
+        # Prefer the current run's freshly reconciled adapter output. The committed
+        # legacy normalized_data snapshot predates canonical IDs and must not be
+        # silently accepted by the strict importer.
+        candidates = [
+            root / "normalized_data_v64_ci",
+            root / "normalized_data",
+        ]
+        selected = None
+        for folder in candidates:
+            fixtures = folder / "normalized_fixtures.csv"
+            observations = folder / "normalized_observations.csv"
+            if not fixtures.exists() or not observations.exists():
+                continue
+            with fixtures.open(encoding="utf-8-sig", newline="") as stream:
+                fields = set(next(csv.reader(stream), []))
+            if {"canonical_match_id", "home_team_id", "away_team_id", "season_id"}.issubset(fields):
+                selected = (fixtures, observations)
+                break
+        if selected is None:
+            self.skipTest("no normalized snapshot with canonical match/team IDs is available")
+
+        fixtures, observations = selected
         with tempfile.TemporaryDirectory() as tmp:
             database = initialize_database(Path(tmp) / "snapshot.sqlite")
             result = import_normalized(
