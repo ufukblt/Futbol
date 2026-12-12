@@ -113,3 +113,6 @@ StrikerAPI coverage probe now reports malformed schedule/team-stat response shap
 
 
 The latest full regression run after documentation/workflow changes also passed: [Actions run #48](https://github.com/ufukblt/Futbol/actions/runs/48976552943).
+
+
+The StrikerAPI probe now requires exact `team_id` matching and preserves null xG. Final V56 regression passed 51 tests in [Actions run #53](https://github.com/ufukblt/Futbol/actions/runs/48976739932).
