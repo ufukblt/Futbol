@@ -38,13 +38,14 @@ Draft PR: https://github.com/ufukblt/Futbol/pull/3
 - OpenFootball current manifest is absent from the V64 branch; score-conflict count is null / NOT_COMPUTABLE, not zero.
 
 ## Remaining Phase 1 blockers
-- Obtain a fresh eligible OpenFootball snapshot and complete source-specific aliases for all five leagues.
-- Produce actual OpenFootball ↔ Open-Matchday matched/unmatched/ambiguous and score-conflict counts.
+- Obtain a fresh eligible OpenFootball snapshot for independent result/score verification; current roster files are stale identity-only evidence.
+- ESPN current-window roster coverage remains 94/96; AJ Auxerre and Toulouse FC in Ligue 1 are not observed and remain UNKNOWN.
+- Produce actual OpenFootball ↔ Open-Matchday score-conflict counts; fixture identity aliases are now roster-complete for OpenFootball and Open-Matchday (96/96 each).
 - Run production SQLite import/backup/restore on the persistent archive; current full import test used a temporary database.
 - Verify canonical V26 workbook model parity; the workbook exists in Library but no full parity run is claimed here.
 
 ## Release decision
-**PARTIALLY COMPLETE / HOLD.** Open-Matchday ↔ ESPN strict reconciliation and full temporary SQLite import are now verified. OpenFootball, full five-league source identity, V26 parity and production release gates remain open. Do not proceed to Phase 2 until remaining Phase 1 gates are reviewed.
+**PARTIALLY COMPLETE / HOLD.** Open-Matchday ↔ ESPN strict reconciliation and full temporary SQLite import are now verified. OpenFootball score verification, two ESPN Ligue 1 roster gaps, V26 parity and persistent production release gates remain open. Do not proceed to Phase 2 until remaining Phase 1 gates are reviewed.
 
 
 ## Latest verified evidence addendum (2026-12-13)
@@ -60,3 +61,9 @@ This addendum supersedes the earlier intermediate alias counts and the earlier s
 - Canonical 529-match workbook unchanged and read-only audited. Main branch, model weights and historical archives remain unchanged.
 
 **PHASE 1 engineering: substantially implemented and test-verified. Overall Phase 1: PARTIAL / HOLD** until a fresh OpenFootball score source, production database deployment/backup drill, and remaining provenance/source-licensing gates are closed. Do not start Phase 2.
+
+## Final Phase 1 import and CI confirmation
+
+- Latest full Python CI [49041144213](https://github.com/ufukblt/Futbol/actions/runs/49041144213): 167 tests passed, including strict reconciliation, normalized QA and full 1,752-fixture SQLite import.
+- Source collector CI [49041144115](https://github.com/ufukblt/Futbol/actions/runs/49041144115): 31 tests passed.
+- Import result: 1,752 fixtures imported; 10,946/11,126 observations imported; 180 skipped due to missing provenance; 661 results and 1,312 team-stat rows; integrity OK, zero FK violations. Temporary CI database only.
