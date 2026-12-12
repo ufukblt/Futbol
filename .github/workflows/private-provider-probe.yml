@@ -1,0 +1,58 @@
+name: Private provider probe (no public raw-data storage)
+on:
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: "UTC start date YYYY-MM-DD"
+        required: true
+        type: string
+      to_date:
+        description: "UTC end date YYYY-MM-DD"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  pitchapi-probe:
+    if: ${{ secrets.PITCHAPI_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect into ephemeral runner storage
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: |
+          python pitchapi_collector.py --from "${{ inputs.from_date }}" --to "${{ inputs.to_date }}" --out /tmp/pitchapi_probe
+      - name: Publish sanitized probe summary only
+        run: |
+          python - <<'PY'
+          import json, pathlib, os
+          p=pathlib.Path('/tmp/pitchapi_probe/manifest.json')
+          m=json.loads(p.read_text())
+          rows=m.get('records',[])
+          summary={
+            'matches_seen':m.get('matches_seen',0),
+            'matches_skipped_unclassified_or_out_of_scope':m.get('matches_skipped_unclassified_or_out_of_scope',0),
+            'payload_count':len(rows),
+            'http_status_counts':{},
+            'provider_error_codes':{},
+            'errors_count':len(m.get('errors',[])),
+            'stopped_on_rate_limit':m.get('stopped_on_rate_limit',False),
+            'raw_payloads_committed':False
+          }
+          for r in rows:
+            k=str(r.get('http_status','unknown'))
+            summary['http_status_counts'][k]=summary['http_status_counts'].get(k,0)+1
+            code=r.get('collector_status')
+            if code:
+              summary['provider_error_codes'][str(code)]=summary['provider_error_codes'].get(str(code),0)+1
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+            f.write('## PitchAPI private probe\n\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+          PY
+      - name: Remove temporary provider responses
+        if: always()
+        run: rm -rf /tmp/pitchapi_probe
