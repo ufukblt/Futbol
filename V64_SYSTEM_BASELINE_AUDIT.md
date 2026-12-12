@@ -67,6 +67,13 @@ The observation-row completeness percentages must not be misreported as full fix
 - Added tests for score conflicts, stale source blocking, ambiguous duplicate candidates and unapproved aliases.
 - The actual latest OpenFootball source remains stale; the new reconciliation cannot promote it until upstream content is fresh.
 
+### Venue-aware model candidate
+
+- The repository research engine's existing venue parameter is unused; this was already disclosed by the V63 audit.
+- Added `venue_aware_model_candidate.py` as a separate, non-promoted challenger. It uses home-team home matches and away-team away matches, has strict prior-date filtering, requires minimum venue samples, and preserves missing xG.
+- The original baseline engine and model weights remain untouched. The challenger is `NOT_EVALUATED` and cannot be treated as a model improvement until a same-sample chronological comparison is completed on the canonical workbook.
+- Added six focused regression tests to CI.
+
 ## 7. Remaining critical gates
 
 1. Run the new reconciliation against a genuinely fresh OpenFootball snapshot.
