@@ -25,8 +25,8 @@ Outputs are written to `offline_outputs/`.
 
 For retrospective model comparisons, run `python research_validation.py --workbook PATH`. It splits the canonical walk-forward predictions into three chronological windows, reports per-league sample sizes, paired date-cluster bootstrap intervals, exact-score/top-three hits and top-score probability reliability. Historical windows are diagnostics only; the first 2026/27 window is underpowered for all-five-league gating. The currently calculated exact-score and top-three results are archived in `audits/CORE_V1_EXACT_SCORE_THREE_WINDOW_2026-12-09.json`. Separate team-strength and Dixon-Coles three-window diagnostics, plus a detected time-decay sheet header/value alignment defect, are documented in `audits/ADVANCED_CANDIDATES_THREE_WINDOW_2026-12-09.json`.
 ### Controlled StrikerAPI team-xG integration
-The private StrikerAPI workflow produces a short-lived `model_inputs.json` artifact containing sanitized team-level last-five xG/xGA, exact provider team IDs, venue, retrieval timestamps and raw-snapshot SHA-256 references. Raw provider responses are deleted from the runner and are not published.
-Download the artifact from the private workflow run and pass it to the model:
+The private StrikerAPI workflow reports only non-value coverage metadata in its public run summary. It deliberately does not upload model-input artifacts or expose per-team xG values because this repository is public. Run `strikerapi_pit_xg_collector.py` in a private environment with the API key to create a local sanitized `model_inputs.json`; raw provider responses are never written.
+Pass the locally generated file to the model:
 ```bash
 python offline_model_engine.py --workbook PATH --fixtures fixtures.csv --provider-team-strength model_inputs.json
 ```
