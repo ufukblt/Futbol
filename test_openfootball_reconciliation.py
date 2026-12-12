@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from openfootball_reconciliation import reconcile_records, canonical_team, load_registry, open_matchday_snapshot_status
+from openfootball_reconciliation import reconcile_records, canonical_team, load_registry, open_matchday_snapshot_status, validate_alias_registry
 
 REGISTRY = {
     "schema": "team-alias-registry-v1",
@@ -29,6 +29,27 @@ class OpenFootballReconciliationTests(unittest.TestCase):
                                         "Manchester United FC", REGISTRY), "manutd")
         self.assertEqual(canonical_team("Premier League", "Open-Matchday",
                                         "Man Utd", REGISTRY), "manutd")
+
+    def test_all_premier_league_sources_share_canonical_team_ids(self):
+        pairs = [
+            ("Coventry City FC", "Coventry", "coventrycity"),
+            ("Hull City AFC", "Hull", "hullcity"),
+            ("Ipswich Town FC", "Ipswich", "ipswichtown"),
+            ("Manchester United FC", "Man Utd", "manchesterunited"),
+            ("Leeds United FC", "Leeds", "leedsunited"),
+        ]
+        registry = load_registry()
+        for openfootball_name, open_matchday_name, expected in pairs:
+            self.assertEqual(canonical_team("Premier League", "OpenFootball", openfootball_name, registry), expected)
+            self.assertEqual(canonical_team("Premier League", "Open-Matchday", open_matchday_name, registry), expected)
+
+    def test_alias_registry_rejects_normalized_collision(self):
+        bad = {
+            "schema": "team-alias-registry-v1",
+            "aliases": {"Premier League": {"Open-Matchday": {"Man Utd": "manutd", "man utd": "manchesterunited"}}}
+        }
+        with self.assertRaisesRegex(ValueError, "alias collision"):
+            validate_alias_registry(bad)
 
     def test_exact_score_match_is_verified(self):
         om = [{"league": "Premier League", "date": "2026-12-20",
