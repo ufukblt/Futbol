@@ -101,3 +101,24 @@ Both Open-Matchday and ESPN snapshots were timezone-aware and FRESH at execution
 | **Total** | **90** |
 
 These 90 rows are fixture identity/kickoff joins only; they do not independently verify match scores. The other 1,662 fixtures in the full 1,752-row inventory were outside the persisted 15-day ESPN comparison window, not failed joins. OpenFootball's stale 2026/27 upstream snapshot prevents an eligible independent score comparison; score conflicts remain NOT_EVALUATED/null.
+
+
+## 7. Fresh strict V2 reconciliation — verified in CI
+
+CI run: https://github.com/ufukblt/Futbol/actions/runs/49041144213  
+Commit: 59c83aff584641346c0528ffe7182e655a94cb87
+
+Both source snapshots were FRESH. The strict V2 reconciler produced 90 MATCHED Open-Matchday↔ESPN fixture identity joins after explicit league/source alias mapping and a kickoff delta tolerance of 15 minutes. Per-league counts:
+
+| League | Strict MATCHED |
+|---|---:|
+| Premier League | 27 |
+| La Liga | 19 |
+| Bundesliga | 17 |
+| Serie A | 19 |
+| Ligue 1 | 8 |
+| **Total** | **90** |
+
+The same CI run adapted 1,752 fixtures and 12,440 observations. Source-quality QA reported 0 orphan observations and 0 invalid/missing timestamps. This validates two-source fixture identity for the comparison window only; it does not establish all-season ESPN coverage, score agreement, xG availability or three-source verification.
+
+OpenFootball remains the missing third source: no current eligible OpenFootball manifest exists in the V64 branch. Score conflicts remain NOT_EVALUATED (null), not zero.
