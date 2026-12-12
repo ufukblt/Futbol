@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Adapt existing Open-Matchday/ESPN snapshots into normalized fixture and observation tables.
+
+No fuzzy matching or model imputation. Only existing reconciliation records marked MATCHED
+are linked to ESPN IDs. Open-Matchday kickoff uses the repository's documented fixed UTC+1
+convention; ESPN kickoff is retained separately as an observation for disagreement review.
+"""
+from __future__ import annotations
+import argparse, csv, hashlib, json
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+LEAGUES = ("Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1")
+OPEN_OFFSET = timezone(timedelta(hours=1))
+STAT_FIELDS = {
+    "ft_home":"home_goals", "ft_away":"away_goals",
+    "home_shots":"home_shots", "away_shots":"away_shots",
+    "home_target":"home_shots_on_target", "away_target":"away_shots_on_target",
+    "home_fouls":"home_fouls", "away_fouls":"away_fouls",
+    "home_corners":"home_corners", "away_corners":"away_corners",
+    "home_yellow":"home_yellow_cards", "away_yellow":"away_yellow_cards",
+    "home_red":"home_red_cards", "away_red":"away_red_cards",
+}
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+def read_csv(path):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+def write_csv(path, rows, fields):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w=csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+def match_key(league, day, home, away):
+    raw="|".join((league.strip(),day.strip(),home.strip(),away.strip()))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+def parse_primary_kickoff(day, clock):
+    dt=datetime.fromisoformat(f"{day}T{clock}:00").replace(tzinfo=OPEN_OFFSET)
+    return dt.astimezone(timezone.utc).isoformat().replace("+00:00","Z")
+
+def build(root: Path, out: Path):
+    data_manifest=read_json(root/"data_snapshots/latest.json")
+    espn_manifest=read_json(root/"espn_snapshots/latest.json")
+    reconciliation=read_json(root/"reconciliation_reports/latest.json")
+
+    if data_manifest.get("source") != "open-matchday":
+        raise ValueError("Unexpected primary fixture source")
+    if espn_manifest.get("source") != "ESPN public site scoreboard API":
+        raise ValueError("Unexpected ESPN source")
+    if reconciliation.get("schema") != "fixture-reconciliation-v1":
+        raise ValueError("Unexpected reconciliation schema")
+
+    fetched={(r.get("league"),r.get("dataset")):r for r in data_manifest.get("records",[])
+             if r.get("status")=="FETCHED"}
+    rec_index={}
+    for r in reconciliation.get("records",[]):
+        key=(r.get("league"),r.get("open_date"),r.get("open_home"),r.get("open_away"))
+        if r.get("status")=="MATCHED":
+            if key in rec_index:
+                raise ValueError(f"duplicate MATCHED reconciliation key: {key}")
+            rec_index[key]=r
+
+    fixture_rows=[]
+    observation_rows=[]
+    fixture_sources={}
+    for league in LEAGUES:
+        fmeta=fetched.get((league,"fixtures"))
+        if not fmeta:
+            continue
+        fixture_path=root/"data_snapshots"/fmeta["snapshot_dir"]/fmeta["file"]
+        if not fixture_path.exists():
+            raise FileNotFoundError(f"missing fixture snapshot: {fixture_path}")
+        fixture_sources[league]=fmeta
+        fixtures=read_csv(fixture_path)
+        results_meta=fetched.get((league,"results"))
+        results=[]
+        if results_meta:
+            results_path=root/"data_snapshots"/results_meta["snapshot_dir"]/results_meta["file"]
+            if results_path.exists():
+                results=read_csv(results_path)
+        result_index={}
+        for rr in results:
+            k=(rr.get("date",""),rr.get("home",""),rr.get("away",""))
+            if k in result_index:
+                raise ValueError(f"duplicate exact result key: {league} {k}")
+            result_index[k]=rr
+
+        for row in fixtures:
+            day=(row.get("date") or "").strip()
+            clock=(row.get("time") or "").strip()
+            home=(row.get("home") or "").strip()
+            away=(row.get("away") or "").strip()
+            if not all((day,clock,home,away)):
+                continue
+            key=match_key(league,day,home,away)
+            rec=rec_index.get((league,day,home,away))
+            kickoff=parse_primary_kickoff(day,clock)
+            fixture_rows.append({
+                "match_key":key,"league":league,"kickoff_utc":kickoff,
+                "home_team":home,"away_team":away,
+                "primary_source":"open-matchday",
+                "primary_snapshot_sha256":fmeta.get("sha256",""),
+                "primary_retrieved_at_utc":fmeta.get("retrieved_at_utc",""),
+                "espn_event_id":rec.get("espn_event_id","") if rec else "",
+                "espn_kickoff_utc":rec.get("espn_kickoff_utc","") if rec else "",
+                "espn_match_status":rec.get("status","UNMATCHED") if rec else "UNMATCHED",
+                "kickoff_delta_minutes":rec.get("kickoff_delta_minutes","") if rec else "",
+            })
+            observation_rows.append({"match_key":key,"source":"open-matchday","field":"fixture",
+                "value":f"{home} vs {away}","observed_at_utc":fmeta.get("retrieved_at_utc",""),
+                "evidence_status":"SOURCE_FIXTURE","source_event_id":"","source_url":fmeta.get("url",""),
+                "snapshot_sha256":fmeta.get("sha256","")})
+            if rec:
+                observation_rows.append({"match_key":key,"source":"espn","field":"espn_event_id",
+                    "value":rec.get("espn_event_id",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
+                    "evidence_status":"MATCHED_EXACT_RECONCILIATION","source_event_id":rec.get("espn_event_id",""),
+                    "source_url":"","snapshot_sha256":""})
+                observation_rows.append({"match_key":key,"source":"espn","field":"espn_kickoff_utc",
+                    "value":rec.get("espn_kickoff_utc",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
+                    "evidence_status":"KICKOFF_CROSSCHECK_ONLY","source_event_id":rec.get("espn_event_id",""),
+                    "source_url":"","snapshot_sha256":""})
+
+            rr=result_index.get((day,home,away))
+            if rr:
+                for source_col,field in STAT_FIELDS.items():
+                    value=(rr.get(source_col) or "").strip()
+                    if value=="":
+                        continue
+                    observation_rows.append({"match_key":key,"source":"open-matchday","field":field,
+                        "value":value,"observed_at_utc":results_meta.get("retrieved_at_utc",""),
+                        "evidence_status":"COMPLETED_MATCH_STAT","source_event_id":"",
+                        "source_url":results_meta.get("url",""),
+                        "snapshot_sha256":results_meta.get("sha256","")})
+
+    if not fixture_rows:
+        raise ValueError("No fixtures adapted; verify latest manifests and snapshot files")
+    fixture_rows.sort(key=lambda r:(r["league"],r["kickoff_utc"],r["home_team"],r["away_team"]))
+    observation_rows.sort(key=lambda r:(r["match_key"],r["source"],r["field"],r["observed_at_utc"]))
+
+    expected=[]
+    expected_fields={
+        "open-matchday":["fixture","home_goals","away_goals","home_shots","away_shots",
+            "home_shots_on_target","away_shots_on_target","home_fouls","away_fouls",
+            "home_corners","away_corners","home_yellow_cards","away_yellow_cards","home_red_cards","away_red_cards"],
+        "espn":["espn_event_id","espn_kickoff_utc"],
+        "pitchapi":["xg","xga","shots","shots_on_target","big_chances","probable_lineup","confirmed_lineup"],
+        "strikerapi":["odds","odds_movement","lineup","availability"],
+        "manual":["injury","suspension","probable_lineup"],
+    }
+    for league in LEAGUES:
+        for source,fields in expected_fields.items():
+            expected.extend({"league":league,"source":source,"field":field} for field in fields)
+
+    out.mkdir(parents=True,exist_ok=True)
+    fixture_path=out/"normalized_fixtures.csv"
+    observation_path=out/"normalized_observations.csv"
+    expected_path=out/"expected_source_field_matrix.csv"
+    write_csv(fixture_path,fixture_rows,list(fixture_rows[0]))
+    obs_fields=["match_key","source","field","value","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
+    write_csv(observation_path,observation_rows,obs_fields)
+    write_csv(expected_path,expected,["league","source","field"])
+
+    summary={
+        "schema":"normalized-source-adapter-run-v1",
+        "generated_at_utc":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "primary_snapshot_utc":data_manifest.get("created_at_utc"),
+        "espn_snapshot_utc":espn_manifest.get("created_at_utc"),
+        "reconciliation_utc":reconciliation.get("created_at_utc"),
+        "fixture_count":len(fixture_rows),
+        "league_counts":{l:sum(x["league"]==l for x in fixture_rows) for l in LEAGUES},
+        "espn_matched":sum(bool(x["espn_event_id"]) for x in fixture_rows),
+        "espn_unmatched":sum(not x["espn_event_id"] for x in fixture_rows),
+        "observation_count":len(observation_rows),
+        "source_field_matrix_rows":len(expected),
+        "outputs":{
+            "fixtures":str(fixture_path),"observations":str(observation_path),"expected_matrix":str(expected_path)
+        },
+        "policy":"No fuzzy joins; no inference; source IDs remain separate; ESPN match only from existing MATCHED reconciliation; xG/lineups/injuries/odds remain absent until source adapters provide verified records."
+    }
+    (out/"adapter_manifest.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+    return summary
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--root",default=".",help="Repository root containing source snapshot folders")
+    p.add_argument("--out",default="normalized_data")
+    a=p.parse_args()
+    result=build(Path(a.root),Path(a.out))
+    print(json.dumps(result,ensure_ascii=False,indent=2))
+
+if __name__=="__main__":
+    main()
