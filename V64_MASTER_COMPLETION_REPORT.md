@@ -45,3 +45,18 @@ Draft PR: https://github.com/ufukblt/Futbol/pull/3
 
 ## Release decision
 **PARTIALLY COMPLETE / HOLD.** Open-Matchday ↔ ESPN strict reconciliation and full temporary SQLite import are now verified. OpenFootball, full five-league source identity, V26 parity and production release gates remain open. Do not proceed to Phase 2 until remaining Phase 1 gates are reviewed.
+
+
+## Latest verified evidence addendum (2026-12-13)
+
+This addendum supersedes the earlier intermediate alias counts and the earlier statement that the full normalized import had not yet been run.
+
+- Alias roster crosswalk: OpenFootball 96/96; Open-Matchday 96/96 unique canonical teams; ESPN 94/96 in the observed scoreboard window. ESPN Ligue 1 AJ Auxerre and Toulouse FC remain unobserved/UNKNOWN.
+- Strict Open-Matchday ↔ ESPN joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8), fixture identity/kickoff only.
+- OpenFootball current result snapshot is stale/unavailable; score conflict count remains null / NOT_EVALUATED.
+- Normalized adapter: 1,752 fixtures, 12,440 observations, 0 orphan rows, 0 invalid/missing timestamps, 165 quality groups.
+- Temporary SQLite import: 1,752 fixtures; 10,946 observations imported; 180 skipped for missing/invalid provenance; 661 results; 1,312 team statistics; integrity OK; no foreign-key violations.
+- CI latest branch head `59c83aff584641346c0528ffe7182e655a94cb87`: 167 Python regression tests and 31 source collector tests passed.
+- Canonical 529-match workbook unchanged and read-only audited. Main branch, model weights and historical archives remain unchanged.
+
+**PHASE 1 engineering: substantially implemented and test-verified. Overall Phase 1: PARTIAL / HOLD** until a fresh OpenFootball score source, production database deployment/backup drill, and remaining provenance/source-licensing gates are closed. Do not start Phase 2.
