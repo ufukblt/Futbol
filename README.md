@@ -107,3 +107,6 @@ Full regression validation now passes: GitHub Actions run #37 executed 46 tests 
 
 
 Latest consolidated status: [SOURCE_INTEGRATION_STATUS_V54.md](SOURCE_INTEGRATION_STATUS_V54.md). Code and mocked regression layer passes 46 tests in Actions run #37; live provider credentials, licensing/storage approval and prospective match evidence remain external prerequisites.
+
+
+StrikerAPI coverage probe now reports malformed schedule/team-stat response shapes separately from missing values and lists calls skipped by the credit cap. The expanded regression suite passes 49 tests in [Actions run #46](https://github.com/ufukblt/Futbol/actions/runs/48976515373).
