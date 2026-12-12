@@ -30,3 +30,8 @@ HOLD / RESEARCH ONLY. 529 maçlık canonical workbook değiştirilmedi. Form, xG
 - StrikerAPI dokümanında `get_team_stats` için venue filtresi ve bu filtreye göre son N maç semantiği doğrulanmıştır.
 - Sağlayıcı, standart xG değerlerinin sezonlar arası yeniden değerlenebildiğini; tarihsel backtest için `xg_point_in_time` alanının gerektiğini bildirir. Bu nedenle standart `xg_for/xg_against` alanları tarihsel backtest girdisi olarak kullanılmayacaktır.
 - Örnekleme testleri home/away venue değerlerini kontrol edecek şekilde güncellendi. Yeni test çalışması henüz PASS olarak doğrulanmadı.
+
+## V53 ek bütçe koruması
+- StrikerAPI beş lig örneklemesinin tam olarak başlayabilmesi için minimum 11 kredi gerekir: data status (1) + beş lig schedule (10).
+- Önceki 10 kredi alt sınırı son lig schedule isteğini sessizce atlayabilirdi. Probe ve CLI artık 11 altındaki bütçeyi reddeder; özel workflow açıklaması 11–125 aralığını gösterir.
+- Bu koruma kısmi lig örneklemesinin yanlışlıkla beş lig kapsamı gibi yorumlanmasını önler.
