@@ -26,6 +26,9 @@ class WeeklyProbeTests(unittest.TestCase):
             self.assertLessEqual(result["estimated_credits_used"],110)
             self.assertFalse(result["raw_payloads_committed"])
             self.assertTrue(all(x["xg_for_present"] and x["xg_against_present"] for x in result["team_xg_coverage"]))
+            self.assertEqual({x["venue"] for x in result["team_xg_coverage"]},{"home","away"})
+            team_calls=[c for c in result["calls"] if c["endpoint"]=="get_team_stats"]
+            self.assertEqual(len(team_calls),10)
 
     def test_budget_below_minimum_rejected_before_partial_league_sampling(self):
         with tempfile.TemporaryDirectory() as td:
