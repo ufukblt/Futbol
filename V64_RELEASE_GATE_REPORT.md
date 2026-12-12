@@ -14,7 +14,7 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Fresh OpenFootball verification | FAIL / OPEN | No current OpenFootball manifest in V64 branch; previously inspected upstream state was stale |
 | Data-quality validation | PASS | 167 tests plus normalized snapshot QA |
 | SQLite schema and migrations | PASS (test scope) | Core + team/player/referee + provenance + UTC migrations |
-| Full 1,752-fixture normalized import | PASS (temporary test DB) | 1,752 imported, 0 orphan foreign keys |
+| Full 1,752-fixture normalized import | PASS (temporary test DB) | 1,752 imported; 10,946/11,126 observations imported; 180 skipped for missing provenance; 661 results; 1,312 team stats; 0 FK violations |
 | Persistent production database and restore drill | OPEN | No persistent production DB populated or restored |
 | Current licensed xG feed | FAIL | No verified current xG observations |
 | Confirmed lineup/injury feed | FAIL | No verified normalized observations |
@@ -24,7 +24,7 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Three-window per-league walk-forward | OPEN | Historical research only |
 | Corner/card/shot production models | OPEN | Data/model evidence insufficient |
 | 100 real prospective locks | FAIL | 0 verified |
-| Regression CI and strict snapshot QA | PASS | Run 49040925452: 167 tests and source QA passed |
+| Regression CI and strict snapshot QA | PASS | Run 49041144213: 167 tests, strict reconciliation, normalized QA and full temporary SQLite import passed; source collector run 49041144115: 31 tests passed |
 | Daily automation | PARTIAL | V64 code added; successful scheduled production run on main not proven |
 
 Passing CI does not override failed data, licensing or prospective evidence gates.
