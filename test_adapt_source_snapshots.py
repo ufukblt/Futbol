@@ -12,7 +12,7 @@ class AdapterTests(unittest.TestCase):
             (root/"data_snapshots"/"snap"/"fixtures.csv").write_text(
                 "date,time,home,away\n2026-12-12,16:00,Team A,Team B\n2026-12-19,16:00,Team C,Team D\n",encoding="utf-8")
             (root/"data_snapshots"/"snap"/"results.csv").write_text(
-                "date,home,away,ft_home,ft_away,home_shots,home_target\n2026-12-01,Team A,Team B,1,0,10,4\n",encoding="utf-8")
+                "date,time,home,away,ft_home,ft_away,home_shots,home_target\n2026-12-01,18:00,Team E,Team F,1,0,10,4\n",encoding="utf-8")
             dm={"source":"open-matchday","created_at_utc":"2026-12-11T00:00:00Z","records":[
                 {"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"abc","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"fixture-url"},
                 {"league":"Premier League","dataset":"results","status":"FETCHED","snapshot_dir":"snap","file":"results.csv","sha256":"def","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"result-url"}]}
@@ -28,8 +28,9 @@ class AdapterTests(unittest.TestCase):
             with open(out/"normalized_fixtures.csv",encoding="utf-8",newline="") as f:
                 fixtures=list(csv.DictReader(f))
             self.assertEqual(len(fixtures),3)
-            self.assertEqual(fixtures[0]["espn_event_id"],"ESPN1")
-            self.assertEqual(fixtures[1]["espn_event_id"],"")
+            by_home={x["home_team"]:x for x in fixtures}
+            self.assertEqual(by_home["Team A"]["espn_event_id"],"ESPN1")
+            self.assertEqual(by_home["Team C"]["espn_event_id"],"")
             with open(out/"normalized_observations.csv",encoding="utf-8",newline="") as f:
                 obs=list(csv.DictReader(f))
             self.assertFalse(any(x["field"]=="xg" for x in obs))
