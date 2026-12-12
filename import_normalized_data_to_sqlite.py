@@ -186,7 +186,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             if previous and previous["match_id"] != match_id:
                 raise ValueError(f"external match key maps to multiple canonical fixtures: {external_match_key}")
             fixture_data = {"match_id": match_id, "league_id": league_id,
-                             "home_id": home_id, "away_id": away_id, "source_id": source_id,
+                             "home_id": home_id, "away_id": away_id, "event_at": kickoff.isoformat(), "source_id": source_id,
                              "snapshot_id": digest_id("snapshot-v1", source_id, sha)[:32],
                              "captured_at": captured.isoformat()}
             fixture_index[external_match_key] = fixture_data
