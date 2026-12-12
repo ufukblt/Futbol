@@ -156,7 +156,7 @@ This supersedes the earlier intermediate CI import result of 10,946/11,126 obser
 
 ## Final verified CI checkpoint — 2026-12-13
 
-- PR run: https://github.com/ufukblt/Futbol/actions/runs/49041646586 (commit b3d0b5b622e35c85e400e83a2828fa374ea890b1): **177 Python tests passed**, strict snapshot reconciliation and normalized QA passed.
+- PR run: https://github.com/ufukblt/Futbol/actions/runs/49041646586 (commit cb02b50506d88fc6149d8eeeb1e857a7b7ea8e5b): **177 Python tests passed**, strict snapshot reconciliation and normalized QA passed.
 - Source collector run: https://github.com/ufukblt/Futbol/actions/runs/49041646580: **31 tests passed**.
 - Real SQLite snapshot import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 skipped; 0 unmapped leagues; integrity and foreign-key checks clean.
 - Strict Open-Matchday↔ESPN identity/kickoff joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; <=15-minute kickoff delta.
@@ -166,7 +166,7 @@ This is the latest completed passing PR checkpoint at the time of this report. A
 
 ## Latest provenance and temporal integrity checkpoint — 2026-12-13
 
-- Current verified PR head: `b3d0b5b622e35c85e400e83a2828fa374ea890b1`.
+- Current verified PR head: `cb02b50506d88fc6149d8eeeb1e857a7b7ea8e5b`.
 - CI: 177 Python tests and 31 source collector tests passed.
 - Full adapter import: 1,752 fixtures, 12,440 observations, 661 results and 1,312 team-stat rows; no missing-provenance skips, no unmapped leagues, SQLite integrity OK and no foreign-key violations.
 - Provider-native IDs are not fabricated from internal hashes. Where the provider supplies no record ID, `source_record_id` remains NULL; deterministic `internal_row_id` remains separate. Aggregate score rows retain contributing source IDs in `source_record_ids_json` and only claim a single provider ID when all score components share that ID.
