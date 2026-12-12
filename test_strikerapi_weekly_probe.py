@@ -76,7 +76,10 @@ class WeeklyProbeTests(unittest.TestCase):
     def test_budget_skips_are_explicit_in_summary(self):
         def fake_post(endpoint,params,key):
             if endpoint=="get_schedule":
-                return schedule("L",params["league"]),200,{}
+                row=schedule("L",params["league"])
+                from datetime import datetime, timezone, timedelta
+                row["data"]["games"][0]["starts_at"]=(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()
+                return row,200,{}
             return {"data":{"teams":[{"xg_for":1.1,"xg_against":0.9,"games":5}]}},200,{}
         with tempfile.TemporaryDirectory() as td:
             with patch.object(wp,"post",side_effect=fake_post):
