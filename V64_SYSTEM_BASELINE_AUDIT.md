@@ -138,3 +138,6 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - `team_match_history.py` computes last-5/last-10 overall and venue splits, goals-for/goals-against and rest days using only completed prior fixtures captured by prediction cutoff. Incomplete windows remain NULL; Open-Matchday features remain restricted/research-only and are not model eligible.
 - `adapt_source_snapshots.py` now rejects legacy v1 candidate reports and requires a fresh v2 reconciliation with both source snapshots marked FRESH and kickoff delta within 15 minutes before creating ESPN links.
 - Normalized importer maps external source match keys to deterministic canonical match IDs and preserves full-time/half-time results and provenance fields. Full 1,752-row import remains unverified.
+
+
+- Latest verified regression CI after Phase 1 corrections: 155 tests passed, run https://github.com/ufukblt/Futbol/actions/runs/49040473815.
