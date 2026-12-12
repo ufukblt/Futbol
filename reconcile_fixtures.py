@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv, json, unicodedata
 from datetime import datetime, date, timedelta, timezone
 from pathlib import Path
+from openfootball_reconciliation import canonical_team, load_registry
 
 ROOT=Path(__file__).resolve().parent
 OPEN=ROOT/"data_snapshots"/"latest.json"
@@ -17,17 +18,10 @@ def norm(s):
     s="".join(c for c in s if not unicodedata.combining(c))
     return "".join(c.lower() for c in s if c.isalnum())
 
-ALIASES={
- "Premier League":{"bournemouth":"afc bournemouth","brighton":"brighton hove albion","coventry":"coventry city","hull":"hull city","ipswich":"ipswich town","leeds":"leeds united","man city":"manchester city","man utd":"manchester united","newcastle":"newcastle united","nottm forest":"nottingham forest","spurs":"tottenham hotspur"},
- "La Liga":{"atletico de madrid":"atletico madrid","ca osasuna":"osasuna","celta":"celta vigo","deportivo alaves":"alaves","elche cf":"elche","fc barcelona":"barcelona","getafe cf":"getafe","levante ud":"levante","malaga cf":"malaga","r racing club":"racing santander","rc deportivo":"deportivo","rcd espanyol de barcelona":"espanyol","sevilla fc":"sevilla","valencia cf":"valencia","villarreal cf":"villarreal"},
- "Bundesliga":{"1 fc koln":"fc cologne","1 fsv mainz 05":"mainz","bayer 04 leverkusen":"bayer leverkusen","fc bayern munchen":"bayern munich","fc schalke 04":"schalke 04","hamburger sv":"hamburg sv","sv 07 elversberg":"sv elversberg","sv werder bremen":"werder bremen"},
- "Serie A":{"milan":"ac milan","roma":"as roma"},
- "Ligue 1":{"angers sco":"angers","estac troyes":"troyes","fc lorient":"lorient","havre athletic club":"le havre ac","losc lille":"lille","le mans fc":"le mans","ogc nice":"nice","olympique lyonnais":"lyon","olympique de marseille":"marseille","rc lens":"lens","rc strasbourg alsace":"strasbourg","stade brestois 29":"brest","stade rennais fc":"stade rennais","toulouse fc":"toulouse"}
-}
+REGISTRY = load_registry()
 
-def team_key(league,name):
-    raw=norm(name)
-    return {norm(k):norm(v) for k,v in ALIASES.get(league,{}).items()}.get(raw,raw)
+def team_key(league,name,source="Open-Matchday"):
+    return canonical_team(league, source, name, REGISTRY)
 
 def parse_date(s):
     return date.fromisoformat(s[:10])
@@ -75,7 +69,7 @@ def main():
         dt=parse_espn_kickoff(e.get("kickoff_utc"))
         if not h or not a or dt is None: continue
         espn_events.append({"league":e.get("league"),"id":e.get("event_id"),"home":h,"away":a,
-                            "home_n":norm(h),"away_n":norm(a),"dt":dt})
+                            "home_n":team_key(e.get("league"),h,"ESPN"),"away_n":team_key(e.get("league"),a,"ESPN"),"dt":dt})
     records=[]
     for rec in op.get("records",[]):
         if rec.get("dataset")!="fixtures" or rec.get("status")!="FETCHED": continue
@@ -93,7 +87,7 @@ def main():
                 if espn_status!="FRESH":
                     records.append({**base,"status":"SOURCE_ESPN_"+espn_status}); continue
                 candidates=[e for e in espn_events if e["league"]==rec.get("league")
-                    and e["home_n"]==team_key(rec.get("league"),h) and e["away_n"]==team_key(rec.get("league"),a)
+                    and e["home_n"]==team_key(rec.get("league"),h,"Open-Matchday") and e["away_n"]==team_key(rec.get("league"),a,"Open-Matchday")
                     and abs((e["dt"].date()-d).days)<=1]
                 status="NO_ESPN_MATCH"; chosen=None; delta=None
                 if len(candidates)==1:
@@ -104,8 +98,8 @@ def main():
                     else: status="KICKOFF_CONFLICT"
                 elif len(candidates)>1: status="AMBIGUOUS"
                 elif any(e["league"]==rec.get("league") and
-                    (e["home_n"]==team_key(rec.get("league"),h) or e["away_n"]==team_key(rec.get("league"),h)
-                     or e["home_n"]==team_key(rec.get("league"),a) or e["away_n"]==team_key(rec.get("league"),a))
+                    (e["home_n"]==team_key(rec.get("league"),h,"Open-Matchday") or e["away_n"]==team_key(rec.get("league"),h,"Open-Matchday")
+                     or e["home_n"]==team_key(rec.get("league"),a,"Open-Matchday") or e["away_n"]==team_key(rec.get("league"),a,"Open-Matchday"))
                     for e in espn_events): status="TEAM_PAIR_UNMATCHED"
                 records.append({**base,"status":status,
                     "espn_event_id":chosen.get("id") if chosen else None,
