@@ -56,8 +56,17 @@ def build(targets,out,key,last=4,max_credits=10,from_date=None,to_date=None):
             errors.append({"league":league,"error":str(exc)});continue
         for target in rows:
             # Select the home team's most recent home league matches and away team's most recent away league matches.
-            home_matches=[g for g in games if norm((g.get("home") or {}).get("name"))==norm(target["home_team"]) and g.get("status")=="final"]
-            away_matches=[g for g in games if norm((g.get("away") or {}).get("name"))==norm(target["away_team"]) and g.get("status")=="final"]
+            target_day=date.fromisoformat(target["date"][:10])
+            def strictly_pre_target(g):
+                # Match the model's chronology rule: exclude same-day and future games.
+                try:
+                    stamp=datetime.fromisoformat(str(g.get("starts_at","")).replace("Z","+00:00"))
+                    if stamp.tzinfo is None:return False
+                    return stamp.astimezone(timezone.utc).date()<target_day
+                except (TypeError,ValueError):
+                    return False
+            home_matches=[g for g in games if norm((g.get("home") or {}).get("name"))==norm(target["home_team"]) and g.get("status")=="final" and strictly_pre_target(g)]
+            away_matches=[g for g in games if norm((g.get("away") or {}).get("name"))==norm(target["away_team"]) and g.get("status")=="final" and strictly_pre_target(g)]
             home_matches=sorted(home_matches,key=lambda g:g.get("starts_at") or "",reverse=True)[:last]
             away_matches=sorted(away_matches,key=lambda g:g.get("starts_at") or "",reverse=True)[:last]
             if len(home_matches)<3 or len(away_matches)<3:
