@@ -269,10 +269,16 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 half_home_goals = values.get("half_home_goals")
                 half_away_goals = values.get("half_away_goals")
                 score_fields = ("home_goals", "away_goals", "half_home_goals", "half_away_goals")
-                score_record_ids = [meta["source_record_ids"].get(field) for field in score_fields
-                                    if meta["source_record_ids"].get(field)]
-                score_internal_row_ids = [meta["internal_row_ids"].get(field) for field in score_fields
+                score_present_fields = [field for field in score_fields if field in values]
+                score_record_ids_by_field = [meta["source_record_ids"].get(field) for field in score_present_fields]
+                score_record_ids = [record_id for record_id in score_record_ids_by_field if record_id]
+                score_internal_row_ids = [meta["internal_row_ids"].get(field) for field in score_present_fields
                                           if meta["internal_row_ids"].get(field)]
+                single_shared_provider_id = (
+                    score_record_ids_by_field[0]
+                    if score_record_ids_by_field and all(score_record_ids_by_field)
+                    and len(set(score_record_ids_by_field)) == 1 else None
+                )
                 conn.execute("""INSERT OR IGNORE INTO match_results
                   (match_id,source_id,snapshot_id,home_goals,away_goals,half_home_goals,half_away_goals,
                    verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,
@@ -283,7 +289,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    int(away_goals) if away_goals is not None and away_goals.is_integer() else None,
                    int(half_home_goals) if half_home_goals is not None and half_home_goals.is_integer() else None,
                    int(half_away_goals) if half_away_goals is not None and half_away_goals.is_integer() else None,
-                   (lambda ids: ids[0] if ids and len(set(ids)) == 1 else None)(score_record_ids),
+                   single_shared_provider_id,
                    meta["source_url"], meta["event_at"], meta["captured_at"], meta["license_status"],
                    "row:" + digest_id("match-result-row-v1", match_id, source_id, snapshot_id,
                        *sorted(score_internal_row_ids)),
