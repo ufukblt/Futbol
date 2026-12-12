@@ -49,9 +49,8 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
         history=[r for r in rows if r["date"]<kickoff.date()]
         form=predict(history,league,hk,ak,"form")
         xg=predict(history,league,hk,ak,"xg")
-        predictions={}
-        if form: predictions["form"]=form
-        if xg: predictions["xg"]=xg
+        # Preserve all three model tracks explicitly; unavailable tracks remain null.
+        predictions={"form":form,"xg":xg,"harman50":None}
         if form and xg:
             from offline_model_engine import summarize
             predictions["harman50"]=summarize((form["lambda_home"]+xg["lambda_home"])/2,
@@ -81,7 +80,7 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
         }
         try:
             lock_forecast(payload,now=now,root=lock_root or ROOT/"forecast_locks")
-            created.append({"forecast_id":fid,"event_id":str(event["event_id"]),"models":list(predictions)})
+            created.append({"forecast_id":fid,"event_id":str(event["event_id"]),"models":[name for name,value in predictions.items() if value is not None]})
         except FileExistsError:
             skipped.append({"event_id":str(event["event_id"]),"reason":"ALREADY_LOCKED"})
     return {"status":"OK","created":len(created),"skipped":len(skipped),"created_records":created,"skipped_records":skipped}
