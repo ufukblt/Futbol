@@ -106,7 +106,7 @@ def run(out,key,days,budget):
         "data_shape_errors":data_shape_errors,"budget_skips":budget_skips,
         "raw_payloads_committed":False,"note":"Sanitized team-level last-five xG inputs; not match-level xG."}
     (root/"summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
-    (root/"model_inputs.json").write_text(json.dumps({"schema":"strikerapi-team-strength-input-v1","created_at_utc":result["created_at_utc"],"source":"strikerapi","team_strength":team_strength,"selected_matches":result["selected_matches"],"note":result["note"]},ensure_ascii=False,indent=2),encoding="utf-8")
+    (root/"model_inputs.json").write_text(json.dumps({"schema":"strikerapi-team-strength-input-v1","created_at_utc":result["created_at_utc"],"source":"strikerapi","competition_scope":"league_and_cup_unfiltered","team_strength":team_strength,"selected_matches":result["selected_matches"],"note":result["note"]},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
     return result
 
