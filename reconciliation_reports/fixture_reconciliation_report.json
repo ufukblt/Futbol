@@ -1,8 +1,8 @@
 {
   "schema": "v64-fixture-reconciliation-summary-v2",
   "created_at_utc": "2026-12-12T23:37:45Z",
-  "tested_commit": "59c83aff584641346c0528ffe7182e655a94cb87",
-  "ci_run": "https://github.com/ufukblt/Futbol/actions/runs/49041144213",
+  "tested_commit": "bdb914495894e81aae77fe96bbbed8efebff5579",
+  "ci_run": "https://github.com/ufukblt/Futbol/actions/runs/49041397884",
   "source_snapshot_utc": "2026-12-12T22:05:06Z",
   "season": "2026/27",
   "method": "Exact league-scoped Open-Matchday ↔ ESPN source aliases; home/away direction preserved; date +/-1 day candidate filter; strict MATCHED requires kickoff delta within 15 minutes and both source snapshots FRESH.",
@@ -50,5 +50,23 @@
     "reconciliation": "NOT_RUN",
     "score_conflicts": null
   },
-  "note": "90 strict identity/kickoff joins are confirmed in the 15-day ESPN window. The other 1,662 fixtures are outside that window, not failed joins. The strict join does not verify score agreement; OpenFootball score reconciliation remains not evaluated."
+  "note": "90 strict identity/kickoff joins are confirmed in the 15-day ESPN window. The other 1,662 fixtures are outside that window, not failed joins. The strict join does not verify score agreement; OpenFootball score reconciliation remains not evaluated.",
+  "data_quality": {
+    "normalized_fixtures": 1752,
+    "normalized_observations": 12440,
+    "orphan_observations": 0,
+    "invalid_or_missing_timestamps": 0,
+    "source_quality_groups": 165
+  },
+  "database_import": {
+    "fixtures_imported": 1752,
+    "observations_imported": 12440,
+    "observations_skipped_missing_provenance": 0,
+    "results_imported": 661,
+    "team_stat_rows_imported": 1312,
+    "unmapped_leagues": 0,
+    "integrity": "ok",
+    "foreign_key_check": "ok",
+    "database_scope": "temporary CI database"
+  }
 }
