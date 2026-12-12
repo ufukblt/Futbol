@@ -2,6 +2,7 @@ import csv, json, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 from strikerapi_pit_xg_collector import collect, read_games, summarize_events
+from offline_model_engine import load_provider_team_strength
 
 class PITXGCollectorTests(unittest.TestCase):
     def test_sums_only_point_in_time_shot_xg_by_exact_team_id(self):
@@ -65,6 +66,11 @@ class PITXGCollectorTests(unittest.TestCase):
             self.assertAlmostEqual(away["xg_against"],0.2)
             self.assertEqual(home["games"],3)
             self.assertTrue(home["source_snapshot_sha256"])
+            # Verify the emitted file is accepted by the actual offline model loader.
+            provider=load_provider_team_strength(root/"out"/"model_inputs.json")
+            self.assertEqual(len(provider),2)
+            self.assertIn(("Premier League","team h","home"),provider)
+            self.assertIn(("Premier League","team a","away"),provider)
 
     def test_credit_budget_is_hard_capped(self):
         with tempfile.TemporaryDirectory() as d:
