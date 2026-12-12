@@ -35,14 +35,16 @@ class WeeklyProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"11..125"):
                 wp.run(td,"fake",7,10)
 
-    def test_budget_too_small_for_team_xg_stops_without_overrun(self):
+    def test_budget_after_five_schedules_stops_before_team_xg_without_overrun(self):
         def fake_post(endpoint,params,key):
             if endpoint=="get_schedule":
                 return schedule("L",params["league"]),200,{}
             return {"data":{}},200,{}
         with tempfile.TemporaryDirectory() as td:
             with patch.object(wp,"post",side_effect=fake_post):
-                result=wp.run(td,"fake",7,10)
-            self.assertLessEqual(result["estimated_credits_used"],10)
+                result=wp.run(td,"fake",7,11)
+            self.assertLessEqual(result["estimated_credits_used"],11)
+            self.assertEqual(len([x for x in result["calls"] if x["endpoint"]=="get_schedule"]),5)
+            self.assertFalse(any(x["endpoint"]=="get_team_stats" for x in result["calls"]))
 
 if __name__=="__main__": unittest.main()
