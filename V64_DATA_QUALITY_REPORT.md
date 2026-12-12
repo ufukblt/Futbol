@@ -143,7 +143,7 @@ This does not reconcile all 1,752 fixtures to ESPN; the 90-match result is the c
 
 ## Fresh CI snapshot QA (2026-12-12 23:37 UTC)
 
-Run: https://github.com/ufukblt/Futbol/actions/runs/49041144213 (commit 59c83aff584641346c0528ffe7182e655a94cb87).
+Run: https://github.com/ufukblt/Futbol/actions/runs/49041322082 (commit 5662e937d7915547054d222d4f4c27358b12bfa9).
 
 - Strict Open-Matchday↔ESPN reconciliation: 90 MATCHED, with both snapshots FRESH.
 - Per league: Premier League 27; La Liga 19; Bundesliga 17; Serie A 19; Ligue 1 8.
