@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Fail-closed validation helpers for canonical fixture and observation rows."""
 from __future__ import annotations
-from datetime import datetime
+import math
 from canonical_match_id import parse_aware_datetime
 
 VALID_STATUSES = {"SCHEDULED", "IN_PLAY", "COMPLETED", "POSTPONED", "CANCELLED", "ABANDONED"}
+MODEL_ELIGIBLE_STATUSES = {"VERIFIED"}
 
 
 def validate_fixture(row):
@@ -27,11 +28,12 @@ def validate_fixture(row):
 
 def validate_observation(row, prediction_cutoff_utc=None, kickoff_utc=None):
     errors = []
-    for key in ("source_id", "source_record_id", "snapshot_id", "captured_at_utc", "data_status", "license_status", "validation_status"):
-        if not row.get(key):
+    required = ("source_id", "source_record_id", "snapshot_id", "captured_at_utc",
+                "data_status", "license_status", "validation_status")
+    for key in required:
+        if row.get(key) is None or row.get(key) == "":
             errors.append(f"MISSING_{key.upper()}")
-    captured = None
-    event = None
+    captured = event = cutoff = None
     try:
         if row.get("captured_at_utc"):
             captured = parse_aware_datetime(row["captured_at_utc"], "captured_at_utc")
@@ -42,7 +44,6 @@ def validate_observation(row, prediction_cutoff_utc=None, kickoff_utc=None):
             event = parse_aware_datetime(row["event_at_utc"], "event_at_utc")
     except ValueError:
         errors.append("INVALID_OR_NAIVE_EVENT_TIME")
-    cutoff = None
     if prediction_cutoff_utc is not None:
         try:
             cutoff = parse_aware_datetime(prediction_cutoff_utc, "prediction_cutoff_utc")
@@ -63,8 +64,16 @@ def validate_observation(row, prediction_cutoff_utc=None, kickoff_utc=None):
     value = row.get("numeric_value")
     if value is not None:
         try:
-            if float(value) < 0:
+            numeric = float(value)
+            if not math.isfinite(numeric):
+                errors.append("NONFINITE_NUMERIC_VALUE")
+            elif numeric < 0:
                 errors.append("NEGATIVE_NUMERIC_VALUE")
         except (TypeError, ValueError):
             errors.append("INVALID_NUMERIC_VALUE")
-    return {"eligible": not errors, "errors": errors}
+    status = row.get("data_status")
+    if status not in {"VERIFIED", "UNVERIFIED", "MISSING", "UNKNOWN", "NOT_AVAILABLE", "CONFLICT"}:
+        errors.append("INVALID_DATA_STATUS")
+    record_valid = not errors
+    model_eligible = record_valid and status in MODEL_ELIGIBLE_STATUSES and value is not None
+    return {"record_valid": record_valid, "model_eligible": model_eligible, "errors": errors}
