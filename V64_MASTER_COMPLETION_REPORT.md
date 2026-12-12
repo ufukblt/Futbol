@@ -28,7 +28,8 @@ This is not a complete production system. The main remaining constraints are ext
 
 ## Validation evidence
 
-- Latest CI run: https://github.com/ufukblt/Futbol/actions/runs/49038545425
+- Latest CI run: https://github.com/ufukblt/Futbol/actions/runs/49038690604
+- Result: 104 tests passed, including the SQLite schema/immutability tests and V64 reconciliation tests.
 - Result: 104 tests passed.
 - The tests are unit/regression tests using controlled fixtures and mocks. They do not establish live provider coverage, predictive performance, or profitability.
 
