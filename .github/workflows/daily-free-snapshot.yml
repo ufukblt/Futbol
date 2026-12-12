@@ -71,6 +71,7 @@ jobs:
         continue-on-error: true
         run: python audit_completed_forecasts.py
       - name: Create pre-kickoff locks when canonical workbook is installed
+        continue-on-error: true
         run: |
           if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
             python create_prospective_locks.py
