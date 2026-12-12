@@ -7,15 +7,15 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Separate V64 branch; main preserved | PASS | V64 branch and draft PR #3 |
 | V63 history retained | PASS | PR #2 remains open/unmerged; V64 stacked on V63 |
 | Canonical 529-match workbook preserved | PASS | Read-only inspection; hash recorded; no edits |
-| Canonical match ID implementation | PASS (code/tests) | Stable UTC-normalized, direction-preserving IDs |
-| Open-Matchday ↔ ESPN alias inventory | PARTIAL | Explicit aliases across all five leagues; roster coverage not fully reconciled |
+| Canonical match ID implementation | PASS | Stable UTC-normalized, direction-preserving IDs |
+| Open-Matchday ↔ ESPN alias inventory | PARTIAL | Explicit aliases across all five leagues; full roster coverage not verified |
 | OpenFootball alias inventory | PARTIAL | 8 Premier League aliases only |
-| Strict source freshness and kickoff reconciliation | PASS (code/tests), NOT RUN live | 72h snapshots and <=15m kickoff gate |
+| Strict source freshness and kickoff reconciliation | PASS | Real persisted-snapshot run: both sources FRESH, 90/90 current-window records MATCHED within <=15m |
 | Fresh OpenFootball verification | FAIL / OPEN | No current OpenFootball manifest in V64 branch; previously inspected upstream state was stale |
-| Data-quality validation | PASS (code/tests) | 155-test suite includes time, identity, missing-data checks |
-| SQLite schema and migrations | PASS (code/tests) | Core + team/player/referee + provenance + UTC migrations |
-| Full 1,752-fixture SQLite import | OPEN | Controlled importer tests pass; production snapshot import not verified |
-| Database backup/restore production drill | OPEN | Unit tests pass; no production archive restore drill |
+| Data-quality validation | PASS | 167 tests plus normalized snapshot QA |
+| SQLite schema and migrations | PASS (test scope) | Core + team/player/referee + provenance + UTC migrations |
+| Full 1,752-fixture normalized import | PASS (temporary test DB) | 1,752 imported, 0 orphan foreign keys |
+| Persistent production database and restore drill | OPEN | No persistent production DB populated or restored |
 | Current licensed xG feed | FAIL | No verified current xG observations |
 | Confirmed lineup/injury feed | FAIL | No verified normalized observations |
 | Timestamped odds | FAIL | No verified odds snapshots |
@@ -24,7 +24,7 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Three-window per-league walk-forward | OPEN | Historical research only |
 | Corner/card/shot production models | OPEN | Data/model evidence insufficient |
 | 100 real prospective locks | FAIL | 0 verified |
-| Regression CI | PASS | Run 49040473815: 155 tests passed |
+| Regression CI and strict snapshot QA | PASS | Run 49040925452: 167 tests and source QA passed |
 | Daily automation | PARTIAL | V64 code added; successful scheduled production run on main not proven |
 
 Passing CI does not override failed data, licensing or prospective evidence gates.
