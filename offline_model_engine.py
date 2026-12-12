@@ -247,7 +247,7 @@ def main():
                 ak=alias_lookup.get((q["league"],q["away"]),normalize_name(q["away"]))
                 pf=predict(hist,q["league"],hk,ak,"form")
                 px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,datetime.now(timezone.utc)) if provider_strength else None
-                if px is None: px=predict(hist,q["league"],hk,ak,"xg")
+                if px is None and not provider_strength: px=predict(hist,q["league"],hk,ak,"xg")
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
                   "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY","xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
