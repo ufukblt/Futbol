@@ -61,3 +61,5 @@ The 90/90 result applies to the current ESPN comparison window, not all 1,752 fi
 - Strict reconciliation: 90/90 Open-Matchday ↔ ESPN fixture identity/kickoff joins, all within 15-minute tolerance; not score verification.
 - OpenFootball score comparison: NOT_EVALUATED/null because source is stale/unavailable.
 - Synthetic/unit tests do not prove live data freshness beyond the captured snapshot, licensing permission, model accuracy, or profitability.
+
+- Full normalized import evidence: 1,752/1,752 fixtures; 10,946/11,126 observations imported; 180 skipped for missing provenance; 661 results; 1,312 team-stat rows; SQLite integrity OK and no FK violations. Temporary CI database only.
