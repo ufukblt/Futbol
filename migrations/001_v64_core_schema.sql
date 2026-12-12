@@ -105,7 +105,7 @@ CREATE TRIGGER IF NOT EXISTS validate_team_statistics_timestamps
 BEFORE INSERT ON team_statistics
 WHEN julianday(NEW.captured_at_utc) IS NULL
   OR (NEW.event_at_utc IS NOT NULL AND julianday(NEW.event_at_utc) IS NULL)
-  OR substr(NEW.captured_at_utc, -1) NOT IN ('Z','0','1','2','3','4','5','6','7','8','9')
+  OR (NEW.captured_at_utc NOT LIKE '%Z' AND NEW.captured_at_utc NOT LIKE '%+__:__' AND NEW.captured_at_utc NOT LIKE '%-__:__')
 BEGIN SELECT RAISE(ABORT, 'team statistics timestamps must be valid and timezone-aware'); END;
 
 CREATE TABLE IF NOT EXISTS match_results (
