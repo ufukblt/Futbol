@@ -28,6 +28,8 @@ on:
       - "test_validate_availability_evidence.py"
       - "strikerapi_schedule_crosswalk.py"
       - "test_strikerapi_schedule_crosswalk.py"
+      - "build_source_quality_report.py"
+      - "test_source_quality_report.py"
       - ".github/workflows/test_pitchapi_collector.yml"
   workflow_dispatch:
 
