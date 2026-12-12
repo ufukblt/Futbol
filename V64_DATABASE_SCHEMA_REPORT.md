@@ -38,3 +38,6 @@
 - Migration application is an initialization script, not yet a versioned multi-step migration ledger.
 - SQLite foreign-key enforcement is connection-level; every application connection must enable PRAGMA foreign_keys=ON.
 - Schema capability is implemented; full 1,752-fixture canonical database import has not been executed.
+
+- A separate additive migration (002_v64_team_player_referee_stats.sql) defines team_statistics, player_statistics and referee_assignments with source/snapshot foreign keys, nullable metrics and status/license metadata.
+- A separate UTC guard migration validates match kickoff, source snapshot, match observation and team-stat capture/event timestamps.
