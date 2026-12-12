@@ -14,11 +14,12 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Lineup/injury feed | FAIL | No verified normalized observations |
 | Timestamped odds | FAIL | No verified odds snapshots |
 | Scoreline distribution math | PASS (implementation/tests only) | Poisson, Dixon-Coles and bivariate Poisson challenger; no calibration/promotion |
+| Normalized SQLite importer | PASS (synthetic integration tests) | Provenance and idempotence covered; full persisted dataset import not run |
 | Form/xG/Harman parity to V26 workbook | OPEN | Private workbook unavailable in public runner |
 | Three-window per-league walk-forward | OPEN | Historical research only |
 | Corner/card/shot production models | OPEN | Data/model evidence insufficient |
 | 100 real prospective locks | FAIL | 0 verified |
-| Regression CI | PASS | Run 49039548962: 122 tests passed |
+| Regression CI | PASS | Run 49039859666: 144 tests passed |
 | Daily automation | PARTIAL | V64 step added; actual scheduled run on main not yet proven |
 | Backup/restore helper | PASS (unit tests) | SQLite backup/restore tested; production archive restore drill open |
 | Team/player/referee schema | PASS (migration/tests) | Migration 002 adds normalized tables; no live rows asserted |
