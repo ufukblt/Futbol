@@ -52,11 +52,13 @@ def run(out,key,days,budget):
             team=(g.get(side) or {}).get("team_id")
             if not team or (slug,str(team)) in team_seen: continue
             team_seen.add((slug,str(team)))
-            payload=call("get_team_stats",{"team":str(team),"league":slug,"last":5},f"{slug}_{team}_last5")
+            venue="home" if side=="home" else "away"
+            payload=call("get_team_stats",{"team":str(team),"league":slug,"last":5,"venue":venue},f"{slug}_{team}_{venue}_last5")
             data=unwrap(payload) if payload is not None else {}
             rows=data.get("teams",[]) if isinstance(data,dict) else []
             row=rows[0] if rows else {}
-            xg_coverage.append({"league":label,"team_id":str(team),"xg_for_present":row.get("xg_for") is not None,
+            xg_coverage.append({"league":label,"team_id":str(team),"venue":venue,
+                                "xg_for_present":row.get("xg_for") is not None,
                                 "xg_against_present":row.get("xg_against") is not None,
                                 "games":row.get("games")})
         game_id=str(g["game_id"])
