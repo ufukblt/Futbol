@@ -1,8 +1,8 @@
 {
   "schema": "v64-phase1-fixture-reconciliation-status-v2",
   "status": "OPEN_MATCHDAY_ESPN_STRICT_RECONCILIATION_PASSED_OPENFOOTBALL_PENDING",
-  "ci_run": "https://github.com/ufukblt/Futbol/actions/runs/49041144213",
-  "tested_commit": "59c83aff584641346c0528ffe7182e655a94cb87",
+  "ci_run": "https://github.com/ufukblt/Futbol/actions/runs/49041737615",
+  "tested_commit": "9fc974a3618278df30f8ce8a4aaa53cf95b5f030",
   "executed_at_utc": "2026-12-12T23:37:45Z",
   "source_snapshots": {
     "open_matchday": "FRESH",
@@ -46,5 +46,26 @@
   "openfootball_manifest_present": false,
   "openfootball_reconciliation": "NOT_RUN",
   "score_conflict_count": null,
-  "policy": "The 90/90 strict matches are fixture identity and kickoff joins only for the current 15-day ESPN window. They do not verify score agreement. OpenFootball source files are stale and no eligible manifest is committed; null score-conflict count is not zero."
+  "policy": "The 90/90 strict matches are fixture identity and kickoff joins only for the current 15-day ESPN window. They do not verify score agreement. OpenFootball source files are stale and no eligible manifest is committed; null score-conflict count is not zero.",
+  "database_import": {
+    "fixtures_imported": 1752,
+    "observations_imported": 12440,
+    "observations_seen": 12440,
+    "observations_skipped_missing_provenance": 0,
+    "results_imported": 661,
+    "team_stat_rows_imported": 1312,
+    "unmapped_leagues": 0,
+    "integrity": "ok",
+    "foreign_key_check": "ok",
+    "scope": "temporary CI database"
+  },
+  "python_tests": {
+    "passed": 168,
+    "failed": 0
+  },
+  "source_collector_tests": {
+    "passed": 31,
+    "failed": 0,
+    "run": "https://github.com/ufukblt/Futbol/actions/runs/49041737637"
+  }
 }
