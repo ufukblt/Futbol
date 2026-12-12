@@ -1,6 +1,6 @@
 import csv, json, tempfile, unittest
 from pathlib import Path
-from adapt_source_snapshots import build, match_key
+from adapt_source_snapshots import build, match_key, canonical_fixture_identity
 
 class AdapterTests(unittest.TestCase):
     def test_builds_only_exact_reconciliation_links_and_preserves_missing(self):
@@ -30,6 +30,9 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(len(fixtures),3)
             by_home={x["home_team"]:x for x in fixtures}
             self.assertEqual(by_home["Team A"]["espn_event_id"],"ESPN1")
+            self.assertTrue(by_home["Team A"]["canonical_match_id"].startswith("match_"))
+            self.assertEqual(by_home["Team A"]["season_id"],"2026/27")
+            self.assertTrue(by_home["Team A"]["home_team_id"].startswith("premier_league:"))
             self.assertEqual(by_home["Team A"]["is_completed"],"false")
             self.assertEqual(by_home["Team E"]["is_completed"],"true")
             self.assertEqual(by_home["Team C"]["espn_event_id"],"")
@@ -56,6 +59,20 @@ class AdapterTests(unittest.TestCase):
             (root/"reconciliation_reports"/"latest.json").write_text(json.dumps({"schema":"fixture-reconciliation-v2","open_matchday_snapshot_status":"FRESH","espn_snapshot_status":"FRESH","records":[]}),encoding="utf-8")
             with self.assertRaisesRegex(ValueError,"duplicate exact fixture key"):
                 build(root,root/"out")
+
+
+    def test_canonical_fixture_identity_uses_season_kickoff_and_home_away(self):
+        a = canonical_fixture_identity("Premier League", "2026/27",
+            "2026-12-12T15:00:00Z", "Man Utd", "Arsenal")
+        same = canonical_fixture_identity("Premier League", "2026/27",
+            "2026-12-12T16:00:00+01:00", "Man Utd", "Arsenal")
+        swapped = canonical_fixture_identity("Premier League", "2026/27",
+            "2026-12-12T15:00:00Z", "Arsenal", "Man Utd")
+        next_season = canonical_fixture_identity("Premier League", "2027/28",
+            "2026-12-12T15:00:00Z", "Man Utd", "Arsenal")
+        self.assertEqual(a[0], same[0])
+        self.assertNotEqual(a[0], swapped[0])
+        self.assertNotEqual(a[0], next_season[0])
 
     def test_match_key_is_stable_and_league_scoped(self):
         self.assertEqual(match_key("Premier League","2026-12-12","A","B"),match_key("Premier League","2026-12-12","A","B"))
