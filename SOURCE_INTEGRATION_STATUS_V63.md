@@ -90,6 +90,20 @@ These sources can support a separately timestamped referee-identity layer after 
 - Big chances: 0 observed records from current normalized feeds.
 - No real API credentials were used in this audit.
 
+## Next external prerequisite — private StrikerAPI probe
+
+The public repository already contains a manually triggered workflow named **Private StrikerAPI weekly probe**. It reads only the GitHub Actions secret `STRIKERAPI_API_KEY`, accepts a 1–14 day window and a hard 11–125 credit ceiling, emits a sanitized coverage summary, and deletes all raw/derived provider files from the runner.
+
+To run it:
+1. Repository Settings → Secrets and variables → Actions → New repository secret.
+2. Name: `STRIKERAPI_API_KEY`. Never paste the key into chat, source code, CSV or issue comments.
+3. GitHub Actions → Private StrikerAPI weekly probe → Run workflow.
+4. Initial safe probe: days=7, max_credits=110.
+
+This workflow verifies live endpoint availability and coverage but deliberately does not persist model inputs. For actual PIT xG inputs, use `strikerapi_pit_game_crosswalk.py` and `strikerapi_pit_xg_collector.py` in a private/local environment. One target fixture per league can require up to 410 credits (10 for five league crosswalks + 400 for up to 40 historical match event calls), within the provider's 500-credit monthly free allowance. Exact selected counts may be lower; never fill gaps by inference.
+
+PitchAPI is not requested for this betting-oriented workflow pending written clarification of its product-page betting-feed restriction.
+
 ## Current release decision
 
 **HOLD / RESEARCH ONLY.**
