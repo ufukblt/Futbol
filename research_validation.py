@@ -138,6 +138,11 @@ def main():
       "paired_comparisons":comparisons,
       "top1_score_probability_reliability":{m:reliability(a) for m,a in details.items()},
       "one_vs_rest_1x2_reliability":{m:outcome_reliability(a) for m,a in details.items()},
+      "one_vs_rest_1x2_reliability_by_league":{
+        league:{m:outcome_reliability([r for r in arr if r["league"]==league])
+          for m,arr in details.items()}
+        for league in sorted({r["league"] for arr in details.values() for r in arr})
+      },
       "release_gate":{"historical_window_coverage":all(w["league_window_minimums_met"] for w in windows),
         "prospective_locks":0,"minimum_prospective_locks_required":100,
         "decision":"HOLD","reason":"Retrospective windows cannot replace prospective, timestamped forecast locks; no model is promoted."}
