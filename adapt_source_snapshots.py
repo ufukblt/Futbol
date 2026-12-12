@@ -166,7 +166,7 @@ def build(root: Path, out: Path):
                 "match_key":key,"canonical_match_id":canonical_id,"league":league,"season_id":season_id,
                 "home_team_id":home_team_id,"away_team_id":away_team_id,"kickoff_utc":kickoff,
                 "source_record_id":derived_source_record_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
-                "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
+                "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
                 "license_status":primary_license_status,"validation_status":"UNVERIFIED_PRIMARY_SOURCE",
                 "home_team":home,"away_team":away,
                 "match_status":"COMPLETED" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "SCHEDULED_OR_UNKNOWN",
