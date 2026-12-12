@@ -7,7 +7,7 @@
         "Arsenal FC": "arsenal",
         "Coventry City FC": "coventrycity",
         "Hull City AFC": "hullcity",
-        "Manchester United FC": "manchesterunited",
+        "Manchester United FC": "manutd",
         "Ipswich Town FC": "ipswichtown",
         "Sunderland AFC": "sunderland",
         "Nottingham Forest FC": "nottinghamforest",
@@ -45,7 +45,8 @@
         "manchester united": "manutd",
         "newcastle united": "newcastleunited",
         "nottingham forest": "nottinghamforest",
-        "tottenham hotspur": "tottenhamhotspur"
+        "tottenham hotspur": "tottenhamhotspur",
+        "Manchester United": "manutd"
       }
     },
     "La Liga": {
