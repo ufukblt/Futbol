@@ -24,6 +24,14 @@ python offline_model_engine.py --workbook data/2026_27_Futbol_Model_Merkezi_v11_
 Outputs are written to `offline_outputs/`.
 
 For retrospective model comparisons, run `python research_validation.py --workbook PATH`. It splits the canonical walk-forward predictions into three chronological windows, reports per-league sample sizes, paired date-cluster bootstrap intervals, exact-score/top-three hits and top-score probability reliability. Historical windows are diagnostics only; the first 2026/27 window is underpowered for all-five-league gating. The currently calculated exact-score and top-three results are archived in `audits/CORE_V1_EXACT_SCORE_THREE_WINDOW_2026-12-09.json`. Separate team-strength and Dixon-Coles three-window diagnostics, plus a detected time-decay sheet header/value alignment defect, are documented in `audits/ADVANCED_CANDIDATES_THREE_WINDOW_2026-12-09.json`.
+### Controlled StrikerAPI team-xG integration
+The private StrikerAPI workflow produces a short-lived `model_inputs.json` artifact containing sanitized team-level last-five xG/xGA, exact provider team IDs, venue, retrieval timestamps and raw-snapshot SHA-256 references. Raw provider responses are deleted from the runner and are not published.
+Download the artifact from the private workflow run and pass it to the model:
+```bash
+python offline_model_engine.py --workbook PATH --fixtures fixtures.csv --provider-team-strength model_inputs.json
+```
+Provider xG is used only when league, exact team name and home/away venue match; both teams must have numeric xG/xGA, at least three games, and snapshots no older than 168 hours. If a provider input file is supplied but either team cannot be mapped or is stale, the xG model remains unavailable for that fixture; it does not silently fall back to historical xG. Form remains workbook-based. Harman50 is calculated only when both Form and provider xG are available. This is current team-strength input, not fabricated match-level xG. Confirm provider usage/retention terms before operational use.
+
 For draft predictions, pass a CSV with `league,date,home,away` columns:
 ```bash
 python offline_model_engine.py --fixtures fixtures.csv
