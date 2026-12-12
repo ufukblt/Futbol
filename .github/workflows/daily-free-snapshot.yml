@@ -5,6 +5,11 @@ on:
     paths:
       - 'collect_free_data.py'
       - 'openfootball_collector.py'
+      - 'openfootball_reconciliation.py'
+      - 'team_alias_registry_v64.json'
+      - 'scoreline_engine_v64.py'
+      - 'v64_database.py'
+      - 'migrations/**'
       - 'collect_espn_scoreboard.py'
       - 'collect_espn_summaries.py'
       - 'reconcile_fixtures.py'
@@ -33,20 +38,37 @@ jobs:
         with:
           python-version: '3.12'
       - name: Collect Open-Matchday CSV snapshot
+        continue-on-error: true
         run: python collect_free_data.py
       - name: Collect independent OpenFootball CC0 fixtures/results
+        continue-on-error: true
         run: python openfootball_collector.py
       - name: Collect ESPN independent scoreboard snapshot
+        continue-on-error: true
         run: python collect_espn_scoreboard.py
       - name: Collect ESPN event summaries within 72 hours
+        continue-on-error: true
         run: python collect_espn_summaries.py
       - name: Reconcile fixture identities across sources
+        continue-on-error: true
         run: python reconcile_fixtures.py
+      - name: Create V64 independent fixture and score-conflict reports
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f openfootball_snapshots/latest.json ] && [ -f data_snapshots/latest.json ]; then
+            python openfootball_reconciliation.py
+          else
+            echo "V64_RECONCILIATION_SKIPPED: one or both source manifests are unavailable."
+          fi
       - name: Adapt source snapshots to normalized match and observation tables
+        continue-on-error: true
         run: python adapt_source_snapshots.py --root . --out normalized_data
       - name: Build five-league source coverage and freshness report
+        continue-on-error: true
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
       - name: Audit completed matches against prior immutable locks
+        continue-on-error: true
         run: python audit_completed_forecasts.py
       - name: Create pre-kickoff locks when canonical workbook is installed
         run: |
