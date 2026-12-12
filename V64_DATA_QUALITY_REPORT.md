@@ -115,3 +115,18 @@ These are raw source-file rows, not reconciled canonical fixture counts.
 | Ligue 1 | 18/18 | 18/18 unique teams | 16/18 |
 
 OpenFootball names come from upstream files sharing commit `e6744429ee395bc86f247348c6184bb08d4eb361` (`2026-09-22T09:33:49Z`), stale for current match verification. ESPN's 15-day window did not contain AJ Auxerre or Toulouse FC; these remain unknown for ESPN rather than being filled by inference. Full details and blob SHAs: `reconciliation_reports/team_alias_coverage_report.json`.
+
+
+## Strict source reconciliation and full import QA — 2026-12-12/13
+
+Run: https://github.com/ufukblt/Futbol/actions/runs/49040925452
+
+- Open-Matchday and ESPN source snapshots both passed the 72-hour freshness gate.
+- Strict Open-Matchday ↔ ESPN reconciliation: 90 MATCHED out of 90 records in the current comparison window, with a maximum 15-minute kickoff delta.
+- Normalized output: 1,752 fixtures and 12,440 observations.
+- Orphan observations: 0.
+- Missing/invalid observation timestamps: 0.
+- Source quality groups: 165.
+- The 1,752-fixture normalized snapshot also imported successfully into a temporary SQLite database with zero orphan league foreign keys.
+
+This does not reconcile all 1,752 fixtures to ESPN; the 90-match result is the current comparison-window subset. OpenFootball is still absent, so score conflicts remain NOT_COMPUTABLE.
