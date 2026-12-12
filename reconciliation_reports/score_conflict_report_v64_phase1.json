@@ -1,0 +1,10 @@
+{
+  "schema": "v64-phase1-score-conflict-status-v1",
+  "status": "NOT_COMPUTABLE_OPENFOOTBALL_SNAPSHOT_MISSING",
+  "openfootball_manifest_present_in_v64_branch": false,
+  "open_matchday_snapshot_present": true,
+  "eligible_source_pair_available": false,
+  "compared_fixture_count": null,
+  "score_conflict_count": null,
+  "policy": "A missing comparison source is not zero conflicts. Count conflicts only after exact fixture identity and eligible source timestamps are verified."
+}
