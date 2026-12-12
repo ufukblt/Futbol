@@ -96,3 +96,23 @@ Latest daily snapshot (12 Dec 2026 13:11 UTC):
   - Ligue 1: 117/118 (99.15%)
 - These are Open-Matchday completed-match statistics, not xG. Provider xG, lineup, injuries and odds remain at zero observed coverage in the current normalized layer.
 - Canonical workbook is not installed under repository `data/`; daily forecast-lock step correctly skipped. No live model forecasts were fabricated or locked.
+
+## 7. V60 — League-only point-in-time xG collector
+
+A new separate collector, `strikerapi_pit_xg_collector.py`, was added rather than relaxing the existing scope guard on `get_team_stats`.
+
+- Accepts only exact `stage=league` match rows with provider game IDs, league, UTC kickoff, team names and exact team IDs.
+- Calls StrikerAPI `get_events(kind=shots)` and sums only `shot.xg_point_in_time`; current/revalued `shot.xg` is ignored.
+- Requires valid event schema; null PIT values remain missing, not zero.
+- Builds venue-specific team xG/xGA means from up to the last five supplied league-only matches; minimum three complete matches.
+- Outputs exact team IDs, observed timestamps, source SHA-256 references and `competition_scope=league_only` for the existing offline model input schema.
+- Raw API payloads are not written; only sanitized match/team aggregates are saved.
+- Credit cost: 10 per match; hard per-run budget 10–125. The 500-credit monthly free plan makes this a selective high-priority sample, not full five-league full-fixture coverage.
+- The collector does not discover games by itself; input must be built from exact `list_games(stage=league)` results. No fuzzy ID matching.
+
+Validation:
+- Python regression run #48978380463: SUCCESS, 63 tests, including five new PIT xG collector tests.
+- Run URL: https://github.com/ufukblt/Futbol/actions/runs/48978380463
+- Source-only test run #48978365944: SUCCESS.
+- Live API credentials/data still not available in this session; this proves mocked code behavior, not live provider coverage.
+- Runbook updated with the exact CSV schema and command. Production model remains HOLD until a real private run produces eligible inputs and prospective locks.
