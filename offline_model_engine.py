@@ -114,6 +114,8 @@ def league_baselines(history,kind):
 
 def team_history_freshness(history,league,home,away,fixture_date,max_age_days=14):
     """Return each side's latest strictly-prior match date and age; missing/stale history blocks READY."""
+    if isinstance(max_age_days,bool) or not isinstance(max_age_days,int) or max_age_days<0:
+        raise ValueError("max_age_days must be a non-negative integer")
     target=parse_day(fixture_date)
     result={}
     for side,team in (("home",home),("away",away)):
