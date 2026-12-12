@@ -1,26 +1,5 @@
--- V64 Phase 1 additive migration: team-level match statistics and UTC guards.
--- Safe to apply after 001_v64_core_schema.sql; existing records are not rewritten.
-
-CREATE TABLE IF NOT EXISTS team_statistics (
-  statistic_id TEXT PRIMARY KEY,
-  match_id TEXT NOT NULL REFERENCES matches(match_id),
-  team_id TEXT NOT NULL REFERENCES teams(team_id),
-  venue TEXT NOT NULL CHECK(venue IN ('HOME','AWAY')),
-  statistic_name TEXT NOT NULL,
-  numeric_value REAL,
-  text_value TEXT,
-  source_id TEXT NOT NULL REFERENCES source_registry(source_id),
-  snapshot_id TEXT NOT NULL REFERENCES source_snapshots(snapshot_id),
-  event_at_utc TEXT,
-  captured_at_utc TEXT NOT NULL,
-  data_status TEXT NOT NULL CHECK(data_status IN ('VERIFIED','UNVERIFIED','MISSING','UNKNOWN','NOT_AVAILABLE','CONFLICT')),
-  validation_status TEXT NOT NULL,
-  license_status TEXT NOT NULL,
-  UNIQUE(match_id, team_id, statistic_name, source_id, snapshot_id),
-  CHECK(numeric_value IS NULL OR numeric_value = numeric_value)
-);
-CREATE INDEX IF NOT EXISTS idx_team_statistics_match_team
-  ON team_statistics(match_id, team_id, statistic_name);
+-- V64 additive UTC validation triggers. team_statistics is created by
+-- 002_v64_team_player_referee_stats.sql; this migration only adds temporal guards.
 
 CREATE TRIGGER IF NOT EXISTS validate_match_kickoff_utc
 BEFORE INSERT ON matches
