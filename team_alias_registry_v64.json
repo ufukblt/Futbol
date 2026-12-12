@@ -1,17 +1,29 @@
 {
   "schema": "team-alias-registry-v1",
-  "description": "League- and source-specific explicit aliases carried forward from the audited reconcile_fixtures.py crosswalk. Existing OpenFootball Premier League aliases are retained. Mappings are not a claim that every current team is covered; exact names not listed remain normalized only and fuzzy matching never auto-accepts.",
+  "description": "Explicit league- and source-specific crosswalk. OpenFootball aliases are populated from the upstream 2026/27 JSON team rosters (20 PL, 20 La Liga, 18 Bundesliga, 20 Serie A, 18 Ligue 1). These are identity aliases only, not proof of freshness or score verification. Unknown names remain unresolved; fuzzy matching never auto-accepts.",
   "aliases": {
     "Premier League": {
       "OpenFootball": {
+        "AFC Bournemouth": "afcbournemouth",
         "Arsenal FC": "arsenal",
+        "Aston Villa FC": "astonvilla",
+        "Brentford FC": "brentford",
+        "Brighton & Hove Albion FC": "brightonhovealbion",
+        "Chelsea FC": "chelsea",
         "Coventry City FC": "coventrycity",
+        "Crystal Palace FC": "crystalpalace",
+        "Everton FC": "everton",
+        "Fulham FC": "fulham",
         "Hull City AFC": "hullcity",
-        "Manchester United FC": "manutd",
         "Ipswich Town FC": "ipswichtown",
-        "Sunderland AFC": "sunderland",
+        "Leeds United FC": "leedsunited",
+        "Liverpool FC": "liverpool",
+        "Manchester City FC": "manchestercity",
+        "Manchester United FC": "manutd",
+        "Newcastle United FC": "newcastleunited",
         "Nottingham Forest FC": "nottinghamforest",
-        "Leeds United FC": "leedsunited"
+        "Sunderland AFC": "sunderland",
+        "Tottenham Hotspur FC": "tottenhamhotspur"
       },
       "Open-Matchday": {
         "Arsenal": "arsenal",
@@ -78,6 +90,28 @@
         "sevilla": "sevilla",
         "valencia": "valencia",
         "villarreal": "villarreal"
+      },
+      "OpenFootball": {
+        "Athletic Club": "athleticclub",
+        "CA Osasuna": "osasuna",
+        "Club Atlético de Madrid": "atleticomadrid",
+        "Deportivo Alavés": "alaves",
+        "Elche CF": "elche",
+        "FC Barcelona": "barcelona",
+        "Getafe CF": "getafe",
+        "Levante UD": "levante",
+        "Málaga CF": "malaga",
+        "RC Celta de Vigo": "celtavigo",
+        "RC Deportivo La Coruña": "deportivo",
+        "RCD Espanyol de Barcelona": "espanyol",
+        "Rayo Vallecano de Madrid": "rayovallecano",
+        "Real Betis Balompié": "realbetis",
+        "Real Madrid CF": "realmadrid",
+        "Real Racing Club de Santander": "racingsantander",
+        "Real Sociedad de Fútbol": "realsociedad",
+        "Sevilla FC": "sevilla",
+        "Valencia CF": "valencia",
+        "Villarreal CF": "villarreal"
       }
     },
     "Bundesliga": {
@@ -100,6 +134,26 @@
         "hamburg sv": "hamburgsv",
         "sv elversberg": "svelversberg",
         "werder bremen": "werderbremen"
+      },
+      "OpenFootball": {
+        "1. FC Köln": "fccologne",
+        "1. FC Union Berlin": "unionberlin",
+        "1. FSV Mainz 05": "mainz",
+        "Bayer 04 Leverkusen": "bayerleverkusen",
+        "Borussia Dortmund": "borussiadortmund",
+        "Borussia Mönchengladbach": "borussiamonchengladbach",
+        "Eintracht Frankfurt": "eintrachtfrankfurt",
+        "FC Augsburg": "augsburg",
+        "FC Bayern München": "bayernmunich",
+        "FC Schalke 04": "schalke04",
+        "Hamburger SV": "hamburgsv",
+        "RB Leipzig": "rbleipzig",
+        "SC Freiburg": "scfreiburg",
+        "SC Paderborn 07": "scpaderborn",
+        "SV 07 Elversberg": "svelversberg",
+        "SV Werder Bremen": "werderbremen",
+        "TSG 1899 Hoffenheim": "hoffenheim",
+        "VfB Stuttgart": "vfb stuttgart"
       }
     },
     "Serie A": {
@@ -110,6 +164,28 @@
       "ESPN": {
         "ac milan": "acmilan",
         "as roma": "asroma"
+      },
+      "OpenFootball": {
+        "AC Milan": "acmilan",
+        "AC Monza": "monza",
+        "ACF Fiorentina": "fiorentina",
+        "AS Roma": "asroma",
+        "Atalanta BC": "atalanta",
+        "Bologna FC 1909": "bologna",
+        "Cagliari Calcio": "cagliari",
+        "Como 1907": "como",
+        "FC Internazionale Milano": "inter",
+        "Frosinone Calcio": "frosinone",
+        "Genoa CFC": "genoa",
+        "Juventus FC": "juventus",
+        "Parma Calcio 1913": "parma",
+        "SS Lazio": "lazio",
+        "SSC Napoli": "napoli",
+        "Torino FC": "torino",
+        "US Lecce": "lecce",
+        "US Sassuolo Calcio": "sassuolo",
+        "Udinese Calcio": "udinese",
+        "Venezia FC": "venezia"
       }
     },
     "Ligue 1": {
@@ -144,6 +220,26 @@
         "brest": "brest",
         "stade rennais": "staderennais",
         "toulouse": "toulouse"
+      },
+      "OpenFootball": {
+        "AJ Auxerre": "auxerre",
+        "AS Monaco FC": "monaco",
+        "Angers SCO": "angers",
+        "ES Troyes AC": "troyes",
+        "FC Lorient": "lorient",
+        "Le Havre AC": "lehavreac",
+        "Le Mans FC": "lemans",
+        "Lille OSC": "lille",
+        "OGC Nice": "nice",
+        "Olympique Lyonnais": "lyon",
+        "Olympique de Marseille": "marseille",
+        "Paris FC": "parisfc",
+        "Paris Saint-Germain FC": "psg",
+        "RC Strasbourg Alsace": "strasbourg",
+        "Racing Club de Lens": "lens",
+        "Stade Brestois 29": "brest",
+        "Stade Rennais FC 1901": "staderennais",
+        "Toulouse FC": "toulouse"
       }
     }
   },
