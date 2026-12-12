@@ -26,7 +26,6 @@ jobs:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
           FROM_DATE: ${{ inputs.from_date }}
           TO_DATE: ${{ inputs.to_date }}
-          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
         run: |
           if [ -z "$PITCHAPI_API_KEY" ]; then
             echo "PITCHAPI_API_KEY secret is not configured; no provider request was made." >> "$GITHUB_STEP_SUMMARY"
