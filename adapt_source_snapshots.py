@@ -72,8 +72,6 @@ def build(root: Path, out: Path):
     alias_registry=load_registry()
     season_id=data_manifest.get("season")
     primary_license_status="RESTRICTED" if "non-commercial" in str(data_manifest.get("source_license_note","")).lower() else "UNKNOWN"
-    if not season_id:
-        raise ValueError("source manifest season is required for canonical match identity")
 
     if data_manifest.get("source") != "open-matchday":
         raise ValueError("Unexpected primary fixture source")
@@ -83,6 +81,8 @@ def build(root: Path, out: Path):
         raise ValueError("freshness-aware fixture-reconciliation-v2 is required; legacy candidate reports are not model eligible")
     if reconciliation.get("open_matchday_snapshot_status") != "FRESH" or reconciliation.get("espn_snapshot_status") != "FRESH":
         raise ValueError("Both Open-Matchday and ESPN snapshots must be FRESH before reconciliation links are used")
+    if not season_id:
+        raise ValueError("source manifest season is required for canonical match identity")
 
 
     fetched={(r.get("league"),r.get("dataset")):r for r in data_manifest.get("records",[])
