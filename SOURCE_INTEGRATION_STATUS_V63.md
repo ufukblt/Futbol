@@ -73,15 +73,15 @@ Current official docs show:
 ### PitchAPI decision
 The current PitchAPI terms page (updated 29 Nov 2026) broadly permits internal tools, research and redistribution, but its product documentation explicitly says it is not a licensed feed for betting integration. Because those statements conflict for this project's intended use, PitchAPI remains excluded from the betting-oriented model input path until the provider clarifies the permitted purpose in writing. It may be evaluated separately for non-betting research if terms and provider rights are confirmed.
 
-### Official referee appointment sources
-Free official appointment sources were located for all five leagues:
-- Premier League: official Premier League matchweek referee appointments.
-- La Liga: RFEF Comité Técnico de Árbitros designation pages and PDFs.
-- Bundesliga: DFB referee appointment schedule.
-- Serie A: Lega Serie A referee designation notices.
-- Ligue 1: official Ligue 1 referee appointment articles.
+### Official referee information sources
+Official referee information pages were located for all five leagues, but per-match appointment coverage is not yet validated end-to-end:
+- Premier League: official matchweek appointment articles exist.
+- La Liga: RFEF Comité Técnico de Árbitros publishes current-season matchday designation pages and PDFs.
+- Bundesliga: the official DFB referee appointments page exists; its current match-specific content was not extractable in this crawl.
+- Serie A: Lega Serie A publishes matchday designation notices.
+- Ligue 1: the official Ligue 1 site publishes the 2026/27 referee roster; a current-season per-match appointment feed has not yet been confirmed.
 
-These sources can support a separately timestamped referee-identity layer after exact fixture reconciliation. They do not by themselves provide historical referee card averages. Historical referee-match identity still needs to be collected and joined to match card totals; no referee feature is active in the model yet.
+Treat referee identity as UNKNOWN until a timestamped appointment is joined to the exact fixture. These sources do not by themselves provide historical referee card averages. Historical referee-match identity still needs to be collected and joined to match card totals; no referee feature is active in the model yet.
 
 ### Still unavailable in the normalized layer
 - PitchAPI xG / shots / big chances: 0 observed records.
