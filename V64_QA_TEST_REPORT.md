@@ -4,7 +4,8 @@
 - Workflow run: https://github.com/ufukblt/Futbol/actions/runs/49038545425
 - Commit tested: `141dca2a4902bf64430e54f6177ee816a561f218`
 - Job: `unittest`
-- Result: **104 tests passed**
+- Result: **104 tests passed** (including SQLite schema/immutability tests).
+- Follow-up CI for the current source registry/data dictionary commits is running separately.
 - Runtime: approximately 0.160 seconds.
 
 ## V64 test coverage
