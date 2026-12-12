@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 BASE = "https://mcp.strikerapi.com/v1"
-COSTS = {"get_odds": 5, "get_lineups": 5, "get_line_movement": 10, "get_availability": 5, "get_team_stats": 5, "get_shot_map": 10}
+COSTS = {"get_odds": 5, "get_lineups": 5, "get_line_movement": 10, "get_availability": 5, "get_team_stats": 5, "get_shot_map": 10, "get_data_status": 1}
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
