@@ -70,10 +70,13 @@ class V64NormalizedImporterTests(unittest.TestCase):
                 self.assertTrue(match[0].startswith("match_"))
                 self.assertEqual(match[1], "COMPLETED")
                 canonical_id = match[0]
-                score = conn.execute("SELECT home_goals,away_goals,half_home_goals,half_away_goals,verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,license_status,validation_status FROM match_results").fetchone()
+                score = conn.execute("SELECT home_goals,away_goals,half_home_goals,half_away_goals,verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,license_status,validation_status,internal_row_id FROM match_results").fetchone()
                 self.assertEqual(score[:5], (2,1,1,0,"UNVERIFIED"))
-                self.assertEqual(len(score[5]), 64)
-                self.assertEqual(score[6:], ("https://source/results.csv","2026-12-20T15:00:00+00:00","2026-12-13T10:00:00+00:00","RESTRICTED","UNVERIFIED"))
+                # Only one of several contributing rows has a native record ID;
+                # do not misrepresent it as the ID for the aggregate result.
+                self.assertIsNone(score[5])
+                self.assertEqual(score[6:11], ("https://source/results.csv","2026-12-20T15:00:00+00:00","2026-12-13T10:00:00+00:00","RESTRICTED","UNVERIFIED"))
+                self.assertTrue(score[11].startswith("row:"))
                 stats = conn.execute("SELECT corners,source_url,captured_at_utc,license_status,validation_status FROM team_statistics WHERE team_id=(SELECT team_id FROM teams WHERE canonical_name='Arsenal')").fetchone()
                 self.assertEqual(stats, (7.0,"https://source/results.csv","2026-12-13T10:00:00+00:00","RESTRICTED","NORMALIZED_SINGLE_SOURCE"))
                 observation = conn.execute("SELECT source_record_id,source_url,data_status,event_at_utc,validation_status FROM match_observations WHERE match_id=? AND field_name='home_goals'", (canonical_id,)).fetchone()
