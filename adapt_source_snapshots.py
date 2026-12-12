@@ -72,6 +72,8 @@ def build(root: Path, out: Path):
     alias_registry=load_registry()
     season_id=data_manifest.get("season")
     primary_license_status="RESTRICTED" if "non-commercial" in str(data_manifest.get("source_license_note","")).lower() else "UNKNOWN"
+    espn_snapshot_records = {(str(x.get("league")), str(x.get("date"))): x
+                             for x in espn_manifest.get("records", []) if x.get("status") == "FETCHED"}
 
     if data_manifest.get("source") != "open-matchday":
         raise ValueError("Unexpected primary fixture source")
@@ -188,18 +190,23 @@ def build(root: Path, out: Path):
                 "evidence_status":"SOURCE_FIXTURE","source_event_id":"","source_url":fmeta.get("url",""),
                 "snapshot_sha256":fmeta.get("sha256","")})
             if rec:
+                espn_day = str(rec.get("espn_kickoff_utc") or "")[:10].replace("-", "")
+                espn_meta = espn_snapshot_records.get((league, espn_day), {})
+                espn_sha = espn_meta.get("sha256", "")
+                espn_url = espn_meta.get("url", "")
+                espn_captured = espn_meta.get("retrieved_at_utc") or espn_manifest.get("created_at_utc", "")
                 observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_event_id",
-                    "value":rec.get("espn_event_id",""),"source_record_id":derived_source_record_id("espn","",canonical_id,"espn_event_id"),
-                    "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":reconciliation.get("espn_retrieved_at_utc",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
+                    "value":rec.get("espn_event_id",""),"source_record_id":derived_source_record_id("espn",espn_sha,canonical_id,"espn_event_id"),
+                    "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":espn_captured,"observed_at_utc":espn_captured,
                     "license_status":"UNKNOWN","data_status":"UNVERIFIED","validation_status":"EXACT_FIXTURE_CROSSCHECK_ONLY",
                     "evidence_status":"STRICT_MATCHED_FRESH","source_event_id":rec.get("espn_event_id",""),
-                    "source_url":"","snapshot_sha256":""})
+                    "source_url":espn_url,"snapshot_sha256":espn_sha})
                 observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_kickoff_utc",
-                    "value":rec.get("espn_kickoff_utc",""),"source_record_id":derived_source_record_id("espn","",canonical_id,"espn_kickoff_utc"),
-                    "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":reconciliation.get("espn_retrieved_at_utc",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
+                    "value":rec.get("espn_kickoff_utc",""),"source_record_id":derived_source_record_id("espn",espn_sha,canonical_id,"espn_kickoff_utc"),
+                    "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":espn_captured,"observed_at_utc":espn_captured,
                     "license_status":"UNKNOWN","data_status":"UNVERIFIED","validation_status":"KICKOFF_CROSSCHECK_ONLY",
                     "evidence_status":"KICKOFF_CROSSCHECK_ONLY","source_event_id":rec.get("espn_event_id",""),
-                    "source_url":"","snapshot_sha256":""})
+                    "source_url":espn_url,"snapshot_sha256":espn_sha})
 
             if rr:
                 for source_col,field in STAT_FIELDS.items():
