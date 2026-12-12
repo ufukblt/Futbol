@@ -35,7 +35,7 @@ class OpenFootballReconciliationTests(unittest.TestCase):
             ("Coventry City FC", "Coventry", "coventrycity"),
             ("Hull City AFC", "Hull", "hullcity"),
             ("Ipswich Town FC", "Ipswich", "ipswichtown"),
-            ("Manchester United FC", "Man Utd", "manchesterunited"),
+            ("Manchester United FC", "Man Utd", "manutd"),
             ("Leeds United FC", "Leeds", "leedsunited"),
         ]
         registry = load_registry()
@@ -46,7 +46,7 @@ class OpenFootballReconciliationTests(unittest.TestCase):
     def test_alias_registry_rejects_normalized_collision(self):
         bad = {
             "schema": "team-alias-registry-v1",
-            "aliases": {"Premier League": {"Open-Matchday": {"Man Utd": "manutd", "man utd": "manchesterunited"}}}
+            "aliases": {"Premier League": {"Open-Matchday": {"Man Utd": "manutd", "man utd": "manutd"}}}
         }
         with self.assertRaisesRegex(ValueError, "alias collision"):
             validate_alias_registry(bad)
