@@ -1,0 +1,76 @@
+# V59 — Kanonik workbook denetimi ve veri kapsamı düzeltmesi
+
+Tarih: 2026-12-12
+
+## 1. Kanonik workbook doğrudan incelendi
+Library'deki `2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx` dosyası salt okunur biçimde incelendi; dosya değiştirilmedi.
+
+- `Mac_Duzeyi`: 529 maç, 14 kolon; maç düzeyinde gol, xG, şut ve isabetli şut alanları.
+- `Takim_Adi_Denetimi`: lig kapsamlı takım adı eşleştirmeleri.
+- `API_Fikstur`, `API_Sakatliklar`, `API_Oranlar`, `API_Ilk11`: yalnızca başlık satırı var; gerçek API kayıtları henüz yok.
+- `xG_Kaynak_Kapsam`: xGTables v1 CSV / Sportmonks kaynak etiketli; mevcut dosyada beş ligde toplam 529 maçın iki taraf xG alanı dolu.
+  - Premier League 107/107
+  - La Liga 124/124
+  - Serie A 114/114
+  - Bundesliga 88/88
+  - Ligue 1 96/96
+- Bu 529 kayıt tarihsel çalışma dönemini kapsar; 12 Aralık 2026 güncel veri akışı olarak yorumlanamaz.
+
+## 2. Workbook içinde bulunan, fakat repository motoruna henüz taşınmamış araştırma adayları
+
+### Venue-aware Poisson xG
+Workbook notları, ev ve deplasman xG/xGA geçmişini ayrı kullanır; takım oranlarını dört maçlık lig önseliyle küçültür. 529 maçın tamamında tahmin tablosu, en az iki önceki iç saha ve iki önceki deplasman maçı bulunan 303 maçta performans ölçümü vardır.
+
+- 303 maç: log loss 0.9982, Brier 0.5959, 1X2 doğruluğu %51.49, tam skor %12.21.
+- Aynı örneklemde lig geçmişi sonuç oranı referansı: log loss 1.0657, Brier 0.6451, 1X2 doğruluğu %45.87.
+- Workbook'un kendi kararı: ileriye dönük kilitli test olmadan üretim varsayılanı yapılmamalı.
+
+### Ridge takım-gücü Poisson
+Ayrı bir aday; reg=2, eğitimde seçilen sıcaklık T=0.91 ile 91 maçlık kronolojik kontrol bölümünde:
+- Kalibre log loss 0.89504; referans 0.95086.
+- Kalibre Brier 0.52257; referans 0.56207.
+- 1X2 doğruluğu %62.64; referans %60.44.
+- 91 maçlık kontrol dönemi kısa; beş lig bazında örneklem küçüktür. Üretime alınmıyor.
+
+Repository `offline_model_engine.py` mevcut durumda üç çekirdek hattı all-venue son beş maç üzerinden çalıştırıyor. Bu nedenle workbook'taki venue-aware ve ridge takım-gücü adaylarının aynısı değildir. Mevcut üçlüye dokunulmadı; adayların ayrı bir research modülünde workbook sonuçlarına birebir parity testi olmadan entegre edilmesi doğru olmaz.
+
+## 3. Veri kalitesi raporunda bulunan kapsam hatası ve düzeltme
+
+Önceki normalize raporda maç istatistiklerinin paydası tüm fikstürleri, yani henüz oynanmamış maçları da kapsayabiliyordu. Bu, tamamlanmış maç istatistiklerinin kapsama yüzdesini olduğundan düşük gösterirdi.
+
+V59 düzeltmesi:
+- Normalize fixture satırına `is_completed=true/false` eklendi.
+- Open-Matchday tamamlanmış maç istatistiklerinin beklenen alan matrisi artık yalnızca `is_completed=true` maçları paydaya alıyor.
+- Fikstür alanı tüm fikstürleri, ESPN reconciliation alanları ise yalnızca reconciliation-eligible fikstürleri payda olarak kullanmaya devam ediyor.
+- `test_source_quality_report.py` içine tamamlanmış maç paydası testi eklendi.
+- `test_adapt_source_snapshots.py` içine tamamlanmışlık bayrağı testi eklendi.
+
+Bu düzeltme veri kalitesini daha doğru ölçer; kaynağın gerçek doğruluğunu veya lisansını tek başına kanıtlamaz.
+
+## 4. Kaynak hakkı ve teknik yol
+
+### StrikerAPI
+12 Aralık 2026 tarihli resmi dokümantasyon:
+- Free: 500 kredi/ay.
+- `list_games` 2 kredi; `stage=league` seçeneği var.
+- `get_events` 10 kredi; shot olaylarında `xg_point_in_time` alanı var ve önceki sezonlarda eğitilmiş model tanımıyla tarihsel backtest için kullanılabiliyor.
+- Kendi modelinde kullanma, araştırma, backtest ve hesap açıkken saklama izni var; ham veri seti/feed/API olarak yeniden dağıtım yasak.
+- `get_team_stats` toplulaştırılmış ortalamaları lig ve kupa aşamalarını birlikte içerebilir. Bu yüzden mevcut weekly probe'un aggregate girdisi lig-only diye etiketlenemez ve model tarafından reddedilmeye devam eder.
+
+Sonraki teknik araştırma adımı: `list_games(stage=league)` ile lig aşaması maçlarını exact ID ile almak; gerekli seçilmiş maçlarda `get_events(kind=shots)` üzerinden takım bazında `xg_point_in_time` toplamak. Bu yöntem doğru PIT ve lig aşaması semantiği sağlar; ancak her maç için 10 kredi olduğundan 500 kredi/ay ücretsiz limit tüm beş ligde her maç için kapsam sağlamaz. Bu nedenle kredi bütçesi ve öncelikli maç kapsamı açıkça raporlanmalı; veri yoksa tahmin katmanı null kalmalı.
+
+### PitchAPI
+Resmi fiyatlandırma sayfası ücretsiz plan ve shot-level xG tanımlıyor; ancak ürün sayfası hizmetin betting integration için lisanslı feed olmadığını açıkça belirtiyor. Resmi terms sayfasındaki geniş kullanım izni ile betting-feed uyarısı arasında amaç özelinde teyit gerektiren bir ayrım var. Bu nedenle bahis odaklı üretim tahminlerine bağlanmıyor.
+
+### Open-Matchday
+Resmi README, kullanımını informational/non-commercial olarak tanımlıyor; kişisel proje ve araştırma atıfla mümkün, ticari veri feed'i olarak satış/alt lisans yasak. Bu kaynak fikstür/sonuç katmanında kalır; xG, kadro, sakatlık veya oran kaynağı değildir.
+
+## 5. Mevcut release kararı
+- Kod regresyonu: son tamamlanan test koşuları ayrı ayrı doğrulanır; V59 coverage fix için CI sonuçları bekleniyor.
+- Canlı API: anahtarlar ve gerçek yanıtlar doğrulanmamış.
+- Tahmin modeli: HOLD / RESEARCH ONLY.
+- Workbook: değişmedi.
+- Form, xG, Harman50 ayrımı: korundu.
+- Tahmin kilidi: üç model alanı mevcut; kullanılamayan model null olarak kalır.
+- 100+ gerçek, ileriye dönük ve değişmez maç kilidi olmadan üretim/bahis güvenilirliği iddia edilmez.
+
