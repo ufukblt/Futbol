@@ -68,6 +68,19 @@ class V64DatabaseSchemaTests(unittest.TestCase):
               VALUES ('TS3','A','M1','SRC','SNAP','2026-12-13T00:00:00',
                       'UNKNOWN','UNKNOWN','UNKNOWN')""")
 
+    def test_evidence_tables_have_source_record_and_license_metadata(self):
+        expected = {
+            "match_results": {"source_record_id", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
+            "team_statistics": {"source_record_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
+            "xg_observations": {"source_record_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
+            "odds_snapshots": {"source_record_id", "source_url", "event_at_utc", "captured_at_utc", "license_status", "validation_status"},
+            "lineups": {"source_record_id", "source_url", "captured_at_utc", "license_status", "validation_status"},
+            "player_availability": {"source_record_id", "source_url", "captured_at_utc", "license_status", "validation_status"},
+        }
+        for table, required in expected.items():
+            columns = {row[1] for row in self.db.execute(f"PRAGMA table_info({table})")}
+            self.assertTrue(required.issubset(columns), f"{table} missing {required - columns}")
+
     def test_missing_xg_stays_null(self):
         self.db.execute("""INSERT INTO xg_observations
           (xg_id,match_id,source_id,snapshot_id,captured_at_utc,data_status)
