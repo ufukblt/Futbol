@@ -53,13 +53,15 @@ class V64NormalizedImporterTests(unittest.TestCase):
             self.assertEqual(result["observations_imported"], 3)
             self.assertEqual(result["observations_skipped_missing_provenance"], 1)
             with sqlite3.connect(database) as conn:
-                match = conn.execute("SELECT match_status FROM matches WHERE match_id='abc123'").fetchone()
-                self.assertEqual(match, ("COMPLETED",))
+                match = conn.execute("SELECT match_id,match_status FROM matches").fetchone()
+                self.assertTrue(match[0].startswith("match_"))
+                self.assertEqual(match[1], "COMPLETED")
+                canonical_id = match[0]
                 score = conn.execute("SELECT home_goals,away_goals,verification_status FROM match_results").fetchone()
                 self.assertEqual(score, (2,1,"UNVERIFIED"))
                 stats = conn.execute("SELECT corners FROM team_statistics").fetchone()
                 self.assertEqual(stats, (7.0,))
-                observation = conn.execute("SELECT source_record_id,source_url,data_status FROM match_observations WHERE field_name='home_goals'").fetchone()
+                observation = conn.execute("SELECT source_record_id,source_url,data_status FROM match_observations WHERE match_id=? AND field_name='home_goals'", (canonical_id,)).fetchone()
                 self.assertEqual(observation, (None,"https://source/results.csv","UNVERIFIED"))
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM xg_observations").fetchone()[0], 0)
 
