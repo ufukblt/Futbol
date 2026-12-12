@@ -268,6 +268,11 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 meta = evidence_metadata[(match_id, source_id, snapshot_id)]
                 half_home_goals = values.get("half_home_goals")
                 half_away_goals = values.get("half_away_goals")
+                score_fields = ("home_goals", "away_goals", "half_home_goals", "half_away_goals")
+                score_record_ids = [meta["source_record_ids"].get(field) for field in score_fields
+                                    if meta["source_record_ids"].get(field)]
+                score_internal_row_ids = [meta["internal_row_ids"].get(field) for field in score_fields
+                                          if meta["internal_row_ids"].get(field)]
                 conn.execute("""INSERT OR IGNORE INTO match_results
                   (match_id,source_id,snapshot_id,home_goals,away_goals,half_home_goals,half_away_goals,
                    verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,
@@ -278,12 +283,11 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    int(away_goals) if away_goals is not None and away_goals.is_integer() else None,
                    int(half_home_goals) if half_home_goals is not None and half_home_goals.is_integer() else None,
                    int(half_away_goals) if half_away_goals is not None and half_away_goals.is_integer() else None,
-                   (lambda ids: ids[0] if ids and all(ids) and len(set(ids)) == 1 else None)(
-                       list(meta["source_record_ids"].values())),
+                   (lambda ids: ids[0] if ids and len(set(ids)) == 1 else None)(score_record_ids),
                    meta["source_url"], meta["event_at"], meta["captured_at"], meta["license_status"],
                    "row:" + digest_id("match-result-row-v1", match_id, source_id, snapshot_id,
-                       *sorted(meta["internal_row_ids"].values())),
-                   json.dumps(sorted(set(x for x in meta["source_record_ids"].values() if x)))))
+                       *sorted(score_internal_row_ids)),
+                   json.dumps(sorted(set(score_record_ids)))))
                 counts["results_imported"] += 1
             fixture = fixture_index_by_id[match_id]
             for side, team_key in (("home", "home_id"), ("away", "away_id")):
