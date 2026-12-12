@@ -167,7 +167,7 @@ def build(root: Path, out: Path):
                 "home_team_id":home_team_id,"away_team_id":away_team_id,"kickoff_utc":kickoff,
                 "source_record_id":derived_source_record_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
                 "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),
-                "observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
+                "observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
                 "license_status":primary_license_status,"validation_status":"UNVERIFIED_PRIMARY_SOURCE",
                 "home_team":home,"away_team":away,
                 "match_status":"COMPLETED" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "SCHEDULED_OR_UNKNOWN",
@@ -183,7 +183,7 @@ def build(root: Path, out: Path):
             })
             observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"open-matchday","field":"fixture",
                 "value":f"{home} vs {away}","source_record_id":derived_source_record_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
-                "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),
+                "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
                 "license_status":primary_license_status,"data_status":"UNVERIFIED","validation_status":"UNVERIFIED_PRIMARY_SOURCE",
                 "evidence_status":"SOURCE_FIXTURE","source_event_id":"","source_url":fmeta.get("url",""),
                 "snapshot_sha256":fmeta.get("sha256","")})
