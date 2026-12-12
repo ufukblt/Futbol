@@ -142,13 +142,16 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 continue
             season_label = str(row.get("season_id") or season)
             season_id = f"{league_id}:{season_label}"
+            # Older persisted normalized snapshots do not yet contain canonical IDs.
+            # Recompute deterministically from explicit source-scoped aliases; if a
+            # canonical ID is present, require an exact match rather than trusting it.
             home_id = str(row.get("home_team_id") or team_id(league_id, league, home_name, "Open-Matchday", alias_registry))
             away_id = str(row.get("away_team_id") or team_id(league_id, league, away_name, "Open-Matchday", alias_registry))
             computed_match_id = canonical_match_id(league_id, season_label, kickoff.isoformat(), home_id, away_id)
             provided_match_id = str(row.get("canonical_match_id") or "")
-            if not provided_match_id or provided_match_id != computed_match_id:
+            if provided_match_id and provided_match_id != computed_match_id:
                 raise ValueError(f"normalized canonical_match_id mismatch for external key {external_match_key}")
-            match_id = provided_match_id
+            match_id = provided_match_id or computed_match_id
             conn.execute("INSERT OR IGNORE INTO leagues VALUES (?,?,?,?)",
                          (league_id, league, country_code, now.isoformat()))
             conn.execute("INSERT OR IGNORE INTO seasons VALUES (?,?,?)",
