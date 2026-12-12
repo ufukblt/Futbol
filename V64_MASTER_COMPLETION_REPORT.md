@@ -24,7 +24,7 @@ This is not a complete production system. The main remaining constraints are ext
 
 ## Validation evidence
 
-- Latest CI run: https://github.com/ufukblt/Futbol/actions/runs/49038408783
+- Latest CI run: https://github.com/ufukblt/Futbol/actions/runs/49038545425
 - Result: 104 tests passed.
 - The tests are unit/regression tests using controlled fixtures and mocks. They do not establish live provider coverage, predictive performance, or profitability.
 
