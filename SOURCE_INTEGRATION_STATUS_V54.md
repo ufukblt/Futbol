@@ -40,3 +40,11 @@ Tarih: 2026-12-12
 4. Gerçek coverage, missingness, freshness ve exact fixture crosswalk raporları geçmeden model girişini açma.
 
 Son karar: Yazılım ve mocked-regression katmanı tamamlandı; gerçek provider bağlantısı, lisans/özel saklama ve prospective evidence kullanıcı hesabı erişimi gerektirdiğinden dış bağımlılık aşamasında bekliyor.
+
+## V55 — StrikerAPI şema ve kredi görünürlüğü
+- Weekly probe artık `data.games` ve `data.teams` alanlarını şema açısından doğrular. Beklenmeyen veya boş yanıt, sessizce sıfır fikstür ya da xG yokluğu sayılmaz; `data_shape_errors` içine yazılır.
+- Kredi yetmediği için atlanan istekler `budget_skips` listesine eklenir; endpoint, kimlik, gereken kredi ve kalan kredi gösterilir.
+- Özel workflow Step Summary artık şema hatalarını ve kredi nedeniyle atlanan çağrıları da gösterir.
+- Yeni testler: bozuk team stats şeması, bozuk schedule şeması ve kredi nedeniyle lineup isteğinin atlanmasının raporlanması.
+- GitHub Actions run #46: SUCCESS; 49 test, OK.
+- Run: https://github.com/ufukblt/Futbol/actions/runs/48976515373
