@@ -53,8 +53,11 @@ def build(root: Path, out: Path):
         raise ValueError("Unexpected primary fixture source")
     if espn_manifest.get("source") != "ESPN public site scoreboard API":
         raise ValueError("Unexpected ESPN source")
-    if reconciliation.get("schema") != "fixture-reconciliation-v1":
-        raise ValueError("Unexpected reconciliation schema")
+    if reconciliation.get("schema") != "fixture-reconciliation-v2":
+        raise ValueError("Freshness-aware fixture-reconciliation-v2 is required; legacy candidate reports are not model eligible")
+    if reconciliation.get("open_matchday_snapshot_status") != "FRESH" or reconciliation.get("espn_snapshot_status") != "FRESH":
+        raise ValueError("Both Open-Matchday and ESPN snapshots must be FRESH before reconciliation links are used")
+
 
     fetched={(r.get("league"),r.get("dataset")):r for r in data_manifest.get("records",[])
              if r.get("status")=="FETCHED"}
@@ -66,7 +69,13 @@ def build(root: Path, out: Path):
             raise ValueError(f"duplicate reconciliation key: {key}")
         rec_status_index[key]=r
         if r.get("status")=="MATCHED":
-            rec_index[key]=r
+            delta = r.get("kickoff_delta_minutes")
+            try:
+                eligible_delta = delta is not None and abs(float(delta)) <= 15
+            except (TypeError, ValueError):
+                eligible_delta = False
+            if eligible_delta:
+                rec_index[key]=r
 
     fixture_rows=[]
     observation_rows=[]
