@@ -40,3 +40,31 @@ Secrets must be configured only in GitHub Actions Secrets or private environment
 Provider inventory and initial rights screening are implemented. Live connections, real payloads, five-league coverage and private retention are not verified in this execution. No provider is promoted to production. Written clarification remains required for XGMind live API and PitchAPI betting-use rights.
 
 Sources: https://github.com/statsbomb/open-data ; https://github.com/ddzyx/xgmind-football-xg-dataset ; https://github.com/fm-devlab/11footy-dataset ; https://github.com/nlbair/openplay ; https://strikerapi.com/docs/timing-and-rights ; https://strikerapi.com/docs/usage-rights ; https://www.api-football.com/pricing ; https://www.api-football.com/terms ; https://oddsrelay.io/pricing ; https://oddsrelay.io/docs/guides/historical-odds ; https://oddsrelay.io/terms
+
+
+## Addendum — authoritative provider terms recheck (2026-12-13)
+
+This addendum supersedes older summaries where they conflict.
+
+### PitchAPI: separate API data-use terms from betting-feed status
+- Terms of Use last updated 29 Nov 2026 state that API outputs may be used for commercial products, internal tools, research, publishing and redistribution; PitchAPI itself states no field-of-use restriction.
+- Product documentation separately states PitchAPI is **not a licensed feed for broadcast or betting integration**. It is therefore a strong candidate for private internal research/model probing, but must not be presented or used as a licensed sportsbook/betting integration feed. Obtain written clarification if intended deployment constitutes betting integration.
+- Official product docs advertise 77 competitions, all 44 endpoints on Free, 15,000 requests/day, 600 requests/minute and 60 requests/minute on live snapshot. Free covers current and previous seasons; Pro adds archive to 2021, streaming/webhooks; Data adds bulk exports. Five target league IDs and actual endpoint payload coverage still require live proof.
+- PitchAPI disclaims ownership over third-party competition data included in its responses; no exclusive league rights are granted.
+- Sources: https://pitchapi.dev/terms ; https://pitchapi.dev/docs ; https://pitchapi.dev/football-data-api ; https://pitchapi.dev/pricing
+
+### XGMind public archive update
+- Repository README now reports 25,494 completed fixtures with non-null home/away xG and latest automated sync 2026-12-09 20:30 UTC. Open distribution is delayed by 30 days; QiuXiaoCe live API advertises 500 trial credits.
+- Public archive documents match-level xG/xGA and match technical statistics. It does not establish shot-level xG or penalty/npxG fields.
+- Repository and Harvard Dataverse catalogue state CC BY 4.0. Pin exact release and preserve attribution.
+- Sources: https://github.com/ddzyx/xgmind-football-xg-dataset ; https://doi.org/10.7910/DVN/IJ84J8
+
+### OpenPlay and 11footy update
+- OpenPlay v0.1.0 preview documents 26,536 matches with events, 669,404 shots with xG, and 2014/15–2025/26 scope; data CC BY 4.0, credit "openplay (Noah Bair)". No 2026/27 live feed. Review upstream data provenance before commercial use.
+- 11footy documents the five top European leagues, events, shots with xG, lineups and stats; rebuilt after each round. CC BY-NC 4.0 means non-commercial use only; round build time is not per-record pre-kickoff proof.
+- Sources: https://github.com/nlbair/openplay ; https://github.com/nlbair/openplay/releases ; https://github.com/fm-devlab/11footy-dataset
+
+### OddsRelay and StrikerAPI
+- OddsRelay Terms effective 27 Oct 2026 define Starter/Pro as personal use; any Business, including internal use, requires Enterprise. Historical archive starts 17 Oct 2026 UK & Ireland and 16 Nov 2026 in other listed regions, appended overnight through prior UTC day.
+- StrikerAPI permits storage, own-model training/backtesting and commercial derived products while account remains open; raw feed/dataset and raw/bulk odds redistribution are prohibited. It provides no record-level revision history and no SLA.
+- Sources: https://oddsrelay.io/terms ; https://oddsrelay.io/docs/guides/historical-odds ; https://strikerapi.com/docs/usage-rights ; https://strikerapi.com/docs/timing-and-rights
