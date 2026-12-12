@@ -29,10 +29,23 @@ class V64DatabaseBackupTests(unittest.TestCase):
                     "SELECT migration_name FROM schema_migrations")}
                 self.assertIn("001_v64_core_schema.sql", applied)
                 self.assertIn("002_v64_team_player_referee_stats.sql", applied)
+                hashes = conn.execute("SELECT COUNT(*) FROM schema_migrations WHERE length(sha256)=64").fetchone()[0]
+                self.assertEqual(hashes, len(applied))
                 tables = {row[0] for row in conn.execute(
                     "SELECT name FROM sqlite_master WHERE type='table'")}
                 self.assertTrue({"team_statistics", "player_statistics",
                                  "referee_assignments"}.issubset(tables))
+
+
+    def test_applied_migration_checksum_change_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            migration = root / "001_test.sql"
+            migration.write_text("CREATE TABLE sample (id INTEGER PRIMARY KEY);", encoding="utf-8")
+            db = initialize_database(root / "test.sqlite", migration)
+            migration.write_text("CREATE TABLE sample (id INTEGER PRIMARY KEY, value TEXT);", encoding="utf-8")
+            with self.assertRaisesRegex(sqlite3.DatabaseError, "checksum changed"):
+                initialize_database(db, migration)
 
     def test_backup_refuses_to_overwrite_source_path(self):
         with tempfile.TemporaryDirectory() as tmp:
