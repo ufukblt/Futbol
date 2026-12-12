@@ -39,7 +39,7 @@ jobs:
           p=pathlib.Path('/tmp/strikerapi_probe/summary.json')
           if p.exists():
             d=json.loads(p.read_text())
-            safe={k:d.get(k) for k in ('created_at_utc','budget_credits','estimated_credits_used','remaining_run_budget','selected_matches','team_xg_coverage','team_strength','calls','errors','data_shape_errors','budget_skips','raw_payloads_committed','note')}
+            safe={k:d.get(k) for k in ('created_at_utc','budget_credits','estimated_credits_used','remaining_run_budget','selected_matches','team_xg_coverage','calls','errors','data_shape_errors','budget_skips','raw_payloads_committed','note')}
             with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('## StrikerAPI coverage probe\n\n```json\n'+json.dumps(safe,indent=2)+'\n```\n')
           PY
