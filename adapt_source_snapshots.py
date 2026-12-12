@@ -59,11 +59,13 @@ def build(root: Path, out: Path):
     fetched={(r.get("league"),r.get("dataset")):r for r in data_manifest.get("records",[])
              if r.get("status")=="FETCHED"}
     rec_index={}
+    rec_status_index={}
     for r in reconciliation.get("records",[]):
         key=(r.get("league"),r.get("open_date"),r.get("open_home"),r.get("open_away"))
+        if key in rec_status_index:
+            raise ValueError(f"duplicate reconciliation key: {key}")
+        rec_status_index[key]=r
         if r.get("status")=="MATCHED":
-            if key in rec_index:
-                raise ValueError(f"duplicate MATCHED reconciliation key: {key}")
             rec_index[key]=r
 
     fixture_rows=[]
@@ -118,7 +120,9 @@ def build(root: Path, out: Path):
             if not all((day,clock,home,away)):
                 continue
             key=match_key(league,day,home,away)
-            rec=rec_index.get((league,day,home,away))
+            rec_key=(league,day,home,away)
+            rec=rec_index.get(rec_key)
+            rec_status=rec_status_index.get(rec_key)
             kickoff=parse_primary_kickoff(day,clock)
             fixture_rows.append({
                 "match_key":key,"league":league,"kickoff_utc":kickoff,
@@ -129,7 +133,8 @@ def build(root: Path, out: Path):
                 "primary_retrieved_at_utc":fmeta.get("retrieved_at_utc",""),
                 "espn_event_id":rec.get("espn_event_id","") if rec else "",
                 "espn_kickoff_utc":rec.get("espn_kickoff_utc","") if rec else "",
-                "espn_match_status":rec.get("status","UNMATCHED") if rec else "UNMATCHED",
+                "espn_match_status":rec_status.get("status") if rec_status else "NOT_IN_RECONCILIATION_WINDOW",
+                "espn_reconciliation_eligible":"true" if rec_status else "false",
                 "kickoff_delta_minutes":rec.get("kickoff_delta_minutes","") if rec else "",
             })
             observation_rows.append({"match_key":key,"source":"open-matchday","field":"fixture",
@@ -174,7 +179,8 @@ def build(root: Path, out: Path):
     }
     for league in LEAGUES:
         for source,fields in expected_fields.items():
-            expected.extend({"league":league,"source":source,"field":field} for field in fields)
+            scope_column="espn_reconciliation_eligible" if source=="espn" else ""
+            expected.extend({"league":league,"source":source,"field":field,"scope_column":scope_column} for field in fields)
 
     out.mkdir(parents=True,exist_ok=True)
     fixture_path=out/"normalized_fixtures.csv"
@@ -183,7 +189,7 @@ def build(root: Path, out: Path):
     write_csv(fixture_path,fixture_rows,list(fixture_rows[0]))
     obs_fields=["match_key","source","field","value","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
     write_csv(observation_path,observation_rows,obs_fields)
-    write_csv(expected_path,expected,["league","source","field"])
+    write_csv(expected_path,expected,["league","source","field","scope_column"])
 
     summary={
         "schema":"normalized-source-adapter-run-v1",
@@ -194,7 +200,8 @@ def build(root: Path, out: Path):
         "fixture_count":len(fixture_rows),
         "league_counts":{l:sum(x["league"]==l for x in fixture_rows) for l in LEAGUES},
         "espn_matched":sum(bool(x["espn_event_id"]) for x in fixture_rows),
-        "espn_unmatched":sum(not x["espn_event_id"] for x in fixture_rows),
+        "espn_reconciliation_eligible":sum(x["espn_reconciliation_eligible"]=="true" for x in fixture_rows),
+        "espn_not_reconciled":sum(x["espn_reconciliation_eligible"]!="true" for x in fixture_rows),
         "observation_count":len(observation_rows),
         "source_field_matrix_rows":len(expected),
         "outputs":{
