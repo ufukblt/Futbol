@@ -1,46 +1,38 @@
 # V64 Implementation Log
 
 Repository: `ufukblt/Futbol`  
-Feature branch: `v64-full-system-completion`  
-Stacked draft PR: https://github.com/ufukblt/Futbol/pull/3  
-Base branch: `v63-prospective-lock-readiness`  
-V63 base commit: `212bc1c12c5a0241ac9c06b89bd9c25850efe7fa`  
-Main branch snapshot at V64 start: `b2a1b817ae3e7a5e1a0edb3a54077f8d598f9661`
+Branch: `v64-full-system-completion`  
+Draft PR: https://github.com/ufukblt/Futbol/pull/3  
+Base: `v63-prospective-lock-readiness`
 
-## Work packages
+## Implemented work packages
 
-| Package | Main files | Validation | Data class |
-|---|---|---|---|
-| Baseline audit | `V64_SYSTEM_BASELINE_AUDIT.md` | Repository/PR/tree inspection | Existing repository evidence |
-| Fixture reconciliation | `openfootball_reconciliation.py`, `team_alias_registry_v64.json` | Exact aliases, score conflicts, ambiguous candidates, both-source freshness tests | Synthetic unit fixtures; real source snapshot assessed stale |
-| Daily workflow | `.github/workflows/daily-free-snapshot.yml` | GitHub Actions workflow syntax/PR processing; job skipped on feature branch due main-only guard | Not a live scheduled run |
-| Data model | `migrations/001_v64_core_schema.sql`, `002_v64_team_player_referee_stats.sql`, `003_v64_observation_source_record.sql` | SQLite schema, FK and migration tests | Synthetic database fixtures |
-| DB integrity | `v64_database.py` | Lock immutability, pre-kickoff timestamp, backup/restore tests | Synthetic database fixtures |
-| Normalized importer | `import_normalized_data_to_sqlite.py` | CSV-to-SQLite provenance, NULL preservation and idempotence tests | Synthetic integration fixtures; full persisted dataset import not run |
-| Scoreline challenger | `scoreline_engine_v64.py` | Poisson/DC/bivariate mass, market consistency, top-score tests | Synthetic mathematical tests |
-| Registries and reports | xG/odds registries, data dictionary, 14 required V64 reports | Content/consistency review | Existing audits and documented source policies |
+| Package | Main files | Verified evidence |
+|---|---|---|
+| Baseline and source audits | V64 baseline, source/license, data quality reports | Repository, Library workbook and source audit evidence |
+| Canonical identity | `canonical_match_id.py`, alias registry | UTC normalization, direction-preserving IDs and five-league 96-team roster maps |
+| Source reconciliation | `reconcile_fixtures.py`, `openfootball_reconciliation.py` | 90/90 strict Open-Matchday↔ESPN comparison-window matches; OpenFootball still stale |
+| Data quality/history | `data_quality_v64.py`, `team_match_history.py` | Prior-only feature cutoffs, missing-data and timestamp checks |
+| Normalized adapter | `adapt_source_snapshots.py` | 1,752 fixtures, 12,440 observations, 0 orphans, 0 invalid timestamps |
+| SQLite schema | migrations 001–005 | Core, team/player/referee stats, source provenance and UTC guards |
+| SQLite archive | `v64_database.py`, `import_normalized_data_to_sqlite.py` | Full 1,752 fixture temporary import; 10,946 observations, 661 results, 1,312 team stats; 180 skipped for provenance |
+| Scoreline challenger | `scoreline_engine_v64.py` | Poisson/DC/bivariate matrix and market consistency tests |
+| QA and automation | GitHub Actions workflows | 167 tests and strict snapshot QA; daily workflow not yet run on main |
 
-## CI history
+## Latest CI evidence
+- Python regression + strict source QA: https://github.com/ufukblt/Futbol/actions/runs/49041340541 — **167 tests passed**.
+- Source collector suite: https://github.com/ufukblt/Futbol/actions/runs/49041340542 — successful.
+- Strict joins: 90 total (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH.
+- Normalized output: 1,752 fixtures, 12,440 observations, 0 orphans and 0 invalid timestamps.
 
-- Early reconciliation test failure: test fixture lacked an approved Arsenal alias; corrected.
-- Stale-source test expected a generic status; updated to source-specific stale status.
-- Test import syntax failure from a literal newline; corrected.
-- Latest verified complete regression run: https://github.com/ufukblt/Futbol/actions/runs/49040450744 — **155 tests passed**.
-- A subsequent documentation-only update triggered another CI run; check the current Actions run before treating the latest branch head as validated.
+## Preservation
+- Main branch untouched; V63 PR #2 remains open/unmerged.
+- V64 PR #3 remains draft and stacked on V63.
+- 529-match workbook was read-only audited; no edits.
+- No baseline coefficients or historical prediction locks changed.
+- No private provider API keys committed.
 
-## Integrity and preservation
+## Remaining
+OpenFootball score reconciliation is NOT_EVALUATED because its current upstream snapshot is stale. Current xG, lineups, injury/availability, odds and referee data remain unverified. V26 model parity, prospective locks, production statistical models and persistent database/backup operations remain open.
 
-- Main branch was not modified.
-- V63 PR #2 remains open and unmerged.
-- V64 PR #3 remains draft and targets the V63 feature branch.
-- No canonical 529-match workbook/archive or historical forecast was edited.
-- No baseline model coefficients were changed.
-- No private API keys or restricted raw provider files were committed.
-
-## Live data status
-
-The latest inspected normalized source snapshot is 2026-12-12 22:05 UTC. The latest inspected OpenFootball 2026/27 upstream files are stale (last changed 2026-09-22). No verified current xG, confirmed lineup, injury/availability or timestamped odds records were present in the normalized snapshot. Genuine prospective locks remain zero.
-
-## Current decision
-
-**PARTIALLY COMPLETE / HOLD.** Unit tests validate code paths only. A fresh five-league source run, full importer run in an authorized private environment, private V26 parity, prospective locks and all release gates remain outstanding.
+**Decision: PARTIALLY COMPLETE / HOLD.**
