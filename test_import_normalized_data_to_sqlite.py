@@ -1,0 +1,89 @@
+import csv
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from import_normalized_data_to_sqlite import import_normalized
+from v64_database import initialize_database
+
+
+class V64NormalizedImporterTests(unittest.TestCase):
+    def _write_csv(self, path, fields, rows):
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def test_import_preserves_provenance_missing_values_and_team_stats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture_path = root / "fixtures.csv"
+            observation_path = root / "observations.csv"
+            database = root / "futbol.sqlite"
+            sha = "a" * 64
+            fixture = {
+                "match_key": "abc123", "league": "Premier League",
+                "kickoff_utc": "2026-12-20T15:00:00Z",
+                "home_team": "Arsenal", "away_team": "Chelsea",
+                "match_status": "COMPLETED", "primary_source": "open-matchday",
+                "primary_snapshot_sha256": sha,
+                "primary_retrieved_at_utc": "2026-12-13T10:00:00Z"
+            }
+            self._write_csv(fixture_path, list(fixture), [fixture])
+            rows = [
+                {"match_key":"abc123","source":"open-matchday","field":"home_goals","value":"2",
+                 "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"COMPLETED_MATCH_STAT",
+                 "source_event_id":"","source_url":"https://source/results.csv","snapshot_sha256":sha},
+                {"match_key":"abc123","source":"open-matchday","field":"away_goals","value":"1",
+                 "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"COMPLETED_MATCH_STAT",
+                 "source_event_id":"","source_url":"https://source/results.csv","snapshot_sha256":sha},
+                {"match_key":"abc123","source":"open-matchday","field":"home_corners","value":"7",
+                 "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"COMPLETED_MATCH_STAT",
+                 "source_event_id":"","source_url":"https://source/results.csv","snapshot_sha256":sha},
+                {"match_key":"abc123","source":"espn","field":"espn_event_id","value":"123",
+                 "observed_at_utc":"2026-12-13T10:00:00Z","evidence_status":"MATCHED_EXACT_RECONCILIATION",
+                 "source_event_id":"123","source_url":"","snapshot_sha256":""}
+            ]
+            self._write_csv(observation_path, list(rows[0]), rows)
+            initialize_database(database)
+            result = import_normalized(fixture_path, observation_path, database,
+                                       now="2026-12-13T11:00:00Z")
+            self.assertEqual(result["fixtures_imported"], 1)
+            self.assertEqual(result["observations_imported"], 3)
+            self.assertEqual(result["observations_skipped_missing_provenance"], 1)
+            with sqlite3.connect(database) as conn:
+                match = conn.execute("SELECT match_status FROM matches WHERE match_id='abc123'").fetchone()
+                self.assertEqual(match, ("COMPLETED",))
+                score = conn.execute("SELECT home_goals,away_goals,verification_status FROM match_results").fetchone()
+                self.assertEqual(score, (2,1,"UNVERIFIED"))
+                stats = conn.execute("SELECT corners FROM team_statistics").fetchone()
+                self.assertEqual(stats, (7.0,))
+                observation = conn.execute("SELECT source_record_id,source_url,data_status FROM match_observations WHERE field_name='home_goals'").fetchone()
+                self.assertEqual(observation, (None,"https://source/results.csv","UNVERIFIED"))
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM xg_observations").fetchone()[0], 0)
+
+    def test_import_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture_path = root / "fixtures.csv"
+            observation_path = root / "observations.csv"
+            database = root / "futbol.sqlite"
+            sha = "b" * 64
+            fixture = {"match_key":"m2","league":"La Liga","kickoff_utc":"2026-12-20T15:00:00Z",
+                       "home_team":"Barcelona","away_team":"Valencia","match_status":"SCHEDULED",
+                       "primary_source":"open-matchday","primary_snapshot_sha256":sha,
+                       "primary_retrieved_at_utc":"2026-12-13T10:00:00Z"}
+            self._write_csv(fixture_path,list(fixture),[fixture])
+            self._write_csv(observation_path,
+                ["match_key","source","field","value","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"],[])
+            initialize_database(database)
+            import_normalized(fixture_path,observation_path,database,now="2026-12-13T11:00:00Z")
+            import_normalized(fixture_path,observation_path,database,now="2026-12-13T11:00:00Z")
+            with sqlite3.connect(database) as conn:
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM matches").fetchone()[0],1)
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM teams").fetchone()[0],2)
+
+
+if __name__ == "__main__":
+    unittest.main()
