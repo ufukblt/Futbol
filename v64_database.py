@@ -9,15 +9,32 @@ from pathlib import Path
 def initialize_database(database_path, migration_path=None):
     db = Path(database_path)
     db.parent.mkdir(parents=True, exist_ok=True)
-    migration = Path(migration_path) if migration_path else Path(__file__).parent / "migrations" / "001_v64_core_schema.sql"
+    migration_root = Path(migration_path) if migration_path else Path(__file__).parent / "migrations"
+    migrations = [migration_root] if migration_root.is_file() else sorted(migration_root.glob("*.sql"))
+    if not migrations:
+        raise FileNotFoundError(f"no SQL migrations found in {migration_root}")
     with sqlite3.connect(db) as conn:
         conn.execute("PRAGMA foreign_keys=ON")
-        conn.executescript(migration.read_text(encoding="utf-8"))
+        conn.execute("""CREATE TABLE IF NOT EXISTS schema_migrations (
+            migration_name TEXT PRIMARY KEY,
+            applied_at_utc TEXT NOT NULL
+        )""")
+        for migration in migrations:
+            name = migration.name
+            exists = conn.execute(
+                "SELECT 1 FROM schema_migrations WHERE migration_name=?", (name,)
+            ).fetchone()
+            if exists:
+                continue
+            conn.executescript(migration.read_text(encoding="utf-8"))
+            conn.execute(
+                "INSERT INTO schema_migrations(migration_name, applied_at_utc) VALUES (?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))",
+                (name,)
+            )
         result = conn.execute("PRAGMA integrity_check").fetchone()[0]
         if result != "ok":
             raise sqlite3.DatabaseError(f"database integrity check failed: {result}")
     return db
-
 
 def _integrity(path):
     with sqlite3.connect(f"file:{Path(path).resolve()}?mode=ro", uri=True) as conn:
