@@ -166,7 +166,7 @@ def build(root: Path, out: Path):
                 "match_key":key,"canonical_match_id":canonical_id,"league":league,"season_id":season_id,
                 "home_team_id":home_team_id,"away_team_id":away_team_id,"kickoff_utc":kickoff,
                 "source_record_id":derived_source_record_id("open-matchday",fmeta.get("sha256",""),canonical_id,"fixture"),
-                "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),
+                "event_at_utc":kickoff,"captured_at_utc":fmeta.get("retrieved_at_utc",""),"observed_at_utc":fmeta.get("retrieved_at_utc",""),
                 "license_status":primary_license_status,"validation_status":"UNVERIFIED_PRIMARY_SOURCE",
                 "home_team":home,"away_team":away,
                 "match_status":"COMPLETED" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "SCHEDULED_OR_UNKNOWN",
@@ -189,7 +189,7 @@ def build(root: Path, out: Path):
             if rec:
                 observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_event_id",
                     "value":rec.get("espn_event_id",""),"source_record_id":derived_source_record_id("espn","",canonical_id,"espn_event_id"),
-                    "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
+                    "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":reconciliation.get("espn_retrieved_at_utc",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
                     "license_status":"UNKNOWN","data_status":"UNVERIFIED","validation_status":"EXACT_FIXTURE_CROSSCHECK_ONLY",
                     "evidence_status":"MATCHED_EXACT_RECONCILIATION","source_event_id":rec.get("espn_event_id",""),
                     "source_url":"","snapshot_sha256":""})
@@ -207,7 +207,7 @@ def build(root: Path, out: Path):
                         continue
                     observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"open-matchday","field":field,
                         "value":value,"source_record_id":derived_source_record_id("open-matchday",results_meta.get("sha256",""),canonical_id,field),
-                        "event_at_utc":kickoff,"captured_at_utc":results_meta.get("retrieved_at_utc",""),
+                        "event_at_utc":kickoff,"captured_at_utc":results_meta.get("retrieved_at_utc",""),"observed_at_utc":results_meta.get("retrieved_at_utc",""),
                         "license_status":primary_license_status,"data_status":"UNVERIFIED","validation_status":"UNVERIFIED_SOURCE_STAT",
                         "evidence_status":"COMPLETED_MATCH_STAT","source_event_id":"",
                         "source_url":results_meta.get("url",""),"snapshot_sha256":results_meta.get("sha256","")})
@@ -239,7 +239,7 @@ def build(root: Path, out: Path):
     observation_path=out/"normalized_observations.csv"
     expected_path=out/"expected_source_field_matrix.csv"
     write_csv(fixture_path,fixture_rows,list(fixture_rows[0]))
-    obs_fields=["match_key","canonical_match_id","source","field","value","source_record_id","event_at_utc","captured_at_utc","license_status","data_status","validation_status","evidence_status","source_event_id","source_url","snapshot_sha256"]
+    obs_fields=["match_key","canonical_match_id","source","field","value","source_record_id","event_at_utc","captured_at_utc","license_status","data_status","validation_status","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
     write_csv(observation_path,observation_rows,obs_fields)
     write_csv(expected_path,expected,["league","source","field","scope_column"])
 
