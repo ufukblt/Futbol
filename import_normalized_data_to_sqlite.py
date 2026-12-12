@@ -271,8 +271,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 conn.execute("""INSERT OR IGNORE INTO match_results
                   (match_id,source_id,snapshot_id,home_goals,away_goals,half_home_goals,half_away_goals,
                    verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,
-                   license_status,validation_status,internal_row_id)
-                  VALUES (?,?,?,?,?,?,?,'UNVERIFIED',?,?,?,?,?,'UNVERIFIED',?)""",
+                   license_status,validation_status,internal_row_id,source_record_ids_json)
+                  VALUES (?,?,?,?,?,?,?,'UNVERIFIED',?,?,?,?,?,'UNVERIFIED',?,?)""",
                   (match_id, source_id, snapshot_id,
                    int(home_goals) if home_goals is not None and home_goals.is_integer() else None,
                    int(away_goals) if away_goals is not None and away_goals.is_integer() else None,
@@ -282,7 +282,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                        list(meta["source_record_ids"].values())),
                    meta["source_url"], meta["event_at"], meta["captured_at"], meta["license_status"],
                    "row:" + digest_id("match-result-row-v1", match_id, source_id, snapshot_id,
-                       *sorted(meta["internal_row_ids"].values()))))
+                       *sorted(meta["internal_row_ids"].values())),
+                   json.dumps(sorted(set(x for x in meta["source_record_ids"].values() if x))))
                 counts["results_imported"] += 1
             fixture = fixture_index_by_id[match_id]
             for side, team_key in (("home", "home_id"), ("away", "away_id")):
@@ -293,8 +294,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 conn.execute("""INSERT OR IGNORE INTO team_statistics
                   (team_stat_id,match_id,team_id,source_id,snapshot_id,shots,shots_on_target,
                    fouls,corners,yellow_cards,red_cards,captured_at_utc,data_status,
-                   validation_status,license_status,source_record_id,source_url,event_at_utc,internal_row_id)
-                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   validation_status,license_status,source_record_id,source_url,event_at_utc,internal_row_id,source_record_ids_json)
+                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                   (stat_id, match_id, fixture[team_key], source_id, snapshot_id,
                    fields.get("shots"), fields.get("shots_on_target"), fields.get("fouls"),
                    fields.get("corners"), fields.get("yellow_cards"), fields.get("red_cards"),
@@ -305,7 +306,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                    evidence_metadata[(match_id, source_id, snapshot_id)]["source_url"],
                    evidence_metadata[(match_id, source_id, snapshot_id)]["event_at"],
                    "row:" + digest_id("team-stat-row-v1", match_id, source_id, snapshot_id, side,
-                       *sorted(team_values[(match_id, source_id, snapshot_id)]["internal_row_ids"][side]))))
+                       *sorted(team_values[(match_id, source_id, snapshot_id)]["internal_row_ids"][side])),
+                   json.dumps(sorted(set(x for x in team_values[(match_id, source_id, snapshot_id)]["source_record_ids"][side] if x)))))
                 counts["team_stat_rows_imported"] += 1
 
         conn.commit()
