@@ -2,13 +2,14 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-MIGRATION = Path(__file__).parent / "migrations" / "001_v64_core_schema.sql"
+MIGRATIONS = Path(__file__).parent / "migrations"
 
 
 class V64DatabaseSchemaTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
-        self.db.executescript(MIGRATION.read_text(encoding="utf-8"))
+        for migration in sorted(MIGRATIONS.glob("*.sql")):
+            self.db.executescript(migration.read_text(encoding="utf-8"))
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript("""
           INSERT INTO leagues VALUES ('PL','Premier League','GB','2026-12-13T00:00:00Z');
@@ -44,18 +45,28 @@ class V64DatabaseSchemaTests(unittest.TestCase):
 
     def test_team_statistics_table_preserves_source_and_nulls(self):
         self.db.execute("""INSERT INTO team_statistics
-          (statistic_id,team_id,match_id,source_id,snapshot_id,statistic_name,numeric_value,
-           event_at_utc,captured_at_utc,license_status,validation_status)
-          VALUES ('TS1','A','M1','SRC','SNAP','xg',NULL,'2026-12-01T15:00:00Z',
-                  '2026-12-13T00:00:00Z','UNKNOWN','UNKNOWN')""")
-        row=self.db.execute("SELECT numeric_value,license_status,validation_status FROM team_statistics WHERE statistic_id='TS1'").fetchone()
+          (team_stat_id,match_id,team_id,source_id,snapshot_id,shots,captured_at_utc,
+           event_at_utc,data_status,validation_status,license_status)
+          VALUES ('TS1','M1','A','SRC','SNAP',NULL,'2026-12-13T00:00:00Z',
+                  '2026-12-12T15:00:00Z','MISSING','UNKNOWN','UNKNOWN')""")
+        row=self.db.execute("SELECT shots,license_status,validation_status FROM team_statistics WHERE team_stat_id='TS1'").fetchone()
         self.assertEqual(row,(None,'UNKNOWN','UNKNOWN'))
 
     def test_team_statistics_rejects_unknown_team(self):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("""INSERT INTO team_statistics
-              (statistic_id,team_id,match_id,source_id,snapshot_id,statistic_name,captured_at_utc,license_status,validation_status)
-              VALUES ('TS2','NO_TEAM','M1','SRC','SNAP','xg','2026-12-13T00:00:00Z','UNKNOWN','UNKNOWN')""")
+              (team_stat_id,team_id,match_id,source_id,snapshot_id,captured_at_utc,
+               data_status,validation_status,license_status)
+              VALUES ('TS2','NO_TEAM','M1','SRC','SNAP','2026-12-13T00:00:00Z',
+                      'UNKNOWN','UNKNOWN','UNKNOWN')""")
+
+    def test_team_statistics_rejects_naive_capture_timestamp(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("""INSERT INTO team_statistics
+              (team_stat_id,team_id,match_id,source_id,snapshot_id,captured_at_utc,
+               data_status,validation_status,license_status)
+              VALUES ('TS3','A','M1','SRC','SNAP','2026-12-13T00:00:00',
+                      'UNKNOWN','UNKNOWN','UNKNOWN')""")
 
     def test_missing_xg_stays_null(self):
         self.db.execute("""INSERT INTO xg_observations
