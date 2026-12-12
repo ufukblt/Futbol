@@ -1,7 +1,7 @@
 import unittest, tempfile, json
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider
+from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness
 
 class OfflineModelTests(unittest.TestCase):
     def test_poisson_mass_grid_normalized(self):
@@ -44,6 +44,26 @@ class OfflineModelTests(unittest.TestCase):
         self.assertEqual(m[2],3)
         self.assertAlmostEqual(m[0],2.0)
         self.assertAlmostEqual(m[1],2/3)
+
+    def test_team_history_freshness_rejects_old_or_missing_team_history(self):
+        target=date(2026,12,12)
+        history=[
+          {"league":"Premier League","date":date(2026,12,1),"home":"Arsenal","away":"Chelsea","home_key":"arsenal","away_key":"chelsea","hg":1,"ag":0,"hxg":1.2,"axg":0.4},
+          {"league":"Premier League","date":date(2026,11,1),"home":"Arsenal","away":"Liverpool","home_key":"arsenal","away_key":"liverpool","hg":2,"ag":1,"hxg":1.5,"axg":0.8}
+        ]
+        fresh=team_history_freshness(history,"Premier League","arsenal","chelsea",target,14)
+        self.assertTrue(fresh["fresh"])
+        stale=team_history_freshness(history,"Premier League","arsenal","missing",target,14)
+        self.assertFalse(stale["fresh"])
+        self.assertIsNone(stale["away"]["age_days"])
+
+    def test_team_history_freshness_rejects_both_teams_when_old(self):
+        target=date(2026,12,12)
+        history=[{"league":"Premier League","date":date(2026,11,1),"home":"Arsenal","away":"Chelsea","home_key":"arsenal","away_key":"chelsea","hg":1,"ag":0,"hxg":1.2,"axg":0.4}]
+        result=team_history_freshness(history,"Premier League","arsenal","chelsea",target,14)
+        self.assertFalse(result["fresh"])
+        self.assertEqual(result["home"]["age_days"],41)
+        self.assertEqual(result["away"]["age_days"],41)
 
     def test_no_cross_competition_fallback(self):
         hist=[{
