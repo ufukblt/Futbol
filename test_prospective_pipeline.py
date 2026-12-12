@@ -36,6 +36,11 @@ class ProspectivePipelineTests(unittest.TestCase):
             locked=json.loads((root/"locks"/"eng-1-e1.json").read_text())
             self.assertEqual(locked["data_quality"]["confirmed_lineups"],"NOT_AVAILABLE")
             self.assertIn("harman50",locked["predictions"])
+            self.assertEqual(locked["model_version"],"repository-core-v1-research-only")
+            self.assertEqual(locked["data_quality"]["model_parity_to_v26_workbook"],"NOT_VERIFIED")
+            self.assertEqual(locked["data_quality"]["production_release_status"],"HOLD_RESEARCH_ONLY")
+            self.assertEqual(len(locked["model_code_sha256"]),64)
+            self.assertEqual(len(locked["lock_pipeline_code_sha256"]),64)
 
     def test_missing_workbook_does_not_create_locks(self):
         with tempfile.TemporaryDirectory() as d:
