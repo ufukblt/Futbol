@@ -46,6 +46,14 @@ class SourceQualityReportTests(unittest.TestCase):
         self.assertEqual(r["invalid_or_missing_observation_timestamps"], 1)
         self.assertEqual(r["groups"][0]["freshness_status"], "UNKNOWN")
 
+    def test_expected_matrix_emits_zero_coverage_rows(self):
+        expected = [{"league":"La Liga","source":"pitchapi","field":"xg"}]
+        r = build_report(self.fixtures, [], self.now, expected=expected)
+        self.assertEqual(len(r["groups"]), 1)
+        self.assertEqual(r["groups"][0]["matches_with_value"], 0)
+        self.assertEqual(r["groups"][0]["coverage_pct"], 0.0)
+        self.assertEqual(r["groups"][0]["freshness_status"], "UNKNOWN")
+
     def test_duplicate_fixture_key_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicate fixture"):
             build_report(self.fixtures + [self.fixtures[0]], [], self.now)
