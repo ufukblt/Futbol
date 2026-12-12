@@ -34,6 +34,31 @@ def extract_full_time_score(match):
      or any(isinstance(x,bool) or not isinstance(x,int) or x<0 for x in ft)):
   return None
  return [ft[0],ft[1]]
+
+def assess_source_freshness(committed_at, now, max_age_hours=72):
+ """Use upstream file commit time, never retrieval time, for freshness."""
+ if not committed_at:
+  return {"status":"UNKNOWN","age_hours":None}
+ try:
+  updated=datetime.fromisoformat(committed_at.replace("Z","+00:00"))
+  if updated.tzinfo is None:
+   return {"status":"UNKNOWN","age_hours":None}
+  age=(now-updated.astimezone(timezone.utc)).total_seconds()/3600
+ except (TypeError,ValueError):
+  return {"status":"UNKNOWN","age_hours":None}
+ if age < -5/60:
+  return {"status":"FUTURE","age_hours":round(age,2)}
+ return {"status":"FRESH" if age<=max_age_hours else "STALE","age_hours":round(age,2)}
+
+
+def fetch_source_commit(filename):
+ url=f"https://api.github.com/repos/openfootball/football.json/commits?path=2026-27/{filename}&per_page=1"
+ data=json.loads(fetch(url).decode("utf-8"))
+ if not isinstance(data,list) or not data:
+  raise ValueError("source commit metadata unavailable")
+ commit=data[0]
+ return {"sha":commit.get("sha"),"committed_at_utc":(commit.get("commit") or {}).get("committer",{}).get("date")}
+
 def main():
  now=datetime.now(timezone.utc); stamp=now.strftime("%Y%m%dT%H%M%SZ")
  folder=OUT/stamp; folder.mkdir(parents=True,exist_ok=False)
@@ -47,6 +72,17 @@ def main():
    if not isinstance(matches,list): raise ValueError("matches array missing")
    (folder/filename).write_bytes(raw)
    digest=hashlib.sha256(raw).hexdigest()
+   try:
+    source_meta=fetch_source_commit(filename)
+   except Exception as meta_exc:
+    source_meta={"sha":None,"committed_at_utc":None}
+    item["source_metadata_error"]=f"{type(meta_exc).__name__}: {meta_exc}"[:300]
+   freshness=assess_source_freshness(source_meta.get("committed_at_utc"),now)
+   item.update({"source_commit_sha":source_meta.get("sha"),
+     "source_committed_at_utc":source_meta.get("committed_at_utc"),
+     "source_age_hours":freshness["age_hours"],
+     "freshness_status":freshness["status"],
+     "model_use_eligible":freshness["status"]=="FRESH"})
    done=0
    for m in matches:
     score=extract_full_time_score(m)
@@ -67,10 +103,13 @@ def main():
   "source":"openfootball/football.json","source_license":"Public domain / CC0 as stated by upstream",
   "season":"2026/27","counts":{"expected":5,"fetched":sum(x["status"]=="FETCHED" for x in records),
    "unavailable":sum(x["status"]!="FETCHED" for x in records),
+   "fresh":sum(x.get("freshness_status")=="FRESH" for x in records),
+   "stale":sum(x.get("freshness_status")=="STALE" for x in records),
+   "freshness_unknown":sum(x.get("freshness_status") in ("UNKNOWN","FUTURE") for x in records),
    "fixtures":sum(x.get("rows",0) for x in records),
    "completed":sum(x.get("completed",0) for x in records)},
   "records":records,"matches":normalized,
-  "policy":"Independent fixture/result cross-check only. Never overwrite canonical results; exact team/date/score reconciliation required. No xG, lineups, injuries, odds or match stats are inferred."}
+  "policy":"Independent fixture/result cross-check only. Freshness is based on upstream file commit time, not retrieval time. Only FRESH sources are eligible for cross-check; STALE/UNKNOWN sources are retained for audit only. Never overwrite canonical results; exact team/date/score reconciliation required. No xG, lineups, injuries, odds or match stats are inferred."}
  (folder/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
  OUT.mkdir(exist_ok=True)
  (OUT/"latest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
