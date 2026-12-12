@@ -68,7 +68,7 @@ The SQLite helper supports sequential migrations, integrity verification, backup
 
 ## Full normalized snapshot import evidence (2026-12-13)
 
-The PR CI run `49041322082` imported the persisted normalized snapshot into a temporary SQLite database and passed all assertions:
+The PR CI run `49041530634` imported the persisted normalized snapshot into a temporary SQLite database and passed all assertions:
 
 - Fixtures: 1,752 seen / 1,752 imported.
 - Observations: 11,126 seen; 10,946 imported; 180 skipped because required source SHA-256 or timezone-aware capture provenance was absent.
@@ -115,7 +115,7 @@ The UTC guard migration is sequenced as `005_v64_utc_timestamp_guards.sql` to av
 
 ## Superseding latest CI import result — 2026-12-13
 
-The latest strict import run [49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082) supersedes earlier partial-import totals:
+The latest strict import run [49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634) supersedes earlier partial-import totals:
 
 - 1,752 fixtures seen and imported.
 - 12,440 observations seen and imported; 0 skipped for missing provenance.
@@ -132,7 +132,7 @@ The run also passed 167 Python regression tests. This proves the importer and sc
 
 Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
 
-- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 167 tests passed; strict reconciliation/normalized QA passed.
+- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 168 tests passed; strict reconciliation/normalized QA passed.
 - Source collector suite: [run 49041397869](https://github.com/ufukblt/Futbol/actions/runs/49041397869) — 31 tests passed.
 - Strict Open-Matchday↔ESPN fixture identity joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; kickoff tolerance <=15 minutes.
 - Normalized snapshot: 1,752 fixtures; 12,440 observations; 0 orphan rows; 0 invalid/missing timestamps; 165 source-quality groups.
