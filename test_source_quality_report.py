@@ -54,6 +54,16 @@ class SourceQualityReportTests(unittest.TestCase):
         self.assertEqual(r["groups"][0]["coverage_pct"], 0.0)
         self.assertEqual(r["groups"][0]["freshness_status"], "UNKNOWN")
 
+    def test_scoped_denominator_uses_only_eligible_fixtures(self):
+        fixtures = [dict(self.fixtures[0], espn_eligible="true"), dict(self.fixtures[1], espn_eligible="false")]
+        expected = [{"league":"Premier League","source":"espn","field":"event_id","scope_column":"espn_eligible"}]
+        obs = [{"match_key":"EPL-001","source":"espn","field":"event_id","value":"id1","observed_at_utc":"2026-12-12T10:00:00Z"}]
+        r = build_report(fixtures, obs, self.now, expected=expected)
+        g = r["groups"][0]
+        self.assertEqual(g["fixture_count"],1)
+        self.assertEqual(g["total_league_fixture_count"],1)
+        self.assertEqual(g["coverage_pct"],100.0)
+
     def test_duplicate_fixture_key_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicate fixture"):
             build_report(self.fixtures + [self.fixtures[0]], [], self.now)
