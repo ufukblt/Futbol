@@ -4,7 +4,7 @@
 **Repository:** https://github.com/ufukblt/Futbol  
 **Implementation branch:** `v64-full-system-completion`  
 **PR:** https://github.com/ufukblt/Futbol/pull/3  
-**Verified PR head at report time:** `b3d0b5b622e35c85e400e83a2828fa374ea890b1`  
+**Verified PR head at report time:** `cb02b50506d88fc6149d8eeeb1e857a7b7ea8e5b`  
 **PR state:** Draft, open, unmerged; base `v63-prospective-lock-readiness`  
 **Decision:** **PHASE 1 PARTIAL — HOLD. Do not start PHASE 2.**
 
@@ -95,11 +95,11 @@ The existing collectors and research engine were retained; this work does not ce
 
 ## 6. CI and test evidence
 
-Latest verified PR-head checks on `b3d0b5b622e35c85e400e83a2828fa374ea890b1`:
+Latest verified PR-head checks on `cb02b50506d88fc6149d8eeeb1e857a7b7ea8e5b`:
 
-- [Python regression tests — run 49042903916](https://github.com/ufukblt/Futbol/actions/runs/49041533974): **177 tests passed**.
-- [Source collector tests — run 49042903923](https://github.com/ufukblt/Futbol/actions/runs/49041533966): **31 tests passed**.
-- An earlier strict normalized-snapshot/import integration run, [run 49042903916](https://github.com/ufukblt/Futbol/actions/runs/49041397884), passed its then-current 167-test suite and verified the 1,752-fixture/12,440-observation temporary SQLite import.
+- [Python regression tests — run 49043065457](https://github.com/ufukblt/Futbol/actions/runs/49041533974): **177 tests passed**.
+- [Source collector tests — run 49043069502](https://github.com/ufukblt/Futbol/actions/runs/49041533966): **31 tests passed**.
+- An earlier strict normalized-snapshot/import integration run, [run 49043065457](https://github.com/ufukblt/Futbol/actions/runs/49041397884), passed its then-current 167-test suite and verified the 1,752-fixture/12,440-observation temporary SQLite import.
 
 These are automated tests and fixture-based/integration checks. They do not prove current provider availability, data rights, forecast accuracy or profitability.
 
@@ -122,9 +122,9 @@ These are automated tests and fixture-based/integration checks. They do not prov
 
 ### Superseding Phase 1 evidence — 2026-12-13
 
-- Current verified V64 PR head: `b3d0b5b622e35c85e400e83a2828fa374ea890b1`.
-- Python regression + strict snapshot QA: [run 49042903916](https://github.com/ufukblt/Futbol/actions/runs/49042903916), **177 tests passed**.
-- Source collector regression: [run 49042903923](https://github.com/ufukblt/Futbol/actions/runs/49042903923), **31 tests passed**.
+- Current verified V64 PR head: `cb02b50506d88fc6149d8eeeb1e857a7b7ea8e5b`.
+- Python regression + strict snapshot QA: [run 49043065457](https://github.com/ufukblt/Futbol/actions/runs/49043065457), **177 tests passed**.
+- Source collector regression: [run 49043069502](https://github.com/ufukblt/Futbol/actions/runs/49043069502), **31 tests passed**.
 - Temporary SQLite import: 1,752 fixtures; 12,440/12,440 observations; 661 match results; 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity OK; foreign-key check clean.
 - Migration sequence now includes 006 relational-integrity guards, 007 internal row identity and 008 UTC guards for player/referee/lineup/availability evidence.
 - Last-5/last-10 and venue-specific goal-history windows preserve incomplete history as unavailable rather than filling it.
