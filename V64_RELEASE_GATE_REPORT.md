@@ -17,7 +17,7 @@ Decision: **PARTIALLY COMPLETE / HOLD**
 | Three-window per-league walk-forward | OPEN | Historical research only |
 | Corner/card/shot production models | OPEN | Data/model evidence insufficient |
 | 100 real prospective locks | FAIL | 0 verified |
-| Regression CI | PASS | Latest run 49038907498: 110 tests passed |
+| Regression CI | PASS | Latest run 49039062076: 116 tests passed |
 | Production automation | PARTIAL | Existing scheduled collector; V64 reconciliation not yet proven in daily production run |
 | Backup/restore QA | OPEN | Not executed against production archive |
 
