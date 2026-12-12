@@ -16,7 +16,7 @@ class WeeklyProbeTests(unittest.TestCase):
                 labels={v:k for k,v in wp.LEAGUES.items()}
                 return schedule(labels[slug],slug),200,{}
             if endpoint=="get_team_stats":
-                return {"data":{"teams":[{"xg_for":1.2,"xg_against":0.8,"games":5}]}},200,{}
+                return {"data":{"teams":[{"team_id":params["team"],"xg_for":1.2,"xg_against":0.8,"games":5}]}},200,{}
             return {"data":{"ok":True}},200,{}
         with tempfile.TemporaryDirectory() as td:
             with patch.object(wp,"post",side_effect=fake_post):
