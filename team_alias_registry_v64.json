@@ -7,7 +7,7 @@
         "Arsenal FC": "arsenal",
         "Coventry City FC": "coventrycity",
         "Hull City AFC": "hullcity",
-        "Manchester United FC": "manutd",
+        "Manchester United FC": "manchesterunited",
         "Ipswich Town FC": "ipswichtown",
         "Sunderland AFC": "sunderland",
         "Nottingham Forest FC": "nottinghamforest",
@@ -17,7 +17,7 @@
         "Arsenal": "arsenal",
         "Coventry": "coventrycity",
         "Hull": "hullcity",
-        "Man Utd": "manutd",
+        "Man Utd": "manchesterunited",
         "Ipswich": "ipswichtown",
         "Sunderland": "sunderland",
         "Nott'm Forest": "nottinghamforest",
@@ -26,8 +26,7 @@
         "brighton": "brightonhovealbion",
         "man city": "manchestercity",
         "newcastle": "newcastleunited",
-        "spurs": "tottenhamhotspur",
-        "man utd": "manutd"
+        "spurs": "tottenhamhotspur"
       },
       "ESPN": {
         "afc bournemouth": "afcbournemouth",
@@ -37,13 +36,12 @@
         "ipswich town": "ipswichtown",
         "leeds united": "leedsunited",
         "manchester city": "manchestercity",
-        "manchester united": "manutd",
+        "manchester united": "manchesterunited",
         "newcastle united": "newcastleunited",
         "nottingham forest": "nottinghamforest",
         "tottenham hotspur": "tottenhamhotspur",
         "Arsenal": "arsenal",
-        "Sunderland": "sunderland",
-        "Manchester United": "manutd"
+        "Sunderland": "sunderland"
       }
     },
     "La Liga": {
