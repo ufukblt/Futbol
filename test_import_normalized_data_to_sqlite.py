@@ -1,4 +1,5 @@
 import csv
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -70,13 +71,14 @@ class V64NormalizedImporterTests(unittest.TestCase):
                 self.assertTrue(match[0].startswith("match_"))
                 self.assertEqual(match[1], "COMPLETED")
                 canonical_id = match[0]
-                score = conn.execute("SELECT home_goals,away_goals,half_home_goals,half_away_goals,verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,license_status,validation_status,internal_row_id FROM match_results").fetchone()
+                score = conn.execute("SELECT home_goals,away_goals,half_home_goals,half_away_goals,verification_status,source_record_id,source_url,event_at_utc,captured_at_utc,license_status,validation_status,internal_row_id,source_record_ids_json FROM match_results").fetchone()
                 self.assertEqual(score[:5], (2,1,1,0,"UNVERIFIED"))
                 # Only one of several contributing rows has a native record ID;
                 # do not misrepresent it as the ID for the aggregate result.
                 self.assertIsNone(score[5])
                 self.assertEqual(score[6:11], ("https://source/results.csv","2026-12-20T15:00:00+00:00","2026-12-13T10:00:00+00:00","RESTRICTED","UNVERIFIED"))
                 self.assertTrue(score[11].startswith("row:"))
+                self.assertEqual(json.loads(score[12]), ["f" * 64])
                 stats = conn.execute("SELECT corners,source_url,captured_at_utc,license_status,validation_status FROM team_statistics WHERE team_id=(SELECT team_id FROM teams WHERE canonical_name='Arsenal')").fetchone()
                 self.assertEqual(stats, (7.0,"https://source/results.csv","2026-12-13T10:00:00+00:00","RESTRICTED","NORMALIZED_SINGLE_SOURCE"))
                 observation = conn.execute("SELECT source_record_id,source_url,data_status,event_at_utc,validation_status FROM match_observations WHERE match_id=? AND field_name='home_goals'", (canonical_id,)).fetchone()
@@ -127,16 +129,18 @@ class V64NormalizedImporterTests(unittest.TestCase):
             with sqlite3.connect(database) as conn:
                 observation = conn.execute("SELECT source_record_id,event_at_utc FROM match_observations WHERE field_name='home_goals'").fetchone()
                 self.assertEqual(observation, ('internal-home-goals','2026-12-20T15:00:00+00:00'))
-                result = conn.execute('SELECT source_record_id,internal_row_id,event_at_utc FROM match_results').fetchone()
+                result = conn.execute('SELECT source_record_id,internal_row_id,event_at_utc,source_record_ids_json FROM match_results').fetchone()
                 # Multiple source rows contribute to this aggregate result, so there is
                 # no single provider-native source_record_id for the aggregate.
                 self.assertIsNone(result[0])
                 self.assertTrue(result[1].startswith("row:"))
                 self.assertEqual(result[2], '2026-12-20T15:00:00+00:00')
-                stat = conn.execute('SELECT source_record_id,internal_row_id,event_at_utc FROM team_statistics').fetchone()
+                self.assertEqual(json.loads(result[3]), ["internal-away-goals", "internal-home-goals"])
+                stat = conn.execute('SELECT source_record_id,internal_row_id,event_at_utc,source_record_ids_json FROM team_statistics').fetchone()
                 self.assertEqual(stat[0], 'internal-home-corners')
                 self.assertTrue(stat[1].startswith("row:"))
                 self.assertEqual(stat[2], '2026-12-20T15:00:00+00:00')
+                self.assertEqual(json.loads(stat[3]), ["internal-home-corners"])
     def test_alias_variants_share_canonical_team_id_across_sources(self):
         open_matchday = team_id("premier_league", "Premier League", "Man Utd", "Open-Matchday")
         openfootball = team_id("premier_league", "Premier League", "Manchester United FC", "OpenFootball")
