@@ -34,7 +34,7 @@ Snapshot timestamp: 2026-12-12 22:05 UTC.
 - Normalized observations: 11,126.
 - Orphan observations: 0.
 - Missing/invalid observation timestamps: 0.
-- ESPN reconciliation: 90 eligible fixtures matched; 1,662 fixtures were outside the comparison window, not failed matches.
+- ESPN comparison: 90 name/date candidates in the 15-day window; 1,662 fixtures were outside the comparison window. The 90 are not promoted to strict verified joins; the old report predates V64's freshness and 15-minute kickoff gate.
 - Whole-league completed-match detailed statistics coverage: approximately 35.3%–39.7% depending on league in the measured normalized source-quality report.
 - xG, xGA, big chances, confirmed/probable lineups, injuries/availability and bookmaker odds/movement: no verified populated observations in that normalized snapshot.
 
@@ -61,11 +61,11 @@ The observation-row completeness percentages must not be misreported as full fix
 
 ## 6. V64 implementation started
 
-- Added a source-specific alias registry for a explicit source-specific aliases: OpenFootball is currently PL-only; Open-Matchday and ESPN have explicit crosswalk entries in all five leagues, with counts recorded in team_alias_coverage_report.json.
+- Added a league- and source-specific alias registry. OpenFootball currently has eight Premier League entries only; Open-Matchday and ESPN have explicit crosswalk entries in all five leagues. Counts are recorded in team_alias_coverage_report.json and are not full-roster coverage.
 - Added a conservative OpenFootball ↔ Open-Matchday reconciliation module.
 - The new module blocks STALE, UNKNOWN and FUTURE OpenFootball content from verification; it compares exact league/date/home-away identity and scores without fuzzy matching.
 - Added tests for score conflicts, stale source blocking, ambiguous duplicate candidates and unapproved aliases.
-- The actual latest OpenFootball source remains stale; the new reconciliation cannot promote it until upstream content is fresh.
+- The current V64 branch lacks openfootball_snapshots/latest.json; a current OpenFootball freshness state is therefore UNKNOWN, and no cross-source score reconciliation is claimed.
 
 ### Venue-aware model candidate
 
@@ -79,7 +79,7 @@ The observation-row completeness percentages must not be misreported as full fix
 - Added normalized SQLite schema migration and database immutability tests.
 - Added structured xG and odds source registries and canonical data dictionary.
 - Added distinct fixture-reconciliation and score-conflict report files.
-- CI run `49038545425` passed 104 tests including SQLite schema tests. The newer source-registry documentation commits triggered follow-up CI runs.
+- Earlier CI run `49038545425` passed 104 tests. Later CI run `49040473815` passed 155 tests and `49040473670` passed 30 tests on commit `d9b088de`; subsequent commits added the freshness-gated adapter and team history helper and require the newest run to finish before this audit can close.
 
 ## 8. Remaining critical gates
 
@@ -132,3 +132,9 @@ Migration 004 adds source_record_id and source_url plus event/capture timestamps
 - SQLite now includes team/player/referee tables, source-record provenance migrations, UTC guards and a migration-name ledger. Full 1,752-row production import remains unrun.
 - Machine-readable Phase 1 fixture and score-conflict status files record NOT_RUN / NOT_COMPUTABLE where OpenFootball snapshot evidence is absent. No zero conflict claim is made.
 - See `V64_DATA_QUALITY_REPORT.md`, `V64_DATABASE_SCHEMA_REPORT.md` and updated `V64_FIXTURE_RECONCILIATION_REPORT.md`.
+
+## Phase 1 feature and provenance continuation
+
+- `team_match_history.py` computes last-5/last-10 overall and venue splits, goals-for/goals-against and rest days using only completed prior fixtures captured by prediction cutoff. Incomplete windows remain NULL; Open-Matchday features remain restricted/research-only and are not model eligible.
+- `adapt_source_snapshots.py` now rejects legacy v1 candidate reports and requires a fresh v2 reconciliation with both source snapshots marked FRESH and kickoff delta within 15 minutes before creating ESPN links.
+- Normalized importer maps external source match keys to deterministic canonical match IDs and preserves full-time/half-time results and provenance fields. Full 1,752-row import remains unverified.
