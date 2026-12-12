@@ -168,12 +168,55 @@ def evaluate(rows):
           "within1_pct":round(100*sum(x["within1"] for x in arr)/n,2) if n else None}
     return summary,scored
 
+
+def load_provider_team_strength(path):
+    if not path: return {}
+    payload=json.loads(Path(path).read_text(encoding="utf-8"))
+    if payload.get("schema")!="strikerapi-team-strength-input-v1":
+        raise ValueError("Unsupported provider team-strength schema")
+    out={}
+    for row in payload.get("team_strength",[]):
+        required=("league","team","venue","observed_at_utc","source_snapshot_sha256")
+        if not all(row.get(k) for k in required): continue
+        if row["venue"] not in ("home","away"): continue
+        try:
+            observed=datetime.fromisoformat(row["observed_at_utc"].replace("Z","+00:00"))
+            if observed.tzinfo is None: continue
+            xf=num(row.get("xg_for")); xa=num(row.get("xg_against"))
+            games=num(row.get("games"))
+        except Exception: continue
+        if xf is None or xa is None or games is None or games<MIN_HISTORY: continue
+        key=(str(row["league"]),normalize_name(row["team"]),row["venue"])
+        if key in out: raise ValueError(f"duplicate provider team-strength key: {key}")
+        out[key]={**row,"xg_for":xf,"xg_against":xa,"games":games,"observed":observed}
+    return out
+
+def predict_xg_provider(history,league,home,away,provider,as_of):
+    hist=[r for r in history if r["league"]==league]
+    base=league_baselines(hist,"xg")
+    if not base or not base[0] or not base[1]: return None
+    h=provider.get((league,normalize_name(home),"home"))
+    a=provider.get((league,normalize_name(away),"away"))
+    if not h or not a: return None
+    for row in (h,a):
+        age=(as_of-row["observed"]).total_seconds()/3600
+        if age<0 or age>168: return None
+    lh=min(MAX_LAMBDA,max(MIN_LAMBDA,h["xg_for"]*a["xg_against"]/base[0]))
+    la=min(MAX_LAMBDA,max(MIN_LAMBDA,a["xg_for"]*h["xg_against"]/base[1]))
+    result=summarize(lh,la)
+    result["input_source"]="strikerapi_team_last5"
+    result["source_snapshot_ids"]=[h["source_snapshot_sha256"],a["source_snapshot_sha256"]]
+    result["observed_at_utc"]=[h["observed_at_utc"],a["observed_at_utc"]]
+    return result
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
     ap.add_argument("--fixtures",help="CSV with league,date,home,away columns for offline prediction")
+    ap.add_argument("--provider-team-strength",help="Sanitized StrikerAPI model_inputs.json; exact team/league/venue names only, max age 168h")
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
+    provider_strength=load_provider_team_strength(args.provider_team_strength)
     OUT.mkdir(exist_ok=True)
     metrics,detail=evaluate(rows)
     report={"schema":"offline-form-xg-harman50-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
@@ -203,10 +246,11 @@ def main():
                 hk=alias_lookup.get((q["league"],q["home"]),normalize_name(q["home"]))
                 ak=alias_lookup.get((q["league"],q["away"]),normalize_name(q["away"]))
                 pf=predict(hist,q["league"],hk,ak,"form")
-                px=predict(hist,q["league"],hk,ak,"xg")
+                px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,datetime.now(timezone.utc)) if provider_strength else None
+                if px is None: px=predict(hist,q["league"],hk,ak,"xg")
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
-                  "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY"})
+                  "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY","xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
         (OUT/"offline_forecasts_draft.json").write_text(json.dumps({"schema":"draft-not-locked","forecasts":forecasts},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"historical_matches":len(rows),"backtest":metrics},ensure_ascii=False))
 if __name__=="__main__": main()
