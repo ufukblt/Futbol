@@ -191,7 +191,7 @@ def build(root: Path, out: Path):
                     "value":rec.get("espn_event_id",""),"source_record_id":derived_source_record_id("espn","",canonical_id,"espn_event_id"),
                     "event_at_utc":rec.get("espn_kickoff_utc",""),"captured_at_utc":reconciliation.get("espn_retrieved_at_utc",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
                     "license_status":"UNKNOWN","data_status":"UNVERIFIED","validation_status":"EXACT_FIXTURE_CROSSCHECK_ONLY",
-                    "evidence_status":"MATCHED_EXACT_RECONCILIATION","source_event_id":rec.get("espn_event_id",""),
+                    "evidence_status":"STRICT_MATCHED_FRESH","source_event_id":rec.get("espn_event_id",""),
                     "source_url":"","snapshot_sha256":""})
                 observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_kickoff_utc",
                     "value":rec.get("espn_kickoff_utc",""),"source_record_id":derived_source_record_id("espn","",canonical_id,"espn_kickoff_utc"),
