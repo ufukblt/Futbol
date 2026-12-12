@@ -51,3 +51,18 @@ The 180 provenance-incomplete observations were skipped rather than assigned inv
 
 ## Evidence limitations
 The 90/90 strict reconciliation applies only to the current ESPN comparison-window subset, not all 1,752 fixtures. The full import was performed in a temporary SQLite database, not a persistent production deployment. OpenFootball source files are stale; OpenFootball score conflicts remain NOT_COMPUTABLE. Tests do not prove current xG/lineup/odds coverage, licensing clearance, prospective model performance or profitability.
+
+
+
+## Final superseding verification — V64 head 4658a5baee1ec7a7a2d8cbc0335932d36ce52970
+
+The earlier 11,126-row / 180-skipped import figures above are historical intermediate results and are superseded by this run.
+
+- Python regression + strict snapshot integration: [GitHub Actions 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634) — **168 tests passed**, 0 failures.
+- Source collector suite: [GitHub Actions 49041533966](https://github.com/ufukblt/Futbol/actions/runs/49041533966) — **31 tests passed**, 0 failures.
+- Strict Open-Matchday ↔ ESPN reconciliation: **90/90 MATCHED** within the current comparison window; PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8. Both snapshots FRESH; kickoff tolerance <=15 minutes.
+- Generated normalized CI snapshot: 1,752 fixtures; 12,440 observations; 0 orphan observations; 0 invalid/missing timestamps; 165 source-quality groups.
+- Temporary SQLite import: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity OK; foreign-key check clean.
+- Canonical 529-match Library workbook: 529 data rows, 529 unique league/date/home/away keys, 0 duplicates, 0 missing home/away xG pairs, 0 negative xG rows. SHA-256 unchanged: `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`.
+
+The 12,440 observation count is the generated CI adapter output. The committed historical `normalized_data/source_quality_report.json` remains a separate older snapshot with 11,126 observation rows; do not conflate the two. The temporary database is discarded after CI and is not a persistent production deployment. OpenFootball score conflicts remain NOT_EVALUATED/null because no eligible fresh OpenFootball snapshot exists.
