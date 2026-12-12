@@ -60,3 +60,7 @@ Son karar: Yazılım ve mocked-regression katmanı tamamlandı; gerçek provider
 - Bu doğrulama StrikerAPI dokümantasyonundaki `team_id`, `xg_for`, `xg_against`, `games` alanlarına göre kuruldu.
 - PitchAPI kendi dokümantasyonunda hizmetin broadcast/betting integration için lisanslı feed olmadığını belirtiyor. Bu nedenle PitchAPI verisi üretim/bahis entegrasyonuna bağlanmayacak; yalnızca şartları izin verdiği ölçüde araştırma/karşılaştırma için değerlendirilecek. Üretim kararı için kullanım hakkı ayrıca yazılı doğrulanmalı.
 - StrikerAPI team stats metodunun tüm final maçları (lig ve kupa dahil) kapsayabildiği için competition scope ve venue filtreleri açıkça raporlanmalı.
+
+
+- V56 final regression: GitHub Actions run #53 SUCCESS; 51 tests, OK. Includes exact StrikerAPI team_id mapping and null xG preservation.
+- https://github.com/ufukblt/Futbol/actions/runs/48976739932
