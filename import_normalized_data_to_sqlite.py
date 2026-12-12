@@ -16,6 +16,7 @@ import sqlite3
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
+from canonical_match_id import canonical_match_id
 
 LEAGUE_CODES = {
     "Premier League": ("PL", "GB"), "La Liga": ("LALIGA", "ES"),
@@ -125,12 +126,13 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             if source_id != "open-matchday" or not valid_sha(sha):
                 counts["observations_skipped_missing_provenance"] += 1
                 continue
-            match_id = str(row.get("match_key") or "")
+            external_match_key = str(row.get("match_key") or "")
             home_name, away_name = row.get("home_team"), row.get("away_team")
-            if not match_id or not home_name or not away_name:
+            if not external_match_key or not home_name or not away_name:
                 continue
             season_id = f"{league_id}-{season.replace('/','-')}"
             home_id, away_id = team_id(league_id, home_name), team_id(league_id, away_name)
+            match_id = canonical_match_id(league_id, season_id, kickoff.isoformat(), home_id, away_id)
             conn.execute("INSERT OR IGNORE INTO leagues VALUES (?,?,?,?)",
                          (league_id, league, country_code, now.isoformat()))
             conn.execute("INSERT OR IGNORE INTO seasons VALUES (?,?,?)",
@@ -152,8 +154,11 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                 (match_id,)).fetchone()
             if existing != (league_id, kickoff.isoformat(), home_id, away_id):
                 raise ValueError(f"canonical match identity conflict for {match_id}")
-            fixture_index[match_id] = {"league_id": league_id, "home_id": home_id,
-                                       "away_id": away_id, "source_id": source_id,
+            previous = fixture_index.get(external_match_key)
+            if previous and previous["match_id"] != match_id:
+                raise ValueError(f"external match key maps to multiple canonical fixtures: {external_match_key}")
+            fixture_index[external_match_key] = {"match_id": match_id, "league_id": league_id,
+                                       "home_id": home_id, "away_id": away_id, "source_id": source_id,
                                        "snapshot_id": digest_id("snapshot-v1", source_id, sha)[:32],
                                        "captured_at": captured.isoformat()}
             counts["fixtures_imported"] += 1
@@ -161,9 +166,10 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
         result_values = {}
         team_values = {}
         for row in observations:
-            match_id = row.get("match_key")
-            fixture = fixture_index.get(match_id)
+            external_match_key = row.get("match_key")
+            fixture = fixture_index.get(external_match_key)
             source_id = str(row.get("source") or "")
+            match_id = fixture["match_id"] if fixture else None
             sha = row.get("snapshot_sha256")
             try:
                 captured = aware_utc(row.get("observed_at_utc"))
