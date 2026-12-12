@@ -62,6 +62,15 @@ Live file inspection of the 2026/27 JSON endpoints found:
 
 This completed-result volume is too low to treat OpenFootball as the current results source for the whole season. It is an additional independent cross-check only. It has not yet been joined to Open-Matchday/ESPN in the canonical reconciliation table, and exact team/date/score matching plus an ambiguity-safe alias registry remain required.
 
+### Preliminary OpenFootball ↔ Open-Matchday result comparison
+
+The five OpenFootball JSON files and five Open-Matchday results CSVs were fetched directly and compared by league, match date and conservative team-name normalization. This is a diagnostic comparison, not an accepted reconciliation:
+- Open-Matchday completed results: 661 total (PL 140, La Liga 153, Bundesliga 109, Serie A 141, Ligue 1 118).
+- OpenFootball completed results: 233 total (PL 45, La Liga 64, Bundesliga 33, Serie A 50, Ligue 1 41).
+- Candidate pairs after exact normalized names plus limited generic suffix handling: PL 9, La Liga 23, Bundesliga 29, Serie A 0, Ligue 1 19 (80 total).
+- All 80 candidate pairs had identical full-time scores, but the generic suffix pass is not an approved alias registry and may be ambiguous. The remaining 153 OpenFootball results were not matched.
+- Therefore OpenFootball is not yet a verified 3rd source for all five leagues. Build and manually review a per-league alias registry, enforce one-to-one team identity, and then reconcile date + home + away + score before promoting any pair to VERIFIED.
+
 A schema issue was found during live inspection: some rows use `score: [0,0]` rather than `score.ft: [home,away]`. The collector now accepts only a validated non-negative integer pair under `score.ft`; other shapes remain UNKNOWN and do not cause a whole-league collector failure. Regression tests were added. The live scheduled collector is restricted to main and will only run after the draft PR is merged.
 
 ## Source audit update — 2026-12-13
