@@ -104,3 +104,6 @@ Availability evidence is handled by a separate timestamped validator (`availabil
 
 
 Full regression validation now passes: GitHub Actions run #37 executed 46 tests successfully across provider collectors, forecast locking, normalized fixture adaptation, offline model, historical research validation and availability evidence. The workflow installs `requirements.txt` before running the suite. See [run #37](https://github.com/ufukblt/Futbol/actions/runs/48976299273).
+
+
+Latest consolidated status: [SOURCE_INTEGRATION_STATUS_V54.md](SOURCE_INTEGRATION_STATUS_V54.md). Code and mocked regression layer passes 46 tests in Actions run #37; live provider credentials, licensing/storage approval and prospective match evidence remain external prerequisites.
