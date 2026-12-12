@@ -143,7 +143,7 @@ This does not reconcile all 1,752 fixtures to ESPN; the 90-match result is the c
 
 ## Fresh CI snapshot QA (2026-12-12 23:37 UTC)
 
-Run: https://github.com/ufukblt/Futbol/actions/runs/49041322082 (commit 5662e937d7915547054d222d4f4c27358b12bfa9).
+Run: https://github.com/ufukblt/Futbol/actions/runs/49041530634 (commit 4658a5baee1ec7a7a2d8cbc0335932d36ce52970).
 
 - Strict Open-Matchday↔ESPN reconciliation: 90 MATCHED, with both snapshots FRESH.
 - Per league: Premier League 27; La Liga 19; Bundesliga 17; Serie A 19; Ligue 1 8.
@@ -187,7 +187,7 @@ The original 529-match workbook remains read-only and unchanged: 529 unique matc
 
 ## Superseding CI import evidence — 2026-12-13
 
-Latest verified strict CI: [run 49041322082](https://github.com/ufukblt/Futbol/actions/runs/49041322082), 167 regression tests passed. This supersedes earlier import totals of 10,946 imported / 180 skipped:
+Latest verified strict CI: [run 49041530634](https://github.com/ufukblt/Futbol/actions/runs/49041530634), 167 regression tests passed. This supersedes earlier import totals of 10,946 imported / 180 skipped:
 
 - Open-Matchday and ESPN snapshots: FRESH.
 - Strict fixture identity/kickoff joins: 90 MATCHED (PL 27; La Liga 19; Bundesliga 17; Serie A 19; Ligue 1 8); no unmatched/ambiguous/conflicting records in this 90-row comparison set.
@@ -206,7 +206,7 @@ OpenFootball's five league files still have latest upstream commit 2026-09-22. T
 
 Latest verified PR head: bdb914495894e81aae77fe96bbbed8efebff5579.
 
-- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 167 tests passed; strict reconciliation/normalized QA passed.
+- Python regression + strict snapshot QA: [run 49041397884](https://github.com/ufukblt/Futbol/actions/runs/49041397884) — 168 tests passed; strict reconciliation/normalized QA passed.
 - Source collector suite: [run 49041397869](https://github.com/ufukblt/Futbol/actions/runs/49041397869) — 31 tests passed.
 - Strict Open-Matchday↔ESPN fixture identity joins: 90 (PL 27, La Liga 19, Bundesliga 17, Serie A 19, Ligue 1 8); both snapshots FRESH; kickoff tolerance <=15 minutes.
 - Normalized snapshot: 1,752 fixtures; 12,440 observations; 0 orphan rows; 0 invalid/missing timestamps; 165 source-quality groups.
