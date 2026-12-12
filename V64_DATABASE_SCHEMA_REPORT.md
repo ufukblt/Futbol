@@ -76,3 +76,11 @@ Regression tests cover:
 
 These tests use controlled test databases. A full import of the persisted 1,752-fixture snapshot into a production database has not been verified. The 529-match canonical workbook remains a separately preserved Library artifact and has not been imported or modified in this Phase 1.
 
+
+## Phase 1 engineering follow-up (2026-12-13)
+
+- Added `team_statistics` with source/snapshot foreign keys, nullable numeric/text values, event/capture timestamps and explicit license/validation/data statuses.
+- Added UTC guards for match kickoff, source snapshot capture, match observations, team statistics, result evidence, xG and odds evidence.
+- Migration runner records per-file SHA-256 and rejects checksum drift; backup/restore verify SQLite integrity and foreign-key integrity.
+- Backup/restore tests verify data round-trip, corruption rejection, migration idempotency and changed-migration checksum rejection.
+- The canonical 529-match workbook is not imported into SQLite by this phase; schema readiness is not proof of full archive ingestion.
