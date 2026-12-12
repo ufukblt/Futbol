@@ -26,8 +26,7 @@
         "brighton": "brightonhovealbion",
         "man city": "manchestercity",
         "newcastle": "newcastleunited",
-        "spurs": "tottenhamhotspur",
-        "man utd": "manutd"
+        "spurs": "tottenhamhotspur"
       },
       "ESPN": {
         "afc bournemouth": "afcbournemouth",
@@ -42,8 +41,7 @@
         "nottingham forest": "nottinghamforest",
         "tottenham hotspur": "tottenhamhotspur",
         "Arsenal": "arsenal",
-        "Sunderland": "sunderland",
-        "Manchester United": "manutd"
+        "Sunderland": "sunderland"
       }
     },
     "La Liga": {
