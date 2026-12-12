@@ -185,21 +185,28 @@ def load_provider_team_strength(path):
             xf=num(row.get("xg_for")); xa=num(row.get("xg_against"))
             games=num(row.get("games"))
         except Exception: continue
-        if xf is None or xa is None or games is None or games<MIN_HISTORY: continue
+        if xf is None or xa is None or xf<0 or xa<0 or games is None or games<MIN_HISTORY: continue
+        digest=str(row["source_snapshot_sha256"])
+        if len(digest)!=64 or any(ch not in "0123456789abcdef" for ch in digest.lower()): continue
+        if not row.get("team_id"): continue
         key=(str(row["league"]),normalize_name(row["team"]),row["venue"])
         if key in out: raise ValueError(f"duplicate provider team-strength key: {key}")
         out[key]={**row,"xg_for":xf,"xg_against":xa,"games":games,"observed":observed}
     return out
 
-def predict_xg_provider(history,league,home,away,provider,as_of):
-    hist=[r for r in history if r["league"]==league]
+def predict_xg_provider(history,league,home,away,provider,input_cutoff_utc,kickoff_utc):
+    # Provider snapshots must have existed by the forecast's declared input cutoff.
+    cutoff=datetime.fromisoformat(input_cutoff_utc.replace("Z","+00:00")) if isinstance(input_cutoff_utc,str) else input_cutoff_utc
+    kickoff=datetime.fromisoformat(kickoff_utc.replace("Z","+00:00")) if isinstance(kickoff_utc,str) else kickoff_utc
+    if cutoff.tzinfo is None or kickoff.tzinfo is None or cutoff>=kickoff: return None
+    hist=[r for r in history if r["league"]==league and r["date"]<kickoff.date()]
     base=league_baselines(hist,"xg")
     if not base or not base[0] or not base[1]: return None
     h=provider.get((league,normalize_name(home),"home"))
     a=provider.get((league,normalize_name(away),"away"))
     if not h or not a: return None
     for row in (h,a):
-        age=(as_of-row["observed"]).total_seconds()/3600
+        age=(cutoff-row["observed"]).total_seconds()/3600
         if age<0 or age>168: return None
     lh=min(MAX_LAMBDA,max(MIN_LAMBDA,h["xg_for"]*a["xg_against"]/base[0]))
     la=min(MAX_LAMBDA,max(MIN_LAMBDA,a["xg_for"]*h["xg_against"]/base[1]))
@@ -246,11 +253,13 @@ def main():
                 hk=alias_lookup.get((q["league"],q["home"]),normalize_name(q["home"]))
                 ak=alias_lookup.get((q["league"],q["away"]),normalize_name(q["away"]))
                 pf=predict(hist,q["league"],hk,ak,"form")
-                px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,datetime.now(timezone.utc)) if provider_strength else None
+                cutoff=q.get("input_cutoff_utc","").strip()
+                kickoff=q.get("kickoff_utc","").strip()
+                px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,cutoff,kickoff) if provider_strength and cutoff and kickoff else None
                 if px is None and not provider_strength: px=predict(hist,q["league"],hk,ak,"xg")
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
-                  "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY","xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
+                  "form":pf,"xg":px,"harman50":ph,"data_status":"READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY","provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_strength and (not cutoff or not kickoff) else ("UNMATCHED_OR_STALE" if provider_strength else "NOT_SUPPLIED")),"xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
         (OUT/"offline_forecasts_draft.json").write_text(json.dumps({"schema":"draft-not-locked","forecasts":forecasts},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"historical_matches":len(rows),"backtest":metrics},ensure_ascii=False))
 if __name__=="__main__": main()
