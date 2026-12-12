@@ -1,5 +1,6 @@
 import unittest
-from datetime import datetime, timezone\nfrom openfootball_reconciliation import reconcile_records, canonical_team, load_registry, open_matchday_snapshot_status
+from datetime import datetime, timezone
+from openfootball_reconciliation import reconcile_records, canonical_team, load_registry, open_matchday_snapshot_status
 
 REGISTRY = {
     "schema": "team-alias-registry-v1",
