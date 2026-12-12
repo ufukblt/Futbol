@@ -9,8 +9,11 @@ from __future__ import annotations
 import argparse, csv, hashlib, json
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from canonical_match_id import canonical_match_id as build_canonical_match_id
+from openfootball_reconciliation import canonical_team, load_registry
 
 LEAGUES = ("Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1")
+LEAGUE_IDS = {"Premier League":"premier_league","La Liga":"la_liga","Bundesliga":"bundesliga","Serie A":"serie_a","Ligue 1":"ligue_1"}
 OPEN_OFFSET = timezone(timedelta(hours=1))
 STAT_FIELDS = {
     "ft_home":"home_goals", "ft_away":"away_goals", "ht_home":"half_home_goals", "ht_away":"half_away_goals",
@@ -44,10 +47,25 @@ def parse_primary_kickoff(day, clock):
     dt=datetime.fromisoformat(f"{day}T{clock}:00").replace(tzinfo=OPEN_OFFSET)
     return dt.astimezone(timezone.utc).isoformat().replace("+00:00","Z")
 
+def canonical_fixture_identity(league, season, kickoff_utc, home, away, registry=None):
+    """Build stable match/team IDs from source-scoped canonical teams and UTC kickoff."""
+    registry = registry or load_registry()
+    league_id = LEAGUE_IDS[league]
+    home_key = canonical_team(league, "Open-Matchday", home, registry)
+    away_key = canonical_team(league, "Open-Matchday", away, registry)
+    home_team_id = f"{league_id}:{home_key}"
+    away_team_id = f"{league_id}:{away_key}"
+    match_id = build_canonical_match_id(league_id, season, kickoff_utc, home_team_id, away_team_id)
+    return match_id, home_team_id, away_team_id
+
 def build(root: Path, out: Path):
     data_manifest=read_json(root/"data_snapshots/latest.json")
     espn_manifest=read_json(root/"espn_snapshots/latest.json")
     reconciliation=read_json(root/"reconciliation_reports/latest.json")
+    alias_registry=load_registry()
+    season_id=data_manifest.get("season")
+    if not season_id:
+        raise ValueError("source manifest season is required for canonical match identity")
 
     if data_manifest.get("source") != "open-matchday":
         raise ValueError("Unexpected primary fixture source")
@@ -135,8 +153,10 @@ def build(root: Path, out: Path):
             rec=rec_index.get(rec_key)
             rec_status=rec_status_index.get(rec_key)
             kickoff=parse_primary_kickoff(day,clock)
+            canonical_id,home_team_id,away_team_id=canonical_fixture_identity(league,season_id,kickoff,home,away,alias_registry)
             fixture_rows.append({
-                "match_key":key,"league":league,"kickoff_utc":kickoff,
+                "match_key":key,"canonical_match_id":canonical_id,"league":league,"season_id":season_id,
+                "home_team_id":home_team_id,"away_team_id":away_team_id,"kickoff_utc":kickoff,
                 "home_team":home,"away_team":away,
                 "match_status":"COMPLETED" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "SCHEDULED_OR_UNKNOWN",
                 "is_completed":"true" if rr and (rr.get("ft_home") or "").strip()!="" and (rr.get("ft_away") or "").strip()!="" else "false",
@@ -149,16 +169,16 @@ def build(root: Path, out: Path):
                 "espn_reconciliation_eligible":"true" if rec_status else "false",
                 "kickoff_delta_minutes":rec.get("kickoff_delta_minutes","") if rec else "",
             })
-            observation_rows.append({"match_key":key,"source":"open-matchday","field":"fixture",
+            observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"open-matchday","field":"fixture",
                 "value":f"{home} vs {away}","observed_at_utc":fmeta.get("retrieved_at_utc",""),
                 "evidence_status":"SOURCE_FIXTURE","source_event_id":"","source_url":fmeta.get("url",""),
                 "snapshot_sha256":fmeta.get("sha256","")})
             if rec:
-                observation_rows.append({"match_key":key,"source":"espn","field":"espn_event_id",
+                observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_event_id",
                     "value":rec.get("espn_event_id",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
                     "evidence_status":"MATCHED_EXACT_RECONCILIATION","source_event_id":rec.get("espn_event_id",""),
                     "source_url":"","snapshot_sha256":""})
-                observation_rows.append({"match_key":key,"source":"espn","field":"espn_kickoff_utc",
+                observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"espn","field":"espn_kickoff_utc",
                     "value":rec.get("espn_kickoff_utc",""),"observed_at_utc":reconciliation.get("espn_retrieved_at_utc",""),
                     "evidence_status":"KICKOFF_CROSSCHECK_ONLY","source_event_id":rec.get("espn_event_id",""),
                     "source_url":"","snapshot_sha256":""})
@@ -168,7 +188,7 @@ def build(root: Path, out: Path):
                     value=(rr.get(source_col) or "").strip()
                     if value=="":
                         continue
-                    observation_rows.append({"match_key":key,"source":"open-matchday","field":field,
+                    observation_rows.append({"match_key":key,"canonical_match_id":canonical_id,"source":"open-matchday","field":field,
                         "value":value,"observed_at_utc":results_meta.get("retrieved_at_utc",""),
                         "evidence_status":"COMPLETED_MATCH_STAT","source_event_id":"",
                         "source_url":results_meta.get("url",""),
@@ -201,7 +221,7 @@ def build(root: Path, out: Path):
     observation_path=out/"normalized_observations.csv"
     expected_path=out/"expected_source_field_matrix.csv"
     write_csv(fixture_path,fixture_rows,list(fixture_rows[0]))
-    obs_fields=["match_key","source","field","value","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
+    obs_fields=["match_key","canonical_match_id","source","field","value","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
     write_csv(observation_path,observation_rows,obs_fields)
     write_csv(expected_path,expected,["league","source","field","scope_column"])
 
