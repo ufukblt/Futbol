@@ -46,9 +46,9 @@ class OpenFootballReconciliationTests(unittest.TestCase):
     def test_alias_registry_rejects_normalized_collision(self):
         bad = {
             "schema": "team-alias-registry-v1",
-            "aliases": {"Premier League": {"Open-Matchday": {"Man Utd": "manutd", "man utd": "manchesterunited"}}}
+            "aliases": {"Premier League": {"Open-Matchday": {"Man Utd": "manutd", "man utd": "otherteam"}}}
         }
-        with self.assertRaisesRegex(ValueError, "alias collision"):
+        with self.assertRaisesRegex(ValueError, "normalized alias collision"):
             validate_alias_registry(bad)
 
     def test_exact_score_match_is_verified(self):
