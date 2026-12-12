@@ -18,8 +18,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 LEAGUE_CODES = {
-    "Premier League": "PL", "La Liga": "LALIGA", "Bundesliga": "BUNDESLIGA",
-    "Serie A": "SERIEA", "Ligue 1": "LIGUE1",
+    "Premier League": ("PL", "GB"), "La Liga": ("LALIGA", "ES"),
+    "Bundesliga": ("BUNDESLIGA", "DE"), "Serie A": ("SERIEA", "IT"),
+    "Ligue 1": ("LIGUE1", "FR"),
 }
 TEAM_STATS = {
     "home_shots": ("home", "shots"), "away_shots": ("away", "shots"),
@@ -108,10 +109,11 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
         fixture_index = {}
         for row in fixtures:
             league = row.get("league")
-            league_id = LEAGUE_CODES.get(league)
-            if not league_id:
+            league_entry = LEAGUE_CODES.get(league)
+            if not league_entry:
                 counts["unmapped_leagues"] += 1
                 continue
+            league_id, country_code = league_entry
             try:
                 kickoff = aware_utc(row.get("kickoff_utc"))
                 captured = aware_utc(row.get("primary_retrieved_at_utc"))
@@ -130,7 +132,7 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             season_id = f"{league_id}-{season.replace('/','-')}"
             home_id, away_id = team_id(league_id, home_name), team_id(league_id, away_name)
             conn.execute("INSERT OR IGNORE INTO leagues VALUES (?,?,?,?)",
-                         (league_id, league, "UNK", now.isoformat()))
+                         (league_id, league, country_code, now.isoformat()))
             conn.execute("INSERT OR IGNORE INTO seasons VALUES (?,?,?)",
                          (season_id, league_id, season))
             conn.execute("INSERT OR IGNORE INTO teams VALUES (?,?,?)",
@@ -196,11 +198,12 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
             key = (match_id, source_id, snapshot_id)
             result_values.setdefault(key, {})
             result_values[key][row.get("field")] = number
-            team_values.setdefault(key, {"home": {}, "away": {}})
+            team_values.setdefault(key, {"home": {}, "away": {}, "captured_at": captured.isoformat()})
             stat = TEAM_STATS.get(row.get("field"))
             if stat and number is not None:
                 side, field = stat
                 team_values[key][side][field] = number
+                team_values[key]["captured_at"] = captured.isoformat()
 
         for (match_id, source_id, snapshot_id), values in result_values.items():
             home_goals, away_goals = values.get("home_goals"), values.get("away_goals")
@@ -226,7 +229,8 @@ def import_normalized(fixtures_path, observations_path, database_path, season="2
                   (stat_id, match_id, fixture[team_key], source_id, snapshot_id,
                    fields.get("shots"), fields.get("shots_on_target"), fields.get("fouls"),
                    fields.get("corners"), fields.get("yellow_cards"), fields.get("red_cards"),
-                   fixture["captured_at"], "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", "RESTRICTED"))
+                   team_values[(match_id, source_id, snapshot_id)]["captured_at"],
+                   "UNVERIFIED", "NORMALIZED_SINGLE_SOURCE", "RESTRICTED"))
                 counts["team_stat_rows_imported"] += 1
 
         conn.commit()
