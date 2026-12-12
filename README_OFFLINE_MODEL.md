@@ -47,3 +47,7 @@ Draft predictions are never automatically locked. After independent review and b
 
 ## Tests
 `python -m unittest -v test_offline_model_engine.py test_forecast_locker.py test_research_validation.py test_reconcile_fixtures.py test_prospective_pipeline.py`
+
+### League-only point-in-time xG collector (V60)
+
+`strikerapi_pit_xg_collector.py` is the strict alternative to season/team aggregates whose cup scope is unclear. It accepts exact `list_games(stage=league)` rows and fetches shot events, using only `xg_point_in_time`. Each match costs 10 StrikerAPI credits; run budget is capped at 125. It writes sanitized per-match PIT xG and venue-specific last-five team aggregates (minimum three complete matches), with exact IDs, UTC observation timestamps and SHA-256 hashes. Raw provider responses are not stored. The monthly 500-credit free plan supports selective match coverage, not every match in all five leagues. See [SOURCE_CONNECTION_RUNBOOK.md](SOURCE_CONNECTION_RUNBOOK.md) for the exact CSV schema and command. Live credentials and provider responses are still required before model use.
