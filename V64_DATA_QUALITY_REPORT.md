@@ -48,7 +48,7 @@ Structural checks are mostly clean, but full five-league source verification, cu
 
 | League | Open-Matchday explicit entries | ESPN explicit entries | OpenFootball explicit entries |
 |---|---:|---:|---:|
-| Premier League | 19 | 11 | 8 |
+| Premier League | 19 | 13 | 8 |
 | La Liga | 15 | 15 | 0 |
 | Bundesliga | 8 | 8 | 0 |
 | Serie A | 2 | 2 | 0 |
@@ -61,3 +61,12 @@ These are explicit crosswalk entry counts, not verified team-population coverage
 ## Follow-up migration/provenance update
 
 Migration 004 adds source_record_id and source_url plus event/capture timestamps, license status and validation status where applicable across match results, team/player statistics, referee assignments, xG, odds, lineups and availability. Regression tests assert these metadata columns exist. The 529-row canonical workbook has SHA-256 `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`; its Mac_Duzeyi sheet has 529 rows, 0 duplicate league/date/home/away keys, 0 missing home/away xG rows and 0 negative xG rows. It was not modified.
+
+## Phase 1 engineering follow-up (2026-12-13)
+
+- Canonical workbook independently re-read: `Mac_Duzeyi` has 529 data rows; 529 unique league/date/home/away keys; 0 duplicate keys; 0 missing home/away xG pairs; 0 negative xG pairs. SHA-256: `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`.
+- Deterministic canonical match-ID helper added. It normalizes timezone offsets to UTC, preserves home/away direction, includes league and season, and rejects naive kickoff timestamps and identical home/away IDs.
+- Fail-closed fixture/observation validators added. Missing observations may be structurally valid but remain explicitly ineligible for model use; no missing-to-zero conversion.
+- Source alias canonical ID consistency tests added. Premier League ESPN explicit registry now includes Arsenal and Sunderland; Manchester United uses one canonical key across the three source maps.
+- Alias entry counts are not team-population coverage. OpenFootball aliases remain 8 Premier League entries and 0 entries in the other four leagues; no complete five-league alias coverage claim is made.
+- Full OpenFootball score reconciliation remains NOT_EVALUATED because no current eligible OpenFootball manifest is present. Score conflict count is null, not zero.
