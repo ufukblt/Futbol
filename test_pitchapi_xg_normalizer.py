@@ -1,0 +1,71 @@
+import hashlib, json, tempfile, unittest
+from pathlib import Path
+import pitchapi_xg_normalizer as nx
+
+class PitchApiXgNormalizerTests(unittest.TestCase):
+    def make_snapshot(self, root, shot_values=(0.2, 0.3), status="finished"):
+        rawdir = root / "raw"
+        rawdir.mkdir()
+        payloads = {
+            "matches/m_ABC123": {"data": {
+                "id": "m_ABC123", "status": status, "date": "2026-12-12",
+                "time_utc": "2026-12-12T18:00:00Z",
+                "league": {"id": "l_LEAGUE", "name": "Premier League"},
+                "home_team": {"id": "t_HOME", "name": "Home FC"},
+                "away_team": {"id": "t_AWAY", "name": "Away FC"}}},
+            "matches/m_ABC123/shots": {"data": {"periods": [
+                {"period": "FirstHalf", "shots": [
+                    {"team_id": "t_HOME", "expected_goals": shot_values[0]},
+                    {"team_id": "t_AWAY", "expected_goals": shot_values[1]}]}]}}
+        }
+        records = []
+        for key, payload in payloads.items():
+            raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode()
+            (rawdir / (key.replace("/", "__") + ".json")).write_bytes(raw)
+            records.append({"source_key": key, "http_status": 200,
+                            "sha256": hashlib.sha256(raw).hexdigest(),
+                            "retrieved_at_utc": "2026-12-13T12:00:00Z"})
+        (root / "manifest.json").write_text(json.dumps({
+            "window": {"from": "2026-12-12", "to": "2026-12-13"},
+            "records": records}), encoding="utf-8")
+
+    def test_normalizes_home_away_xg_from_grouped_periods(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_snapshot(root)
+            result = nx.normalize(root)
+            self.assertEqual(result["matches_normalized"], 1)
+            row = result["matches"][0]
+            self.assertEqual(row["home_team_id"], "t_HOME")
+            self.assertEqual(row["away_team_id"], "t_AWAY")
+            self.assertAlmostEqual(row["home_xg"], 0.2)
+            self.assertAlmostEqual(row["away_xg"], 0.3)
+            self.assertTrue(row["xg_complete"])
+
+    def test_null_xg_is_rejected_not_converted_to_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_snapshot(root, (None, 0.3))
+            result = nx.normalize(root)
+            self.assertEqual(result["matches_normalized"], 0)
+            self.assertEqual(result["rejections"][0]["reason"], "INCOMPLETE_SHOT_COVERAGE")
+
+    def test_unfinished_match_is_not_ingested(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_snapshot(root, status="not_started")
+            result = nx.normalize(root)
+            self.assertEqual(result["matches_normalized"], 0)
+            self.assertEqual(result["rejections"][0]["reason"], "MATCH_NOT_FINISHED")
+
+    def test_payload_hash_mismatch_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_snapshot(root)
+            p = root / "raw" / "matches__m_ABC123__shots.json"
+            p.write_text('{"data":{"periods":[]}}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                nx.normalize(root)
+
+if __name__ == "__main__":
+    unittest.main()
