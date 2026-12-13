@@ -1,9 +1,6 @@
 name: OpenPlay historical xG import
 on:
-  # Temporary one-time verification of the official direct release asset path.
-  push:
-    paths:
-      - '.github/workflows/.openplay-once-trigger'
+  # Manual only until the direct release asset path is verified.
   workflow_dispatch:
 permissions:
   contents: read
