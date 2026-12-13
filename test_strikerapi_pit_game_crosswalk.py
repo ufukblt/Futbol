@@ -55,6 +55,19 @@ class PITGameCrosswalkTests(unittest.TestCase):
                 self.assertEqual(params["status"],"final")
                 self.assertEqual(params["limit"],100)
 
+    def test_provider_credit_balance_stops_additional_team_queries(self):
+        games=[{"game_id":"g1","status":"final","starts_at":"2026-12-01T12:00:00Z",
+            "home":{"name":"Home Club","team_id":"H"},"away":{"name":"Away Club","team_id":"A"}}]
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"targets.csv"
+            p.write_text("date,league,home_team,away_team\n2026-12-12,Premier League,Home Club,Away Club\n",encoding="utf-8")
+            with patch("strikerapi_pit_game_crosswalk.post",return_value=({"data":{"games":games}},200,{"X-Credits-Remaining":"1"})) as mock:
+                result=build(read_targets(p),Path(d)/"out","test-key",last=4,max_credits=10)
+            self.assertEqual(mock.call_count,1)
+            self.assertEqual(result["estimated_credits_used"],2)
+            self.assertEqual(result["provider_credits_remaining"],1)
+            self.assertTrue(any(x["error"]=="PROVIDER_CREDITS_LOW" for x in result["errors"]))
+
     def test_successful_but_malformed_response_still_consumes_credit(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"targets.csv"
