@@ -248,3 +248,14 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - New tests prove five complete venue matches are accepted and a three-match sample yields zero model-ready rows and is rejected by the provider model loader.
 - The two successful CI runs cover code commit `c38b03580379f2c9b180be727b940ec1d6da4196`. Subsequent commits only append documentation; no source or model code changed after the tested commit.
 - PR #5 remains open and draft; no merge, Phase 2, production deployment, provider credential use or live private API request occurred.
+
+
+## Upstream content provenance and private xG probe readiness — 2026-12-13
+
+- Directly inspected Open-Matchday `build_summary.json` (generated 2026-12-12 14:19:45 UTC) and all five `results_2627.csv` files. Latest result dates are PL 6 Dec; La Liga, Bundesliga, Serie A and Ligue 1 11 Dec. The CSVs contain no 12 Dec result rows although fixture CSVs contain 12 Dec fixtures. This independently confirms the 21 overdue unresolved fixtures are an upstream content gap, not a local adapter issue.
+- The feature-branch collector captures upstream build-summary timestamp, SHA-256, freshness and per-league latest-result dates. The lock runner now verifies upstream build freshness/hash and requires each normalized league latest-result date to match the upstream manifest, in addition to normalized file hash/capture-time validation and overdue fixture checks.
+- Added `audit_result_completeness.py`; scheduled snapshots and the manual public-source probe emit a sanitized per-league result completeness report, including upstream content build status and latest-result date parity.
+- PitchAPI private probe upgraded: collector records exact match/team identity metadata; `pitchapi_coverage_report.py` calculates shot-level xG completeness, lineups (confirmed vs predicted), stats/events coverage and number of teams with five complete xG matches. The private workflow emits aggregate counts only and deletes raw payloads. It is not live-run because `PITCHAPI_API_KEY` is not configured; the output remains research-only pending intended-use rights clarification.
+- The StrikerAPI provider workflow remains a three-match-per-team diagnostic sample, not a V63 five-match xG eligible sample. It is also not live-run; no provider keys or payloads were used.
+- Latest validation at code head `12be64cd25495f1790e947c34a8a20bce3a12da7`: Python regression **237 passed, 1 skipped** ([49103340512](https://github.com/ufukblt/Futbol/actions/runs/49103340512)); source collector **31 passed** ([49103340509](https://github.com/ufukblt/Futbol/actions/runs/49103340509)); Offline Model QA **66 passed** ([49102942254](https://github.com/ufukblt/Futbol/actions/runs/49102942254)).
+- Current decision unchanged: all five leagues ineligible for locks due upstream result incompleteness; 0 genuine prospective locks; xG/Harman50 remain null; PR #5 remains Draft/HOLD and unmerged.
