@@ -43,6 +43,7 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
         raise ValueError("XG Mind baseline SHA-256 is invalid")
 
     forecasts, held = [], Counter()
+    seen_fixtures = set()
     for row in prior_rows:
         if row.get("eligibility") != "ELIGIBLE_BOOTSTRAP_XG":
             held[row.get("eligibility", "MISSING_STATUS")] += 1
@@ -58,6 +59,12 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
             continue
         if row["xg_source_sha256"] != source_manifest["source_raw_sha256"]:
             raise ValueError("bootstrap xG source SHA does not match manifest")
+        if snapshot != parse_utc(source_manifest["source_snapshot_retrieved_utc"]):
+            raise ValueError("bootstrap xG snapshot timestamp does not match manifest")
+        fixture_id = row["fixture_id"]
+        if fixture_id in seen_fixtures:
+            raise ValueError(f"duplicate xG prior fixture id: {fixture_id}")
+        seen_fixtures.add(fixture_id)
         if row["xg_license"] != "CC BY 4.0":
             raise ValueError("bootstrap xG row licence mismatch")
         league_baseline = baseline.get("values", {}).get(row["league"])
@@ -69,7 +76,9 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
         away_last = date.fromisoformat(row["away_latest_xg_match_date"])
         if (home_age < 0 or away_age < 0 or home_age > max_xg_age_days
                 or away_age > max_xg_age_days or home_last >= kickoff.date()
-                or away_last >= kickoff.date()):
+                or away_last >= kickoff.date()
+                or (kickoff.date() - home_last).days != home_age
+                or (kickoff.date() - away_last).days != away_age):
             held["STALE_OR_NON_PRIOR_XG"] += 1
             continue
         if int(row["home_prior_valid_matches"]) != 10 or int(row["away_prior_valid_matches"]) != 10:
