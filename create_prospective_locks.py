@@ -173,7 +173,7 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             created.append({"forecast_id":fid,"event_id":str(event["event_id"]),"models":[name for name,value in predictions.items() if value is not None]})
         except FileExistsError:
             skipped.append({"event_id":str(event["event_id"]),"reason":"ALREADY_LOCKED"})
-    return {"status":"OK","created":len(created),"skipped":len(skipped),"created_records":created,"skipped_records":skipped}
+    return {"status":"OK","created":len(created),"skipped":len(skipped),"created_records":created,"skipped_records":skipped,"history_merge":history_merge}
 
 def main():
     ap=argparse.ArgumentParser()
