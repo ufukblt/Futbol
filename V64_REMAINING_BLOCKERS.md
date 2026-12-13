@@ -24,7 +24,7 @@ Status: **OPEN — production HOLD**.
 
 ## Latest verified evidence — 2026-12-13
 
-- Exact current PR head: `ddf5968535ce974a42ab58535ecd5b86506100d8`.
+- PR #5 remains Draft / HOLD / unmerged; no production promotion.
 - Python regression suite: **289 tests passed, 1 skipped** ([run 49108630449](https://github.com/ufukblt/Futbol/actions/runs/49108630449)); source collector suite: **32 passed** ([run 49108630411](https://github.com/ufukblt/Futbol/actions/runs/49108630411)); latest Offline Model QA: **76 passed** ([run 49108475510](https://github.com/ufukblt/Futbol/actions/runs/49108475510)).
 - XG Mind feature-branch live probe: 137 bootstrap xG-only forecasts and 61 lagged-archive xG-only forecasts passed point-in-time, identity, age, lambda and probability QA; retained 30-day artifact [16673677626](https://github.com/ufukblt/Futbol/actions/runs/49108626111). These are draft xG-only outputs, not frozen predictions or production model inputs.
 - Real main-branch public-source baseline run 49079193912: Open-Matchday 15/15 files; ESPN 75/75 requests, 72 events; 1,752 fixtures; 11,090 normalized observations; zero orphan observations and zero invalid observation timestamps.
