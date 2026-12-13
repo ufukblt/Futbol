@@ -2,7 +2,7 @@ import json
 import unittest
 from datetime import datetime, timezone
 
-from collect_xgmind_archive import parse_archive, build_team_priors
+from collect_xgmind_archive import parse_archive, build_team_priors, build_alias_index
 
 
 def csv_payload(rows):
