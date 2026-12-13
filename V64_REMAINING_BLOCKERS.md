@@ -21,6 +21,15 @@ Status: **OPEN — production HOLD**.
 | Prospective locks | 0 genuine locks verified | >=100 genuine locks, >=20 per league, three chronological windows |
 | Production release | Multiple critical gates remain open | Every release gate PASS; no synthetic-test substitution |
 
-The following are already implemented and test-verified: deterministic canonical match IDs, five-league identity alias maps, strict 90-match ESPN comparison-window joins, full temporary SQLite import, checksummed migrations, database temporal guards and backup/restore helpers.
+The following are already implemented and test-verified: deterministic canonical match IDs, five-league identity alias maps, strict windowed ESPN comparison: 69 MATCHED plus 3 OUTSIDE_ESPN_EVENT_WINDOW, full temporary SQLite import, checksummed migrations, database temporal guards and backup/restore helpers.
 
 Do not close any blocker based only on unit tests, stale source availability, or inferred values.
+
+
+## Latest superseding Phase 1 blocker evidence — 2026-12-13
+
+- 180 Python tests and 31 source collector tests pass.
+- Strict Open-Matchday ↔ ESPN: 69 MATCHED, 3 OUTSIDE_ESPN_EVENT_WINDOW, 0 true team-pair mismatches, 0 ambiguous, 0 kickoff conflicts.
+- The three 27 December fixtures are beyond the ESPN event window ending 26 December; they are not alias failures.
+- Latest strict adapter import: 1,752 fixtures, 12,398 observations, 661 results, 1,312 team-stat rows, 0 provenance skips, integrity/FK clean.
+- OpenFootball score comparison remains NOT_EVALUATED/null.
