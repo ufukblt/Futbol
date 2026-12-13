@@ -134,3 +134,10 @@ The manual workflow [Private StrikerAPI PIT xG source probe](.github/workflows/p
 At a fresh 500-credit monthly balance, the maximum planned sample is 425 credits: 5 freshness checks + 20 team-schedule lookups + 400 shot-event calls. If the remaining balance is lower, the probe reduces the number of venue matches per target club; if fewer than 120 credits remain after freshness checks, it does not start the collection. This is a source-coverage probe only, not production ingestion or model promotion.
 
 The workflow is registered and active but must be manually dispatched after the account owner adds the secret. No API key should be pasted into chat, a source file, an issue or a commit.
+
+### Immutable PitchAPI snapshot storage (2026-12-13)
+- `pitchapi_match_xg` is the preserved first-import compatibility table. Do not update or delete its existing rows.
+- New ingestion writes each run to `pitchapi_match_xg_snapshots`, keyed by provider, provider match ID and ingestion-run ID. This keeps each run's observed timestamp and both payload hashes.
+- The snapshot table has RLS enabled, no anon/authenticated privileges or policies, service-role SELECT/INSERT only, and a database trigger that rejects UPDATE/DELETE.
+- `pitchapi_team_venue_strength_ready` now derives features from the latest immutable snapshot per provider match. The ingestion Edge Function `pitchapi-github-ingest` version 7 writes to the snapshot table.
+- The initial 394 verified rows were copied from the preserved first import without changing the legacy table. The next scheduled run must verify that a second ingestion run appends a second snapshot and that the feature view remains populated. Do not manually update old snapshot rows.
