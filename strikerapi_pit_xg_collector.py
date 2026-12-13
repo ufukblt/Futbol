@@ -70,13 +70,27 @@ def summarize_events(payload, home_id, away_id):
             out[tid]=round(sums[tid],6)
     return out,counts,missing,len(events)
 
+def _credits_remaining(headers):
+    for key, value in (headers or {}).items():
+        if str(key).casefold() == "x-credits-remaining":
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
 def collect(games,out,key,max_credits,delay=0.2):
     if not 10<=max_credits<=125: raise ValueError("max_credits must be 10..125")
     rows=read_games(games)
     root=Path(out); root.mkdir(parents=True,exist_ok=True)
     used=0; matches=[]; errors=[]; hashes=[]
+    provider_credits_remaining=None
     for row in rows:
         if used+COST_PER_MATCH>max_credits:
+            break
+        if provider_credits_remaining is not None and provider_credits_remaining < COST_PER_MATCH:
+            errors.append({"game_id":str(row["game_id"]),"league":row["league"],"error":"PROVIDER_CREDITS_LOW"})
             break
         stamp=utc_now()
         league_slug=provider_league_slug(row["league"])
@@ -85,6 +99,7 @@ def collect(games,out,key,max_credits,delay=0.2):
             payload,status,headers=post("get_events",params,key)
             # A successful HTTP response consumes credits even if payload validation fails.
             used += COST_PER_MATCH
+            provider_credits_remaining = _credits_remaining(headers)
             raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
             digest=hashlib.sha256(raw).hexdigest()
             xg,counts,missing,event_count=summarize_events(payload,row["home_team_id"],row["away_team_id"])
@@ -105,6 +120,8 @@ def collect(games,out,key,max_credits,delay=0.2):
             hashes.append(digest)
         except (RuntimeError,ValueError) as exc:
             errors.append({"game_id":str(row["game_id"]),"league":row["league"],"error":str(exc)})
+            if "HTTP_402" in str(exc):
+                break
         time.sleep(max(0,delay))
     # Aggregate each club's most recent five league-only venue matches.
     buckets=defaultdict(list)
@@ -127,6 +144,7 @@ def collect(games,out,key,max_credits,delay=0.2):
             "source_snapshot_sha256":dig})
     result={"schema":"strikerapi-pit-xg-collector-v1","created_at_utc":utc_now(),
         "budget_credits":max_credits,"estimated_credits_used":used,
+        "provider_credits_remaining":provider_credits_remaining,
         "matches_requested":len(rows),"matches_collected":len(matches),"errors":errors,
         "budget_skipped_matches":max(0,len(rows)-len(matches)-len(errors)),
         "team_strength_rows":len(strengths),"raw_payloads_committed":False,
