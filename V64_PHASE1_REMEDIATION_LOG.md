@@ -305,3 +305,11 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - Added `.github/workflows/phase1-footballcharts-provider-probe.yml`, manually dispatched and gated by the `FOOTBALL_CHARTS_API_KEY` GitHub Secret. A free key can verify fixtures/results; a Personal key is required to test paid xG/stat fields. No paid plan was purchased.
 - Added three unit tests for five-league mapping, five-match team xG coverage, missing xG handling and timezone-aware kickoff validation. Live API payload verification remains OPEN until the manual workflow runs with an authorized key.
 - This source is an xG/match-statistics challenger and possible future feed, not promoted to model input. No source was averaged with other providers; no model, archive, or Phase boundary changed.
+
+
+## 16. Football Charts probe regression CI — 2026-12-13
+
+- Exact tested head: `69dd005169d31db0f354d68b5d2b9f1c17be2bdf`.
+- Python regression [run 49104216881](https://github.com/ufukblt/Futbol/actions/runs/49104216881): **247 passed, 1 skipped, 0 failures**. This includes the three new Football Charts acceptance-probe tests and five OpenFootAPI probe tests.
+- Source collector [run 49104216885](https://github.com/ufukblt/Futbol/actions/runs/49104216885): **32 passed, 0 failures**.
+- Both workflows succeeded. The manual Football Charts and OpenFootAPI live-provider workflows remain unrun because their respective secrets are not configured. These passing tests validate probe logic only, not live provider coverage or licensing of upstream match feeds.
