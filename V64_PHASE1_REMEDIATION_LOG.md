@@ -141,3 +141,11 @@ This workflow is prepared but has **not yet been run**. Its live output is still
 The scheduled main-branch snapshot commit `105742a305bd58984a46efaa5e7e4cf08ee0c7e7` (2026-12-13 06:56 UTC) recorded 15/15 Open-Matchday CSV files fetched and 75/75 ESPN scoreboard requests fetched, with 72 ESPN events across the five leagues. The reconciliation output contained 72 rows labelled `MATCHED`, but its own method note says these are name/date candidates for review before model use. It is legacy candidate evidence, not the strict freshness-aware v2 accepted by this remediation branch.
 
 Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-secret branch workflow is prepared to measure the 22-date window (today + 21) and publish strict reconciliation/coverage counts. That live branch workflow has not yet been launched. The scheduled main snapshot commit touched source/normalized data only, not the canonical workbook or model coefficients.
+
+
+## V26 numerical parity audit — 2026-12-13
+
+- Read-only inspection of the V26 workbook, canonical 529-match workbook and GitHub `offline_model_engine.py` found that they are different model families. V26 describes a league/team ridge-regularized log-linear Poisson model with team attack/defense coefficients and T=0.91 probability calibration; GitHub offline engine is last-five Form and xG means with league-baseline scaling, plus an arithmetic Harman50 and independent Poisson distribution.
+- The existing 303/303 parity result is canonical-workbook-to-V26-workbook stored-row consistency only. It is not GitHub engine parity. No honest numerical parity test can be claimed until a V26-equivalent estimator is reconstructed using strictly prior match-level rows at each historical cutoff.
+- Added `V64_V26_ENGINE_PARITY_GAP.md` with model-spec comparison, evidence boundaries and safe next steps. No model implementation, coefficient, workbook or historical prediction changed.
+- V26 numerical engine parity remains OPEN. V26 workbook records 0 accepted prospective live locks; historical replay rows remain historical only.
