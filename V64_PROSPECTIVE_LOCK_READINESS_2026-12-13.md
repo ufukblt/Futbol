@@ -55,3 +55,9 @@ Regression tests were added for overdue unresolved fixtures, completed fixtures 
 **Status: LOCK READINESS BLOCKED — 0 eligible leagues, 0 candidates, 0 locks. Production HOLD.**
 
 Evidence: [main source snapshot workflow 49079193912](https://github.com/ufukblt/Futbol/actions/runs/49079193912).
+
+## 6. Independent upstream confirmation
+
+Direct upstream `build_summary.json` was generated at 2026-12-12 14:19:45 UTC. Its five top-league `results_2627.csv` files confirm latest result dates: Premier League 6 Dec; La Liga, Bundesliga, Serie A and Ligue 1 11 Dec. Direct CSV inspection found no 12 Dec result rows even though the fixtures CSVs list 12 Dec matches.
+
+This confirms the 21 unresolved fixtures are an upstream content gap, not just a local parser/reconciliation defect. The V64 feature branch already captures the upstream build summary SHA and generated time; the lock runner now checks this metadata and compares per-league latest result dates before allowing a lock.
