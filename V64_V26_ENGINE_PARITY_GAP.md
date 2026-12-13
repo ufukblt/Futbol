@@ -97,3 +97,42 @@ Important calibration distinction: V27 Stage-3 TeamStrength comparison metrics u
 - GitHub baseline Form/xG/Harman50 engine: **UNCHANGED**.
 - V26 candidate promotion: **HOLD — prospective lock and data-source gates remain open**.
 - Main branch merge / Phase 2: **NOT AUTHORIZED**.
+
+## 8. Same-fixture comparison against Form / xG / Harman50
+
+The 303 V26 fixtures are also present in the canonical workbook's `WalkForward_Backtest` as 303 rows each for Form, xG and Harman50. Their stored 1X2 probabilities were independently reproduced from `offline_model_engine.py` on this same fixture set with mean absolute errors of 0.00000157 (home), 0.00000070 (draw) and 0.00000168 (away); maximum errors were below 0.0000184. This validates the comparison implementation against the archived baseline probabilities.
+
+All four model families were then evaluated on the same 303 fixtures and outcomes. Scoreline metrics used a common 0–30 independent-Poisson grid; baseline Form/xG/Harman50 used raw 1X2, and V26 is shown both raw and with its archived T=0.91 calibration.
+
+| Model | Exact score | Top-3 score hit | Score NLL | 1X2 log loss | 1X2 Brier | 1X2 accuracy | Within 1 goal |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Form | 8.58% | 24.09% | 3.4269 | 1.1777 | 0.6837 | 47.52% | 52.48% |
+| xG | 7.92% | 27.39% | 3.1519 | 1.0707 | 0.6448 | 45.87% | 57.76% |
+| Harman50 | 8.58% | 29.04% | 3.1929 | 1.0835 | 0.6476 | 49.17% | 57.10% |
+| V26 raw | 12.21% | 30.03% | 3.0191 | 0.9737 | 0.5791 | 52.81% | 65.35% |
+| V26 T=0.91 | 12.21% | 30.03% | 3.0191 | 0.9702 | 0.5768 | 52.81% | 65.35% |
+
+### V26 three chronological windows
+
+The 33 unique target dates were split into three consecutive groups of 11 dates each; all fixtures on a target date were predicted using strictly earlier dates only.
+
+| Window | Dates | Matches | Exact | Top-3 | Score NLL | 1X2 LL (T=.91) | Brier | 1X2 accuracy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 12 Sep–11 Oct 2026 | 85 | 14.12% | 31.76% | 3.0510 | 1.0242 | 0.6180 | 45.88% |
+| 2 | 12–27 Oct 2026 | 104 | 10.58% | 26.92% | 3.1102 | 0.9866 | 0.5869 | 50.96% |
+| 3 | 28 Oct–21 Nov 2026 | 114 | 12.28% | 31.58% | 2.9123 | 0.9150 | 0.5370 | 59.65% |
+
+### V26 control subset
+
+The V26 workbook labels 212 rows as training and 91 as control. On the 91 control fixtures, chronological replay metrics were:
+
+| Model | Exact | Top-3 | Score NLL | 1X2 LL | Brier | 1X2 accuracy | Within 1 goal |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Form | 12.09% | 27.47% | 3.1287 | 1.1001 | 0.6418 | 50.55% | 61.54% |
+| xG | 7.69% | 32.97% | 2.9160 | 1.0072 | 0.6019 | 51.65% | 64.84% |
+| Harman50 | 9.89% | 36.26% | 2.9428 | 1.0171 | 0.6050 | 51.65% | 67.03% |
+| V26 T=0.91 | 13.19% | 36.26% | 2.7808 | 0.8950 | 0.5226 | 62.64% | 76.92% |
+
+A paired date-cluster bootstrap (30,000 resamples over eight control-date clusters) estimated V26-minus-baseline mean log-loss differences of -0.205 vs Form (95% interval -0.331 to -0.041), -0.112 vs xG (-0.201 to -0.022), and -0.122 vs Harman50 (-0.221 to -0.019). Brier differences also favored V26 with intervals below zero. Exact-score NLL difference vs Harman50 was -0.162 with 95% interval -0.306 to +0.005, so that interval narrowly includes zero. Eight clusters are a small basis for uncertainty estimation; these figures are exploratory historical evidence, not proof of prospective superiority.
+
+**Interpretation:** V26 TeamStrength is the strongest candidate in this shared 303-fixture replay, including the 91-row control subset. This supports continued independent testing, not promotion. The historical data source and archived predictions are not immutable pre-kickoff locks, and no live prospective lock has been accepted.
