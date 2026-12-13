@@ -78,6 +78,21 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
             self.assertFalse(result["freshness_gates"]["primary_latest_result_date_fresh"])
             self.assertEqual(result["matched"],0)
 
+    def test_primary_latest_result_lagging_provider_blocks_comparison(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths=self.setup_inputs(d)
+            provider,fixtures,observations,status=paths
+            with observations.open(encoding="utf-8",newline="") as f:
+                rows=list(csv.DictReader(f))
+            for row in rows:
+                row["upstream_latest_result_date"]="2026-12-10"
+            with observations.open("w",newline="",encoding="utf-8") as f:
+                w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+            result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
+            self.assertEqual(result["status"],"BLOCKED_SOURCE_FRESHNESS")
+            self.assertFalse(result["freshness_gates"]["primary_latest_result_date_not_behind_provider"])
+            self.assertEqual(result["latest_result_lag_days"]["Premier League"],2)
+
     def test_stale_provider_games_dataset_blocks_comparison(self):
         with tempfile.TemporaryDirectory() as d:
             paths=self.setup_inputs(d,stale=True)
