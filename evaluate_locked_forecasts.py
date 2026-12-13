@@ -166,6 +166,13 @@ def evaluate(lock_root="forecast_locks", audit_root="post_match_audits", now=Non
             actual=audit.get("actual_result") or {}
             if not actual.get("source") or not actual.get("source_event_id") or not actual.get("source_snapshot_created_at_utc"):
                 raise ValueError("outcome_source_provenance_missing")
+            if actual.get("source")!="ESPN":
+                raise ValueError("unexpected_outcome_source")
+            if str(actual.get("source_event_id"))!=str(lock.get("source_event_id")):
+                raise ValueError("outcome_event_id_mismatch")
+            outcome_snapshot=utc(actual["source_snapshot_created_at_utc"])
+            if outcome_snapshot<kickoff or outcome_snapshot>audited_at:
+                raise ValueError("outcome_snapshot_not_post_kickoff")
             h,a=actual.get("home"),actual.get("away")
             if not (finite(h) and finite(a) and float(h).is_integer() and float(a).is_integer()
                     and 0<=float(h)<=30 and 0<=float(a)<=30):
