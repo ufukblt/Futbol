@@ -22,7 +22,7 @@ def get(url, accept="*/*", headers=None):
 # of the cross-repository REST API, which returned 404 in Actions.
 expanded = f"https://github.com/{REPO}/releases/expanded_assets/{TAG}"
 html = get(expanded, "text/html; charset=utf-8").decode("utf-8", "replace")
-hrefs = re.findall(r'href=["\\']([^"\\']+)["\\']', html)
+hrefs = re.findall(r"href=['\\"]([^'\\"]+)['\\"]", html)
 assets = {}
 for href in hrefs:
     if "/releases/download/" not in href:
