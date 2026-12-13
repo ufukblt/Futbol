@@ -8,6 +8,7 @@ from collections import defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 from openpyxl import load_workbook
+from build_xgmind_bootstrap_priors import load_bootstrap as load_xgmind_bootstrap, predict_xgmind_bootstrap
 
 ROOT=Path(__file__).resolve().parent
 DEFAULT_WORKBOOK=ROOT/"data"/"2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx"
@@ -244,11 +245,25 @@ def main():
     ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
     ap.add_argument("--fixtures",help="CSV with league,date,home,away columns for offline prediction")
     ap.add_argument("--provider-team-strength",help="Sanitized StrikerAPI model_inputs.json; exact team/league/venue names only, max age 168h")
+    ap.add_argument("--xgmind-bootstrap",help="CC BY 4.0 XG Mind 96-team bootstrap CSV; separate source-specific prospective xG model")
+    ap.add_argument("--xgmind-manifest",default=str(ROOT/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json"))
+    ap.add_argument("--xgmind-aliases",default=str(ROOT/"team_alias_registry_v64.json"))
+    ap.add_argument("--max-xg-age-days",type=int,default=45,help="Maximum age of each XG Mind team's latest xG match (default: 45)")
     ap.add_argument("--max-history-age-days",type=int,default=14,help="Maximum age of each team latest prior match for READY status (default: 14)")
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
     provider_supplied=bool(args.provider_team_strength)
+    xgmind_supplied=bool(args.xgmind_bootstrap)
+    if provider_supplied and xgmind_supplied:
+        raise ValueError("Choose one xG provider input; XG Mind and StrikerAPI are never blended.")
     provider_strength=load_provider_team_strength(args.provider_team_strength)
+    if xgmind_supplied:
+        xgmind_teams,xgmind_manifest=load_xgmind_bootstrap(
+            args.xgmind_bootstrap,args.xgmind_manifest,args.xgmind_aliases
+        )
+        xgmind_registry=json.loads(Path(args.xgmind_aliases).read_text(encoding="utf-8"))
+    else:
+        xgmind_teams,xgmind_manifest,xgmind_registry=[],None,None
     OUT.mkdir(exist_ok=True)
     metrics,detail=evaluate(rows)
     report={"schema":"offline-form-xg-harman50-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
@@ -257,9 +272,11 @@ def main():
       "competition_scope":"Predictions require prior history in the exact league/competition label; no cross-competition fallback is allowed.",
       "window_last_n_matches":WINDOW,"minimum_team_history_all_venues":MIN_HISTORY,
       "models":{"form":"Last-five completed matches (all venues) goals for/against, scaled by league home/away goal baselines; independent Poisson.",
-        "xg":"Last-five completed matches (all venues) xG/xGA, scaled by league home/away xG baselines; independent Poisson; missing xG blocks this model.",
-        "harman50":"Arithmetic 50/50 mean of Form and xG expected goals; independent Poisson."},
-      "backtest":metrics,"promotion_status":"RESEARCH_ONLY; no prospective lock evidence; do not promote automatically."}
+        "xg":("XG Mind last-10 all-venue team xG-for/xG-against priors, scaled by XG Mind public-archive league home/away xG baselines; both snapshots must predate the input cutoff; per-team latest xG age <=45 days; no provider blending." if xgmind_supplied else ("Last-five completed matches (all venues) xG/xGA, scaled by league home/away xG baselines; independent Poisson; missing xG blocks this model.")),
+        "harman50":"Arithmetic 50/50 mean of Form and xG expected goals; independent Poisson; emitted only when both components and Form freshness are eligible."},
+      "backtest":metrics,"backtest_xg_source":"historical_workbook_xgtables_sportmonks",
+      "forecast_xg_source":"xgmind_bootstrap_last10" if xgmind_supplied else ("strikerapi_team_last5" if provider_supplied else "historical_workbook"),
+      "promotion_status":"RESEARCH_ONLY; no prospective lock evidence; do not promote automatically."}
     (OUT/"offline_backtest_summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     for m,arr in detail.items():
         with (OUT/f"backtest_{m}.csv").open("w",newline="",encoding="utf-8-sig") as f:
@@ -281,12 +298,26 @@ def main():
                 pf=predict(hist,q["league"],hk,ak,"form")
                 cutoff=q.get("input_cutoff_utc","").strip()
                 kickoff=q.get("kickoff_utc","").strip()
-                px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,cutoff,kickoff) if provider_supplied and cutoff and kickoff else None
-                if px is None and not provider_supplied: px=predict(hist,q["league"],hk,ak,"xg")
-                ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
+                if xgmind_supplied and cutoff and kickoff:
+                    px=predict_xgmind_bootstrap(q["league"],q["home"],q["away"],xgmind_teams,xgmind_manifest,xgmind_registry,cutoff,kickoff,args.max_xg_age_days)
+                elif provider_supplied and cutoff and kickoff:
+                    px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,cutoff,kickoff)
+                elif not provider_supplied and not xgmind_supplied:
+                    px=predict(hist,q["league"],hk,ak,"xg")
+                ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if freshness["fresh"] and pf and px else None
                 data_status=("STALE_TEAM_HISTORY" if not freshness["fresh"] else ("READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY"))
+                if px and px.get("input_source")=="xgmind_bootstrap_last10":
+                    xg_status="ELIGIBLE_XGMIND_BOOTSTRAP"
+                elif px and px.get("input_source"):
+                    xg_status="ELIGIBLE_PROVIDER"
+                elif (provider_supplied or xgmind_supplied) and (not cutoff or not kickoff):
+                    xg_status="MISSING_CUTOFF_OR_KICKOFF"
+                elif provider_supplied or xgmind_supplied:
+                    xg_status="UNMATCHED_STALE_OR_SCOPE_BLOCKED"
+                else:
+                    xg_status="NOT_SUPPLIED" if px is None else "ELIGIBLE_HISTORICAL_WORKBOOK"
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
-                  "history_freshness":freshness,"form":pf,"xg":px,"harman50":ph,"data_status":data_status,"provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_supplied and (not cutoff or not kickoff) else ("UNMATCHED_STALE_OR_SCOPE_BLOCKED" if provider_supplied else "NOT_SUPPLIED")),"xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
+                  "history_freshness":freshness,"form":pf,"xg":px,"harman50":ph,"data_status":data_status,"provider_xg_status":xg_status,"xg_source":px.get("input_source") if px and px.get("input_source") else ("historical_workbook" if px else None)})
         (OUT/"offline_forecasts_draft.json").write_text(json.dumps({"schema":"draft-not-locked","forecasts":forecasts},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"historical_matches":len(rows),"backtest":metrics},ensure_ascii=False))
 if __name__=="__main__": main()
