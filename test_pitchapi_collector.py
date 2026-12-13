@@ -20,7 +20,7 @@ class PitchAPICollectorTests(unittest.TestCase):
     @patch("pitchapi_collector.urlopen")
     def test_collect_persists_raw_payloads_and_manifest(self, mocked):
         responses = [
-            FakeResponse({"data": {"matches": [{"id": "m_123456", "league": "Premier League"}]}}),
+            FakeResponse({"data": {"matches": [{"id": "m_123456", "league": {"id": "l_4WFCIZ", "name": "Premier League"}}]}}),
             FakeResponse({"data": {"id": "m_123456"}}),
             FakeResponse({"data": {"shots": []}}),
             FakeResponse({"data": {"home": {"confirmed": False, "lineup_type": "predicted"}}}),
@@ -42,8 +42,11 @@ class PitchAPICollectorTests(unittest.TestCase):
             self.assertEqual(len(lineup_record["sha256"]), 64)
 
     def test_only_five_major_leagues_are_accepted(self):
-        self.assertTrue(pc.is_target_league({"league":{"name":"Premier League"}}))
-        self.assertTrue(pc.is_target_league({"competition":"La Liga"}))
+        self.assertTrue(pc.is_target_league({"league":{"id":"l_4WFCIZ","name":"Premier League"}}))
+        self.assertTrue(pc.is_target_league({"league":{"id":"l_0ErfuF","name":"LaLiga"}}))
+        self.assertFalse(pc.is_target_league({"league":{"id":"l_46aZMC","name":"Premier League"}}))
+        self.assertFalse(pc.is_target_league({"league":{"name":"Premier League"}}))
+        self.assertFalse(pc.is_target_league({"competition":"La Liga"}))
         self.assertFalse(pc.is_target_league({"league":"Championship"}))
         self.assertFalse(pc.is_target_league({"id":"m_123456"}))
     @patch("pitchapi_collector.urlopen")
