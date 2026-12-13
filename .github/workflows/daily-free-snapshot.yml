@@ -19,6 +19,8 @@ on:
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
+      - 'team_match_history.py'
+      - 'audit_result_completeness.py'
       - 'audit_completed_forecasts.py'
       - '.github/workflows/daily-free-snapshot.yml'
   schedule:
