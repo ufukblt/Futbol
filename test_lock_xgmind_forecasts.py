@@ -18,7 +18,7 @@ class XGMindLockTests(unittest.TestCase):
           "home_latest_xg_match_date":(kickoff.date()-timedelta(days=15)).isoformat(),
           "away_latest_xg_match_date":(kickoff.date()-timedelta(days=15)).isoformat(),
           "xg_source":"xgmind_public_archive_last10","source_snapshot_retrieved_utc":stamp(self.now-timedelta(days=8)),
-          "source_sha256":"a"*64,"baseline_source_sha256":"a"*64,"license":"CC BY 4.0",
+          "source_sha256":"a"*64,"baseline_source_sha256":"a"*64,"xg_license":"CC BY 4.0",
           "fixture_source_sha256":"b"*64,"fixture_source_retrieved_at_utc":stamp(self.now-timedelta(hours=1)),
           "forecast_status":"DRAFT_XG_ONLY_NOT_LOCKED"}
         fp=Path(root)/"xg_forecasts.csv"
