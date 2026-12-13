@@ -180,7 +180,11 @@ def main():
     target=Path(args.out)
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({k:result[k] for k in ("source_window","lineups_normalized","lineups_rejected")}))
+    from collections import Counter
+    audit={k:result[k] for k in ("source_window","lineups_normalized","lineups_rejected")}
+    audit["rejection_reason_counts"]=dict(Counter(x.get("reason","UNKNOWN") for x in result["rejections"]))
+    audit["sample_rejections"]=result["rejections"][:5]
+    print(json.dumps(audit,ensure_ascii=False))
 
 if __name__=="__main__":
     main()
