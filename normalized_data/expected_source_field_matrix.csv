@@ -16,6 +16,7 @@ Premier League,open-matchday,home_red_cards,is_completed
 Premier League,open-matchday,away_red_cards,is_completed
 Premier League,espn,espn_event_id,espn_reconciliation_eligible
 Premier League,espn,espn_kickoff_utc,espn_reconciliation_eligible
+Premier League,espn,confirmed_lineup,
 Premier League,pitchapi,xg,
 Premier League,pitchapi,xga,
 Premier League,pitchapi,shots,
@@ -47,6 +48,7 @@ La Liga,open-matchday,home_red_cards,is_completed
 La Liga,open-matchday,away_red_cards,is_completed
 La Liga,espn,espn_event_id,espn_reconciliation_eligible
 La Liga,espn,espn_kickoff_utc,espn_reconciliation_eligible
+La Liga,espn,confirmed_lineup,
 La Liga,pitchapi,xg,
 La Liga,pitchapi,xga,
 La Liga,pitchapi,shots,
@@ -78,6 +80,7 @@ Bundesliga,open-matchday,home_red_cards,is_completed
 Bundesliga,open-matchday,away_red_cards,is_completed
 Bundesliga,espn,espn_event_id,espn_reconciliation_eligible
 Bundesliga,espn,espn_kickoff_utc,espn_reconciliation_eligible
+Bundesliga,espn,confirmed_lineup,
 Bundesliga,pitchapi,xg,
 Bundesliga,pitchapi,xga,
 Bundesliga,pitchapi,shots,
@@ -109,6 +112,7 @@ Serie A,open-matchday,home_red_cards,is_completed
 Serie A,open-matchday,away_red_cards,is_completed
 Serie A,espn,espn_event_id,espn_reconciliation_eligible
 Serie A,espn,espn_kickoff_utc,espn_reconciliation_eligible
+Serie A,espn,confirmed_lineup,
 Serie A,pitchapi,xg,
 Serie A,pitchapi,xga,
 Serie A,pitchapi,shots,
@@ -140,6 +144,7 @@ Ligue 1,open-matchday,home_red_cards,is_completed
 Ligue 1,open-matchday,away_red_cards,is_completed
 Ligue 1,espn,espn_event_id,espn_reconciliation_eligible
 Ligue 1,espn,espn_kickoff_utc,espn_reconciliation_eligible
+Ligue 1,espn,confirmed_lineup,
 Ligue 1,pitchapi,xg,
 Ligue 1,pitchapi,xga,
 Ligue 1,pitchapi,shots,
