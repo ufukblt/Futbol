@@ -17,9 +17,14 @@ def utc(v):
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
+def valid_sha(value):
+    return isinstance(value,str) and len(value)==64 and all(ch in "0123456789abcdef" for ch in value.lower())
+
 def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliation_path,
                  now=None,max_hours_to_kickoff=48,lock_root=None):
     now=now or datetime.now(timezone.utc)
+    if now.tzinfo is None: raise ValueError("now must be timezone-aware")
+    now=now.astimezone(timezone.utc)
     draft=json.loads(Path(draft_path).read_text(encoding="utf-8"))
     if draft.get("schema")!="draft-not-locked": raise ValueError("Unexpected forecast draft schema")
     predictions={(x["league"],x["date"],x["home"],x["away"]):x for x in draft.get("forecasts",[])}
@@ -46,6 +51,12 @@ def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliat
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"OUTSIDE_LOCK_WINDOW","hours_to_kickoff":round(hours,2)}); continue
         if cutoff>now or cutoff>=kickoff:
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"INVALID_INPUT_CUTOFF"}); continue
+        if (now-cutoff)>timedelta(hours=12):
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"INPUT_SNAPSHOT_OLDER_THAN_12_HOURS"}); continue
+        if pred.get("input_cutoff_utc") and utc(pred["input_cutoff_utc"])!=cutoff:
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"DRAFT_FIXTURE_CUTOFF_MISMATCH"}); continue
+        if pred.get("kickoff_utc") and utc(pred["kickoff_utc"])!=kickoff:
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"DRAFT_FIXTURE_KICKOFF_MISMATCH"}); continue
         if pred.get("data_status")!="READY" or not all(isinstance(pred.get(k),dict) for k in ("form","xg","harman50")):
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"MODEL_TRACKS_NOT_READY","data_status":pred.get("data_status")}); continue
         if pred.get("provider_xg_status")!="ELIGIBLE" or pred.get("xg_source")!="pitchapi_team_last5":
@@ -62,10 +73,10 @@ def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliat
         if provenance.get("normalized_history_file_sha256")!=matches_hash:
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"NORMALIZED_HISTORY_HASH_MISMATCH"}); continue
         league_history_hash=provenance.get("league_history_source_hash_manifest_sha256")
-        if not isinstance(league_history_hash,str) or len(league_history_hash)!=64:
+        if not valid_sha(league_history_hash):
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"LEAGUE_HISTORY_PROVENANCE_MISSING"}); continue
         xg_hashes=(pred.get("xg") or {}).get("source_snapshot_ids")
-        if xg_hashes!=[home_feature.get("source_snapshot_sha256"),away_feature.get("source_snapshot_sha256")]:
+        if not isinstance(xg_hashes,list) or xg_hashes!=[home_feature.get("source_snapshot_sha256"),away_feature.get("source_snapshot_sha256")] or not all(valid_sha(x) for x in xg_hashes):
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"XG_FEATURE_HASH_MISMATCH"}); continue
         if not isinstance(home_feature.get("games"),int) or home_feature["games"]<3 or not isinstance(away_feature.get("games"),int) or away_feature["games"]<3:
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"INSUFFICIENT_VENUE_FEATURE_GAMES"}); continue
@@ -79,6 +90,8 @@ def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliat
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"VENUE_FEATURE_NOT_ASOF_OR_STALE"}); continue
         if (now-cutoff)>timedelta(hours=12):
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"INPUT_SNAPSHOT_OLDER_THAN_12_HOURS"}); continue
+        if not str(fx.get("espn_event_id") or "").isdigit() or not str(fx.get("home_team_id") or "") or not str(fx.get("away_team_id") or ""):
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"FIXTURE_TEAM_OR_EVENT_ID_MISSING"}); continue
         slug=LEAGUE_SLUGS.get(fx["league"])
         if not slug:
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"UNAPPROVED_LEAGUE"}); continue
