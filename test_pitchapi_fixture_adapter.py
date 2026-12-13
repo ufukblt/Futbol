@@ -22,4 +22,26 @@ class PitchApiFixtureAdapterTests(unittest.TestCase):
             self.assertIn("Manchester United",csv_text)
             self.assertIn("AFC Bournemouth",csv_text)
 
+    def test_live_reconciliation_names_resolve_to_exact_pitchapi_names(self):
+        cases = {
+            "Brighton": "Brighton & Hove Albion", "Coventry": "Coventry City",
+            "Ipswich": "Ipswich Town", "Atlético de Madrid": "Atlético Madrid",
+            "CA Osasuna": "Osasuna", "Elche CF": "Elche", "FC Barcelona": "Barcelona",
+            "Getafe CF": "Getafe", "Levante UD": "Levante", "Málaga CF": "Málaga",
+            "R. Racing Club": "Racing Santander", "RC Deportivo": "Deportivo A Coruña",
+            "RCD Espanyol de Barcelona": "Espanyol", "Sevilla FC": "Sevilla",
+            "Valencia CF": "Valencia", "Villarreal CF": "Villarreal",
+            "1. FC Union Berlin": "Union Berlin", "1. FSV Mainz 05": "Mainz 05",
+            "Bayer 04 Leverkusen": "Bayer Leverkusen", "FC Augsburg": "Augsburg",
+            "FC Schalke 04": "Schalke 04", "SC Freiburg": "Freiburg",
+            "SC Paderborn 07": "Paderborn", "SV 07 Elversberg": "Elversberg",
+            "SV Werder Bremen": "Werder Bremen", "TSG Hoffenheim": "Hoffenheim",
+            "Internazionale": "Inter", "AS Monaco": "Monaco", "FC Lorient": "Lorient",
+            "LOSC Lille": "Lille", "Olympique Lyonnais": "Lyon",
+            "Olympique de Marseille": "Marseille", "Stade Rennais FC": "Rennes",
+        }
+        for source_name, provider_name in cases.items():
+            with self.subTest(source_name=source_name):
+                self.assertEqual(adapter.team_key(source_name), adapter.team_key(provider_name))
+
 if __name__=="__main__": unittest.main()
