@@ -221,3 +221,13 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - Premier League is excluded because its latest result row remains 6 Dec and Dec 12 fixtures are still marked scheduled/unknown; this source does not contain intervening PL results. The remaining 22 Form-only research candidates are La Liga 6, Bundesliga 4, Serie A 9 and Ligue 1 3.
 - Current normalized snapshot contains zero xG/xGA, lineup/injury, odds/movement and referee evidence. XGMind 4 Dec snapshot is older than the 12-hour V63 freshness gate. Harman50 remains NULL when xG is unavailable.
 - These are readiness candidates, not locks. No lock was created. The 100-lock gate remains unmet (0 accepted genuine locks). Main snapshot is baseline evidence; feature-branch 21-day live workflow remains undispatched.
+
+## Critical lock-readiness correction and pipeline repair — 2026-12-13
+
+- Rechecked all normalized fixtures, not just latest-result dates. Found 21 overdue 12 Dec fixtures still marked `SCHEDULED_OR_UNKNOWN` across all five leagues: PL 4, La Liga 4, Bundesliga 5, Serie A 3, Ligue 1 5. This supersedes the earlier preliminary count of 22 Form-only candidates; **all five leagues are currently ineligible and candidate count is zero**.
+- `create_prospective_locks.py` previously read only the 529-match workbook for model history and had no explicit per-league overdue-result completeness gate. It now requires normalized fixtures/observations and uses provenance-verified Open-Matchday completed results for the Form arm.
+- Added exact normalized file-to-manifest SHA-256 and capture-time matching; complete same-snapshot home/away scores only; strict kickoff/capture cutoff; explicit Open-Matchday alias mapping; 72-hour latest-result freshness; and a 6-hour grace/72-hour lookback gate for overdue unresolved or completed-without-score fixtures.
+- Current result feed has no PIT xG. xG and Harman50 remain NULL; stale workbook xG is not borrowed. Form-only locks can be considered only after the league result-completeness gate passes.
+- Updated daily snapshot workflow to pass normalized history into the lock runner and documented private/local lock execution in `FORECAST_LOCKING.md`. The public runner still lacks the private canonical workbook, so no locks were created.
+- Added tests for normalized score provenance, missing score pairs, late capture, alias failures, overdue fixtures, completed-without-score fixtures, stale latest results, manifest hash mismatch and normalized-history lock flow.
+- No genuine lock created; 100-lock gate remains 0/100. The prior 22-candidate count is formally superseded.
