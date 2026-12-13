@@ -37,7 +37,7 @@ class PitchApiTeamStrengthBuilderTests(unittest.TestCase):
         away=next(x for x in result["team_strength"] if x["venue"]=="away")
         self.assertEqual(home["games"],5)
         self.assertEqual(away["games"],5)
-        self.assertEqual(home["source"],"pitchapi_shot_expected_goals")
+        self.assertEqual(home["source"],"pitchapi_team_last5")
         self.assertEqual(home["team_id"],"t_H")
         self.assertEqual(away["team_id"],"t_A")
 
