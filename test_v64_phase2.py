@@ -46,7 +46,7 @@ class TestV64Phase2(unittest.TestCase):
   r=derive_observed_window(rows);self.assertAlmostEqual(r["observed_change_pct"],-10);self.assertIsNone(r["true_closing_price"])
  def test_no_vig_complete_market_only(self):
   self.assertIsNone(no_vig_1x2([{"model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2.0}]))
-  p=no_vig_1x2([{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}])
+  p=no_vig_1x2([{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}])
   self.assertAlmostEqual(sum(p.values()),1)
  def test_unknown_denominator_is_null(self):
   r=build_quality_report([],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","status":"UNKNOWN"}])
@@ -79,10 +79,10 @@ class TestV64Phase2(unittest.TestCase):
   r=normalize_odds_row({"observed_at":"2026-12-14T17:00:00Z","collected_at":"2026-12-14T17:01:00Z","decimal_odds":True,"bookmaker":"B","market":"1x2","outcome":"1"},K)
   self.assertFalse(r["model_eligible"])
  def test_no_vig_refuses_mixed_bookmakers(self):
-  rows=[{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"B","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
+  rows=[{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"B","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
   self.assertIsNone(no_vig_1x2(rows))
  def test_no_vig_refuses_duplicate_outcome(self):
-  rows=[{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2.1,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
+  rows=[{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2.1,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
   self.assertIsNone(no_vig_1x2(rows))
  def test_no_vig_requires_fixture_and_bookmaker(self):
   rows=[{"model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
@@ -122,7 +122,7 @@ class TestV64Phase2(unittest.TestCase):
 
 
  def test_no_vig_refuses_mixed_observation_timestamps(self):
-  rows=[{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:01:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
+  rows=[{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:01:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
   self.assertIsNone(no_vig_1x2(rows))
 
 
@@ -220,6 +220,12 @@ class TestV64Phase2(unittest.TestCase):
   sleep.assert_called_once_with(0.0)
  def test_strikerapi_rejects_unsafe_tool_name(self):
   with self.assertRaises(ProviderError): StrikerAPIAdapter().call_tool("../get_standings",{})
+
+
+
+ def test_no_vig_refuses_mixed_providers(self):
+  rows=[{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"strikerapi","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
+  self.assertIsNone(no_vig_1x2(rows))
 
 if __name__ == "__main__":
  unittest.main()
