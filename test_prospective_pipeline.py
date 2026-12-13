@@ -84,10 +84,14 @@ class ProspectivePipelineTests(unittest.TestCase):
             "event_id":event_id,"league_slug":"eng.1","kickoff_utc":kickoff.isoformat(),
             "status_state":"pre","completed":False
         }]}
-        op={"created_at_utc":now.isoformat(),"records":[
-            {"dataset":"fixtures","sha256":"b"*64,"retrieved_at_utc":now.isoformat()},
-            {"dataset":"results","sha256":"a"*64,"retrieved_at_utc":now.isoformat()}
-        ]}
+        op={"created_at_utc":now.isoformat(),
+            "upstream_build_summary":{"generated_at_utc":now.isoformat(),"freshness_status":"FRESH","sha256":"c"*64},
+            "records":[
+                {"dataset":"fixtures","sha256":"b"*64,"retrieved_at_utc":now.isoformat(),"upstream_build_summary_sha256":"c"*64},
+                {"dataset":"results","sha256":"a"*64,"retrieved_at_utc":now.isoformat(),
+                 "upstream_build_summary_sha256":"c"*64,
+                 "upstream_latest_result_date":(now.date()-timedelta(days=1)).isoformat()}
+            ]}
         for name,obj in (("rec.json",rec),("espn.json",espn),("open.json",op)):
             (root/name).write_text(json.dumps(obj),encoding="utf-8")
         return root/"rec.json",root/"espn.json",root/"open.json"
@@ -151,6 +155,9 @@ class ProspectivePipelineTests(unittest.TestCase):
             workbook=root/"source.xlsx";workbook.write_bytes(b"test")
             rec,espn,op=self.write_manifests(root,now)
             fixtures,observations,aliases=self.write_normalized_inputs(root,now,stale=True)
+            op_obj=json.loads(op.read_text())
+            op_obj["records"][1]["upstream_latest_result_date"]=(now.date()-timedelta(days=21)).isoformat()
+            op.write_text(json.dumps(op_obj),encoding="utf-8")
             result=create_locks(workbook,rec,espn,op,fixtures,observations,aliases,
                                 now=now,lock_root=root/"locks")
             self.assertEqual(result["created"],0)
