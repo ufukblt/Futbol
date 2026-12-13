@@ -57,6 +57,20 @@ class FootballChartsAcceptanceTests(unittest.TestCase):
         self.assertEqual(result["teams_with_five_complete_xg_matches"], 0)
         self.assertEqual(result["teams_seen_with_complete_xg"], 0)
 
+    @patch("footballcharts_acceptance_probe.urlopen")
+    def test_no_key_mode_sends_no_authorization_header(self, mock_urlopen):
+        class FakeResponse:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return b'{"leagues":[]}'
+        mock_urlopen.return_value = FakeResponse()
+        result, payload = probe.request_json("/leagues/", "")
+        request = mock_urlopen.call_args.args[0]
+        self.assertIsNone(request.get_header("Authorization"))
+        self.assertEqual(result["http_status"], 200)
+        self.assertEqual(payload, {"leagues": []})
+
 
 if __name__ == "__main__":
     unittest.main()
