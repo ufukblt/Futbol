@@ -41,6 +41,11 @@ def summarize_events(payload, home_id, away_id):
     data=payload.get("data",payload) if isinstance(payload,dict) else None
     events=data.get("events") if isinstance(data,dict) else None
     if not isinstance(events,list): raise ValueError("expected data.events list")
+    if data.get("next_offset") is not None:
+        raise ValueError("shot event response is paginated; incomplete event coverage is not accepted")
+    shot_event_count=sum(1 for event in events if isinstance(event,dict) and isinstance(event.get("shot"),dict))
+    if shot_event_count == 0:
+        return {str(home_id):None,str(away_id):None}, {str(home_id):0,str(away_id):0}, {str(home_id):0,str(away_id):0}, len(events)
     sums={str(home_id):0.0,str(away_id):0.0}
     counts={str(home_id):0,str(away_id):0}
     missing={str(home_id):0,str(away_id):0}
