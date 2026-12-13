@@ -91,9 +91,35 @@ def build_report(fixtures, observations, now=None, expected=None):
         expected_keys.add((league, source, field))
     report_groups = []
     expected_scope = {(x["league"].strip(),x["source"].strip(),x["field"].strip().casefold()):(x.get("scope_column") or "").strip() for x in (expected or [])}
+    expected_storage_scope = {(x["league"].strip(),x["source"].strip(),x["field"].strip().casefold()):(x.get("storage_scope") or "normalized_csv").strip() for x in (expected or [])}
     for (league, source, field) in sorted(set(groups) | expected_keys):
         rows = groups.get((league, source, field), [])
         scope_column = expected_scope.get((league,source,field), "")
+        storage_scope = expected_storage_scope.get((league,source,field), "normalized_csv")
+        if not rows and storage_scope != "normalized_csv":
+            scope_status = {
+                "private_supabase": "SEPARATE_PRIVATE_STORE",
+                "disabled": "DISABLED_OPTIONAL_SOURCE",
+                "manual_missing": "MANUAL_SOURCE_MISSING",
+            }.get(storage_scope, "OUT_OF_CSV_SCOPE")
+            report_groups.append({
+                "league": league, "source": source, "field": field,
+                "storage_scope": storage_scope,
+                "scope_status": scope_status,
+                "fixture_count": None,
+                "total_league_fixture_count": sum(1 for f in fixtures if f["league"] == league),
+                "denominator_scope_column": scope_column or None,
+                "matches_with_observation": None,
+                "matches_with_value": None,
+                "coverage_pct": None,
+                "duplicate_match_rows": None,
+                "presence_conflict_matches": None,
+                "latest_observed_at_utc": None,
+                "latest_age_hours": None,
+                "freshness_limit_hours": FRESHNESS_HOURS.get(field),
+                "freshness_status": scope_status,
+            })
+            continue
         scoped_fixtures = [f for f in fixtures if f["league"] == league and (not scope_column or str(f.get(scope_column,"")).strip().casefold() in {"true","1","yes"})]
         denominator = len(scoped_fixtures) if scope_column else sum(1 for f in fixtures if f["league"] == league)
         by_match = defaultdict(list)
@@ -113,6 +139,8 @@ def build_report(fixtures, observations, now=None, expected=None):
         stale = age_hours is not None and limit is not None and age_hours > limit
         report_groups.append({
             "league": league, "source": source, "field": field,
+            "storage_scope": storage_scope,
+            "scope_status": "IN_NORMALIZED_CSV",
             "fixture_count": denominator,
             "total_league_fixture_count": sum(1 for f in fixtures if f["league"] == league),
             "denominator_scope_column": scope_column or None,
