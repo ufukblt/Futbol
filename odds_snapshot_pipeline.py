@@ -4,11 +4,12 @@ from v64_provider_adapters import parse_aware
 def normalize_odds_row(row,kickoff_at):
     stamp=row.get("observed_at") or row.get("event_time")
     obs,cap,ko=parse_aware(stamp),parse_aware(row.get("collected_at")),parse_aware(kickoff_at)
+    event=parse_aware(row.get("event_time") or stamp)
     p=row.get("decimal_odds"); valid=not isinstance(p,bool) and isinstance(p,(int,float)) and p>1
     chronology=bool(obs and cap and ko and obs<=cap and cap<ko)
     ok=bool(chronology and valid and row.get("source_id") and (row.get("source_record_id") or row.get("provider_event_id")) and row.get("bookmaker") and row.get("market") and row.get("outcome"))
     return {**{k:row.get(k) for k in ("fixture_id","provider_event_id","source_id","bookmaker","market","outcome","source_record_id")},
-            "decimal_odds":p if valid else None,"observed_at":stamp,"event_time":row.get("event_time"),
+            "decimal_odds":p if valid else None,"observed_at":stamp,"event_time":row.get("event_time") or stamp,
             "collected_at":row.get("collected_at"),"kickoff_at":kickoff_at,
             "status":"VERIFIED_PRE_KICKOFF" if ok else "UNKNOWN","model_eligible":ok}
 def no_vig_1x2(rows):
@@ -58,7 +59,7 @@ def normalize_oddsrelay_change(row,kickoff_at,collected_at,fixture_id=None,home_
             "source_id":"oddsrelay","source_record_id":row.get("source_record_id"),
             "bookmaker":row.get("bookmaker"),"market":row.get("market"),
             "outcome":outcome,"decimal_odds":row.get("price"),
-            "observed_at":row.get("timestamp"),"event_time":row.get("timestamp"),
+            "observed_at":row.get("timestamp"),"event_time":row.get("last_update") or row.get("timestamp"),
             "collected_at":collected_at}
     # Exchange rows use back_price/lay_price, not bookmaker decimal price; keep them out of 1X2 no-vig.
     return normalize_odds_row(mapped,kickoff_at)
