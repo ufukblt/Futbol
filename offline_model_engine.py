@@ -416,6 +416,9 @@ def main():
                 else:
                     provider_xg_status="HISTORICAL_WORKBOOK_NOT_PIT_VERIFIED" if px else "NOT_SUPPLIED"
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
+                  "fixture_id":q.get("fixture_id"),"source_event_id":q.get("espn_event_id"),
+                  "home_team_id":q.get("home_team_id"),"away_team_id":q.get("away_team_id"),
+                  "fixture_reconciliation_sha256":q.get("fixture_reconciliation_sha256"),
                   "input_cutoff_utc":cutoff or None,"kickoff_utc":kickoff or None,
                   "history_freshness":freshness,"asof_filter":asof_audit,"history_provenance":provenance,
                   "form":pf,"xg":px,"harman50":ph,"data_status":data_status,
