@@ -1,0 +1,38 @@
+"""Pre-kickoff odds snapshots; distinguish observed changes from true open/close."""
+from collections import defaultdict
+from v64_provider_adapters import parse_aware
+def normalize_odds_row(row,kickoff_at):
+    stamp=row.get("observed_at") or row.get("event_time")
+    obs,cap,ko=parse_aware(stamp),parse_aware(row.get("collected_at")),parse_aware(kickoff_at)
+    p=row.get("decimal_odds"); valid=isinstance(p,(int,float)) and p>1
+    chronology=bool(obs and cap and ko and obs<=cap and cap<ko)
+    ok=bool(chronology and valid and row.get("bookmaker") and row.get("market") and row.get("outcome"))
+    return {**{k:row.get(k) for k in ("fixture_id","provider_event_id","source_id","bookmaker","market","outcome","source_record_id")},
+            "decimal_odds":p if valid else None,"observed_at":stamp,"event_time":row.get("event_time"),
+            "collected_at":row.get("collected_at"),"kickoff_at":kickoff_at,
+            "status":"VERIFIED_PRE_KICKOFF" if ok else "UNKNOWN","model_eligible":ok}
+def no_vig_1x2(rows):
+    p={}
+    for r in rows:
+        if r.get("model_eligible") and str(r.get("market","")).lower() in {"1x2","h2h","match_winner"}:
+            p[str(r.get("outcome")).upper()]=r.get("decimal_odds")
+    if not all(k in p and isinstance(p[k],(int,float)) and p[k]>1 for k in ("1","X","2")): return None
+    inv={k:1/p[k] for k in ("1","X","2")}; total=sum(inv.values())
+    return {k:v/total for k,v in inv.items()} if total else None
+def derive_observed_window(rows):
+    valid=[r for r in rows if r.get("model_eligible") and parse_aware(r.get("observed_at"))]
+    valid.sort(key=lambda r:parse_aware(r["observed_at"]))
+    if not valid:return {"first_observed_at":None,"last_observed_at":None,"observed_change_pct":None,
+                         "true_opening_price":None,"true_closing_price":None,"status":"UNKNOWN"}
+    a,b=valid[0],valid[-1]; p0,p1=a.get("decimal_odds"),b.get("decimal_odds")
+    change=(p1-p0)/p0*100 if len(valid)>1 and isinstance(p0,(int,float)) and p0 else None
+    op=a.get("provider_opening_price") if a.get("provider_opening_verified") else None
+    cl=b.get("provider_closing_price") if b.get("provider_closing_verified") else None
+    return {"first_observed_at":a["observed_at"],"last_observed_at":b["observed_at"],"observed_change_pct":change,
+            "true_opening_price":op,"true_closing_price":cl,
+            "status":"OBSERVED_MOVEMENT_NOT_MARKET_OPEN_CLOSE" if len(valid)>1 else "SINGLE_SNAPSHOT_NO_MOVEMENT"}
+def summarize_odds(rows):
+    groups=defaultdict(list)
+    for r in rows:groups[(r.get("fixture_id"),r.get("bookmaker"),r.get("market"),r.get("outcome"))].append(r)
+    return {"markets":[{"fixture_id":k[0],"bookmaker":k[1],"market":k[2],"outcome":k[3],**derive_observed_window(v)} for k,v in sorted(groups.items(),key=lambda x:str(x[0]))],
+            "rows_seen":len(rows),"eligible_pre_kickoff_rows":sum(bool(r.get("model_eligible")) for r in rows)}
