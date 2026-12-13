@@ -46,6 +46,7 @@ jobs:
                         f"  - xG: HTTP statuses={[x.get('http_status') for x in v.get('xg',[])]}; complete shot maps={sum(x.get('xg_complete') is True for x in v.get('xg',[]))}",
                         f"  - Lineups: confirmed={sum(x.get('lineup_status')=='CONFIRMED' for x in v.get('lineups',[]))}; predicted={sum(x.get('lineup_status')=='PREDICTED' for x in v.get('lineups',[]))}",
                         f"  - Events: HTTP statuses={[x.get('http_status') for x in v.get('events',[])]}",
+                        f"  - API generated timestamp: {sum(bool(x.get('generated_at_utc')) for x in v.get('xg',[]))}/{len(v.get('xg',[]))}; source-record timestamp: {sum(bool(x.get('source_record_timestamp_present')) for x in v.get('xg',[]))}/{len(v.get('xg',[]))}",
                         f"  - Licence metadata status: {v.get('licence_status')}"]
           lines += ["","Raw provider payloads are not uploaded. HTTP success alone does not establish licence clearance or pre-kickoff availability."]
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
