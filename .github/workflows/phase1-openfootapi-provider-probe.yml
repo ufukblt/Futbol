@@ -53,8 +53,9 @@ jobs:
                   ok=sum(x.get("http_status")==200 for x in vals)
                   unavailable=sum(x.get("error_code")=="feature_not_available" for x in vals)
                   restricted=sum(x.get("http_status") in (401,403) for x in vals)
-                  fresh=sum(bool(x.get("generated_at_utc")) for x in vals)
-                  print(f"  - {endpoint}: HTTP 200={ok}/{len(vals)}; feature_not_available={unavailable}; restricted={restricted}; generated_at_present={fresh}/{len(vals)}")
+                  generated=sum(bool(x.get("generated_at_utc")) for x in vals)
+                  source_time=sum(bool(x.get("source_record_timestamp_present")) for x in vals)
+                  print(f"  - {endpoint}: HTTP 200={ok}/{len(vals)}; feature_not_available={unavailable}; restricted={restricted}; API_generated_at={generated}/{len(vals)}; source_record_timestamp={source_time}/{len(vals)}")
           print()
           print("A successful HTTP response is not sufficient for acceptance: verify source names, per-source licences, source timestamps, match completeness and pre-kickoff eligibility. No model inputs were created.")
           PY
