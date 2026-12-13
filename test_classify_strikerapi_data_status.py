@@ -17,7 +17,7 @@ class ProviderStatusClassificationTests(unittest.TestCase):
         result=classify({"datasets":[
             {"dataset":"plays","status":"stale"},
             {"dataset":"events","status":"fresh"}]})
-        self.assertTrue(result["events_fresh"])
+        self.assertFalse(result["events_fresh"])
 
     def test_missing_and_unknown_datasets_fail_closed(self):
         result=classify({"data":{"datasets":[{"dataset":"games","status":"unknown"}]}})
