@@ -135,8 +135,8 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
     day = start
     while day <= end:
         stamp = utc_now()
-        payload, status, headers = request_json(f"/date/{day.isoformat()}?status={status}", api_key)
-        manifest["records"].append(persist(out, f"date/{day.isoformat()}", payload, stamp, status, headers))
+        payload, http_status, headers = request_json(f"/date/{day.isoformat()}?status={fixture_status}", api_key)
+        manifest["records"].append(persist(out, f"date/{day.isoformat()}", payload, stamp, http_status, headers))
         data = payload.get("data") if isinstance(payload, dict) else None
         matches = data.get("matches") if isinstance(data, dict) else None
         if not isinstance(matches, list):
