@@ -1,6 +1,9 @@
 name: Phase 1 — free live source coverage probe
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - v64-phase1-remediation
 permissions:
   contents: read
 jobs:
