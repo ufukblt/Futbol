@@ -222,7 +222,11 @@ def build(root: Path, out: Path):
                         "event_at_utc":kickoff,"captured_at_utc":results_meta.get("retrieved_at_utc",""),"observed_at_utc":results_meta.get("retrieved_at_utc",""),
                         "license_status":primary_license_status,"data_status":"UNVERIFIED","validation_status":"UNVERIFIED_SOURCE_STAT",
                         "evidence_status":"COMPLETED_MATCH_STAT","source_event_id":"",
-                        "source_url":results_meta.get("url",""),"snapshot_sha256":results_meta.get("sha256","")})
+                        "source_url":results_meta.get("url",""),"snapshot_sha256":results_meta.get("sha256",""),
+                        "upstream_latest_result_date":results_meta.get("upstream_latest_result_date",""),
+                        "upstream_build_generated_at_utc":results_meta.get("upstream_build_generated_at_utc",""),
+                        "upstream_build_summary_sha256":results_meta.get("upstream_build_summary_sha256",""),
+                        "upstream_build_freshness_status":results_meta.get("upstream_build_freshness_status","UNKNOWN")})
 
     if not fixture_rows:
         raise ValueError("No fixtures adapted; verify latest manifests and snapshot files")
@@ -251,7 +255,7 @@ def build(root: Path, out: Path):
     observation_path=out/"normalized_observations.csv"
     expected_path=out/"expected_source_field_matrix.csv"
     write_csv(fixture_path,fixture_rows,list(fixture_rows[0]))
-    obs_fields=["match_key","canonical_match_id","source","field","value","source_record_id","internal_row_id","event_at_utc","captured_at_utc","license_status","data_status","validation_status","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
+    obs_fields=["match_key","canonical_match_id","source","field","value","source_record_id","internal_row_id","event_at_utc","captured_at_utc","license_status","data_status","validation_status","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256","upstream_latest_result_date","upstream_build_generated_at_utc","upstream_build_summary_sha256","upstream_build_freshness_status"]
     write_csv(observation_path,observation_rows,obs_fields)
     write_csv(expected_path,expected,["league","source","field","scope_column"])
 
