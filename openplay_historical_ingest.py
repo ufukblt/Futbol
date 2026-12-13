@@ -6,8 +6,10 @@ import pandas as pd
 TAG="data-v0.1.0"
 API="https://api.github.com/repos/nlbair/openplay/releases/tags/"+TAG
 OUT=pathlib.Path("/tmp/openplay-import"); OUT.mkdir(exist_ok=True)
-def get(url, accept="application/vnd.github+json"):
-    req=urllib.request.Request(url,headers={"Accept":accept,"User-Agent":"Futbol-xG-ingestor"})
+def get(url, accept="application/vnd.github+json", extra_headers=None):
+    headers={"Accept":accept,"User-Agent":"Futbol-xG-ingestor"}
+    if extra_headers: headers.update(extra_headers)
+    req=urllib.request.Request(url,headers=headers)
     with urllib.request.urlopen(req,timeout=120) as r: return r.read()
 release=json.loads(get(API))
 assets={a["name"]:a["browser_download_url"] for a in release.get("assets",[])}
@@ -31,7 +33,7 @@ key=["match_id","comp","season"]
 joined=team.merge(match[key+["date","home_team_id","home_team","away_team_id","away_team","xg_model","url","scraped_at","score_matches_events"]],on=key,how="inner",validate="many_to_one")
 joined=joined[joined.side.isin(["home","away"])].copy()
 rows=[]
-for mid,grp in joined.groupby("match_id",sort=False):
+for (mid,comp,season),grp in joined.groupby(["match_id","comp","season"],sort=False):
     if len(grp)!=2 or set(grp.side)!={"home","away"}: continue
     h=grp[grp.side=="home"].iloc[0]; a=grp[grp.side=="away"].iloc[0]
     vals=[h.xg,a.xg,h.npxg,a.npxg]
@@ -42,8 +44,8 @@ for mid,grp in joined.groupby("match_id",sort=False):
     rows.append({
       "provider_match_id":str(mid),"competition_code":str(h.comp),"season_code":str(h.season),
       "match_date":str(pd.Timestamp(h.date).date()),
-      "home_team_id":str(h.team_id),"home_team":str(match.loc[match.match_id==mid,"home_team"].iloc[0]),
-      "away_team_id":str(a.team_id),"away_team":str(match.loc[match.match_id==mid,"away_team"].iloc[0]),
+      "home_team_id":str(h.team_id),"home_team":str(match.loc[(match.match_id==mid)&(match.comp==comp)&(match.season==season),"home_team"].iloc[0]),
+      "away_team_id":str(a.team_id),"away_team":str(match.loc[(match.match_id==mid)&(match.comp==comp)&(match.season==season),"away_team"].iloc[0]),
       "home_xg":float(h.xg),"away_xg":float(a.xg),
       "home_npxg":None if pd.isna(h.npxg) else float(h.npxg),
       "away_npxg":None if pd.isna(a.npxg) else float(a.npxg),
@@ -55,7 +57,7 @@ for mid,grp in joined.groupby("match_id",sort=False):
     })
 if not rows: raise SystemExit("NO_VALID_OPENPLAY_MATCH_ROWS")
 # OIDC short-lived token for the dedicated Edge Function.
-oidc=json.loads(get(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=supabase-openplay-ingest", "application/json"))
+oidc=json.loads(get(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=supabase-openplay-ingest", "application/json", {"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}))
 token=oidc["value"]
 url="https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/openplay-github-ingest"
 headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
