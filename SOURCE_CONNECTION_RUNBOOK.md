@@ -89,17 +89,17 @@ The output model input uses `competition_scope=league_only` and can be supplied 
 
 ### Automatic exact game-ID preparation for the PIT collector
 
-For a small target slate, `strikerapi_pit_game_crosswalk.py` now performs one `list_games(stage=league,status=final)` query per target league (2 credits each), then selects each target home club's latest venue-home matches and target away club's latest venue-away matches by exact normalized team name. It writes `pit_games.csv` with provider game IDs and team IDs for the PIT xG collector.
+For a small target slate, `strikerapi_pit_game_crosswalk.py` now performs one `list_games(stage=league,status=final)` query per unique target club using the provider's `team` filter (2 credits each), then selects only that club's requested venue matches. This avoids truncating the league-wide schedule to its newest 200 matches. It writes `pit_games.csv` with provider game IDs and team IDs for the PIT xG collector.
 
 Target CSV schema: `date,league,home_team,away_team`.
 
 ```bash
 export STRIKERAPI_API_KEY='(set privately in your shell)'
-python strikerapi_pit_game_crosswalk.py --targets /private/path/target_fixtures.csv --out /private/path/pit_crosswalk --last 4 --max-credits 10
+python strikerapi_pit_game_crosswalk.py --targets /private/path/target_fixtures.csv --out /private/path/pit_crosswalk --last 4 --max-credits 20
 python strikerapi_pit_xg_collector.py --games /private/path/pit_crosswalk/pit_games.csv --out /private/path/pit_xg --max-credits 120
 ```
 
-One target fixture in each of the five leagues normally selects up to 40 unique history matches (four home matches for each home team plus four away matches for each away team): 10 credits for five league queries and up to 400 credits for shot events. This fits within the documented 500-credit monthly free allowance, before any odds or lineup calls. Actual selected count may be lower due to shared matches, missing history, exact-name mismatches or provider coverage. The crosswalk does not fuzzy-match team names; unmatched/insufficient teams remain reported and no guessed IDs are used. A league-specific alias should be added only after independently verifying the club identity.
+One target fixture in each of the five leagues normally selects up to 40 unique history matches (four home matches for each home team plus four away matches for each away team): 20 credits for ten team-schedule queries and up to 400 credits for shot events. This fits within the documented 500-credit monthly free allowance, before any odds or lineup calls. Actual selected count may be lower due to shared matches, missing history, exact-name mismatches or provider coverage. The crosswalk does not fuzzy-match team names; it queries each distinct club once, reports unmatched/insufficient venue histories and budget omissions, and never guesses IDs. For larger slates, increase the crosswalk budget deliberately while staying inside the monthly provider allowance. A league-specific alias should be added only after independently verifying the club identity.
 
 ## Point-in-time league-only xG path (V60/V61)
 
