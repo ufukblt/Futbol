@@ -109,3 +109,9 @@ PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not sta
 - Provider freshness classification fails closed when `plays` and `events` disagree; the GitHub Actions output writer is tested for real newline delimiters.
 - Earlier non-failing CSV `ResourceWarning`s were corrected with context managers; the latest full run produced no resource warnings.
 - The single skipped test requires a normalized canonical-ID snapshot that is not currently available in the repository. It is not counted as a pass or as data coverage.
+
+## 9. Manual free-source live probe
+
+Added `.github/workflows/phase1-free-live-source-probe.yml`. It can be launched manually from GitHub Actions without a provider secret. It collects the latest Open-Matchday build summary and CSV snapshots, the expanded 21-day ESPN scoreboard window, fixture reconciliation, normalized coverage and the source-quality report. It publishes only a sanitized summary in the Actions run and removes local snapshots afterward. It does not commit data, upload raw payloads, create predictions or modify model history.
+
+This workflow is prepared but has **not yet been run**. Its live output is still required to close the ESPN horizon and current upstream coverage gates.
