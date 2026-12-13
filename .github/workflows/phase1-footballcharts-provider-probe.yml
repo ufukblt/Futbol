@@ -1,0 +1,57 @@
+name: Phase 1 — Football Charts five-league source probe
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season to inspect"
+        required: true
+        default: "2026-2027"
+        type: string
+permissions:
+  contents: read
+jobs:
+  footballcharts-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v64-phase1-remediation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe five leagues
+        env:
+          FOOTBALL_CHARTS_API_KEY: ${{ secrets.FOOTBALL_CHARTS_API_KEY }}
+        run: |
+          python footballcharts_acceptance_probe.py \
+            --season "${{ inputs.season }}" \
+            --out /tmp/footballcharts_acceptance_report.json
+      - name: Publish sanitized coverage summary
+        if: always()
+        run: |
+          if [ -f /tmp/footballcharts_acceptance_report.json ]; then
+            {
+              echo "## Football Charts Phase 1 source probe"
+              echo
+              python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("/tmp/footballcharts_acceptance_report.json").read_text())
+          print(f"- Requests used: {p.get('request_count')}")
+          print(f"- Raw payloads persisted: {p.get('raw_payloads_persisted')}")
+          print(f"- Match-level source timestamp documented: {p.get('match_level_update_timestamp_documented')}")
+          for league,row in p.get("by_league",{}).items():
+              r=row.get("results",{})
+              print(f"- **{league}**: catalog={row.get('catalog_match')}; season={row.get('season_available')}; fixtures={row.get('fixtures_count')}; finished={r.get('finished_matches_seen')}; complete xG={r.get('matches_with_complete_team_xg')}; teams with 5 xG matches={r.get('teams_with_five_complete_xg_matches')}; corners={r.get('matches_with_both_corners')}; shots={r.get('matches_with_both_shot_totals')}; cards={r.get('matches_with_both_yellow_card_totals')}; attribution={row.get('attribution_verified')}")
+          print()
+          print("Provider documentation says the dataset refreshes daily around 06:00 UTC; the results schema does not document a per-match update timestamp. Capture time and response hashes are recorded, but daily refresh claims alone do not pass the strict record-freshness gate.")
+          print("The provider's model probabilities are deliberately excluded. No model inputs were created.")
+          PY
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Football Charts probe did not produce a report. Check for missing FOOTBALL_CHARTS_API_KEY or workflow failure." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Delete local sanitized report
+        if: always()
+        run: rm -f /tmp/footballcharts_acceptance_report.json
