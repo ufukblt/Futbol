@@ -194,7 +194,7 @@ def train_model(rows: list, dataset_manifest: dict):
     X_test, y_test = matrix(test)
     if len(set(y_train.tolist())) < 2 or len(set(y_test.tolist())) < 2:
         raise ValueError("BOTH_CLASSES_REQUIRED_IN_TRAIN_AND_HOLDOUT")
-    model = LogisticRegression(C=1.0, solver="lbfgs", max_iter=3000, random_state=42)
+    model = LogisticRegression(alpha=1.0, solver="lbfgs", max_iter=3000, random_state=42)
     model.fit(X_train, y_train)
     probabilities = model.predict_proba(X_test)[:, 1]
     predictions = (probabilities >= 0.5).astype(int)
