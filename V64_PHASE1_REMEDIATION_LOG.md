@@ -340,3 +340,13 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - Python regression [run 49104551006](https://github.com/ufukblt/Futbol/actions/runs/49104551006): **248 passed, 1 skipped, 0 failures**.
 - Source collector [run 49104551025](https://github.com/ufukblt/Futbol/actions/runs/49104551025): **32 passed, 0 failures**.
 - Both CI workflows succeeded. The Football Charts live workflow is prepared to run without a secret using the provider's public no-key quota; no paid subscription or key is required for the fixture/results check. Its xG/statistics fields remain paywalled and unverified.
+
+
+## 20. OpenFootAPI workflow hardening and final CI checkpoint — 2026-12-13
+
+- Added explicit `access_mode=authenticated_api_key` to the sanitized OpenFootAPI probe report.
+- Hardened the parallel manual OpenFootAPI workflow: it now checks out the Phase 1 branch explicitly, writes actual newline-separated GitHub step-summary output, and deletes its temporary sanitized report after publishing.
+- Exact latest tested head: `bdc7778a9608cac98adaf72c919d7522933fca53`.
+- Python regression [run 49104851208](https://github.com/ufukblt/Futbol/actions/runs/49104851208): **248 passed, 1 skipped, 0 failures**.
+- Source collector [run 49104851194](https://github.com/ufukblt/Futbol/actions/runs/49104851194): **32 passed, 0 failures**.
+- Both CI workflows succeeded. Neither provider's manual live probe has been dispatched. Phase 1 remains PARTIAL / HOLD; no provider promotion, merge, deployment or Phase 2.
