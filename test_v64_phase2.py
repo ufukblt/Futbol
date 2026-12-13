@@ -1,6 +1,6 @@
 import hashlib,tempfile,unittest
 from pathlib import Path
-from v64_provider_adapters import SnapshotStore,ProviderError,parse_aware
+from v64_provider_adapters import SnapshotStore,ProviderError,parse_aware,StrikerAPIAdapter,PitchAPIAdapter
 from lineup_data_pipeline import normalize_lineup_record,player_minutes_summary
 from injury_suspension_registry import normalize_absence
 from odds_snapshot_pipeline import normalize_odds_row,normalize_oddsrelay_change,derive_observed_window,no_vig_1x2
@@ -172,6 +172,12 @@ class TestV64Phase2(unittest.TestCase):
  def test_odds_event_time_after_capture_is_rejected(self):
   r=normalize_odds_row({"observed_at":"2026-12-14T17:00:00Z","event_time":"2026-12-14T17:02:00Z","collected_at":"2026-12-14T17:01:00Z","decimal_odds":2.1,"source_id":"book-feed","provider_event_id":"e1","bookmaker":"Book A","market":"1x2","outcome":"1"},K)
   self.assertFalse(r["model_eligible"])
+
+
+
+ def test_provider_rate_pacing_respects_conservative_limits(self):
+  self.assertEqual(StrikerAPIAdapter().client.limiter.interval,6.0)
+  self.assertEqual(PitchAPIAdapter().client.limiter.interval,1.0)
 
 if __name__ == "__main__":
  unittest.main()
