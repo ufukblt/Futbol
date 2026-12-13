@@ -26,6 +26,18 @@ class PITXGCollectorTests(unittest.TestCase):
         self.assertIsNone(xg["H"])
         self.assertEqual(missing["H"],1)
 
+    def test_empty_shot_events_are_missing_not_zero_xg(self):
+        payload={"data":{"events":[],"next_offset":None}}
+        xg,counts,missing,total=summarize_events(payload,"H","A")
+        self.assertIsNone(xg["H"])
+        self.assertIsNone(xg["A"])
+        self.assertEqual(counts,{"H":0,"A":0})
+
+    def test_incomplete_paginated_shot_response_is_rejected(self):
+        payload={"data":{"events":[{"team_id":"H","shot":{"xg_point_in_time":0.2}}],"next_offset":300}}
+        with self.assertRaisesRegex(ValueError,"paginated"):
+            summarize_events(payload,"H","A")
+
     def test_rejects_non_league_stage_and_duplicate_ids(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"games.csv"
