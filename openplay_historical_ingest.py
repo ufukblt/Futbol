@@ -8,8 +8,11 @@ REPO = "nlbair/openplay"
 OUT = pathlib.Path("/tmp/openplay-import")
 OUT.mkdir(exist_ok=True)
 
-def get(url, accept="*/*"):
-    req = urllib.request.Request(url, headers={"User-Agent":"Futbol-xG-ingestor","Accept":accept})
+def get(url, accept="*/*", token=None):
+    headers={"User-Agent":"openplay-python","Accept":accept}
+    if token:
+        headers["Authorization"]="Bearer "+token
+    req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=240) as response:
             data = response.read()
@@ -20,15 +23,23 @@ def get(url, accept="*/*"):
         raise RuntimeError(f"HTTP_{e.code}:{url}") from e
 
 required = ["checksums.json", "matches.parquet", "team_match_stats.parquet", "data_issues.csv"]
-# Match the official openplay-py no-token download path. The release API and
-# expanded_assets HTML both returned HTTP 404 from GitHub Actions; direct
-# release asset URLs are the package's documented fallback.
-asset_base = f"https://github.com/{REPO}/releases/download/{TAG}"
+# Follow the upstream openplay-py implementation: resolve release asset API
+# URLs first, then download each asset with application/octet-stream and the
+# workflow's read-only GitHub token. This is the documented authenticated path.
+github_token=os.environ.get("GITHUB_TOKEN")
+release_api=f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}"
+try:
+    release=json.loads(get(release_api,"application/vnd.github+json",github_token).decode("utf-8"))
+    asset_urls={a["name"]:a["url"] for a in release.get("assets",[])}
+except Exception as exc:
+    raise SystemExit("OPENPLAY_RELEASE_METADATA_FAILED:"+str(exc)) from exc
+
 for name in required:
-    url = f"{asset_base}/{name}"
+    if name not in asset_urls:
+        raise SystemExit("OPENPLAY_RELEASE_ASSET_MISSING:"+name)
     print("DOWNLOADING_ASSET:" + name, flush=True)
     try:
-        payload = get(url, "application/octet-stream")
+        payload = get(asset_urls[name], "application/octet-stream", github_token)
     except Exception as exc:
         raise SystemExit("ASSET_DOWNLOAD_FAILED:" + name + ":" + str(exc)) from exc
     (OUT / name).write_bytes(payload)
