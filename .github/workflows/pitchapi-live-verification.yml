@@ -1,6 +1,9 @@
 name: PitchAPI verified xG ingestion
 on:
-  # Full provider collection is scheduled/manual only; code pushes run tests.
+  # Temporary one-time retry after splitting match and shot payloads.
+  push:
+    paths:
+      - '.github/workflows/.pitchapi-60day-once-trigger'
   workflow_dispatch:
   schedule:
     - cron: '15 3 * * *'
