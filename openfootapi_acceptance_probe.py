@@ -206,6 +206,7 @@ def run_probe(api_key, season, sample_per_league=3, delay=0.15):
     report = {
         "schema": "openfootapi-phase1-acceptance-v1",
         "provider": "OpenFootAPI",
+        "access_mode": "authenticated_api_key",
         "started_at_utc": utcnow(),
         "season": season,
         "raw_payloads_persisted": False,
