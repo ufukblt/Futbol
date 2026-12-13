@@ -229,10 +229,14 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path,
         predictions={"form":form,"xg":xg,"harman50":harman50}
 
         if not any(predictions.values()):
-            if not readiness["fresh_history"] and readiness["enough_history"]:
-                reason="STALE_TEAM_HISTORY"
-            elif not readiness["enough_history"]:
+            if not readiness["enough_history"]:
                 reason="INSUFFICIENT_VERIFIED_HISTORY"
+            elif not readiness["fresh_history"]:
+                reason="STALE_TEAM_HISTORY"
+            elif form is None and xg is None:
+                reason="FORM_AND_XG_PREDICTIONS_UNAVAILABLE"
+            elif form is None:
+                reason="FORM_PREDICTION_UNAVAILABLE"
             else:
                 reason="XG_HISTORY_INCOMPLETE"
             skipped.append({"event_id":str(event["event_id"]),"reason":reason,**readiness})
@@ -288,7 +292,9 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path,
             "bookmaker_odds":"NOT_AVAILABLE",
             "referee_cards":"NOT_AVAILABLE",
             "same_day_history":"EXCLUDED",
-            "model_scope":"FORM_XG_HARMAN50_SEPARATE" if xg is not None else "FORM_ONLY_WHEN_XG_UNAVAILABLE",
+            "model_scope":("FORM_XG_HARMAN50_SEPARATE" if form is not None and xg is not None
+                           else "FORM_ONLY_WHEN_XG_UNAVAILABLE" if form is not None
+                           else "XG_ONLY" if xg is not None else "NO_ELIGIBLE_MODEL_ARM"),
             "model_parity_to_v26_workbook":"NOT_VERIFIED",
             "production_release_status":"HOLD_RESEARCH_ONLY",
           }
