@@ -189,8 +189,10 @@ def evaluate(rows):
 def load_provider_team_strength(path):
     if not path: return {}
     payload=json.loads(Path(path).read_text(encoding="utf-8"))
-    if payload.get("schema")!="strikerapi-team-strength-input-v1":
+    schema=payload.get("schema")
+    if schema not in ("strikerapi-team-strength-input-v1","pitchapi-team-strength-input-v1"):
         raise ValueError("Unsupported provider team-strength schema")
+    source_default="pitchapi_team_last5" if schema=="pitchapi-team-strength-input-v1" else "strikerapi_team_last5"
     # Current StrikerAPI team aggregates can include cup matches; reject until league-only scope is proven.
     if payload.get("competition_scope")!="league_only":
         return {}
@@ -212,7 +214,8 @@ def load_provider_team_strength(path):
         if not row.get("team_id"): continue
         key=(str(row["league"]),normalize_name(row["team"]),row["venue"])
         if key in out: raise ValueError(f"duplicate provider team-strength key: {key}")
-        out[key]={**row,"xg_for":xf,"xg_against":xa,"games":games,"observed":observed}
+        out[key]={**row,"xg_for":xf,"xg_against":xa,"games":games,"observed":observed,
+                   "source":row.get("source") or source_default}
     return out
 
 def predict_xg_provider(history,league,home,away,provider,input_cutoff_utc,kickoff_utc):
@@ -232,7 +235,7 @@ def predict_xg_provider(history,league,home,away,provider,input_cutoff_utc,kicko
     lh=min(MAX_LAMBDA,max(MIN_LAMBDA,h["xg_for"]*a["xg_against"]/base[0]))
     la=min(MAX_LAMBDA,max(MIN_LAMBDA,a["xg_for"]*h["xg_against"]/base[1]))
     result=summarize(lh,la)
-    result["input_source"]="strikerapi_team_last5"
+    result["input_source"]=h.get("source","strikerapi_team_last5")
     result["source_snapshot_ids"]=[h["source_snapshot_sha256"],a["source_snapshot_sha256"]]
     result["observed_at_utc"]=[h["observed_at_utc"],a["observed_at_utc"]]
     return result
@@ -241,7 +244,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
     ap.add_argument("--fixtures",help="CSV with league,date,home,away columns for offline prediction")
-    ap.add_argument("--provider-team-strength",help="Sanitized StrikerAPI model_inputs.json; exact team/league/venue names only, max age 168h")
+    ap.add_argument("--provider-team-strength",help="Sanitized StrikerAPI or PitchAPI model_inputs.json; exact team/league/venue keys only, max age 168h")
     ap.add_argument("--max-history-age-days",type=int,default=14,help="Maximum age of each team latest prior match for READY status (default: 14)")
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
@@ -284,7 +287,7 @@ def main():
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
                 data_status=("STALE_TEAM_HISTORY" if not freshness["fresh"] else ("READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY"))
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
-                  "history_freshness":freshness,"form":pf,"xg":px,"harman50":ph,"data_status":data_status,"provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_supplied and (not cutoff or not kickoff) else ("UNMATCHED_STALE_OR_SCOPE_BLOCKED" if provider_supplied else "NOT_SUPPLIED")),"xg_source":"strikerapi_team_last5" if px and px.get("input_source") else ("historical_workbook" if px else None)})
+                  "history_freshness":freshness,"form":pf,"xg":px,"harman50":ph,"data_status":data_status,"provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_supplied and (not cutoff or not kickoff) else ("UNMATCHED_STALE_OR_SCOPE_BLOCKED" if provider_supplied else "NOT_SUPPLIED")),"xg_source":px.get("input_source") if px else ("historical_workbook" if px else None)})
         (OUT/"offline_forecasts_draft.json").write_text(json.dumps({"schema":"draft-not-locked","forecasts":forecasts},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"historical_matches":len(rows),"backtest":metrics},ensure_ascii=False))
 if __name__=="__main__": main()
