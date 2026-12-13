@@ -42,7 +42,7 @@ class TestV64Phase2(unittest.TestCase):
   r=derive_observed_window(rows);self.assertAlmostEqual(r["observed_change_pct"],-10);self.assertIsNone(r["true_closing_price"])
  def test_no_vig_complete_market_only(self):
   self.assertIsNone(no_vig_1x2([{"model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2.0}]))
-  p=no_vig_1x2([{"model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2},{"model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3},{"model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4}])
+  p=no_vig_1x2([{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4}])
   self.assertAlmostEqual(sum(p.values()),1)
  def test_unknown_denominator_is_null(self):
   r=build_quality_report([],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","status":"UNKNOWN"}])
