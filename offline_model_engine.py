@@ -91,12 +91,66 @@ def load_pitchapi_history(path):
           "form_source":"pitchapi_match_summary","xg_source":"pitchapi_shot_expected_goals",
           "provider_match_id":m.get("match_id"),
           "observed_at_utc":m.get("observed_at_utc"),
-          "source_snapshot_sha256":m.get("shot_payload_sha256")
+          "source_snapshot_sha256":m.get("shot_payload_sha256"),
+          "match_snapshot_sha256":m.get("match_payload_sha256")
         })
     rows.sort(key=lambda x:(x["date"],x["league"],x["home"],x["away"]))
     return rows,{"provider":"pitchapi_only","rows_read":len(payload.get("matches",[])),
                  "usable_rows":len(rows),"skipped_missing_score":skipped_score,
                  "skipped_missing_xg":skipped_xg,"xg_source":"pitchapi_shot_expected_goals"}
+
+
+def parse_utc_timestamp(value):
+    if not isinstance(value,str) or not value.strip():
+        return None
+    try:
+        parsed=datetime.fromisoformat(value.replace("Z","+00:00"))
+        if parsed.tzinfo is None: return None
+        return parsed.astimezone(timezone.utc)
+    except Exception:
+        return None
+
+def filter_provider_history_asof(history,league,kickoff_utc,input_cutoff_utc):
+    """Keep only provider observations demonstrably available before this fixture's cutoff."""
+    cutoff=parse_utc_timestamp(input_cutoff_utc)
+    kickoff=parse_utc_timestamp(kickoff_utc)
+    if cutoff is None or kickoff is None:
+        return [],{"status":"MISSING_OR_INVALID_CUTOFF_OR_KICKOFF","rows_input":len(history),"rows_eligible":0}
+    if cutoff>=kickoff:
+        return [],{"status":"CUTOFF_NOT_BEFORE_KICKOFF","rows_input":len(history),"rows_eligible":0}
+    eligible=[]; excluded_date=0; excluded_observation=0
+    for row in history:
+        if row.get("league")!=league: continue
+        if row.get("date") is None or row["date"]>=kickoff.date():
+            excluded_date+=1; continue
+        observed=parse_utc_timestamp(row.get("observed_at_utc"))
+        if observed is None or observed>cutoff:
+            excluded_observation+=1; continue
+        eligible.append(row)
+    eligible.sort(key=lambda x:(x["date"],x.get("home",""),x.get("away","")))
+    return eligible,{"status":"ASOF_FILTERED","input_cutoff_utc":cutoff.isoformat(),
+      "kickoff_utc":kickoff.isoformat(),"rows_input":len(history),"rows_eligible":len(eligible),
+      "rows_excluded_same_or_future_day":excluded_date,
+      "rows_excluded_missing_or_late_observation":excluded_observation}
+
+def history_provenance(history,league,home,away):
+    """Hash and identify the last-five records per side that can influence this fixture."""
+    chosen={}
+    for team in (home,away):
+        team_rows=[r for r in history if r.get("league")==league and
+                   (r.get("home_key",r.get("home"))==team or r.get("away_key",r.get("away"))==team)]
+        for row in team_rows[-WINDOW:]:
+            key=row.get("provider_match_id") or (row.get("date"),row.get("home"),row.get("away"))
+            chosen[str(key)]=row
+    rows=list(chosen.values())
+    hashes=sorted({h for row in rows for h in (row.get("source_snapshot_sha256"),row.get("match_snapshot_sha256"))
+                   if isinstance(h,str) and len(h)==64 and all(ch in "0123456789abcdef" for ch in h.lower())})
+    observed=[parse_utc_timestamp(row.get("observed_at_utc")) for row in rows]
+    observed=[x for x in observed if x is not None]
+    return {"history_matches_used":len(rows),
+      "provider_match_ids":sorted(str(r.get("provider_match_id")) for r in rows if r.get("provider_match_id")),
+      "source_snapshot_sha256s":hashes,
+      "latest_observed_at_utc":max(observed).isoformat() if observed else None}
 
 def poisson(lam,k):
     return math.exp(-lam)*lam**k/math.factorial(k)
@@ -287,12 +341,17 @@ def main():
     provider_supplied=bool(args.provider_team_strength)
     provider_strength=load_provider_team_strength(args.provider_team_strength)
     OUT.mkdir(exist_ok=True)
-    metrics,detail=evaluate(rows)
+    if args.provider_history:
+        metrics={"status":"NOT_EVALUATED_NO_HISTORICAL_POINT_IN_TIME_CAPTURE","matches":0}
+        detail={m:[] for m in ("form","xg","harman50")}
+    else:
+        metrics,detail=evaluate(rows)
     report={"schema":"offline-form-xg-harman50-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
       "history_source_type":"pitchapi_only" if args.provider_history else "canonical_workbook",
       "source_history_file":Path(args.provider_history).name if args.provider_history else Path(args.workbook).name,
       "provider_history_audit":provider_history_audit,"historical_matches":len(rows),
       "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",
+      "backtest_validity":"NOT_POINT_IN_TIME_VERIFIED_FOR_PROVIDER_HISTORY" if args.provider_history else "RETROSPECTIVE_WORKBOOK_ONLY_NOT_A_PROSPECTIVE_LOCK_TEST",
       "competition_scope":"Predictions require prior history in the exact league/competition label; no cross-competition fallback is allowed.",
       "window_last_n_matches":WINDOW,"minimum_team_history_all_venues":MIN_HISTORY,
       "models":{"form":"Last-five completed matches (all venues) goals for/against, scaled by league home/away goal baselines; independent Poisson.",
