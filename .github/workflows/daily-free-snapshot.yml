@@ -6,6 +6,7 @@ on:
       - 'collect_free_data.py'
       - 'collect_espn_scoreboard.py'
       - 'collect_espn_summaries.py'
+      - 'extract_espn_lineups.py'
       - 'reconcile_fixtures.py'
       - 'adapt_source_snapshots.py'
       - 'build_source_quality_report.py'
@@ -42,6 +43,8 @@ jobs:
         run: python reconcile_fixtures.py
       - name: Adapt source snapshots to normalized match and observation tables
         run: python adapt_source_snapshots.py --root . --out normalized_data
+      - name: Extract strictly confirmed pre-kickoff ESPN starting XIs
+        run: python extract_espn_lineups.py --root . --max-age-hours 12
       - name: Build five-league source coverage and freshness report
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
       - name: Audit completed matches against prior immutable locks
