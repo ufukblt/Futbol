@@ -105,7 +105,7 @@ jobs:
           mkdir -p /tmp/pitchapi_live_probe/features
           python pitchapi_fixture_adapter.py \
             --matches /tmp/pitchapi_live_probe/normalized_match_xg.json \
-            --fixtures normalized_data/normalized_fixtures.csv \
+            --reconciliation reconciliation_reports/latest.json \
             --out-dir /tmp/pitchapi_live_probe/features
           echo "## Point-in-time team xG feature build" >> "$GITHUB_STEP_SUMMARY"
           cat /tmp/pitchapi_live_probe/features/feature_build_summary.json >> "$GITHUB_STEP_SUMMARY"
