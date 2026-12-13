@@ -213,9 +213,11 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path,
 
         readiness=team_history_readiness(history,league,hk,ak,kickoff)
         form=predict(history,league,hk,ak,"form") if readiness["ready"] else None
-        # The normalized current-result feed has no xG. Do not borrow stale xG or infer it.
-        xg=None
-        predictions={"form":form,"xg":xg,"harman50":None}
+        # xG is evaluated only when each team's last-five history has complete xG.
+        # The current normalized result feed has no xG, so this remains NULL today.
+        xg=predict(history,league,hk,ak,"xg") if readiness["ready"] and readiness["xg_window_complete"] else None
+        harman50=predict(history,league,hk,ak,"harman50") if form is not None and xg is not None else None
+        predictions={"form":form,"xg":xg,"harman50":harman50}
 
         if not any(predictions.values()):
             if not readiness["fresh_history"] and readiness["enough_history"]:
@@ -270,14 +272,14 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path,
             "away_last_prior_match_date":readiness["away_last_prior_match_date"],
             "home_history_age_days_at_kickoff":readiness["home_history_age_days"],
             "away_history_age_days_at_kickoff":readiness["away_history_age_days"],
-            "last_five_xg_complete_both_teams":False,
-            "historical_xg":"NOT_AVAILABLE_IN_CURRENT_NORMALIZED_RESULT_FEED",
+            "last_five_xg_complete_both_teams":readiness["xg_window_complete"],
+            "historical_xg":"AVAILABLE" if readiness["xg_window_complete"] else "NOT_AVAILABLE_IN_CURRENT_NORMALIZED_RESULT_FEED",
             "confirmed_lineups":"NOT_AVAILABLE",
             "injuries_suspensions":"NOT_AVAILABLE",
             "bookmaker_odds":"NOT_AVAILABLE",
             "referee_cards":"NOT_AVAILABLE",
             "same_day_history":"EXCLUDED",
-            "model_scope":"FORM_ONLY_WHEN_XG_UNAVAILABLE",
+            "model_scope":"FORM_XG_HARMAN50_SEPARATE" if xg is not None else "FORM_ONLY_WHEN_XG_UNAVAILABLE",
             "model_parity_to_v26_workbook":"NOT_VERIFIED",
             "production_release_status":"HOLD_RESEARCH_ONLY",
           }
