@@ -409,7 +409,9 @@ def main():
                 provenance=history_provenance(hist,q["league"],hk,ak) if args.provider_history else {"status":"SOURCE_HASHES_NOT_AVAILABLE_IN_WORKBOOK"}
                 if args.provider_history:
                     provenance["normalized_history_file_sha256"]=provider_history_audit.get("normalized_history_file_sha256")
-                if args.provider_history:
+                if args.provider_history and provider_supplied:
+                    provider_xg_status="ELIGIBLE" if px and px.get("input_source")=="pitchapi_team_last5" else "PITCHAPI_TEAM_FEATURES_MISSING_OR_BLOCKED"
+                elif args.provider_history:
                     provider_xg_status="PITCHAPI_HISTORY_ASOF_ELIGIBLE" if px else "PITCHAPI_HISTORY_ASOF_BLOCKED_OR_INSUFFICIENT"
                 elif provider_supplied:
                     provider_xg_status="ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if not cutoff or not kickoff else "UNMATCHED_STALE_OR_SCOPE_BLOCKED")
