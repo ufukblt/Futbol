@@ -86,3 +86,10 @@ See `V64_DEEP_SOURCE_RESEARCH_2026-12-13.md` for the complete field-by-field com
 
 Current status remains: source documentation and rights review updated; no live provider API payloads were fetched in this run; no provider promoted to production.
 - StrikerAPI Data Atlas recheck: fixtures/results Available, but lineups/box scores, match events, shot xG and odds are explicitly marked Partial. Five-league shot xG is broadly present from 2013/14 with documented competition/season completeness exceptions; daily odds are only one or two books per match since 2024/25, while the deeper archive has 6–8 books in most competitions. Coverage is not freshness: the separate provider data-status endpoint must be checked for each snapshot. See `V64_DEEP_SOURCE_RESEARCH_2026-12-13.md` §9.
+
+
+## Direct Open-Matchday upstream freshness check — 2026-12-13
+
+The provider's `build_summary.json` was directly inspected (generated 2026-12-12 14:19:45 UTC). Its current 2026/27 result CSVs have latest dates: Premier League 6 Dec; La Liga, Bundesliga, Serie A and Ligue 1 11 Dec. Direct inspection found no 12 Dec result rows, although the fixture CSVs list 12 Dec matches. Thus the V64 13 Dec 06:56 UTC download is a fresh retrieval of stale/incomplete upstream result content. The 21 overdue unresolved fixtures across all five leagues are confirmed at source, not just a local normalization issue.
+
+The feature-branch collector now captures the upstream build-summary timestamp, SHA-256, freshness status and per-league latest result dates. The lock runner verifies these fields and checks that normalized latest-result dates match the upstream manifest. Retrieval timestamp and upstream content timestamp are separate evidence fields.
