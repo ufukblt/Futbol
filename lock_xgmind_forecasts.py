@@ -102,7 +102,7 @@ def lock_xgmind_forecasts(forecasts_path, forecast_manifest_path, reconciliation
              f"open-matchday-fixture:{fixture_sha}:{fixture_snapshot.isoformat()}",f"espn-event:{event_id}"],
           "predictions":{"form":None,"xg":pred,"harman50":None},
           "data_quality":{"model_scope":"XG_ONLY_RESEARCH","xg_source":row.get("xg_source",""),
-             "xg_license":"CC BY 4.0","home_xg_age_days":home_age,"away_xg_age_days":away_age,
+             "xg_license":"CC BY 4.0","xg_attribution":"XG Mind — https://xgmind.com/","home_xg_age_days":home_age,"away_xg_age_days":away_age,
              "home_prior_valid_matches":home_n,"away_prior_valid_matches":away_n,
              "lineups":"NOT_AVAILABLE","injuries_suspensions":"NOT_AVAILABLE","odds":"NOT_AVAILABLE",
              "model_ingestion_enabled":False}}
