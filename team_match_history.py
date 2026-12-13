@@ -198,6 +198,7 @@ def build_normalized_result_rows(fixtures, observations, alias_registry, predict
             rows.append({
                 "league": league,
                 "date": match["kickoff"].date(),
+                "kickoff_utc": match["kickoff"].isoformat().replace("+00:00", "Z"),
                 "home": home,
                 "away": away,
                 "home_key": home_key,
@@ -227,13 +228,14 @@ def assess_league_result_freshness(fixtures, history_rows, prediction_cutoff_utc
     result = {}
     for league in leagues:
         league_history = [row for row in history_rows if row.get("league") == league]
-        latest_kickoff = max((row["date"] for row in league_history), default=None)
-        latest_dt = (datetime.combine(latest_kickoff, datetime.min.time(), tzinfo=timezone.utc)
-                     if latest_kickoff else None)
+        latest_dt = max((parse_utc(row["kickoff_utc"], "kickoff_utc")
+                          for row in league_history if row.get("kickoff_utc")), default=None)
+        latest_kickoff = latest_dt.date() if latest_dt else None
         latest_age = ((cutoff - latest_dt).total_seconds() / 3600) if latest_dt else None
+        verified_keys = {str(row.get("match_key")) for row in league_history}
         unresolved = []
         for fixture in fixtures:
-            if fixture.get("league") != league or _truthy(fixture.get("is_completed")):
+            if fixture.get("league") != league:
                 continue
             status = str(fixture.get("match_status") or "").upper()
             if status in {"CANCELLED", "POSTPONED", "ABANDONED"}:
@@ -243,15 +245,21 @@ def assess_league_result_freshness(fixtures, history_rows, prediction_cutoff_utc
             except ValueError:
                 continue
             age_hours = (cutoff - kickoff).total_seconds() / 3600
-            if overdue_grace_hours < age_hours <= unresolved_lookback_hours:
-                unresolved.append({
-                    "match_key": fixture.get("match_key"),
-                    "kickoff_utc": kickoff.isoformat().replace("+00:00", "Z"),
-                    "home_team": fixture.get("home_team"),
-                    "away_team": fixture.get("away_team"),
-                    "age_hours": round(age_hours, 2),
-                    "status": status or "UNKNOWN",
-                })
+            if not (overdue_grace_hours < age_hours <= unresolved_lookback_hours):
+                continue
+            completed = _truthy(fixture.get("is_completed")) or status == "COMPLETED"
+            match_key = str(fixture.get("match_key") or "")
+            if completed and match_key in verified_keys:
+                continue
+            unresolved.append({
+                "match_key": fixture.get("match_key"),
+                "kickoff_utc": kickoff.isoformat().replace("+00:00", "Z"),
+                "home_team": fixture.get("home_team"),
+                "away_team": fixture.get("away_team"),
+                "age_hours": round(age_hours, 2),
+                "status": status or "UNKNOWN",
+                "reason": "COMPLETED_WITHOUT_VERIFIED_SCORE" if completed else "OVERDUE_UNRESOLVED_FIXTURE",
+            })
         reasons = []
         if latest_age is None:
             reasons.append("NO_VERIFIED_RESULT_HISTORY")
