@@ -10,6 +10,14 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+TARGET_LEAGUES_BY_ID = {
+    "l_4WFCIZ": "Premier League",
+    "l_0ErfuF": "La Liga",
+    "l_1Isor4": "Bundesliga",
+    "l_0ALvwF": "Serie A",
+    "l_3FJFUl": "Ligue 1",
+}
+
 def number(value):
     if value is None or isinstance(value, bool):
         return None
@@ -51,6 +59,12 @@ def normalize(snapshot: Path):
             rejects.append({"match_id": match_id, "reason": "TEAM_IDENTITY_UNRESOLVED"})
             continue
         league = d.get("league") if isinstance(d.get("league"), dict) else {}
+        league_id = str(league.get("id") or "")
+        canonical_league = TARGET_LEAGUES_BY_ID.get(league_id)
+        if not canonical_league:
+            rejects.append({"match_id": match_id, "reason": "NON_TARGET_COMPETITION_ID",
+                            "league_id": league_id, "provider_league_name": league.get("name")})
+            continue
         periods = shots_payload.get("data", {}).get("periods") if isinstance(shots_payload, dict) else None
         if not isinstance(periods, list):
             rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_UNAVAILABLE"})
@@ -94,7 +108,8 @@ def normalize(snapshot: Path):
             rejects.append({"match_id": match_id, "reason": "MATCH_NOT_FINISHED", "status": status})
             continue
         output.append({
-            "match_id": match_id, "league_id": league.get("id"), "league": league.get("name"),
+            "match_id": match_id, "league_id": league_id, "league": canonical_league,
+            "provider_league_name": league.get("name"),
             "date": d.get("date"), "time_utc": d.get("time_utc"),
             "status": status,
             "home_team_id": home["id"], "home_team": home.get("name"),
