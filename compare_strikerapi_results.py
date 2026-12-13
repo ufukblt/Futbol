@@ -37,13 +37,19 @@ def load_primary(fixtures_path,observations_path):
         if not h or not a:continue
         try: hg=int(float(h["value"]));ag=int(float(a["value"]))
         except (TypeError,ValueError):continue
-        stamp=utc(f.get("primary_retrieved_at_utc") or h.get("observed_at_utc"))
-        digest=f.get("primary_snapshot_sha256") or h.get("snapshot_sha256")
+        home_stamp=utc(h.get("observed_at_utc"))
+        away_stamp=utc(a.get("observed_at_utc"))
+        fixture_digest=f.get("primary_snapshot_sha256")
+        home_digest=h.get("snapshot_sha256")
+        away_digest=a.get("snapshot_sha256")
         rows.append({"match_key":f.get("match_key"),"league":f.get("league"),
             "kickoff_utc":f.get("kickoff_utc"),"home_team":f.get("home_team"),
             "away_team":f.get("away_team"),"home_goals":hg,"away_goals":ag,
-            "observed_at_utc":stamp.isoformat().replace("+00:00","Z") if stamp else None,
-            "snapshot_sha256":digest,"source_url_home":h.get("source_url"),"source_url_away":a.get("source_url")})
+            "home_observed_at_utc":home_stamp.isoformat().replace("+00:00","Z") if home_stamp else None,
+            "away_observed_at_utc":away_stamp.isoformat().replace("+00:00","Z") if away_stamp else None,
+            "fixture_snapshot_sha256":fixture_digest,
+            "result_snapshot_sha256":home_digest if home_digest==away_digest else None,
+            "source_url_home":h.get("source_url"),"source_url_away":a.get("source_url")})
     return rows
 
 def load_status(path):
@@ -62,20 +68,27 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
     games_status=datasets.get("games",{})
     games_updated=utc(games_status.get("last_updated"))
     status_as_of=utc(status.get("as_of"))
-    primary_stamps=[utc(x.get("observed_at_utc")) for x in primary]
-    primary_stamps=[x for x in primary_stamps if x]
+    primary_stamps=[utc(t) for x in primary for t in (x.get("home_observed_at_utc"),x.get("away_observed_at_utc"))]
     provider_stamps=[utc(x.get("retrieved_at_utc")) for x in provider]
+    primary_times_complete=bool(primary) and all(x is not None for x in primary_stamps)
+    provider_times_complete=bool(provider) and len(provider_stamps)==len(provider) and all(x is not None for x in provider_stamps)
+    primary_stamps=[x for x in primary_stamps if x]
     provider_stamps=[x for x in provider_stamps if x]
-    primary_age=(now-max(primary_stamps)).total_seconds()/3600 if primary_stamps else None
-    provider_age=(now-max(provider_stamps)).total_seconds()/3600 if provider_stamps else None
+    primary_age=(now-min(primary_stamps)).total_seconds()/3600 if primary_times_complete else None
+    provider_age=(now-min(provider_stamps)).total_seconds()/3600 if provider_times_complete else None
     games_age=(now-games_updated).total_seconds()/3600 if games_updated else None
     gates={
       "games_dataset_fresh":games_status.get("status")=="fresh" and games_age is not None and -0.1<=games_age<=provider_max_age_hours,
       "provider_snapshot_recent":provider_age is not None and -0.1<=provider_age<=1,
-      "primary_snapshot_fresh":primary_age is not None and -0.1<=primary_age<=primary_max_age_hours,
+      "primary_snapshot_fresh":primary_times_complete and primary_age is not None and -0.1<=primary_age<=primary_max_age_hours,
+      "provider_snapshot_timestamps_complete":provider_times_complete,
       "provider_status_timestamp_valid":status_as_of is not None and -0.1<=(now-status_as_of).total_seconds()/3600<=1,
       "provider_results_have_sha":bool(provider) and all(len(str(x.get("source_response_sha256") or ""))==64 for x in provider),
-      "primary_provenance_complete":bool(primary) and all(len(str(x.get("snapshot_sha256") or ""))==64 and x.get("source_url_home") and x.get("source_url_away") for x in primary),
+      "primary_provenance_complete":bool(primary) and all(
+          len(str(x.get("fixture_snapshot_sha256") or ""))==64
+          and len(str(x.get("result_snapshot_sha256") or ""))==64
+          and x.get("source_url_home") and x.get("source_url_away")
+          and x.get("home_observed_at_utc")==x.get("away_observed_at_utc") for x in primary),
     }
     if not all(gates.values()):
         return {"schema":"provider-score-reconciliation-v1","status":"BLOCKED_SOURCE_FRESHNESS",
