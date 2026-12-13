@@ -50,7 +50,7 @@ class TestV64Phase2(unittest.TestCase):
   self.assertIsNone(r["groups"][0]["coverage_pct"])
   self.assertEqual(r["groups"][0]["status"],"UNKNOWN_DENOMINATOR")
  def test_pre_kickoff_rows_count_as_verified_coverage(self):
-  r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF"}])
+  r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":0.0}])
   self.assertEqual(r["groups"][0]["verified_fixture_count"],1);self.assertEqual(r["groups"][0]["coverage_pct"],100.0)
 
 
@@ -123,3 +123,13 @@ class TestV64Phase2(unittest.TestCase):
 
 if __name__ == "__main__":
  unittest.main()
+
+ def test_verified_but_empty_value_does_not_count_coverage(self):
+  r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":None}])
+  self.assertEqual(r["groups"][0]["verified_fixture_count"],0)
+  self.assertEqual(r["groups"][0]["coverage_pct"],0.0)
+  self.assertEqual(r["groups"][0]["unknown_count"],1)
+ def test_out_of_scope_fixture_does_not_inflate_coverage(self):
+  r=build_quality_report([{"league":"PL","fixture_id":"m1"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"orphan","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":0.4}])
+  self.assertEqual(r["groups"][0]["verified_fixture_count"],0)
+  self.assertEqual(r["groups"][0]["coverage_pct"],0.0)
