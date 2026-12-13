@@ -1,5 +1,13 @@
 name: PitchAPI predicted and confirmed lineups
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pitchapi-lineup-snapshots.yml'
+      - 'pitchapi_collector.py'
+      - 'pitchapi_lineup_normalizer.py'
+      - 'pitchapi_manifest_integrity.py'
+      - 'supabase/functions/pitchapi-github-ingest/index.ts'
   workflow_dispatch:
   schedule:
     - cron: '45 3 * * *'
