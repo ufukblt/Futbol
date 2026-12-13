@@ -68,6 +68,9 @@
         "Nottingham Forest": "nottinghamforest",
         "Sunderland": "sunderland",
         "Tottenham Hotspur": "tottenhamhotspur"
+      },
+      "XG Mind": {
+        "Tottenham": "tottenhamhotspur"
       }
     },
     "La Liga": {
@@ -136,6 +139,9 @@
         "Sevilla FC": "sevilla",
         "Valencia CF": "valencia",
         "Villarreal CF": "villarreal"
+      },
+      "XG Mind": {
+        "Deportivo La Coruna": "deportivo"
       }
     },
     "Bundesliga": {
@@ -198,6 +204,11 @@
         "SV Werder Bremen": "werderbremen",
         "TSG 1899 Hoffenheim": "hoffenheim",
         "VfB Stuttgart": "vfb stuttgart"
+      },
+      "XG Mind": {
+        "1899 Hoffenheim": "hoffenheim",
+        "Bayern München": "bayernmunich",
+        "FSV Mainz 05": "mainz"
       }
     },
     "Serie A": {
@@ -327,6 +338,10 @@
         "Stade Brestois 29": "brest",
         "Stade Rennais FC 1901": "staderennais",
         "Toulouse FC": "toulouse"
+      },
+      "XG Mind": {
+        "Le Havre": "lehavreac",
+        "Rennes": "staderennais"
       }
     }
   },
