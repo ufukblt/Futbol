@@ -104,7 +104,7 @@ PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not sta
 
 ## 8. Regression verification update
 
-- GitHub Actions run for commit `eed47171a602ae1e3224b3de609ef239b069e327` completed successfully: **205 tests passed, 1 skipped, 0 failures**. The full suite includes upstream Open-Matchday build metadata parsing, stale-content target rejection, score-reconciliation content freshness gates, V26 workbook parity, provider dataset-status capture and provider history crosswalk.
+- Latest recorded GitHub Actions run for commit `eed47171a602ae1e3224b3de609ef239b069e327` completed successfully: **205 tests passed, 1 skipped, 0 failures**. A subsequent focused run on the provider-relative result-lag tests also passed (207 tests total on its tested commit). The suite includes upstream Open-Matchday build metadata parsing, stale-content target rejection, score-reconciliation content freshness gates, V26 workbook parity, provider dataset-status capture and provider history crosswalk.
 - A separate mocked source-collector/audit workflow also completed successfully on the same commit (31 tests).
 - Provider freshness classification fails closed when `plays` and `events` disagree; the GitHub Actions output writer is tested for real newline delimiters.
 - Earlier non-failing CSV `ResourceWarning`s were corrected with context managers; the latest full run produced no resource warnings.
@@ -121,7 +121,7 @@ This workflow is prepared but has **not yet been run**. Its live output is still
 - The collector now captures the upstream `build_summary.json` generation timestamp, SHA-256, and each league's `latest` completed-result date separately from the local retrieval timestamp.
 - Normalized completed-match observations retain the per-league latest result date and upstream build provenance.
 - Score reconciliation requires the latest actual result date for both home/away observations to be no older than the configured 72-hour window. A recently generated summary cannot make an old league result feed appear fresh.
-- Regression coverage includes a fresh build summary with a stale latest-result date; the comparison is blocked rather than counted as agreement or conflict.
+- Regression coverage includes a fresh build summary with a stale latest-result date; the comparison is blocked rather than counted as agreement or conflict. It also compares the primary latest-result date against the provider's latest completed match date per league, so an upstream feed that lags the provider is blocked even when its build timestamp is recent.
 - The currently observed Open-Matchday summary was generated on 12 December 2026, but the five major leagues' latest-result dates differ (for example, Premier League 6 December versus several others 11 December). Summary freshness is not equivalent to all-league result freshness; this source remains informational/non-commercial and must pass per-league gates before any comparison.
 
 
@@ -135,3 +135,9 @@ This workflow is prepared but has **not yet been run**. Its live output is still
 - The prior failing regression run at `97bd65d` is superseded by the passing head above; its failure identified the missing date-only freshness gate and was not hidden.
 - The manual free-source live probe remains unrun; this environment has no GitHub Actions workflow-dispatch action. The workflow itself is present, but live coverage cannot be claimed until it is manually launched in GitHub Actions.
 - PR #5 remains Draft/HOLD. No merge, deployment, Phase 2, canonical workbook edit, forecast change or model-coefficient change.
+
+## 11. Current main-branch live baseline
+
+The scheduled main-branch snapshot commit `105742a305bd58984a46efaa5e7e4cf08ee0c7e7` (2026-12-13 06:56 UTC) recorded 15/15 Open-Matchday CSV files fetched and 75/75 ESPN scoreboard requests fetched, with 72 ESPN events across the five leagues. The reconciliation output contained 72 rows labelled `MATCHED`, but its own method note says these are name/date candidates for review before model use. It is legacy candidate evidence, not the strict freshness-aware v2 accepted by this remediation branch.
+
+Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-secret branch workflow is prepared to measure the 22-date window (today + 21) and publish strict reconciliation/coverage counts. That live branch workflow has not yet been launched. The scheduled main snapshot commit touched source/normalized data only, not the canonical workbook or model coefficients.
