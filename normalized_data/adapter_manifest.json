@@ -1,9 +1,9 @@
 {
   "schema": "normalized-source-adapter-run-v1",
-  "generated_at_utc": "2026-12-13T12:54:37.034864Z",
-  "primary_snapshot_utc": "2026-12-13T12:54:22.566227+00:00",
-  "espn_snapshot_utc": "2026-12-13T12:54:24.050315+00:00",
-  "reconciliation_utc": "2026-12-13T12:54:36.871504+00:00",
+  "generated_at_utc": "2026-12-13T12:57:14.671638Z",
+  "primary_snapshot_utc": "2026-12-13T12:56:59.318519+00:00",
+  "espn_snapshot_utc": "2026-12-13T12:57:00.675630+00:00",
+  "reconciliation_utc": "2026-12-13T12:57:14.482364+00:00",
   "fixture_count": 1752,
   "league_counts": {
     "Premier League": 380,
