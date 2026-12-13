@@ -131,6 +131,8 @@ def match_metadata(match, league, day):
 def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15):
     if end < start:
         raise ValueError("--to must be on or after --from")
+    if (end - start).days > 45:
+        raise ValueError("private provider probe is capped at a 45-day date span")
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"schema": "pitchapi-raw-snapshot-v1", "created_at_utc": utc_now(),
                 "window": {"from": start.isoformat(), "to": end.isoformat()},
