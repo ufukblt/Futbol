@@ -1,8 +1,11 @@
+import csv
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from datetime import datetime, timezone
 
-from collect_xgmind_archive import parse_archive, build_team_priors, build_alias_index
+from collect_xgmind_archive import parse_archive, build_team_priors, build_alias_index, write_csv
 
 
 def csv_payload(rows):
@@ -118,6 +121,22 @@ class XGMindArchiveTests(unittest.TestCase):
             aliases = build_alias_index(registry, league)
             unresolved = [name for name in names if not aliases.get(__import__("collect_xgmind_archive").norm(name))]
             self.assertEqual(unresolved, [], f"{league} unresolved XG Mind aliases")
+
+    def test_csv_export_keeps_feature_columns_when_first_fixture_is_ineligible(self):
+        rows = [
+            {"fixture_id": "already_played", "eligibility": "SNAPSHOT_NOT_PRE_KICKOFF"},
+            {"fixture_id": "upcoming", "eligibility": "ELIGIBLE_LAGGED_XG",
+             "home_prior_xg_for_avg10": "1.250000", "away_prior_xg_against_avg10": "1.100000"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "prior_features.csv"
+            write_csv(path, rows)
+            with path.open(encoding="utf-8", newline="") as handle:
+                exported = list(csv.DictReader(handle))
+            self.assertIn("home_prior_xg_for_avg10", exported[0])
+            self.assertEqual(exported[1]["home_prior_xg_for_avg10"], "1.250000")
+            self.assertEqual(exported[1]["away_prior_xg_against_avg10"], "1.100000")
+            self.assertEqual(exported[0]["home_prior_xg_for_avg10"], "")
 
     def test_unexpected_archive_lag_is_held_for_policy_review(self):
         rows, manifest = parse_archive(csv_payload(self.rows), self.retrieved)
