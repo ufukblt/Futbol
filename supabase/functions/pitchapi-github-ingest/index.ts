@@ -5,7 +5,10 @@ const JWKS = createRemoteJWKSet(new URL("https://token.actions.githubusercontent
 const EXPECTED_AUD = "supabase-pitchapi-ingest";
 const EXPECTED_REPO = "ufukblt/Futbol";
 const EXPECTED_REF = "refs/heads/main";
-const EXPECTED_WORKFLOW = "ufukblt/Futbol/.github/workflows/pitchapi-live-verification.yml@refs/heads/main";
+const EXPECTED_WORKFLOWS = new Set([
+  "ufukblt/Futbol/.github/workflows/pitchapi-live-verification.yml@refs/heads/main",
+  "ufukblt/Futbol/.github/workflows/pitchapi-lineup-snapshots.yml@refs/heads/main"
+]);
 const ALLOWED_COMPETITIONS = new Map([
   ["l_4WFCIZ", "Premier League"],
   ["l_0ErfuF", "La Liga"],
@@ -189,7 +192,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const { payload: claims } = await jwtVerify(token, JWKS, { issuer: "https://token.actions.githubusercontent.com", audience: EXPECTED_AUD });
-    if (claims.repository !== EXPECTED_REPO || claims.ref !== EXPECTED_REF || claims.workflow_ref !== EXPECTED_WORKFLOW) {
+    if (claims.repository !== EXPECTED_REPO || claims.ref !== EXPECTED_REF || !EXPECTED_WORKFLOWS.has(String(claims.workflow_ref || ""))) {
       return response(403, { error: "GITHUB_WORKFLOW_NOT_AUTHORIZED" });
     }
     const raw = await req.text();
