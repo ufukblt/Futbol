@@ -1,0 +1,87 @@
+# V64 Phase 1 Remediation Log
+
+**Status: PHASE 1 PARTIAL / HOLD.** This document records verified causes and bounded remediation. It does not authorize Phase 2, merge, deployment, model promotion or changes to the canonical 529-match workbook.
+
+## 1. OpenFootball independent score source — still blocked by upstream content
+
+The collector already uses the upstream file's last-commit timestamp, not the time at which this repository downloaded the file. That is the correct freshness rule. Downloading a stale file today must not make it fresh.
+
+The upstream OpenFootball README explains that the generated JSON mirror is refreshed daily, but the upstream Football.TXT source repositories are not automatically refreshed daily. A recent repository-wide commit is therefore not evidence that each league-season file contains current results. The current 2026/27 Premier League text fixture file contains the 12 December matchday fixtures without final scores. The current file is not eligible to verify those scores merely because its URL responds.
+
+Decision:
+- Keep OpenFootball as a CC0/public-domain independent cross-check when the individual season file is genuinely current.
+- Keep stale/unknown league files ineligible.
+- Do not substitute retrieval time, repository-wide latest commit, fixture presence or another mirror of the same upstream data for content freshness.
+- Use a separately licensed result source (StrikerAPI/API-Football or an authorized official feed) for live result cross-checks once credentials and actual responses are available.
+
+## 2. ESPN fixture comparison window — code remediation submitted
+
+Root cause: the scoreboard collector requested today plus 14 days (15 dates). The latest comparison had three Open-Matchday fixtures dated 27 December while the ESPN event window ended 26 December. These rows were correctly classified OUTSIDE_ESPN_EVENT_WINDOW, not mismatches.
+
+Remediation in this branch:
+- ESPN collector horizon increased to 21 days ahead (22 dates including today).
+- Regression expectation updated.
+- Draft PR #5: https://github.com/ufukblt/Futbol/pull/5
+
+Acceptance is not yet complete: a fresh live collection must show whether the 27 December event records are now returned. A mocked test proves only the configured horizon.
+
+The 94/96 ESPN figure is event-window observation coverage, not proof that two clubs lack an ESPN alias. A scoreboard feed does not promise that every club will appear in every requested date window. AJ Auxerre and Toulouse FC remain NOT_OBSERVED until a source event actually supplies their source names/IDs; do not invent aliases.
+
+## 3. StrikerAPI live source verification — private workflow prepared
+
+The existing PIT xG collector already uses exact provider game IDs, league-stage matches, strict prior-date cutoffs and only `shot.xg_point_in_time`. It does not substitute current/revalued xG. The collector's per-run cap is now explicitly bounded at 400 credits for a controlled monthly probe.
+
+New manual-only workflow:
+- `.github/workflows/phase1-strikerapi-provider-probe.yml`
+- Requires `STRIKERAPI_API_KEY` in GitHub Actions Secrets; no key is requested in chat or committed.
+- Selects one fresh, provenance-backed upcoming fixture per league.
+- Performs exact schedule crosswalk and league-stage history crosswalk.
+- Collects up to 400 credits of PIT shot xG for venue-specific history.
+- Collects a provider data-status check and odds only for exact schedule matches.
+- Publishes aggregate coverage counts only; raw provider responses remain on ephemeral runner storage and are deleted.
+- Manual only; not scheduled. Do not run more than once per free-credit month without checking the provider balance.
+
+Worst-case planned credit budget for five exact fixtures:
+- schedule crosswalk: 2
+- five league history queries: 10
+- PIT shot-event calls: at most 400
+- data-status + five odds calls: at most 26
+- **maximum: 438 credits**, within the documented 500-credit free monthly allowance.
+
+This is a targeted probe, not full-league coverage. A missing secret, provider error, exact-name mismatch, null PIT xG or incomplete history remains explicitly reported. It cannot certify five-league production coverage by itself.
+
+## 4. Provider semantics and rights
+
+StrikerAPI's current documentation states:
+- `get_team_stats` is a per-match aggregate and can include league and cup matches; do not label it league-only.
+- `xg_point_in_time` is the field for chronological historical backtests; current/revalued `xg` is not a point-in-time field.
+- `get_lineups` returns announced team sheets once published, usually about an hour before kickoff.
+- `get_availability` is squad-presence evidence, not a medical injury report. Squad absence must not be labelled injury.
+- The provider permits internal storage, own-model training/backtesting and derived model products while the account remains open, but prohibits raw/bulk feed redistribution. It does not grant league rights and offers no SLA or record-level revision history.
+
+Open-Matchday remains restricted to informational/non-commercial use with attribution and underlying provider-rights caveats. Its current normalized observations are research-only, not a cleared commercial production feed. PitchAPI remains excluded from betting-oriented production use pending written clarification.
+
+## 5. V26 workbook consistency — independently audited
+
+A read-only audit was run against the Library canonical workbook and the V26 audit workbook.
+
+Evidence: `v64_v26_workbook_parity.json`.
+- 303/303 historical fixture keys matched; no duplicates or unmatched rows.
+- Home and away lambda values matched exactly for all 303 rows.
+- Most likely score matched 303/303.
+- Training/control labels matched 303/303 (212 training, 91 control).
+- V26 1X2 probabilities matched the documented power transform (p_i^{1/0.91}/\sum_j p_j^{1/0.91}) within the two-decimal percentage rounding tolerance.
+
+This closes canonical-workbook-to-V26-audit-workbook consistency only. It does **not** establish numerical parity between GitHub `offline_model_engine.py` and the V26 workbook model. That separate parity gate remains OPEN.
+
+## 6. Persistent database and prospective validation — external/temporal gates
+
+- SQLite migrations, integrity checks and backup/restore helpers are implemented and tested in temporary CI storage.
+- A persistent production database, owner-controlled credentials/access, scheduled backup and an actual restore rehearsal are not present. Do not use the public repository as a raw provider-data store.
+- Genuine prospective locks cannot be manufactured retrospectively. The target remains at least 100 real pre-kickoff locks, at least 20 per league, across three chronological windows.
+- No lock should be counted until the canonical workbook/model parity path, fresh source evidence, kickoff cutoff and immutable lock hash are verified.
+- V26 model parity to the repository engine, per-league walk-forward validation, calibration and release gates remain separate from workbook-to-workbook consistency.
+
+## 7. Phase boundary
+
+PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not started. PR #5 is a Phase 1 remediation draft stacked on PR #3. Main, the canonical 529-match workbook, model coefficients and historical predictions remain unchanged.
