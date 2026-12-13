@@ -31,7 +31,7 @@ jobs:
             exit 1
           fi
           TO_DATE="$(date -u +%F)"
-          FROM_DATE="$(date -u -d '7 days ago' +%F)"
+          FROM_DATE="$(date -u -d '60 days ago' +%F)"
           python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_live_probe --endpoints summary,shots --delay 0.15
           python - <<'PY'
           import json, pathlib, collections, os
