@@ -108,11 +108,12 @@ jobs:
               f.write("\n".join(lines)+"\n")
           PY
       - name: Retain normalized lagged xG features for audit (30 days)
-        if: always() && hashFiles('/tmp/v64_free_probe/xgmind/manifest.json') != ''
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: xgmind-lagged-xg-${{ github.run_id }}
           path: /tmp/v64_free_probe/xgmind/
+          if-no-files-found: ignore
           retention-days: 30
       - name: Remove all probe snapshots and normalized data
         if: always()
