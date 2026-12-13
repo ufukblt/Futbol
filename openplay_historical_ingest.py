@@ -11,7 +11,7 @@ def get(url, accept="application/vnd.github+json", extra_headers=None):
     if extra_headers: headers.update(extra_headers)
     req=urllib.request.Request(url,headers=headers)
     with urllib.request.urlopen(req,timeout=120) as r: return r.read()
-release=json.loads(get(API))
+release=json.loads(get(API, extra_headers={"Authorization":"Bearer "+os.environ["GITHUB_TOKEN"]}))
 assets={a["name"]:a["browser_download_url"] for a in release.get("assets",[])}
 required=["checksums.json","matches.parquet","team_match_stats.parquet"]
 missing=[n for n in required if n not in assets]
@@ -57,8 +57,7 @@ for (mid,comp,season),grp in joined.groupby(["match_id","comp","season"],sort=Fa
     })
 if not rows: raise SystemExit("NO_VALID_OPENPLAY_MATCH_ROWS")
 # OIDC short-lived token for the dedicated Edge Function.
-oidc=json.loads(get(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=supabase-openplay-ingest", "application/json", {"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}))
-token=oidc["value"]
+token=os.environ["OPENPLAY_OIDC_TOKEN"]
 url="https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/openplay-github-ingest"
 headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
 sent=0
