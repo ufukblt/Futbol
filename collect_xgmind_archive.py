@@ -179,6 +179,7 @@ def build_alias_index(registry, league):
 def build_team_priors(rows, manifest, fixtures, registry, lookback=10,
                       min_history=2, max_xg_age_days=45):
     snapshot_at = parse_utc(manifest["retrieved_at_utc"])
+    lag_policy_ok = manifest.get("lag_policy_status") == "EXPECTED_30_DAY_LAG"
     alias_indexes = {league: build_alias_index(registry, league) for league in LEAGUES.values()}
     team_history = defaultdict(list)
     unmatched = 0
@@ -215,6 +216,9 @@ def build_team_priors(rows, manifest, fixtures, registry, lookback=10,
         }
         if snapshot_at >= kickoff:
             output.append({**base, "eligibility": "SNAPSHOT_NOT_PRE_KICKOFF"})
+            continue
+        if not lag_policy_ok:
+            output.append({**base, "eligibility": "LAG_POLICY_REVIEW"})
             continue
         if league not in alias_indexes or not home_id or not away_id or home_id == away_id:
             output.append({**base, "eligibility": "INVALID_FIXTURE_IDENTITY"})
