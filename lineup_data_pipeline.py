@@ -5,7 +5,7 @@ def normalize_lineup_record(row,kickoff_at):
     published=row.get("published_at") or row.get("event_time"); captured=row.get("collected_at")
     pub,cap,ko=parse_aware(published),parse_aware(captured),parse_aware(kickoff_at)
     role=row.get("lineup_role") if row.get("lineup_role") in ROLES else "unknown"
-    valid=bool(pub and cap and ko and pub<=ko and cap<=ko)
+    valid=bool(pub and cap and ko and pub<=cap and cap<ko)
     prob=row.get("play_probability")
     if not isinstance(prob,(int,float)) or not 0<=prob<=1 or not valid: prob=None
     status="VERIFIED_PRE_KICKOFF" if valid and role!="unknown" else "UNKNOWN"
