@@ -10,7 +10,7 @@
 | ESPN | 2026-12-12 22:05:06.925031 | FRESH |
 
 - Freshness policy: timezone-aware retrieval timestamp, maximum age 72 hours.
-- ESPN manifest contains 90 events. Its latest event date in the current snapshot is 2026-12-21.
+- ESPN manifest contains 90 events. Its latest event date in the current snapshot is 2026-12-26.
 - Open-Matchday fixture rows are considered from the current date through the next 14 days.
 - Matching tolerance: kickoff delta <=15 minutes.
 
@@ -21,7 +21,7 @@ Verified in [GitHub Actions run 49043648607](https://github.com/ufukblt/Futbol/a
 | Status | Count | Meaning |
 |---|---:|---|
 | MATCHED | 69 | Exact league/team identity, direction preserved, date in ESPN event window, kickoff delta <=15 minutes |
-| OUTSIDE_ESPN_EVENT_WINDOW | 3 | Open-Matchday fixtures dated 2026-12-27; ESPN event feed currently ends 2026-12-21 |
+| OUTSIDE_ESPN_EVENT_WINDOW | 3 | Open-Matchday fixtures dated 2026-12-27; ESPN event feed currently ends 2026-12-26 |
 | TEAM_PAIR_UNMATCHED | 0 | No true team-pair mismatch in the comparable window |
 | AMBIGUOUS | 0 | No duplicate exact candidates |
 | KICKOFF_UNKNOWN / KICKOFF_CONFLICT | 0 | No missing or conflicting kickoff among matched candidates |
@@ -113,7 +113,7 @@ See `reconciliation_reports/score_conflict_report.json` for the explicit status.
 
 1. Obtain and persist a fresh OpenFootball snapshot with source commit/blob provenance; then run exact three-source fixture and score reconciliation.
 2. Obtain authoritative ESPN evidence for AJ Auxerre and Toulouse FC, or retain them as UNKNOWN.
-3. Maintain fresh ESPN event coverage for the full Open-Matchday 14-day fixture horizon; current feed ends 2026-12-21 while three Open-Matchday fixtures are dated 2026-12-27.
+3. Maintain fresh ESPN event coverage for the full Open-Matchday 14-day fixture horizon; current feed ends 2026-12-26 while three Open-Matchday fixtures are dated 2026-12-27.
 4. Keep licensing restrictions explicit: Open-Matchday and some historical sources are not cleared for commercial production use.
 
 Machine-readable reports:
