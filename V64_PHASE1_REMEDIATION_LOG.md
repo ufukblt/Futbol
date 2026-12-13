@@ -158,3 +158,5 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - Added an optional expected SHA-256 check to `restore_database`. It validates the exact backup bytes before SQLite integrity checking and restoration; malformed or mismatched hashes fail closed.
 - Added regression tests for correct-digest round-trip, valid-database digest mismatch and malformed digest. This is a code/test improvement only; no persistent database or backup was created.
 - Operational backup schedule, protected off-site digest/manifest storage and a real restore rehearsal remain OPEN.
+
+- Added `V64_DATABASE_OPERATIONS_RUNBOOK.md` covering private deployment boundaries, protected backup manifests, SQLite online backup, expected-digest restore, integrity/FK/migration/row-count checks, scheduling and the still-open production acceptance gate. It is an operating procedure, not a claim that a persistent database or restore rehearsal exists.
