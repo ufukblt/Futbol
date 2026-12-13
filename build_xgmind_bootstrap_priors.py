@@ -199,7 +199,14 @@ def build_priors(fixtures, teams, manifest, max_xg_age_days=45, input_cutoff_utc
             "xg_snapshot_retrieved_utc": snapshot.isoformat().replace("+00:00", "Z"),
             "xg_source_sha256": manifest["source_raw_sha256"],
             "xg_license": manifest["license"],
+            "input_cutoff_utc": input_cutoff.isoformat().replace("+00:00", "Z"),
         }
+        if input_cutoff >= kickoff:
+            output.append({**base, "eligibility": "INPUT_CUTOFF_NOT_PRE_KICKOFF"})
+            continue
+        if snapshot > input_cutoff:
+            output.append({**base, "eligibility": "SNAPSHOT_NOT_AVAILABLE_AT_INPUT_CUTOFF"})
+            continue
         if snapshot >= kickoff:
             output.append({**base, "eligibility": "SNAPSHOT_NOT_PRE_KICKOFF"})
             continue
