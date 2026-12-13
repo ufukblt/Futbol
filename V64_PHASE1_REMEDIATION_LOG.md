@@ -213,3 +213,11 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - V26 original 91-row control: raw LL/Brier 0.90499/0.52958; archived T=0.91 0.89505/0.52257; 1X2 accuracy 62.64%, exact score 13.19%.
 - Secondary train-only temperature calibration fitted on the same 210 common training fixtures: Form T=2.00 (grid boundary, unstable), xG T=1.32, Harman50 T=1.49, V26 T=0.89. On 91 control rows, V26 LL/Brier 0.89279/0.52099; paired 20k bootstrap differences vs Form/xG/Harman50 remained below zero for both LL and Brier. This is still a small retrospective holdout, not prospective proof.
 - Methodology remains separate: no Form/xG/Harman/V26 blending; no model promotion; accepted genuine prospective immutable locks remain zero.
+
+## Prospective lock readiness check — 2026-12-13 10:56 UTC
+
+- Added `V64_PROSPECTIVE_LOCK_READINESS_2026-12-13.md` using the real main-branch source snapshot captured 06:56 UTC, evaluated against current 10:56 UTC local time.
+- 72 earlier matched future events reduced to 69 still pre-kickoff within the 14-day horizon. 29 pass V63 minimum 10 prior matches/team and 14-day latest-history gate; per-league: PL 7, La Liga 6, Bundesliga 4, Serie A 9, Ligue 1 3.
+- Premier League is excluded because its latest result row remains 6 Dec and Dec 12 fixtures are still marked scheduled/unknown; this source does not contain intervening PL results. The remaining 22 Form-only research candidates are La Liga 6, Bundesliga 4, Serie A 9 and Ligue 1 3.
+- Current normalized snapshot contains zero xG/xGA, lineup/injury, odds/movement and referee evidence. XGMind 4 Dec snapshot is older than the 12-hour V63 freshness gate. Harman50 remains NULL when xG is unavailable.
+- These are readiness candidates, not locks. No lock was created. The 100-lock gate remains unmet (0 accepted genuine locks). Main snapshot is baseline evidence; feature-branch 21-day live workflow remains undispatched.
