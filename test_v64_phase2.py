@@ -103,3 +103,8 @@ if __name__ == "__main__":
  def test_oddsrelay_exchange_without_bookmaker_price_is_not_decimal_odds(self):
   x=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Exchange A","market":"h2h","outcome":"1","back_price":2.1,"lay_price":2.2},K,"2026-12-14T17:01:00Z","fixture-1")
   self.assertFalse(x["model_eligible"])
+
+ def test_oddsrelay_team_name_outcomes_map_only_with_explicit_fixture_teams(self):
+  home=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"Home FC","price":2.0},K,"2026-12-14T17:01:00Z","fixture-1","Home FC","Away FC")
+  away=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"Away FC","price":4.0},K,"2026-12-14T17:01:00Z","fixture-1","Home FC","Away FC")
+  self.assertEqual(home["outcome"],"1");self.assertEqual(away["outcome"],"2")
