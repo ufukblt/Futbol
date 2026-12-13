@@ -36,7 +36,7 @@ New manual-only workflow:
 - Requires `STRIKERAPI_API_KEY` in GitHub Actions Secrets; no key is requested in chat or committed.
 - Selects one fresh, provenance-backed upcoming fixture per league.
 - Performs exact schedule crosswalk and league-stage history crosswalk; exports sanitized provider final scores with per-query timestamps and response hashes.
-- Fetches provider data-status before accepting fields. PIT xG runs only when the events dataset is fresh; odds/movement runs only when the odds dataset is fresh; score comparison is blocked unless games data and both source snapshots pass freshness/provenance gates.
+- Fetches provider data-status before accepting fields. PIT xG runs only when the provider's plays/events dataset is fresh; odds/movement runs only when the odds dataset is fresh; score comparison is blocked unless games data and both source snapshots pass freshness/provenance gates.
 - Collects up to 300 credits of PIT shot xG for three prior home/away matches per target team, using only `xg_point_in_time`.
 - Collects odds and pre-kickoff line movement only for exact schedule matches.
 - Compares StrikerAPI final scores with Open-Matchday results using exact normalized home/away identity and <=15-minute kickoff tolerance; reports agreements, conflicts, unmatched, ambiguous and kickoff conflicts separately.
