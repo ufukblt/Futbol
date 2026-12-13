@@ -8,7 +8,9 @@ captured before kickoff within the configured freshness window.
 from __future__ import annotations
 import argparse
 import csv
+import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,6 +31,23 @@ def parse_utc(value):
 def read_csv(path):
     with open(path, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
+
+
+def load_verified_summary(path, record):
+    expected = record.get("sha256")
+    if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+        return None, "SUMMARY_HASH_MISSING_OR_INVALID"
+    raw = Path(path).read_bytes()
+    actual = hashlib.sha256(raw).hexdigest()
+    if actual != expected:
+        return None, "SUMMARY_SHA256_MISMATCH"
+    expected_bytes = record.get("bytes")
+    if expected_bytes is not None and int(expected_bytes) != len(raw):
+        return None, "SUMMARY_BYTE_COUNT_MISMATCH"
+    try:
+        return json.loads(raw.decode("utf-8")), "VERIFIED"
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None, "SUMMARY_JSON_INVALID"
 
 def extract_lineup(summary, fixture, record, max_age_hours=12):
     kickoff = parse_utc(record.get("kickoff_utc"))
@@ -119,7 +138,10 @@ def build(root: Path, max_age_hours=12):
                 reasons["SUMMARY_FILE_MISSING"] = reasons.get("SUMMARY_FILE_MISSING", 0) + 1
                 continue
             summary_path = matches[-1]
-        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        summary, integrity_status = load_verified_summary(summary_path, record)
+        if summary is None:
+            reasons[integrity_status] = reasons.get(integrity_status, 0) + 1
+            continue
         value, reason = extract_lineup(summary, fixture, record, max_age_hours)
         reasons[reason] = reasons.get(reason, 0) + 1
         if value is None:
