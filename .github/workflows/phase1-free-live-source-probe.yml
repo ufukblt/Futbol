@@ -1,12 +1,6 @@
 name: Phase 1 — free live source coverage probe
 on:
   workflow_dispatch:
-    inputs:
-      days:
-        description: "Upcoming ESPN fixture window (7-21 days)"
-        required: true
-        default: "21"
-        type: string
 permissions:
   contents: read
 jobs:
@@ -18,14 +12,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate requested horizon
-        run: |
-          python - <<'PY'
-          import sys
-          days=int("${{ inputs.days }}")
-          if not 7 <= days <= 21:
-              sys.exit("days must be between 7 and 21")
-          PY
       - name: Collect Open-Matchday snapshots and upstream build metadata
         continue-on-error: true
         run: python collect_free_data.py
