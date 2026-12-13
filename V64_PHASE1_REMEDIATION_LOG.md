@@ -374,3 +374,10 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - Source collector tests: **32 passed** ([run 49104999470](https://github.com/ufukblt/Futbol/actions/runs/49104999470)).
 - Both workflows succeeded. The skipped test still requires a normalized canonical-ID snapshot not available in the repository.
 - The two provider acceptance workflows are manual and remain unrun; regression tests are mocked and do not count as live provider coverage. No API credentials, purchases, model changes, locks, merges or Phase 2 work occurred.
+
+
+### Follow-up documentation checkpoint
+- Exact PR #5 head after recording this log: `3ede05efd67d207f2f2fa7b87cb442c98991c378`.
+- Python regression: **248 passed, 1 skipped** ([run 49105074467](https://github.com/ufukblt/Futbol/actions/runs/49105074467)).
+- Source collector tests: **32 passed** ([run 49105074590](https://github.com/ufukblt/Futbol/actions/runs/49105074590)).
+- Both succeeded. The manual Football Charts and OpenFootAPI provider workflows remain unrun; this checkpoint is code/test verification only.
