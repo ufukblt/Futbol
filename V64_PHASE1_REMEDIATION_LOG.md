@@ -350,3 +350,27 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - Python regression [run 49104851208](https://github.com/ufukblt/Futbol/actions/runs/49104851208): **248 passed, 1 skipped, 0 failures**.
 - Source collector [run 49104851194](https://github.com/ufukblt/Futbol/actions/runs/49104851194): **32 passed, 0 failures**.
 - Both CI workflows succeeded. Neither provider's manual live probe has been dispatched. Phase 1 remains PARTIAL / HOLD; no provider promotion, merge, deployment or Phase 2.
+
+
+## 15. Football Charts and OpenFootAPI acceptance workflow hardening — 2026-12-13
+
+### Football Charts
+- Confirmed official league codes and plan boundaries from the provider's developer, match-statistics and CSV documentation.
+- Free public REST tier is suitable for five-league fixture/result/table cross-checks only. It does not provide match xG/statistics, lineups, player data, live scores or bookmaker odds. Paid Personal adds team-level xG, shots, corners, cards and market-average closing odds where held; this is not a bookmaker-by-bookmaker opening/closing feed.
+- The provider documents 25 no-key REST requests/day per IP and 200/day with a confirmed free key. The existing manual workflow uses 11 calls maximum per run, records attribution/source URL/fetched timestamp and does not upload raw payloads.
+- A redundant duplicate public workflow was removed; the canonical manual workflow is `.github/workflows/phase1-footballcharts-provider-probe.yml`.
+- No live provider response has yet been accepted. The provider's daily refresh statement does not replace per-record point-in-time evidence.
+
+### OpenFootAPI
+- Added `openfootapi_acceptance_probe.py`, unit tests and manual workflow `.github/workflows/phase1-openfootapi-acceptance-probe.yml`.
+- Corrected authentication to use the provider's documented public demo key when no private secret is configured. A user-provided `OPENFOOTAPI_API_KEY` overrides it. The demo key is Starter-equivalent; Developer-only xG/lineups/events endpoints are expected to return explicit plan restrictions.
+- Pacing is 2.1 seconds per request to respect the published 30 requests/minute demo-key limit. At three finished matches per league, one probe uses at most 51 requests over more than one minute.
+- Per-match output retains only a SHA-256 match-ID token, kickoff and sanitized endpoint status/source/licence/timestamp metadata. Raw provider responses are neither persisted nor uploaded.
+- Updated the deep source research report with Football Charts and OpenFootAPI plan, source-rights, coverage, freshness and acceptance decisions. No plan was purchased and no source was promoted.
+
+### Latest regression checkpoint
+- Exact PR #5 head: `a220f13b8efef42b8f3fa8b8a45c3fc95062a527`.
+- Python regression: **248 passed, 1 skipped** ([run 49104999462](https://github.com/ufukblt/Futbol/actions/runs/49104999462)).
+- Source collector tests: **32 passed** ([run 49104999470](https://github.com/ufukblt/Futbol/actions/runs/49104999470)).
+- Both workflows succeeded. The skipped test still requires a normalized canonical-ID snapshot not available in the repository.
+- The two provider acceptance workflows are manual and remain unrun; regression tests are mocked and do not count as live provider coverage. No API credentials, purchases, model changes, locks, merges or Phase 2 work occurred.
