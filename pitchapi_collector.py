@@ -87,13 +87,47 @@ def is_target_league(match):
     if not name: return False
     return name.casefold() in TARGET_LEAGUES
 
+
+def team_info(container, side):
+    if not isinstance(container, dict):
+        return None, None
+    for key in (f"{side}_team", side):
+        value=container.get(key)
+        if isinstance(value, dict):
+            return value.get("id") or value.get("team_id"), value.get("name") or value.get("display_name")
+        if isinstance(value, str):
+            return None, value
+    return None, None
+
+
+def match_metadata(match, league, day):
+    home_id, home_name=team_info(match,"home")
+    away_id, away_name=team_info(match,"away")
+    kickoff=next((match.get(k) for k in ("kickoff_utc","kickoff_at","date_utc","start_time")
+                  if match.get(k)),None)
+    stage=match.get("stage") or match.get("round")
+    if isinstance(stage,dict):
+        stage=stage.get("name") or stage.get("type")
+    return {
+        "match_id":str(match.get("id")),
+        "date_utc":day.isoformat(),
+        "kickoff_utc":kickoff,
+        "league":league,
+        "stage":str(stage) if stage is not None else None,
+        "home_team_id":str(home_id) if home_id is not None else None,
+        "home_team":str(home_name) if home_name is not None else None,
+        "away_team_id":str(away_id) if away_id is not None else None,
+        "away_team":str(away_name) if away_name is not None else None,
+    }
+
+
 def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15):
     if end < start:
         raise ValueError("--to must be on or after --from")
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"schema": "pitchapi-raw-snapshot-v1", "created_at_utc": utc_now(),
                 "window": {"from": start.isoformat(), "to": end.isoformat()},
-                "records": [], "matches_seen": 0, "matches_skipped_unclassified_or_out_of_scope": 0, "league_counts": {}, "data_shape_errors": [], "errors": []}
+                "records": [], "match_index": [], "matches_seen": 0, "matches_skipped_unclassified_or_out_of_scope": 0, "league_counts": {}, "data_shape_errors": [], "errors": []}
     seen = set()
     day = start
     while day <= end:
@@ -123,18 +157,34 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
             manifest["matches_seen"] += 1
             league_name = match_league_name(match)
             manifest["league_counts"][league_name] = manifest["league_counts"].get(league_name, 0) + 1
+            meta=match_metadata(match,league_name,day)
             for suffix in MATCH_ENDPOINTS:
                 stamp = utc_now()
                 endpoint = f"/matches/{quote(str(match_id), safe='')}{suffix}"
                 try:
                     detail, code, hdr = request_json(endpoint, api_key)
                     manifest["records"].append(persist(out, endpoint.lstrip("/"), detail, stamp, code, hdr))
+                    if suffix == "" and isinstance(detail,dict):
+                        data=detail.get("data") if isinstance(detail.get("data"),dict) else {}
+                        home_id,home_name=team_info(data,"home")
+                        away_id,away_name=team_info(data,"away")
+                        if home_id is not None: meta["home_team_id"]=str(home_id)
+                        if home_name: meta["home_team"]=str(home_name)
+                        if away_id is not None: meta["away_team_id"]=str(away_id)
+                        if away_name: meta["away_team"]=str(away_name)
+                        for key in ("kickoff_utc","kickoff_at","date_utc","start_time"):
+                            if data.get(key):
+                                meta["kickoff_utc"]=data[key];break
+                        stage=data.get("stage") or data.get("round")
+                        if isinstance(stage,dict): stage=stage.get("name") or stage.get("type")
+                        if stage is not None: meta["stage"]=str(stage)
                 except PitchAPIError as exc:
                     manifest["errors"].append({"source_key": endpoint, "retrieved_at_utc": stamp, "error": str(exc)})
                     if "status=429" in str(exc):
                         manifest["stopped_on_rate_limit"] = True
                         break
                 time.sleep(max(0.0, delay))
+            manifest["match_index"].append(meta)
             if manifest.get("stopped_on_rate_limit"):
                 break
         if manifest.get("stopped_on_rate_limit"):
