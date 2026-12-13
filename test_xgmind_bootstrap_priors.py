@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_xgmind_bootstrap_priors import load_bootstrap, build_priors
+from build_xgmind_bootstrap_priors import load_bootstrap, build_priors, run as run_bootstrap
 
 
 class XGMindBootstrapPriorTests(unittest.TestCase):
@@ -84,6 +84,39 @@ class XGMindBootstrapPriorTests(unittest.TestCase):
         self.csv_path.write_text(self.csv_path.read_text()+"\n",encoding="utf-8")
         with self.assertRaisesRegex(ValueError,"SHA-256 mismatch"):
             load_bootstrap(self.csv_path,self.manifest_path,self.alias_path)
+
+    def test_run_builds_prior_csv_from_real_bootstrap_and_normalized_fixture_schema(self):
+        root=Path(__file__).parent
+        teams, _ = load_bootstrap(
+            root/"data/xgmind/bootstrap_team_state_2026-12-04.csv",
+            root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json",
+            root/"team_alias_registry_v64.json"
+        )
+        home=next(t for t in teams if t["team_source_name"]=="Arsenal")
+        away=next(t for t in teams if t["team_source_name"]=="Aston Villa")
+        fixtures=self.root/"normalized_fixtures.csv"
+        with fixtures.open("w",encoding="utf-8",newline="") as handle:
+            writer=csv.DictWriter(handle,fieldnames=["match_key","canonical_match_id","league","kickoff_utc","home_team_id","away_team_id"])
+            writer.writeheader()
+            writer.writerow({
+                "match_key":"fixture-arsenal-villa","canonical_match_id":"match-arsenal-villa",
+                "league":"Premier League","kickoff_utc":"2026-12-14T18:00:00Z",
+                "home_team_id":"premier_league:"+home["canonical_team_key"],
+                "away_team_id":"premier_league:"+away["canonical_team_key"]
+            })
+        out=self.root/"bootstrap_output"
+        summary=run_bootstrap(
+            fixtures,out,
+            root/"data/xgmind/bootstrap_team_state_2026-12-04.csv",
+            root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json",
+            root/"team_alias_registry_v64.json"
+        )
+        self.assertEqual(summary["fixture_count"],1)
+        self.assertEqual(summary["eligibility_counts"],{"ELIGIBLE_BOOTSTRAP_XG":1})
+        with (out/"prior_features.csv").open(encoding="utf-8",newline="") as handle:
+            row=next(csv.DictReader(handle))
+        self.assertEqual(row["eligibility"],"ELIGIBLE_BOOTSTRAP_XG")
+        self.assertEqual(row["home_prior_valid_matches"],"10")
 
     def test_real_96_team_bootstrap_and_aliases_validate(self):
         root=Path(__file__).parent
