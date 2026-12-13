@@ -29,25 +29,41 @@ jobs:
           FROM_DATE="$(date -u -d '7 days ago' +%F)"
           python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_live_probe
           python - <<'PY'
-          import json, pathlib, collections
+          import json, pathlib, collections, os
           root=pathlib.Path('/tmp/pitchapi_live_probe')
           m=json.loads((root/'manifest.json').read_text())
           rows=m.get('records',[])
-          shots=[r for r in rows if r.get('source_key','').endswith('/shots')]
+          shot_records=[r for r in rows if r.get('source_key','').endswith('/shots')]
           xg_nonnull=0
           shots_total=0
-          shot_payloads_valid=0
-          for r in shots:
-              p=root/'raw'/ (r['source_key'].replace('/','__').replace(':','_')+'.json')
+          valid_shot_payloads=0
+          shot_endpoint_status=collections.Counter()
+          team_shots=collections.defaultdict(lambda: {'shots':0,'xg':0.0,'xg_nonnull':0})
+          for r in shot_records:
+              shot_endpoint_status[str(r.get('http_status'))]+=1
+              p=root/'raw'/(r['source_key'].replace('/','__').replace(':','_')+'.json')
               if not p.exists(): continue
               try: obj=json.loads(p.read_text())
               except Exception: continue
               data=obj.get('data') if isinstance(obj,dict) else None
-              arr=data.get('shots') if isinstance(data,dict) else None
-              if isinstance(arr,list):
-                  shot_payloads_valid+=1
-                  shots_total+=len(arr)
-                  xg_nonnull+=sum(1 for s in arr if isinstance(s,dict) and s.get('expected_goals') is not None)
+              periods=data.get('periods') if isinstance(data,dict) else None
+              if not isinstance(periods,list): continue
+              valid_shot_payloads+=1
+              for period in periods:
+                  arr=period.get('shots') if isinstance(period,dict) else None
+                  if not isinstance(arr,list): continue
+                  for shot in arr:
+                      if not isinstance(shot,dict): continue
+                      shots_total+=1
+                      tid=shot.get('team_id')
+                      xg=shot.get('expected_goals')
+                      if tid:
+                          team_shots[tid]['shots']+=1
+                      if xg is not None:
+                          xg_nonnull+=1
+                          if tid:
+                              team_shots[tid]['xg']+=float(xg)
+                              team_shots[tid]['xg_nonnull']+=1
           summary={
             'window_utc':m.get('window'),
             'matches_seen':m.get('matches_seen'),
@@ -55,19 +71,25 @@ jobs:
             'payload_count':len(rows),
             'http_status_counts':dict(collections.Counter(str(r.get('http_status')) for r in rows)),
             'provider_error_codes':dict(collections.Counter(str(r.get('collector_status')) for r in rows if r.get('collector_status'))),
-            'shots_endpoint_responses':len(shots),
-            'valid_shots_arrays':shot_payloads_valid,
+            'shots_endpoint_responses':len(shot_records),
+            'shots_endpoint_http_status_counts':dict(shot_endpoint_status),
+            'valid_period_grouped_shot_payloads':valid_shot_payloads,
             'shots_returned':shots_total,
             'shots_with_nonnull_expected_goals':xg_nonnull,
+            'teams_with_shot_data':len(team_shots),
             'data_shape_errors':len(m.get('data_shape_errors',[])),
             'collector_errors':len(m.get('errors',[])),
             'raw_payloads_published_or_committed':False
           }
-          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'],'a') as f:
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('## PitchAPI live verification\n\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
           print(json.dumps(summary))
           if not rows:
               raise SystemExit("No real provider payloads were collected.")
+          if valid_shot_payloads == 0:
+              raise SystemExit("No valid period-grouped shot payloads found; xG schema remains unverified.")
+          if shots_total == 0 or xg_nonnull == 0:
+              raise SystemExit("No non-null shot xG values found; xG ingestion remains unverified.")
           PY
           rm -rf /tmp/pitchapi_live_probe
 
