@@ -86,4 +86,9 @@ class PITXGCollectorTests(unittest.TestCase):
             self.assertEqual(result["budget_skipped_matches"],1)
             self.assertEqual(mock.call_count,1)
 
+    def test_credit_cap_rejects_more_than_400(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError,"10..400"):
+                collect(Path(d)/"not-read.csv",Path(d)/"out","test-key",max_credits=401,delay=0)
+
 if __name__=="__main__": unittest.main()
