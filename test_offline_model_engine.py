@@ -49,6 +49,30 @@ class OfflineModelTests(unittest.TestCase):
         self.assertEqual(forecasts[0]["forecast_status"],"DRAFT_XG_ONLY_NOT_LOCKED")
         self.assertAlmostEqual(forecasts[0]["p_home"]+forecasts[0]["p_draw"]+forecasts[0]["p_away"],1.0,places=5)
 
+    def test_current_lagged_archive_prior_schema_is_scored_without_bootstrap_keys(self):
+        manifest={
+            "license":"CC BY 4.0","source_sha256":"c"*64,
+            "retrieved_at_utc":"2026-12-13T12:15:00Z",
+            "by_league":{"Premier League":{"avg_xg_home":1.62,"avg_xg_away":1.31}}
+        }
+        row={
+            "fixture_id":"archive-fixture-1","league":"Premier League",
+            "kickoff_utc":"2026-12-14T18:00:00Z","input_cutoff_utc":"2026-12-13T12:15:00Z",
+            "snapshot_retrieved_utc":"2026-12-13T12:15:00Z","source_sha256":"c"*64,
+            "xg_license":"CC BY 4.0","home_prior_xg_for_avg10":"1.6",
+            "home_prior_xg_against_avg10":"1.1","away_prior_xg_for_avg10":"1.3",
+            "away_prior_xg_against_avg10":"1.4","home_prior_valid_matches":"8",
+            "away_prior_valid_matches":"7","home_latest_xg_match_date":"2026-11-08",
+            "away_latest_xg_match_date":"2026-11-08","home_xg_age_days":"36",
+            "away_xg_age_days":"36","eligibility":"ELIGIBLE_LAGGED_XG",
+            "home_team":"Arsenal","away_team":"Aston Villa"
+        }
+        forecasts,held=score_rows([row],manifest)
+        self.assertEqual(len(forecasts),1)
+        self.assertEqual(held,{})
+        self.assertEqual(forecasts[0]["xg_source"],"xgmind_public_archive_last10")
+        self.assertEqual(forecasts[0]["home_team"],"Arsenal")
+
     def test_xgmind_prior_scorer_holds_rows_outside_current_input_cutoff(self):
         root=Path(__file__).parent
         manifest=json.loads((root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json").read_text(encoding="utf-8"))
