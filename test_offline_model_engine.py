@@ -2,7 +2,7 @@ import unittest, tempfile, json, csv, sys
 from openpyxl import Workbook
 from unittest.mock import patch
 import offline_model_engine
-from score_xgmind_priors import score_rows
+from score_xgmind_priors import score_rows, score_live_archive_rows
 from pathlib import Path
 from datetime import date, datetime, timezone, timedelta
 from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness, load_xgmind_live_priors, predict_xgmind_live_prior
@@ -66,6 +66,38 @@ class OfflineModelTests(unittest.TestCase):
         forecasts,held=score_rows([row],manifest)
         self.assertEqual(forecasts,[])
         self.assertEqual(held,{"POINT_IN_TIME_GATE_FAILED":1})
+
+    def test_live_archive_scorer_emits_xg_only_draft_and_holds_stale_priors(self):
+        digest="c"*64
+        retrieved="2026-12-13T12:00:00Z"
+        manifest={
+            "schema":"xgmind-lagged-xg-snapshot-v1","source":"xgmind_public_archive",
+            "license":"CC BY 4.0","lag_policy_status":"EXPECTED_30_DAY_LAG",
+            "source_sha256":digest,"retrieved_at_utc":retrieved,
+            "fixture_count":1,"prior_feature_numeric_rows":1,
+            "by_league":{"Premier League":{"avg_xg_home":1.5,"avg_xg_away":1.2}}
+        }
+        row={
+            "fixture_id":"match-live-1","kickoff_utc":"2026-12-14T18:00:00Z",
+            "league":"Premier League","home_team_id":"premier_league:arsenal",
+            "away_team_id":"premier_league:astonvilla","xg_source":"xgmind_public_archive",
+            "snapshot_retrieved_utc":retrieved,"source_sha256":digest,"eligibility":"ELIGIBLE_LAGGED_XG",
+            "home_prior_xg_for_avg10":"1.8","home_prior_xg_against_avg10":"0.8",
+            "away_prior_xg_for_avg10":"1.1","away_prior_xg_against_avg10":"1.3",
+            "home_prior_valid_matches":"10","away_prior_valid_matches":"10",
+            "home_latest_xg_match_date":"2026-11-30","away_latest_xg_match_date":"2026-12-01",
+            "home_xg_age_days":"14","away_xg_age_days":"13"
+        }
+        forecasts,held=score_live_archive_rows([row],manifest)
+        self.assertEqual(len(forecasts),1)
+        self.assertEqual(held,{})
+        self.assertEqual(forecasts[0]["xg_source"],"xgmind_public_archive_last10")
+        self.assertEqual(forecasts[0]["forecast_status"],"DRAFT_XG_ONLY_NOT_LOCKED")
+        self.assertEqual(forecasts[0]["input_cutoff_utc"],retrieved)
+        stale={**row,"home_xg_age_days":"46","home_latest_xg_match_date":"2026-10-29"}
+        held_forecasts,held_reasons=score_live_archive_rows([stale],manifest)
+        self.assertEqual(held_forecasts,[])
+        self.assertEqual(held_reasons,{"STALE_OR_NON_PRIOR_XG":1})
 
     def test_xgmind_bootstrap_blocks_baseline_not_available_at_cutoff(self):
         root=Path(__file__).parent
