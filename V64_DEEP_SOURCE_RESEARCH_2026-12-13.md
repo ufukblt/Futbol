@@ -427,6 +427,40 @@ The user's existing QA workbook already contained a usable team-state table, whi
 - Snapshot retrieval is 2026-12-04 13:58:52.698345 UTC; the bootstrap is eligible only for fixture kickoffs strictly after this timestamp. Same-day/future xG observations are excluded.
 - Added data/xgmind/bootstrap_team_state_2026-12-04.csv (96 rows) and adjacent manifest with source hash, bootstrap CSV SHA-256, source attribution and CC BY 4.0 licence.
 - Added build_xgmind_bootstrap_priors.py. It verifies the CSV SHA-256 and licence, checks all 96 exact aliases, validates last-10 counts and xG values, and creates fixture-specific prior features only when both teams have valid history and their latest xG match is no older than 45 days.
-- Added test_xgmind_bootstrap_priors.py. The current regression suite imports these tests; latest verified run after the alias additions executed 258 tests with 1 pre-existing skip and passed. A subsequent commit adding the bootstrap loader and tests is awaiting its own CI result.
-- The bootstrap is not live match xG and is not yet wired into any model. It is a point-in-time feature source for fixtures after the 4 Dec retrieval; future refreshes use the public CC BY 4.0 archive with its documented 30-day lag, subject to freshness gates.
+- Added test_xgmind_bootstrap_priors.py and integrated the bootstrap path into offline_model_engine.py as a separate XG Mind xG model input. It requires both source snapshots to predate the input cutoff, each team's latest xG match to be strictly before kickoff, and team xG age <=45 days. It cannot be blended with StrikerAPI or the live archive path.
+- Added score_xgmind_priors.py to emit a separate DRAFT_XG_ONLY_NOT_LOCKED forecast file from eligible prior features. These outputs are not merged into Form, Harman50 or V26 and do not create frozen predictions.
+- The 2026-12-13 live run after input-cutoff correction generated 137 eligible bootstrap forecasts; only fixtures whose kickoff was after the actual run cutoff were included. See Section 16.8 for full QA and per-league counts.
 
+
+
+### 16.8 Live xG source merge and forecast QA — 2026-12-13
+
+Latest verified feature-branch run: https://github.com/ufukblt/Futbol/actions/runs/49108626111 ; retained artifact ID 16673677626.
+
+**Source A — current public lagged archive**
+- 6,719/6,719 five-league match rows have complete home/away xG; latest match date 2026-11-08, archive age 35 days at retrieval.
+- 61 draft xG-only forecasts passed the 45-day freshness and strict input-cutoff gates.
+- Per league: Premier League 16, La Liga 15, Bundesliga 12, Serie A 15, Ligue 1 3.
+
+**Source B — 2026-12-04 bootstrap team-state snapshot**
+- 96/96 current teams exact-mapped; all 96 have 10 valid last-10 xG observations.
+- Team latest-xG dates range 2026-11-20 to 2026-11-28. The run input cutoff was 2026-12-13T12:19:11.897153Z.
+- 137 draft xG-only forecasts passed the strict cutoff and 45-day gates.
+- Per league: Premier League 52, La Liga 26, Bundesliga 15, Serie A 32, Ligue 1 12.
+- The 932 other future fixture rows were held by stale/insufficient history; 683 rows were correctly rejected because kickoff was already before the current input cutoff.
+
+**Independent output QA**
+- Both forecast files have unique canonical fixture IDs, positive expected-goal lambdas, normalized 1X2 probability sums, kickoffs after the actual input cutoff, and latest team xG dates strictly before kickoff.
+- Maximum team xG age: 45 days for bootstrap, 44 days for the public archive.
+- All 61 public-archive fixture IDs also occur in the 137-fixture bootstrap set; the bootstrap adds 76 fixtures.
+- On the 61 overlapping fixtures, mean absolute lambda differences are 0.212 (home) and 0.221 (away); top exact-score agreement is 59%. This is expected from different snapshot dates and demonstrates why the sources must remain separate. Do not average the two outputs. Use the fresher 4 Dec team-state bootstrap as the primary current-window source; retain the 30-day-lag public archive as the refresh/secondary comparison path.
+
+**Code and test status**
+- offline_model_engine.py accepts separate --xgmind-bootstrap and --xgmind-live-priors inputs and rejects simultaneous provider blending.
+- score_xgmind_priors.py emits xG-only draft outputs for either source. Forecast status remains DRAFT_XG_ONLY_NOT_LOCKED.
+- Latest Python regression: 289 tests, 1 pre-existing skip, all other tests passed (run 49108630449).
+- Source collector tests: 32 passed (run 49108630411).
+- Offline Model QA: 76 passed (run 49108475510).
+- No model weights, frozen locks, Form, Harman50 or V26 outputs were changed. No merge or production promotion occurred.
+
+Decision: XG source discovery and fixture merge are solved for the current 45-day window. Remaining work is walk-forward calibration, verifying upstream rights/provenance for production use, and refreshing before the bootstrap age gate expires. The xG-only forecasts remain draft and are not betting recommendations.
