@@ -54,3 +54,31 @@ class TestV64Phase2(unittest.TestCase):
 if __name__=="__main__":unittest.main()
 
 # CI recheck after syncing the latest Phase 1 baseline.
+
+ def test_snapshot_rejects_event_after_capture(self):
+  with tempfile.TemporaryDirectory() as d:
+   s=SnapshotStore(d).save("x","i",{},"2026-12-14T17:02:00Z",K,"2026-12-14T17:01:00Z",True)
+   self.assertFalse(s.pre_kickoff_verified);self.assertEqual(s.status,"UNKNOWN")
+ def test_snapshot_rejects_capture_at_kickoff(self):
+  with tempfile.TemporaryDirectory() as d:
+   s=SnapshotStore(d).save("x","i",{},"2026-12-14T17:00:00Z",K,K,True)
+   self.assertFalse(s.pre_kickoff_verified)
+ def test_lineup_rejects_publish_after_capture(self):
+  x=normalize_lineup_record({"published_at":"2026-12-14T16:02:00Z","collected_at":"2026-12-14T16:01:00Z","lineup_role":"confirmed_starting_xi"},K)
+  self.assertEqual(x["status"],"UNKNOWN")
+ def test_bool_is_not_probability_or_minutes(self):
+  x=normalize_lineup_record({"published_at":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z","lineup_role":"probable_starting_xi","play_probability":True},K)
+  self.assertIsNone(x["play_probability"])
+  self.assertEqual(player_minutes_summary([{"kickoff_at":"2026-12-13T12:00:00Z","minutes":True}],K)["matches_available"],0)
+ def test_boolean_odds_rejected(self):
+  r=normalize_odds_row({"observed_at":"2026-12-14T17:00:00Z","collected_at":"2026-12-14T17:01:00Z","decimal_odds":True,"bookmaker":"B","market":"1x2","outcome":"1"},K)
+  self.assertFalse(r["model_eligible"])
+ def test_no_vig_refuses_mixed_bookmakers(self):
+  rows=[{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2},{"fixture_id":"m","bookmaker":"B","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4}]
+  self.assertIsNone(no_vig_1x2(rows))
+ def test_no_vig_refuses_duplicate_outcome(self):
+  rows=[{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2.1},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4}]
+  self.assertIsNone(no_vig_1x2(rows))
+ def test_no_vig_requires_fixture_and_bookmaker(self):
+  rows=[{"model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2},{"model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3},{"model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4}]
+  self.assertIsNone(no_vig_1x2(rows))
