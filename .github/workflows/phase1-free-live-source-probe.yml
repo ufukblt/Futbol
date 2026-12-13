@@ -33,6 +33,15 @@ jobs:
           else
             echo "NORMALIZATION_SKIPPED: one or more source snapshots/reconciliation reports are missing."
           fi
+      - name: Collect CC BY 4.0 lagged XG Mind archive and build point-in-time priors
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/v64_free_probe/normalized_fixtures.csv ]; then
+            python collect_xgmind_archive.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --out /tmp/v64_free_probe/xgmind
+          else
+            python collect_xgmind_archive.py --out /tmp/v64_free_probe/xgmind
+          fi
       - name: Publish sanitized source coverage summary
         if: always()
         run: |
@@ -84,10 +93,27 @@ jobs:
                   lines.append(f"- Result completeness {league}: {json.dumps({'status':status.get('status'),'latest_result_date':status.get('latest_result_date'),'latest_result_age_hours':status.get('latest_result_age_hours'),'overdue_unresolved_fixture_count':status.get('overdue_unresolved_fixture_count'),'reasons':status.get('reasons')},ensure_ascii=False)}")
           else:
               lines.append("- Result completeness audit: NOT_RUN")
-          lines += ["","No model predictions were generated or changed. No raw source payloads are uploaded as artifacts. This probe measures current coverage; it does not certify production licensing or model readiness."]
+          xgmind=load('/tmp/v64_free_probe/xgmind/manifest.json')
+          if xgmind:
+              lines += [f"- XG Mind archive: {xgmind.get('five_league_rows',0)} five-league rows; {xgmind.get('valid_xg_rows',0)} complete xG pairs",
+                        f"- XG Mind latest match date / age: {xgmind.get('latest_match_date')} / {xgmind.get('latest_match_age_days')} days",
+                        f"- XG Mind archive lag policy: {xgmind.get('lag_policy_status')}; licence: {xgmind.get('license')}",
+                        f"- XG Mind prior-feature eligibility: {json.dumps(xgmind.get('prior_feature_eligibility_counts',{}),ensure_ascii=False)}"]
+              for league,counts in xgmind.get('by_league',{}).items():
+                  lines.append(f"- XG Mind {league}: {json.dumps(counts,ensure_ascii=False)}")
+          else:
+              lines.append("- XG Mind archive: NOT_FETCHED_OR_VALIDATION_FAILED")
+          lines += ["","No model predictions were generated or changed. No unfiltered raw source payloads are uploaded. The filtered CC BY 4.0 XG Mind match archive and derived point-in-time features are retained as a 30-day audit artifact. This probe measures current coverage; it does not certify production licensing or model readiness."]
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
               f.write("\n".join(lines)+"\n")
           PY
+      - name: Retain normalized lagged xG features for audit (30 days)
+        if: always() && hashFiles('/tmp/v64_free_probe/xgmind/manifest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: xgmind-lagged-xg-${{ github.run_id }}
+          path: /tmp/v64_free_probe/xgmind/
+          retention-days: 30
       - name: Remove all probe snapshots and normalized data
         if: always()
         run: rm -rf data_snapshots espn_snapshots reconciliation_reports /tmp/v64_free_probe
