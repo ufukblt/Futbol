@@ -6,7 +6,7 @@ def normalize_absence(row,kickoff_at):
     raw=row.get("status"); status=raw if raw in VALID else "unknown"
     published=row.get("published_at") or row.get("event_time"); captured=row.get("collected_at")
     pub,cap,ko=parse_aware(published),parse_aware(captured),parse_aware(kickoff_at)
-    evidence=bool(row.get("source_url") and pub and cap and ko and pub<=cap and cap<ko)
+    evidence=bool(row.get("source_id") and row.get("source_url") and pub and cap and ko and pub<=cap and cap<ko)
     if status in {"absent_from_squad","not_in_squad_reason_unknown"}: model="ABSENT_REASON_UNKNOWN"
     elif status in {"confirmed_injured","confirmed_suspended","doubtful","illness_reported"} and evidence: model=status.upper()
     else: model="UNKNOWN"
