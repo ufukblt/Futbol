@@ -39,3 +39,7 @@ Important opening-price distinction: the daily closing file defines open_at/open
 Historical odds paid plans are personal-use only. Business use, including internal business use, requires an Enterprise contract. Region archive floors differ; UK/IE history begins 2026-10-17, while the additional listed regions begin 2026-11-16 and are bookmakers-only. The actual five-league/bookmaker/market coverage and archive completeness must be measured per event; do not extrapolate from the global catalogue.
 
 Source: https://oddsrelay.io/docs/guides/historical-odds
+
+### Phase 2 provenance and no-vig gate
+
+Normalized odds are model-eligible only with source_id, a provider-native source_record_id or provider_event_id, bookmaker, market, outcome, decimal price and a strict observed_at <= collected_at < kickoff chronology. The no-vig 1X2 function additionally requires one canonical fixture, one bookmaker, one market, all three outcomes exactly once, and one shared observed timestamp. A complete 1/X/2 assembled from different snapshots is rejected. OddsRelay team-name outcomes are mapped to 1/2 only when an explicit fixture home/away crosswalk is supplied; exchange rows without bookmaker decimal price are not treated as decimal odds.
