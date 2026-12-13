@@ -69,7 +69,15 @@ def persist(root: Path, source_key: str, payload, retrieved_at: str, status: int
             "collector_status": payload.get("_collector_status"),
             "collector_message": payload.get("_collector_message")}
 
-TARGET_LEAGUES={"premier league","la liga","laliga","bundesliga","serie a","serie a tim","ligue 1","ligue 1 uber eats"}
+# Exact provider competition IDs, verified against 2026/27 team identities.
+# Unknown IDs fail closed even if their display name duplicates a target league.
+TARGET_LEAGUES_BY_ID = {
+    "l_4WFCIZ": "Premier League",
+    "l_0ErfuF": "La Liga",
+    "l_1Isor4": "Bundesliga",
+    "l_0ALvwF": "Serie A",
+    "l_3FJFUl": "Ligue 1",
+}
 
 def match_league_name(match):
     for key in ("league","competition","tournament"):
@@ -82,10 +90,33 @@ def match_league_name(match):
         if match.get(key): return str(match[key]).strip()
     return None
 
+def match_league_id(match):
+    for key in ("league", "competition", "tournament"):
+        value = match.get(key)
+        if isinstance(value, dict) and value.get("id"):
+            return str(value["id"])
+    for key in ("league_id", "competition_id", "tournament_id"):
+        if match.get(key):
+            return str(match[key])
+    return None
+
 def is_target_league(match):
-    name=match_league_name(match)
-    if not name: return False
-    return name.casefold() in TARGET_LEAGUES
+    league_id = match_league_id(match)
+    expected = TARGET_LEAGUES_BY_ID.get(league_id)
+    if not expected:
+        return False
+    # Name is a secondary sanity check, never the primary competition key.
+    name = match_league_name(match)
+    if not name:
+        return False
+    aliases = {
+        "Premier League": {"premier league"},
+        "La Liga": {"la liga", "laliga"},
+        "Bundesliga": {"bundesliga"},
+        "Serie A": {"serie a", "serie a tim"},
+        "Ligue 1": {"ligue 1", "ligue 1 uber eats"},
+    }
+    return name.casefold() in aliases[expected]
 
 def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None):
     if end < start:
@@ -127,7 +158,7 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
                 continue
             seen.add(match_id)
             manifest["matches_seen"] += 1
-            league_name = match_league_name(match)
+            league_name = TARGET_LEAGUES_BY_ID[match_league_id(match)]
             manifest["league_counts"][league_name] = manifest["league_counts"].get(league_name, 0) + 1
             for suffix in suffixes:
                 stamp = utc_now()
