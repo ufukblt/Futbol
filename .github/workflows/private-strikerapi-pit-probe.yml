@@ -1,0 +1,110 @@
+name: Private StrikerAPI PIT xG source probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pit-xg-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check private provider credential
+        id: key
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          if [ -z "$STRIKERAPI_API_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Private StrikerAPI PIT xG probe"
+              echo
+              echo "**BLOCKED:** STRIKERAPI_API_KEY is not configured. No provider calls were made."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Collect independent five-league fixture snapshots
+        if: steps.key.outputs.configured == 'true'
+        run: |
+          python collect_free_data.py
+          python collect_espn_scoreboard.py
+          python reconcile_fixtures.py
+          python adapt_source_snapshots.py --root . --out normalized_data
+      - name: Select one exact ESPN-reconciled upcoming fixture per league
+        if: steps.key.outputs.configured == 'true'
+        run: |
+          python prepare_pit_targets.py --fixtures normalized_data/normalized_fixtures.csv --out /tmp/pit_targets.csv --min-lead-hours 0.25
+      - name: Build exact team-scoped venue history within 20 credits
+        if: steps.key.outputs.configured == 'true'
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python strikerapi_pit_game_crosswalk.py --targets /tmp/pit_targets.csv --out /tmp/pit_crosswalk --last 4 --max-credits 20
+          python - <<'PY'
+          import csv, json, pathlib
+          root=pathlib.Path('/tmp/pit_crosswalk')
+          report=json.loads((root/'summary.json').read_text())
+          with (root/'pit_games.csv').open(newline='') as f:
+              rows=list(csv.DictReader(f))
+          if not rows:
+              raise SystemExit('No exact eligible venue-history matches were found; no shot-event credits will be spent.')
+          if any(x.get('error') == 'CREDIT_BUDGET_EXHAUSTED' for x in report.get('errors', [])):
+              raise SystemExit('Team-schedule lookup exceeded its 20-credit budget; shot-event collection blocked.')
+          print(f"Prepared {len(rows)} unique league-stage history matches across {report['unique_target_teams']} target clubs.")
+          PY
+      - name: Collect PIT shot xG within 400 additional credits
+        if: steps.key.outputs.configured == 'true'
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python strikerapi_pit_xg_collector.py --games /tmp/pit_crosswalk/pit_games.csv --out /tmp/pit_xg --max-credits 400
+      - name: Publish only non-identifying coverage counts
+        if: always() && steps.key.outputs.configured == 'true'
+        run: |
+          python - <<'PY'
+          import csv, json, pathlib, os
+          summary_path=pathlib.Path('/tmp/pit_xg/summary.json')
+          crosswalk_path=pathlib.Path('/tmp/pit_crosswalk/summary.json')
+          if not summary_path.exists():
+              print('No PIT summary produced; inspect the failed step. No raw data was published.')
+              raise SystemExit(0)
+          data=json.loads(summary_path.read_text())
+          cross=json.loads(crosswalk_path.read_text()) if crosswalk_path.exists() else {}
+          leagues=('Premier League','La Liga','Serie A','Bundesliga','Ligue 1')
+          lines=[
+              '## Private StrikerAPI PIT xG probe',
+              '',
+              f"- Team schedule queries: {cross.get('team_schedule_queries', 0)}",
+              f"- Schedule credits: {cross.get('estimated_credits_used', 0)}",
+              f"- Shot-event credits: {data.get('estimated_credits_used', 0)}",
+              f"- Total estimated credits: {cross.get('estimated_credits_used', 0) + data.get('estimated_credits_used', 0)}",
+              f"- History matches selected: {cross.get('unique_pit_games', 0)}",
+              f"- History matches returned: {data.get('matches_collected', 0)}",
+              f"- Team-strength rows (minimum 3 complete venue matches): {data.get('team_strength_rows', 0)}",
+              '',
+              '| League | Matches returned | Complete PIT matches | Partial/missing PIT matches |',
+              '|---|---:|---:|---:|',
+          ]
+          all_complete=0
+          for league in leagues:
+              rows=[x for x in data.get('matches',[]) if x.get('league')==league]
+              complete=sum(1 for x in rows if x.get('home_xg_point_in_time') is not None and x.get('away_xg_point_in_time') is not None)
+              all_complete += complete
+              lines.append(f"| {league} | {len(rows)} | {complete} | {len(rows)-complete} |")
+          lines += ['', f"- Provider/schema errors: {len(data.get('errors', []))}",
+                    f"- Crosswalk warnings: {len(cross.get('errors', []))}",
+                    f"- Raw provider payloads committed: **No**",
+                    f"- Match-level xG values published: **No**",
+                    f"- Model promotion: **Not approved by this probe**"]
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('\\n'.join(lines)+'\\n')
+          PY
+      - name: Delete all private provider and temporary source files
+        if: always()
+        run: |
+          rm -rf /tmp/pit_targets.csv /tmp/pit_crosswalk /tmp/pit_xg
+          rm -rf data_snapshots espn_snapshots reconciliation_reports normalized_data
