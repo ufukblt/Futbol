@@ -218,7 +218,8 @@ def build_team_priors(rows, manifest, fixtures, registry, lookback=10,
             "home_team": fixture.get("home_team") or fixture.get("home") or "",
             "away_team": fixture.get("away_team") or fixture.get("away") or "",
             "xg_source": SOURCE_ID, "snapshot_retrieved_utc": manifest["retrieved_at_utc"],
-            "source_sha256": manifest["source_sha256"],
+            "input_cutoff_utc": manifest["retrieved_at_utc"],
+            "source_sha256": manifest["source_sha256"], "xg_license": LICENSE,
         }
         if snapshot_at >= kickoff:
             output.append({**base, "eligibility": "SNAPSHOT_NOT_PRE_KICKOFF"})
