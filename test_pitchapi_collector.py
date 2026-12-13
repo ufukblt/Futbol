@@ -41,6 +41,32 @@ class PitchAPICollectorTests(unittest.TestCase):
             self.assertEqual(saved["data"]["home"]["lineup_type"], "predicted")
             self.assertEqual(len(lineup_record["sha256"]), 64)
 
+    @patch("pitchapi_collector.urlopen")
+    def test_upcoming_filter_is_preserved_across_multiple_days(self, mocked):
+        mocked.side_effect = [
+            FakeResponse({"data": {"matches": []}}),
+            FakeResponse({"data": {"matches": []}})
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = pc.collect(
+                date(2026, 12, 14), date(2026, 12, 15),
+                Path(tmp), "test-key", delay=0, endpoints=("summary",),
+                fixture_status="upcoming"
+            )
+        urls = [call.args[0].full_url for call in mocked.call_args_list]
+        self.assertEqual(len(urls), 2)
+        self.assertTrue(all("status=upcoming" in url for url in urls))
+        self.assertEqual(manifest["matches_seen"], 0)
+
+    def test_invalid_fixture_status_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "--status"):
+                pc.collect(
+                    date(2026, 12, 14), date(2026, 12, 14),
+                    Path(tmp), "test-key", delay=0, endpoints=("summary",),
+                    fixture_status="future-ish"
+                )
+
     def test_only_five_major_leagues_are_accepted(self):
         self.assertTrue(pc.is_target_league({"league":{"id":"l_4WFCIZ","name":"Premier League"}}))
         self.assertTrue(pc.is_target_league({"league":{"id":"l_0ErfuF","name":"LaLiga"}}))
