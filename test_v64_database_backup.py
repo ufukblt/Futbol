@@ -14,7 +14,7 @@ class V64DatabaseBackupTests(unittest.TestCase):
             with sqlite3.connect(source) as conn:
                 conn.execute("INSERT INTO leagues VALUES ('PL','Premier League','GB','2026-12-13T00:00:00Z')")
             backup = backup_database(source, root / "backups" / "daily.sqlite")
-            restored = restore_database(backup["path"], root / "restored.sqlite")
+            restored = restore_database(backup["path"], root / "restored.sqlite", expected_sha256=backup["sha256"])
             self.assertEqual(backup["integrity"], "ok")
             self.assertEqual(restored["integrity"], "ok")
             with sqlite3.connect(restored["path"]) as conn:
@@ -52,6 +52,23 @@ class V64DatabaseBackupTests(unittest.TestCase):
             source = initialize_database(Path(tmp) / "source.sqlite")
             with self.assertRaises(ValueError):
                 backup_database(source, source)
+
+    def test_restore_rejects_valid_sqlite_with_wrong_expected_sha256(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = initialize_database(root / "source.sqlite")
+            backup = backup_database(source, root / "backup.sqlite")
+            with self.assertRaisesRegex(sqlite3.DatabaseError, "SHA-256"):
+                restore_database(backup["path"], root / "restored.sqlite", expected_sha256="0" * 64)
+            self.assertFalse((root / "restored.sqlite").exists())
+
+    def test_restore_rejects_malformed_expected_sha256(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = initialize_database(root / "source.sqlite")
+            backup = backup_database(source, root / "backup.sqlite")
+            with self.assertRaisesRegex(ValueError, "64-character"):
+                restore_database(backup["path"], root / "restored.sqlite", expected_sha256="not-a-hash")
 
     def test_restore_rejects_corrupt_backup(self):
         with tempfile.TemporaryDirectory() as tmp:
