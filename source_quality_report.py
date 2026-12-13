@@ -17,7 +17,7 @@ def build_quality_report(fixtures,observations,generated_at=None,expected_fields
     for (league,source,field),rows in sorted(groups.items(),key=lambda x:str(x[0])):
         n=len(den.get(league,set())) or None
         present={r.get("fixture_id") for r in rows if r.get("fixture_id") and r.get("status") in VERIFIED}
-        stamps=[d for r in rows if (d:=parse_aware(r.get("event_time") or r.get("collected_at")))]
+        stamps=[d for r in rows if (d:=parse_aware(r.get("collected_at")))]
         out.append({"league":league,"source_id":source,"field":field,"fixture_denominator":n,
             "verified_fixture_count":len(present),"coverage_pct":round(100*len(present)/n,2) if n else None,
             "latest_observed_at":max(stamps).isoformat().replace("+00:00","Z") if stamps else None,
