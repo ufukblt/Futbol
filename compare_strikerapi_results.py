@@ -123,7 +123,7 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
       "primary_source_content_fresh":primary_content_times_complete and primary_content_age is not None and -0.1<=primary_content_age<=primary_max_age_hours and all(x.get("primary_source_content_freshness_status")=="FRESH" for x in primary),
       "primary_source_content_provenance":bool(primary) and all(len(str(x.get("primary_source_content_sha256") or ""))==64 for x in primary),
       "primary_latest_result_date_not_behind_provider":primary_latest_dates_complete and bool(primary_latest_dates) and all(
-          league in provider_latest_dates and latest_result_lag_days.get(league,0)>=0 for league in primary_latest_dates),
+          league in provider_latest_dates and latest_result_lag_days.get(league,0)<=0 for league in primary_latest_dates),
       "provider_snapshot_timestamps_complete":provider_times_complete,
       "provider_status_timestamp_valid":status_as_of is not None and -0.1<=(now-status_as_of).total_seconds()/3600<=1,
       "provider_results_have_sha":bool(provider) and all(len(str(x.get("source_response_sha256") or ""))==64 for x in provider),
