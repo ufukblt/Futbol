@@ -24,7 +24,19 @@ ALIASES={
  "athletic":"athletic club","inter":"inter milan","milan":"ac milan",
  "roma":"as roma","lazio":"ss lazio","psg":"paris saint germain",
  "marseille":"olympique marseille","lyon":"olympique lyonnais",
- "monaco":"as monaco","nice":"ogc nice"
+ "monaco":"as monaco","nice":"ogc nice",
+ "coventry":"coventry city","brighton":"brighton hove albion","brighton and hove albion":"brighton hove albion",
+ "ipswich":"ipswich town",
+ "getafe cf":"getafe","ca osasuna":"osasuna","rcd espanyol de barcelona":"espanyol",
+ "sevilla fc":"sevilla","r racing club":"racing santander","valencia cf":"valencia",
+ "villarreal cf":"villarreal","fc barcelona":"barcelona","malaga cf":"malaga",
+ "atletico de madrid":"atletico madrid","elche cf":"elche","levante ud":"levante",
+ "rc deportivo":"deportivo a coruna",
+ "sv werder bremen":"werder bremen","bayer 04 leverkusen":"bayer leverkusen",
+ "1 fsv mainz 05":"mainz 05","fc augsburg":"augsburg","sc paderborn 07":"paderborn",
+ "sv 07 elversberg":"elversberg","sc freiburg":"freiburg","1 fc union berlin":"union berlin",
+ "tsg hoffenheim":"hoffenheim","fc schalke 04":"schalke 04",
+ "internazionale":"inter","olympique de marseille":"marseille"
 }
 def parse_utc(v):
     if not v: return None
