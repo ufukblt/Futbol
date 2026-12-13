@@ -146,9 +146,46 @@ jobs:
               method='POST')
           with urllib.request.urlopen(req,timeout=60) as response:
               result=json.loads(response.read().decode('utf-8'))
+              json.dump(result,open('/tmp/pitchapi_live_probe/supabase_ingest_result.json','w'))
               print(json.dumps(result))
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
                   f.write('\\n## Supabase private ingestion\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
+          PY
+
+      - name: Ingest immutable per-shot xG rows
+        run: |
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-pitchapi-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          export OIDC_TOKEN
+          python - <<'PY'
+          import json, os, urllib.request
+          payload=json.load(open('/tmp/pitchapi_live_probe/normalized_match_xg.json',encoding='utf-8'))
+          ingest=json.load(open('/tmp/pitchapi_live_probe/supabase_ingest_result.json',encoding='utf-8'))
+          run_id=ingest.get('ingestion_run_id')
+          shots=payload.get('shots',[])
+          if not run_id:
+              raise SystemExit('SHOT_INGEST_BLOCKED: parent ingestion_run_id missing')
+          if not shots:
+              raise SystemExit('SHOT_INGEST_BLOCKED: normalized shot-level xG rows missing')
+          total_inserted=0
+          total_duplicates=0
+          for start in range(0,len(shots),500):
+              body={'schema':'pitchapi-shot-xg-v1','ingestion_run_id':run_id,'shots':shots[start:start+500]}
+              req=urllib.request.Request(
+                  'https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/pitchapi-github-ingest',
+                  data=json.dumps(body).encode('utf-8'),
+                  headers={'Authorization':'Bearer '+os.environ['OIDC_TOKEN'],'Content-Type':'application/json'},
+                  method='POST')
+              with urllib.request.urlopen(req,timeout=60) as response:
+                  result=json.loads(response.read().decode('utf-8'))
+              total_inserted+=result.get('shots_inserted',0)
+              total_duplicates+=result.get('duplicate_shots_ignored',0)
+          summary={'ingestion_run_id':run_id,'shot_rows_submitted':len(shots),
+                   'shot_rows_inserted':total_inserted,'duplicate_shot_rows_ignored':total_duplicates}
+          print(json.dumps(summary))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('\\n## Append-only shot-level xG ingestion\\n\\n```json\\n'+json.dumps(summary,indent=2)+'\\n```\\n')
           PY
 
       - name: Generate independent PitchAPI-only forecast drafts
