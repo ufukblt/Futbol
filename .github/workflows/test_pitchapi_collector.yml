@@ -16,7 +16,13 @@ on:
       - "build_source_quality_report.py"
       - "test_source_quality_report.py"
       - "adapt_source_snapshots.py"
-      - "test_adapt_source_snapshots.py"
+      - "test_adapt_source_snapshots.py test_pitchapi_fixture_adapter.py test_pitchapi_xg_normalizer.py test_pitchapi_team_strength_builder.py"
+      - "pitchapi_fixture_adapter.py"
+      - "test_pitchapi_fixture_adapter.py"
+      - "pitchapi_xg_normalizer.py"
+      - "test_pitchapi_xg_normalizer.py"
+      - "pitchapi_team_strength_builder.py"
+      - "test_pitchapi_team_strength_builder.py"
       - ".github/workflows/test_pitchapi_collector.yml"
   pull_request:
     paths:

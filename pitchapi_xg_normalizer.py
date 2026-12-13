@@ -36,6 +36,30 @@ def read_payload(root: Path, record):
         raise ValueError(f"SHA256 mismatch: {record.get('source_key')}")
     return json.loads(raw.decode("utf-8"))
 
+def payload_shape(payload):
+    """Return structural diagnostics only; never copy provider payload values."""
+    if not isinstance(payload, dict):
+        return {"payload_type": type(payload).__name__}
+    data = payload.get("data")
+    result = {"top_level_keys": sorted(str(k) for k in payload.keys()),
+              "data_type": type(data).__name__}
+    if isinstance(data, dict):
+        result["data_keys"] = sorted(str(k) for k in data.keys())
+        for key in ("periods", "shots", "events", "items", "results", "shot_events"):
+            if key in data:
+                value = data[key]
+                result[f"{key}_type"] = type(value).__name__
+                if isinstance(value, list):
+                    result[f"{key}_count"] = len(value)
+                    if value and isinstance(value[0], dict):
+                        result[f"{key}_first_item_keys"] = sorted(str(k) for k in value[0].keys())
+    elif isinstance(data, list):
+        result["data_count"] = len(data)
+        if data and isinstance(data[0], dict):
+            result["data_first_item_keys"] = sorted(str(k) for k in data[0].keys())
+    return result
+
+
 def normalize(snapshot: Path):
     manifest = json.loads((snapshot / "manifest.json").read_text(encoding="utf-8"))
     records = {r.get("source_key"): r for r in manifest.get("records", [])}
@@ -67,7 +91,7 @@ def normalize(snapshot: Path):
             continue
         periods = shots_payload.get("data", {}).get("periods") if isinstance(shots_payload, dict) else None
         if not isinstance(periods, list):
-            rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_UNAVAILABLE"})
+            rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_UNAVAILABLE", "payload_shape": payload_shape(shots_payload)})
             continue
         totals = {home["id"]: 0.0, away["id"]: 0.0}
         npxg_totals = {home["id"]: 0.0, away["id"]: 0.0}
