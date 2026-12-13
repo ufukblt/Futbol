@@ -59,6 +59,7 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
             result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
             self.assertEqual(result["unmatched"],1)
             self.assertEqual(result["matched"],0)
+            self.assertEqual(result["status"],"NO_COMPARABLE_MATCHES")
 
     def test_old_provider_query_is_not_hidden_by_a_fresh_query(self):
         with tempfile.TemporaryDirectory() as d:
