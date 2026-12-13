@@ -88,7 +88,7 @@ class ProspectivePipelineTests(unittest.TestCase):
             "upstream_build_summary":{"generated_at_utc":now.isoformat(),"freshness_status":"FRESH","sha256":"c"*64},
             "records":[
                 {"dataset":"fixtures","sha256":"b"*64,"retrieved_at_utc":now.isoformat(),"upstream_build_summary_sha256":"c"*64},
-                {"dataset":"results","sha256":"a"*64,"retrieved_at_utc":now.isoformat(),
+                {"dataset":"results","league":"Premier League","sha256":"a"*64,"retrieved_at_utc":now.isoformat(),
                  "upstream_build_summary_sha256":"c"*64,
                  "upstream_latest_result_date":(now.date()-timedelta(days=1)).isoformat()}
             ]}
