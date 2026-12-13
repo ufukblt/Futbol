@@ -126,6 +126,14 @@ def collect_team_injuries(scoreboard, retrieved_at, pause_seconds=0.15):
             raw,payload=fetch_json(url)
             by_team,status=parse_injury_groups(payload)
             digest=hashlib.sha256(raw).hexdigest()
+            groups=payload.get("injuries") if isinstance(payload,dict) else None
+            container_key="injuries"
+            if not isinstance(groups,list) and isinstance(payload,dict):
+                groups=payload.get("items")
+                container_key="items"
+            groups=groups if isinstance(groups,list) else []
+            sample=next((g for g in groups if isinstance(g,dict)),{})
+            sample_entries=sample.get("injuries") if isinstance(sample,dict) else None
             if by_team is None:
                 by_team={}
             total=sum(len(v) for v in by_team.values())
@@ -135,6 +143,12 @@ def collect_team_injuries(scoreboard, retrieved_at, pause_seconds=0.15):
                 "explicit_injury_records":total,
                 "sha256":digest,
                 "top_level_keys":sorted(payload) if isinstance(payload,dict) else [],
+                "payload_group_count":len(groups),
+                "payload_container":container_key if groups else None,
+                "sample_group_keys":sorted(sample) if sample else [],
+                "sample_team_id":str((sample.get("team") or {}).get("id") or sample.get("teamId") or sample.get("id") or "") if sample else None,
+                "sample_injury_entry_count":len(sample_entries) if isinstance(sample_entries,list) else None,
+                "sample_injury_entry_keys":sorted(sample_entries[0]) if isinstance(sample_entries,list) and sample_entries and isinstance(sample_entries[0],dict) else [],
                 "url":url,
             }
             league_payloads[league]={
