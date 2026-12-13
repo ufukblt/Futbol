@@ -81,3 +81,5 @@ The generic StrikerAPI adapter now paces at 6 seconds per request (10/minute), t
 The StrikerAPI adapter uses the documented REST form POST /v1/{tool} with x-api-key and JSON Content-Type; tool names are restricted to safe lowercase identifiers. HTTP 429 handling honors numeric or HTTP-date Retry-After values, with bounded backoff. These controls do not bypass provider credit limits.
 
 Each approved raw snapshot is now paired with a JSON sidecar manifest recording source ID, provider-native record ID (nullable, never fabricated), event time, collection time, kickoff, SHA-256, storage-permission approval and pre-kickoff verification status. A failed manifest write removes the partial payload so untraceable raw files are not left behind.
+
+SnapshotStore.verify re-hashes the payload and cross-checks the persisted manifest against the in-memory snapshot identity and chronology; tampered payloads or mismatched manifests fail closed.
