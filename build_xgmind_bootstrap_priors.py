@@ -15,7 +15,7 @@ import math
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from collect_xgmind_archive import build_alias_index, parse_utc
+from collect_xgmind_archive import build_alias_index, parse_utc, utc_now
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_CSV = ROOT / "data/xgmind/bootstrap_team_state_2026-12-04.csv"
@@ -184,9 +184,10 @@ def predict_xgmind_bootstrap(league, home_name, away_name, teams, manifest, regi
     }
 
 
-def build_priors(fixtures, teams, manifest, max_xg_age_days=45):
+def build_priors(fixtures, teams, manifest, max_xg_age_days=45, input_cutoff_utc=None):
     team_index = {(r["league"], r["canonical_team_key"]): r for r in teams}
     snapshot = parse_utc(manifest["source_snapshot_retrieved_utc"])
+    input_cutoff = parse_utc(input_cutoff_utc) if input_cutoff_utc else utc_now()
     output = []
     for fixture in fixtures:
         league = fixture.get("league", "")
@@ -253,16 +254,18 @@ def write_csv(path, rows):
 
 
 def run(fixtures_path, out_dir, csv_path=DEFAULT_CSV, manifest_path=DEFAULT_MANIFEST,
-        aliases_path=DEFAULT_ALIASES, max_xg_age_days=45):
+        aliases_path=DEFAULT_ALIASES, max_xg_age_days=45, input_cutoff_utc=None):
     teams, manifest = load_bootstrap(csv_path, manifest_path, aliases_path)
     fixtures = read_fixtures(fixtures_path)
-    priors = build_priors(fixtures, teams, manifest, max_xg_age_days)
+    input_cutoff = parse_utc(input_cutoff_utc) if input_cutoff_utc else utc_now()
+    priors = build_priors(fixtures, teams, manifest, max_xg_age_days, input_cutoff.isoformat())
     out_dir = Path(out_dir)
     write_csv(out_dir / "prior_features.csv", priors)
     summary = {
         "schema": "xgmind-bootstrap-prior-report-v1",
         "source_snapshot_retrieved_utc": manifest["source_snapshot_retrieved_utc"],
         "source_raw_sha256": manifest["source_raw_sha256"],
+        "input_cutoff_utc": input_cutoff.isoformat().replace("+00:00", "Z"),
         "license": manifest["license"], "team_count": len(teams),
         "fixture_count": len(fixtures),
         "eligibility_counts": {
@@ -287,9 +290,10 @@ def main():
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
     parser.add_argument("--aliases", default=str(DEFAULT_ALIASES))
     parser.add_argument("--max-xg-age-days", type=int, default=45)
+    parser.add_argument("--input-cutoff-utc", help="Explicit forecast input cutoff; defaults to current UTC")
     args = parser.parse_args()
     print(json.dumps(run(args.fixtures, args.out, args.bootstrap, args.manifest,
-                         args.aliases, args.max_xg_age_days), ensure_ascii=False, indent=2))
+                         args.aliases, args.max_xg_age_days, args.input_cutoff_utc), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
