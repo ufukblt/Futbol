@@ -40,7 +40,7 @@ jobs:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
           python strikerapi_schedule_crosswalk.py --fixtures /tmp/v64_probe_targets.csv --out /tmp/strikerapi_probe/schedule --days "${{ inputs.days }}" --max-credits 2
-      - name: Exact league-stage historical xG crosswalk
+      - name: Exact league-stage historical xG and result crosswalk
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
@@ -66,11 +66,17 @@ jobs:
                   print(f"{key}: {item.get('status','UNKNOWN')} last_updated={item.get('last_updated')}")
           PY
       - name: Collect point-in-time shot xG within a 400-credit hard cap
+        if: steps.provider_status.outputs.events_fresh == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
-          python strikerapi_pit_xg_collector.py --games /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv --out /tmp/strikerapi_probe/pit_xg --max-credits 400
-      - name: Collect timestamped odds and provider data status for exact matched fixtures\n        if: steps.provider_status.outputs.odds_fresh == 'true'
+          if [ "$(wc -l < /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv)" -gt 1 ]; then
+            python strikerapi_pit_xg_collector.py --games /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv --out /tmp/strikerapi_probe/pit_xg --max-credits 400
+          else
+            echo "PIT_XG_SKIPPED: no exact league-stage history IDs."
+          fi
+      - name: Collect timestamped odds and movement for exact matched fixtures
+        if: steps.provider_status.outputs.odds_fresh == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
@@ -98,9 +104,8 @@ jobs:
           else
             echo "ODDS_PROBE_SKIPPED: no exact provider fixture IDs; no guessed IDs were used."
           fi
-      - name: Reconcile fresh StrikerAPI scores against Open-Matchday results\n        if: always()
-        env:
-          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+      - name: Reconcile fresh StrikerAPI scores against Open-Matchday results
+        if: always()
         run: |
           if [ -s /tmp/strikerapi_probe/pit_crosswalk/provider_results.csv ] && [ -s /tmp/strikerapi_probe/data_status.json ]; then
             python compare_strikerapi_results.py --provider-results /tmp/strikerapi_probe/pit_crosswalk/provider_results.csv --fixtures /tmp/v64_probe_normalized/normalized_fixtures.csv --observations /tmp/v64_probe_normalized/normalized_observations.csv --provider-status /tmp/strikerapi_probe/data_status.json --out /tmp/strikerapi_probe/results_audit.json
@@ -114,6 +119,13 @@ jobs:
           import json, pathlib, collections, os
           root=pathlib.Path('/tmp/strikerapi_probe')
           lines=['## Phase 1 private StrikerAPI probe','']
+          status=root/'data_status.json'
+          if status.exists():
+              d=json.loads(status.read_text()).get('data',{})
+              ds={x.get('dataset'):x.get('status') for x in d.get('datasets',[]) if isinstance(x,dict)}
+              lines.append(f"- Provider dataset freshness: {json.dumps(ds,ensure_ascii=False)}")
+          else:
+              lines.append("- Provider dataset freshness: NOT_FETCHED")
           pit=root/'pit_xg'/'summary.json'
           if pit.exists():
               d=json.loads(pit.read_text())
@@ -124,14 +136,7 @@ jobs:
                         f"- PIT xG errors: {len(d.get('errors',[]))}",
                         f"- Team coverage by league: {json.dumps(dict(by_league),ensure_ascii=False)}"]
           else:
-              lines.append("- PIT xG result: NOT_RUN / unavailable")
-          status=root/'data_status.json'
-          if status.exists():
-              d=json.loads(status.read_text()).get('data',{})
-              ds={x.get('dataset'):x.get('status') for x in d.get('datasets',[]) if isinstance(x,dict)}
-              lines.append(f"- Provider dataset freshness: {json.dumps(ds,ensure_ascii=False)}")
-          else:
-              lines.append("- Provider dataset freshness: NOT_FETCHED")
+              lines.append("- PIT xG result: NOT_RUN / events dataset not fresh or history unavailable")
           score=root/'results_audit.json'
           if score.exists():
               d=json.loads(score.read_text())
@@ -148,14 +153,14 @@ jobs:
           if odds.exists():
               d=json.loads(odds.read_text())
               counts=collections.Counter(x.get('endpoint') for x in d.get('records',[]))
-              lines += [f"- Odds successful calls: {json.dumps(dict(counts))}",
-                        f"- Odds probe errors: {len(d.get('errors',[]))}",
-                        f"- Estimated odds credits: {d.get('estimated_credits_used',0)}"]
+              lines += [f"- Odds/movement successful calls: {json.dumps(dict(counts))}",
+                        f"- Odds/movement errors: {len(d.get('errors',[]))}",
+                        f"- Estimated odds/movement credits: {d.get('estimated_credits_used',0)}"]
           else:
-              lines.append("- Odds result: NOT_RUN / no exact provider fixture IDs or provider call failed")
+              lines.append("- Odds result: NOT_RUN / odds dataset not fresh or no exact provider fixture IDs")
           lines += ["","Raw provider payloads are not uploaded or committed. This probe does not certify full five-league coverage or production readiness."]
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
-              f.write('\n'.join(lines)+'\n')
+              f.write('\\n'.join(lines)+'\\n')
           PY
       - name: Remove all private provider payloads
         if: always()
