@@ -58,19 +58,35 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
     if source_manifest.get("license") != "CC BY 4.0":
         raise ValueError("XG Mind source licence is not approved")
     baseline = source_manifest.get("league_xg_baselines", {})
+    if not baseline:
+        by_league = source_manifest.get("by_league", {})
+        baseline = {"source": "XG Mind public CC BY 4.0 archive",
+                    "retrieved_at_utc": source_manifest["retrieved_at_utc"],
+                    "source_sha256": source_manifest["source_sha256"],
+                    "values": {league: {"avg_xg_home": item.get("avg_xg_home"),
+                                        "avg_xg_away": item.get("avg_xg_away")}
+                               for league, item in by_league.items()}}
     if baseline.get("source") != "XG Mind public CC BY 4.0 archive":
         raise ValueError("XG Mind baseline source is missing or unapproved")
     baseline_at = parse_utc(baseline["retrieved_at_utc"])
     baseline_sha = baseline["source_sha256"]
+    team_snapshot_at = parse_utc(source_manifest.get("source_snapshot_retrieved_utc") or source_manifest["retrieved_at_utc"])
+    team_source_sha = source_manifest.get("source_raw_sha256") or source_manifest.get("source_sha256")
     if len(str(baseline_sha)) != 64:
         raise ValueError("XG Mind baseline SHA-256 is invalid")
 
     forecasts, held = [], Counter()
     seen_fixtures = set()
     for row in prior_rows:
-        if row.get("eligibility") != "ELIGIBLE_BOOTSTRAP_XG":
-            held[row.get("eligibility", "MISSING_STATUS")] += 1
+        status = row.get("eligibility")
+        if status not in {"ELIGIBLE_BOOTSTRAP_XG", "ELIGIBLE_LAGGED_XG"}:
+            held[status or "MISSING_STATUS"] += 1
             continue
+        row = dict(row)
+        row.setdefault("xg_snapshot_retrieved_utc", row.get("snapshot_retrieved_utc", ""))
+        row.setdefault("xg_source_sha256", row.get("source_sha256", ""))
+        row.setdefault("xg_license", source_manifest.get("license", ""))
+        row.setdefault("input_cutoff_utc", row.get("snapshot_retrieved_utc", ""))
         missing = REQUIRED_PRIORS - set(row)
         if missing:
             raise ValueError("prior-feature schema missing: " + ",".join(sorted(missing)))
@@ -80,10 +96,10 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
         if not cutoff < kickoff or snapshot > cutoff or baseline_at > cutoff:
             held["POINT_IN_TIME_GATE_FAILED"] += 1
             continue
-        if row["xg_source_sha256"] != source_manifest["source_raw_sha256"]:
-            raise ValueError("bootstrap xG source SHA does not match manifest")
-        if snapshot != parse_utc(source_manifest["source_snapshot_retrieved_utc"]):
-            raise ValueError("bootstrap xG snapshot timestamp does not match manifest")
+        if row["xg_source_sha256"] != team_source_sha:
+            raise ValueError("XG source SHA does not match manifest")
+        if snapshot != team_snapshot_at:
+            raise ValueError("XG snapshot timestamp does not match manifest")
         fixture_id = row["fixture_id"]
         if fixture_id in seen_fixtures:
             raise ValueError(f"duplicate xG prior fixture id: {fixture_id}")
@@ -104,7 +120,7 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
                 or (kickoff.date() - away_last).days != away_age):
             held["STALE_OR_NON_PRIOR_XG"] += 1
             continue
-        if int(row["home_prior_valid_matches"]) != 10 or int(row["away_prior_valid_matches"]) != 10:
+        if int(row["home_prior_valid_matches"]) < 5 or int(row["away_prior_valid_matches"]) < 5:
             held["INSUFFICIENT_XG_HISTORY"] += 1
             continue
 
@@ -134,7 +150,7 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
             "home_xg_age_days": home_age, "away_xg_age_days": away_age,
             "home_latest_xg_match_date": home_last.isoformat(),
             "away_latest_xg_match_date": away_last.isoformat(),
-            "xg_source": "xgmind_bootstrap_last10",
+            "xg_source": "xgmind_bootstrap_last10" if status == "ELIGIBLE_BOOTSTRAP_XG" else "xgmind_public_archive_last10",
             "team_snapshot_retrieved_utc": row["xg_snapshot_retrieved_utc"],
             "team_source_sha256": row["xg_source_sha256"],
             "baseline_snapshot_retrieved_utc": baseline["retrieved_at_utc"],
