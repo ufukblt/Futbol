@@ -52,3 +52,5 @@ class TestV64Phase2(unittest.TestCase):
   r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF"}])
   self.assertEqual(r["groups"][0]["verified_fixture_count"],1);self.assertEqual(r["groups"][0]["coverage_pct"],100.0)
 if __name__=="__main__":unittest.main()
+
+# CI recheck after syncing the latest Phase 1 baseline.
