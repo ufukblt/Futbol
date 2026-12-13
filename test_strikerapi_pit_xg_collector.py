@@ -84,6 +84,27 @@ class PITXGCollectorTests(unittest.TestCase):
             self.assertIn(("Premier League","team h","home"),provider)
             self.assertIn(("Premier League","team a","away"),provider)
 
+    def test_provider_credit_balance_stops_additional_shot_event_calls(self):
+        with tempfile.TemporaryDirectory() as d:
+            source=Path(d)/"games.csv"
+            source.write_text(
+                "game_id,league,stage,kickoff_utc,home_team,away_team,home_team_id,away_team_id\n"
+                "1,Premier League,league,2026-12-01T12:00:00Z,A,B,H,A\n"
+                "2,Premier League,league,2026-12-02T12:00:00Z,A,B,H,A\n",
+                encoding="utf-8"
+            )
+            payload={"data":{"events":[
+                {"team_id":"H","shot":{"xg_point_in_time":0.2}},
+                {"team_id":"A","shot":{"xg_point_in_time":0.1}},
+            ]}}
+            with patch("strikerapi_pit_xg_collector.post",return_value=(payload,200,{"X-Credits-Remaining":"0"})) as mock:
+                result=collect(source,Path(d)/"out","test-key",max_credits=20,delay=0)
+            self.assertEqual(result["estimated_credits_used"],10)
+            self.assertEqual(result["provider_credits_remaining"],0)
+            self.assertEqual(result["matches_collected"],1)
+            self.assertEqual(mock.call_count,1)
+            self.assertTrue(any(x["error"]=="PROVIDER_CREDITS_LOW" for x in result["errors"]))
+
     def test_successful_malformed_response_consumes_credit_before_next_match(self):
         with tempfile.TemporaryDirectory() as d:
             source=Path(d)/"games.csv"
