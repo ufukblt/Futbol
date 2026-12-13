@@ -1,0 +1,72 @@
+name: PitchAPI live verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pitchapi-live-verification.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check secret and collect a recent real sample
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PITCHAPI_API_KEY:-}" ]; then
+            echo "RESULT: SECRET_MISSING — PITCHAPI_API_KEY is not configured." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          TO_DATE="$(date -u +%F)"
+          FROM_DATE="$(date -u -d '7 days ago' +%F)"
+          python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_live_probe
+          python - <<'PY'
+          import json, pathlib, collections
+          root=pathlib.Path('/tmp/pitchapi_live_probe')
+          m=json.loads((root/'manifest.json').read_text())
+          rows=m.get('records',[])
+          shots=[r for r in rows if r.get('source_key','').endswith('/shots')]
+          xg_nonnull=0
+          shots_total=0
+          shot_payloads_valid=0
+          for r in shots:
+              p=root/'raw'/ (r['source_key'].replace('/','__').replace(':','_')+'.json')
+              if not p.exists(): continue
+              try: obj=json.loads(p.read_text())
+              except Exception: continue
+              data=obj.get('data') if isinstance(obj,dict) else None
+              arr=data.get('shots') if isinstance(data,dict) else None
+              if isinstance(arr,list):
+                  shot_payloads_valid+=1
+                  shots_total+=len(arr)
+                  xg_nonnull+=sum(1 for s in arr if isinstance(s,dict) and s.get('expected_goals') is not None)
+          summary={
+            'window_utc':m.get('window'),
+            'matches_seen':m.get('matches_seen'),
+            'league_counts':m.get('league_counts'),
+            'payload_count':len(rows),
+            'http_status_counts':dict(collections.Counter(str(r.get('http_status')) for r in rows)),
+            'provider_error_codes':dict(collections.Counter(str(r.get('collector_status')) for r in rows if r.get('collector_status'))),
+            'shots_endpoint_responses':len(shots),
+            'valid_shots_arrays':shot_payloads_valid,
+            'shots_returned':shots_total,
+            'shots_with_nonnull_expected_goals':xg_nonnull,
+            'data_shape_errors':len(m.get('data_shape_errors',[])),
+            'collector_errors':len(m.get('errors',[])),
+            'raw_payloads_published_or_committed':False
+          }
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## PitchAPI live verification\n\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+          print(json.dumps(summary))
+          if not rows:
+              raise SystemExit("No real provider payloads were collected.")
+          PY
+          rm -rf /tmp/pitchapi_live_probe
