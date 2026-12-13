@@ -38,9 +38,9 @@ class PITGameCrosswalkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"targets.csv"
             p.write_text(
-                "date,league,home_team,away_team\\n"
-                "2026-12-12,Premier League,Arsenal,Chelsea\\n"
-                "2026-12-13,Premier League,Arsenal,Liverpool\\n",
+                "date,league,home_team,away_team\n"
+                "2026-12-12,Premier League,Arsenal,Chelsea\n"
+                "2026-12-13,Premier League,Arsenal,Liverpool\n",
                 encoding="utf-8"
             )
             with patch("strikerapi_pit_game_crosswalk.post",return_value=(payload,200,{})) as mock:
