@@ -60,6 +60,10 @@ class V26TeamStrengthEngineTests(unittest.TestCase):
         self.assertEqual(prediction["history_matches"], 8)
         self.assertEqual(prediction["excluded_missing_xg_history_rows"], 1)
         self.assertEqual(prediction["home_prior_home_matches"], 2)
+        history.append({"date":"2026-08-16","league":"L1","home":"H","away":"A","home_xg":float("nan"),"away_xg":2.0})
+        after_nan = predict_fixture(history, "L1", "H", "A", "2026-08-17")
+        self.assertEqual(after_nan["history_matches"], 8)
+        self.assertEqual(after_nan["excluded_missing_xg_history_rows"], 2)
 
     def test_score_grid_and_temperature_calibration_are_normalized(self):
         distribution = score_distribution(1.45, 1.1, max_goals=30)
