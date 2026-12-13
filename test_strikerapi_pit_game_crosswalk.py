@@ -43,7 +43,8 @@ class PITGameCrosswalkTests(unittest.TestCase):
             with patch("strikerapi_pit_game_crosswalk.post",return_value=(payload,200,{})):
                 result=build(read_targets(p),Path(d)/"out","test-key",last=4,max_credits=10)
             self.assertEqual(result["provider_results_rows"],1)
-            rows=list(csv.DictReader((Path(d)/"out"/"provider_results.csv").open(encoding="utf-8")))
+            with (Path(d)/"out"/"provider_results.csv").open(encoding="utf-8",newline="") as f:
+                rows=list(csv.DictReader(f))
             self.assertEqual(rows[0]["home_goals"],"2")
             self.assertEqual(rows[0]["away_goals"],"1")
             self.assertEqual(len(rows[0]["source_response_sha256"]),64)
