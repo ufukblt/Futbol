@@ -114,7 +114,7 @@ def main():
         league_counts[row["status"]]=league_counts.get(row["status"],0)+1
     OUT.mkdir(exist_ok=True)
     stamp=now.strftime("%Y%m%dT%H%M%SZ")
-    unmatched_examples=[{key:row.get("league"),"home":row.get("open_home"),"away":row.get("open_away"),"status":row.get("status")}
+    unmatched_examples=[{"league":row.get("league"),"home":row.get("open_home"),"away":row.get("open_away"),"status":row.get("status")}
         for row in records if row.get("status")!="MATCHED"][:25]
     report={"schema":"fixture-reconciliation-v2","created_at_utc":now.isoformat(),
         "open_matchday_retrieved_at_utc":op.get("created_at_utc"),"espn_retrieved_at_utc":ep.get("created_at_utc"),
