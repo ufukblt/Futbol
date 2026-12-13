@@ -1,0 +1,68 @@
+{
+  "schema": "espn-injury-feed-audit-v1",
+  "retrieved_at_utc": "2026-12-13T18:03:35.407990Z",
+  "league_status": {
+    "Premier League": {
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
+      "explicit_injury_records": 0,
+      "sha256": "aaaaebfe15fbb23369e3622ebfd0186fd9f5f0e9fb5852aa2a0cc2a3a087ac41",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ]
+    },
+    "La Liga": {
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
+      "explicit_injury_records": 0,
+      "sha256": "804b3a4f5068814448aa967379c0ce9197adf0c4f87d62ee82c0ea27dba7ea23",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ]
+    },
+    "Bundesliga": {
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
+      "explicit_injury_records": 0,
+      "sha256": "0079612eb417d2772c2eb71ce71c6c87f47d237e314e2cdc15c64ca4e53d0de2",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ]
+    },
+    "Serie A": {
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
+      "explicit_injury_records": 0,
+      "sha256": "86f8b8a3fe28873fc8733d71129b635270a3055f533085db13ba08c827181a1d",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ]
+    },
+    "Ligue 1": {
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
+      "explicit_injury_records": 0,
+      "sha256": "f50bff594abf44c5d35901df95cdcb8f2a7620a28057108aeb3d5aea25525dd3",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ]
+    }
+  },
+  "fixture_observations": 0,
+  "policy": "EMPTY_UNVERIFIED and HTTP/FETCH errors remain UNKNOWN; only explicit athlete injury records become observations."
+}
