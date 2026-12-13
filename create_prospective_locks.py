@@ -216,7 +216,7 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path,
         # xG is evaluated only when each team's last-five history has complete xG.
         # The current normalized result feed has no xG, so this remains NULL today.
         xg=predict(history,league,hk,ak,"xg") if readiness["ready"] and readiness["xg_window_complete"] else None
-        harman50=predict(history,league,hk,ak,"harman50") if form is not None and xg is not None else None
+        harman50=summarize((form["lambda_home"]+xg["lambda_home"])/2, (form["lambda_away"]+xg["lambda_away"])/2) if form is not None and xg is not None else None
         predictions={"form":form,"xg":xg,"harman50":harman50}
 
         if not any(predictions.values()):
