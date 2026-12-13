@@ -28,7 +28,7 @@ def normalize_pitchapi_shot(shot:dict[str,Any],fixture_id:str,league:str,season:
     penalty=True if situation=="Penalty" else False if isinstance(situation,str) and situation else None
     xg=shot.get("expected_goals")
     valid_xg=xg if not isinstance(xg,bool) and isinstance(xg,(int,float)) and 0<=xg<=1 else None
-    values={"shot_xg":valid_xg,"xgot":shot.get("expected_goals_on_target"),
+    values={"shot_xg":valid_xg,"xgot":(shot.get("expected_goals_on_target") if not isinstance(shot.get("expected_goals_on_target"),bool) and isinstance(shot.get("expected_goals_on_target"),(int,float)) and 0<=shot.get("expected_goals_on_target")<=1 else None),
             "penalty_flag":penalty,
             "penalty_xg":valid_xg if penalty is True else None,
             "npxg":valid_xg if penalty is False else None}
