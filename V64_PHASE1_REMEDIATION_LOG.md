@@ -87,3 +87,10 @@ This closes canonical-workbook-to-V26-audit-workbook consistency only. It does *
 ## 7. Phase boundary
 
 PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not started. PR #5 is a Phase 1 remediation draft stacked on PR #3. Main, the canonical 529-match workbook, model coefficients and historical predictions remain unchanged.
+
+### Score-reconciliation hardening
+
+- The provider score comparison uses the oldest observation timestamp across all included Open-Matchday score rows and the oldest StrikerAPI query timestamp across all league responses; one fresh response cannot hide an older league response.
+- Home and away score observations must carry the same result-file SHA-256, source URLs, and matching observation timestamps. The fixture file hash is recorded separately from the result-file hash.
+- A zero-overlap comparison is `NO_COMPARABLE_MATCHES`, never `VERIFIED_NO_SCORE_CONFLICTS`.
+- Provider `games` freshness and the Open-Matchday 72-hour source window are mandatory before any score count is accepted.
