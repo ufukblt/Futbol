@@ -67,7 +67,7 @@ class XGMindLockTests(unittest.TestCase):
     def test_rejects_stale_forecast_generation(self):
         with tempfile.TemporaryDirectory() as d:
             fp,mp,rp,ep=self.fixture(d)
-            rows=list(csv.DictReader(fp.open()));rows[0]["forecast_created_at_utc"]=(self.now-timedelta(days=2)).isoformat()
+            rows=list(csv.DictReader(fp.open()));rows[0]["forecast_created_at_utc"]=(self.now-timedelta(hours=13)).isoformat();rows[0]["input_cutoff_utc"]=(self.now-timedelta(hours=13,minutes=1)).isoformat()
             with fp.open("w",newline="") as f:
                 w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
             result=lock_xgmind_forecasts(fp,mp,rp,ep,Path(d)/"locks",now=self.now)
