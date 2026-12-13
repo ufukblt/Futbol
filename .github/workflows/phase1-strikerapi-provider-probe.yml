@@ -45,17 +45,32 @@ jobs:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
           python strikerapi_pit_game_crosswalk.py --targets /tmp/v64_probe_targets.csv --out /tmp/strikerapi_probe/pit_crosswalk --last 4 --max-credits 10
-      - name: Collect point-in-time shot xG within a 400-credit hard cap
-        env:
-          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
-        run: |
-          python strikerapi_pit_xg_collector.py --games /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv --out /tmp/strikerapi_probe/pit_xg --max-credits 400
       - name: Verify StrikerAPI dataset freshness
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
           python fetch_strikerapi_data_status.py --out /tmp/strikerapi_probe/data_status.json
-      - name: Collect timestamped odds and provider data status for exact matched fixtures
+      - name: Classify provider freshness gates
+        id: provider_status
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path('/tmp/strikerapi_probe/data_status.json')
+          data=json.loads(p.read_text())['data']
+          by={x.get('dataset'):x for x in data.get('datasets',[]) if isinstance(x,dict)}
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for key in ('games','events','odds'):
+                  item=by.get(key,{})
+                  fresh=item.get('status')=='fresh'
+                  f.write(f"{key}_fresh={'true' if fresh else 'false'}\\n")
+                  print(f"{key}: {item.get('status','UNKNOWN')} last_updated={item.get('last_updated')}")
+          PY
+      - name: Collect point-in-time shot xG within a 400-credit hard cap
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python strikerapi_pit_xg_collector.py --games /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv --out /tmp/strikerapi_probe/pit_xg --max-credits 400
+      - name: Collect timestamped odds and provider data status for exact matched fixtures\n        if: steps.provider_status.outputs.odds_fresh == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
@@ -79,15 +94,19 @@ jobs:
                           'away_team_id':r.get('striker_away_team_id','')})
           PY
           if [ -s /tmp/strikerapi_probe/odds_games.csv ]; then
-            python strikerapi_collector.py --games /tmp/strikerapi_probe/odds_games.csv --out /tmp/strikerapi_probe/odds --max-credits 125
+            python strikerapi_collector.py --games /tmp/strikerapi_probe/odds_games.csv --out /tmp/strikerapi_probe/odds --max-credits 125 --include-movement
           else
             echo "ODDS_PROBE_SKIPPED: no exact provider fixture IDs; no guessed IDs were used."
           fi
-      - name: Reconcile fresh StrikerAPI scores against Open-Matchday results
+      - name: Reconcile fresh StrikerAPI scores against Open-Matchday results\n        if: always()
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
-          python compare_strikerapi_results.py --provider-results /tmp/strikerapi_probe/pit_crosswalk/provider_results.csv --fixtures /tmp/v64_probe_normalized/normalized_fixtures.csv --observations /tmp/v64_probe_normalized/normalized_observations.csv --provider-status /tmp/strikerapi_probe/data_status.json --out /tmp/strikerapi_probe/results_audit.json
+          if [ -s /tmp/strikerapi_probe/pit_crosswalk/provider_results.csv ] && [ -s /tmp/strikerapi_probe/data_status.json ]; then
+            python compare_strikerapi_results.py --provider-results /tmp/strikerapi_probe/pit_crosswalk/provider_results.csv --fixtures /tmp/v64_probe_normalized/normalized_fixtures.csv --observations /tmp/v64_probe_normalized/normalized_observations.csv --provider-status /tmp/strikerapi_probe/data_status.json --out /tmp/strikerapi_probe/results_audit.json
+          else
+            echo "SCORE_RECONCILIATION_SKIPPED: provider result or data-status evidence missing."
+          fi
       - name: Publish sanitized coverage summary only
         if: always()
         run: |
@@ -106,6 +125,13 @@ jobs:
                         f"- Team coverage by league: {json.dumps(dict(by_league),ensure_ascii=False)}"]
           else:
               lines.append("- PIT xG result: NOT_RUN / unavailable")
+          status=root/'data_status.json'
+          if status.exists():
+              d=json.loads(status.read_text()).get('data',{})
+              ds={x.get('dataset'):x.get('status') for x in d.get('datasets',[]) if isinstance(x,dict)}
+              lines.append(f"- Provider dataset freshness: {json.dumps(ds,ensure_ascii=False)}")
+          else:
+              lines.append("- Provider dataset freshness: NOT_FETCHED")
           score=root/'results_audit.json'
           if score.exists():
               d=json.loads(score.read_text())
@@ -122,9 +148,9 @@ jobs:
           if odds.exists():
               d=json.loads(odds.read_text())
               counts=collections.Counter(x.get('endpoint') for x in d.get('records',[]))
-              lines += [f"- Odds/data-status successful calls: {json.dumps(dict(counts))}",
+              lines += [f"- Odds successful calls: {json.dumps(dict(counts))}",
                         f"- Odds probe errors: {len(d.get('errors',[]))}",
-                        f"- Estimated odds/data-status credits: {d.get('estimated_credits_used',0)}"]
+                        f"- Estimated odds credits: {d.get('estimated_credits_used',0)}"]
           else:
               lines.append("- Odds result: NOT_RUN / no exact provider fixture IDs or provider call failed")
           lines += ["","Raw provider payloads are not uploaded or committed. This probe does not certify full five-league coverage or production readiness."]
