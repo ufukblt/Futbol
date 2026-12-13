@@ -42,6 +42,12 @@ class PitchApiProspectiveLockTests(unittest.TestCase):
             self.assertEqual(lock["data_quality"]["xg_team_feature_source"],"PITCHAPI_ONLY_LAST5_VENUE_SPECIFIC")
             self.assertEqual(lock["predictions"]["xg"]["score"],"1-0")
             self.assertEqual(len(lock["record_sha256"]),64)
+            self.assertEqual(lock["home_team_id"],"h1")
+            self.assertEqual(lock["away_team_id"],"a1")
+            self.assertGreaterEqual(lock["data_quality"]["home_feature_games"],3)
+            self.assertGreaterEqual(lock["data_quality"]["away_feature_games"],3)
+            self.assertEqual(lock["data_quality"]["asof_filter"]["status"],"ASOF_FILTERED")
+            self.assertTrue(all(x.rsplit(":",1)[-1] for x in lock["source_snapshot_ids"]))
 
     def test_outside_lock_window_is_not_locked(self):
         with tempfile.TemporaryDirectory() as td:
