@@ -119,7 +119,8 @@ jobs:
           if pit.exists():
               d=json.loads(pit.read_text())
               by_league=collections.Counter(x.get('league') for x in d.get('team_strength',[]))
-              lines += [f"- PIT xG matches collected: {d.get('matches_collected',0)}",
+              lines += ["- PIT history sample: 3 prior matches per team; diagnostic coverage probe only, below the V63 five-match xG eligibility threshold.",
+                        f"- PIT xG matches collected: {d.get('matches_collected',0)}",
                         f"- Venue-specific team-strength rows: {d.get('team_strength_rows',0)}",
                         f"- Estimated PIT xG credits: {d.get('estimated_credits_used',0)}",
                         f"- PIT xG errors: {len(d.get('errors',[]))}",
