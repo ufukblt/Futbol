@@ -10,7 +10,7 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             "matches/m_ABC123": {"data": {
                 "id": "m_ABC123", "status": status, "date": "2026-12-12",
                 "time_utc": "2026-12-12T18:00:00Z",
-                "league": {"id": "l_LEAGUE", "name": "Premier League"},
+                "league": {"id": "l_4WFCIZ", "name": "Premier League"},
                 "home_team": {"id": "t_HOME", "name": "Home FC"},
                 "away_team": {"id": "t_AWAY", "name": "Away FC"}}},
             "matches/m_ABC123/shots": {"data": {"periods": [
@@ -41,6 +41,23 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             self.assertAlmostEqual(row["home_xg"], 0.2)
             self.assertAlmostEqual(row["away_xg"], 0.3)
             self.assertTrue(row["xg_complete"])
+
+    def test_non_target_competition_with_same_display_name_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_snapshot(root)
+            summary_path = root / "raw" / "matches__m_ABC123.json"
+            summary = json.loads(summary_path.read_text())
+            summary["data"]["league"]["id"] = "l_46aZMC"  # Egypt Premier League
+            raw = json.dumps(summary, separators=(",", ":"), sort_keys=True).encode()
+            summary_path.write_bytes(raw)
+            manifest = json.loads((root / "manifest.json").read_text())
+            rec = next(x for x in manifest["records"] if x["source_key"] == "matches/m_ABC123")
+            rec["sha256"] = hashlib.sha256(raw).hexdigest()
+            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            result = nx.normalize(root)
+            self.assertEqual(result["matches_normalized"], 0)
+            self.assertEqual(result["rejections"][0]["reason"], "NON_TARGET_COMPETITION_ID")
 
     def test_null_xg_is_rejected_not_converted_to_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
