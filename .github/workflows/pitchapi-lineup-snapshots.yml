@@ -45,6 +45,7 @@ jobs:
           python - <<'PY'
           import json, os, urllib.request
           from collections import Counter
+
           payload=json.load(open('/tmp/pitchapi_lineup_snapshot/normalized_lineups.json',encoding='utf-8'))
           lineups=payload.get('lineups',[])
           rejections=payload.get('rejections',[])
@@ -56,14 +57,10 @@ jobs:
                        'source_window':payload.get('source_window')}
               print(json.dumps(summary,ensure_ascii=False))
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-                  f.write('
-## Pre-match lineup collection: no eligible rows
-
-Missing lineups remain UNKNOWN.
-
-'+json.dumps(summary,ensure_ascii=False,indent=2)+'
-')
+                  f.write("\\n## Pre-match lineup collection: no eligible rows\\n\\nMissing lineups remain UNKNOWN.\\n\\n")
+                  f.write(json.dumps(summary,ensure_ascii=False,indent=2)+'\\n')
               raise SystemExit(0)
+
           body={'schema':'pitchapi-pre-match-lineup-v1','created_at_utc':payload.get('created_at_utc'),
                 'source_window':payload.get('source_window'),'lineups':lineups,'rejections':rejections}
           req=urllib.request.Request(
@@ -78,15 +75,10 @@ Missing lineups remain UNKNOWN.
                    'lineup_status_counts':status_counts,
                    'duplicate_lineups_ignored':result.get('duplicate_lineups_ignored'),'rejections':len(rejections),
                    'rejection_reason_counts':rejection_counts,'sample_rejections':rejections[:5]}
-          print(json.dumps(summary))
+          print(json.dumps(summary,ensure_ascii=False))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write('
-## Pre-match lineup ingestion
-
-```json
-'+json.dumps(summary,indent=2)+'
-```
-')
+              f.write("\\n## Pre-match lineup ingestion\\n\\n\\x60\\x60\\x60json\\n")
+              f.write(json.dumps(summary,indent=2)+'\\n\\x60\\x60\\x60\\n')
           PY
       - name: Remove temporary lineup payloads
         if: always()
