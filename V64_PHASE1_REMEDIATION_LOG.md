@@ -172,3 +172,14 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - No live API credentials or provider payloads were used. Research report is documentation/rights analysis only; no source is promoted, no model changed, and Phase 2 remains closed.
 - Linked the deep-source research report from the focused xG, odds, and lineup/injury audit files so their older summaries cannot be read without the superseding 13 Dec findings. These are documentation-only changes; no source payload or model input was added.
 - StrikerAPI Data Atlas coverage ledger was checked separately from freshness: fixtures/results are marked Available, but lineup/box scores, events, shot xG and odds are Partial. Five-league xG is broadly covered from 2013/14 with match/season exceptions; daily odds have one or two books per match since 2024/25, with deeper historical archive coverage. The provider's own atlas says coverage is not a freshness signal; V64 must retain data-status and per-fixture completeness gates. Added this to the deep-source report §9.
+
+
+## V26 model engine reconstruction — 2026-12-13
+
+- Located the original archived V26 implementation in Library notebook `Futbol_Modeli_Tek_Model_Guncelleme_Motoru.ipynb`; it specifies the exact ridge objective, clipped linear predictors, zero-sum stabilizer, L-BFGS-B fit and T=0.91 1X2 calibration. The prior static-coefficient-only parity gap is superseded.
+- Added separate research implementation `v26_team_strength_engine.py` and tests `test_v26_team_strength_engine.py`. It preserves Form/xG/Harman50, excludes same-day/future rows, excludes missing/NaN xG rather than imputing, and supports V26 target-venue and V27 both-venues history gates.
+- V26 303-row archive chronological replay: 303/303 fixture joins and target-venue eligibility; home lambda MAE 0.00005376, away lambda MAE 0.00004589; 1X2 probability MAEs 0.00002632 / 0.00002576 / 0.00002738; most-likely score agrees 303/303.
+- V27 120-match strict-date reference: 102 eligible / 18 excluded. Independent replay on 102 eligible rows: home/away lambda MAE 0.00003369 / 0.00002436; score NLL MAE 0.00002703; 1X2 log-loss/Brier MAE 0.00003910 / 0.00002612; most-likely score agrees 102/102.
+- V27 comparison uses raw 1X2 (T=1.0); V26 archive uses T=0.91. These settings were kept separate. Both references are historical replays, not prospective immutable locks.
+- Added NumPy/SciPy as explicit dependencies and included the V26 engine tests in CI. Latest completed code test checkpoint before the final report-only commit: 216 Python tests passed, 1 skipped; 31 source collector tests passed. Final documentation commit requires its own completed CI run.
+- V26 candidate remains research-only; no production promotion, no merge, no Phase 2. Prospective locks remain 0 accepted.
