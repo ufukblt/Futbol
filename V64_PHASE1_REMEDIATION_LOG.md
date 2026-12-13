@@ -381,3 +381,17 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - Python regression: **248 passed, 1 skipped** ([run 49105074467](https://github.com/ufukblt/Futbol/actions/runs/49105074467)).
 - Source collector tests: **32 passed** ([run 49105074590](https://github.com/ufukblt/Futbol/actions/runs/49105074590)).
 - Both succeeded. The manual Football Charts and OpenFootAPI provider workflows remain unrun; this checkpoint is code/test verification only.
+
+
+## 21. Free-source re-audit and candidate rejection/qualification — 2026-12-13
+
+- Re-audited the source plan under the explicit constraint: **free sources only; no paid Developer tier, paid trial, or provider purchase**.
+- 11footy was rejected as not yet downloadable: repository CHANGELOG remains Unreleased; the advertised database/CSV files are excluded from git and expected as release assets, but no public data payload has passed download/checksum/coverage validation. Its stated CC BY-NC 4.0 licence is non-commercial.
+- openplay is a strong historical xG/event candidate: published five-league coverage is 99.74–99.98% across 2014/15–2025/26, with shot-level xG and lineups. It is a preview snapshot, not 2026/27 live data. Its CC BY 4.0 claim is noted, but original event-provider rights are not identified/cleared in the reviewed README; no model ingestion until rights and checksum/payload QA are resolved.
+- XG Mind GitHub CSV was actually fetched and parsed: 25,595 rows overall; 7,601 rows across the five target leagues; target-league latest date 2026-11-08. It supplies team-level match xG and basic match stats, not shot-level xG or current data; its published 30-day lag means it cannot close current xG freshness. GitHub row count and earlier Harvard Dataverse catalogue description differ and need version reconciliation.
+- Current Open-Matchday 2026/27 result CSVs were actually fetched and parsed: PL 140 (latest 6 Dec), La Liga 151 (7 Dec), Bundesliga 109 (11 Dec), Serie A 141 (11 Dec), Ligue 1 118 (11 Dec). It remains a result/fixture cross-check only; no xG, lineups, injuries, odds or play-by-play, and upstream rights remain subject to provider terms.
+- OpenFootball football.json is CC0 and covers the five leagues' fixtures/results, but upstream source freshness is not guaranteed daily. Retain only as a secondary results check.
+- football-data.co.uk was excluded from automated model ingestion because its own terms prohibit use in automated AI/data-training products and restrict its free data to private individuals. PitchAPI was excluded because its own terms state it is not a licensed feed for betting integration. API-Football free tier is 100 requests/day with variable feature coverage; its xG field is not accepted as a true shot-level xG model. StatsBomb remains a selected research-only benchmark, not full five-league coverage.
+- No source in this pass closes current five-league xG, lineups, injury, bookmaker odds and referee coverage simultaneously. No provider has been promoted to production/model inputs.
+- Updated V64_DEEP_SOURCE_RESEARCH_2026-12-13.md with detailed coverage, licence, freshness, and acceptance decisions. No model code, weights, historical archive, locks, secrets, paid plans, merges, deployment or Phase 2 work changed.
+
