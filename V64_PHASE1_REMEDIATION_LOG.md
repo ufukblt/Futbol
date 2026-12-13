@@ -149,3 +149,5 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - The existing 303/303 parity result is canonical-workbook-to-V26-workbook stored-row consistency only. It is not GitHub engine parity. No honest numerical parity test can be claimed until a V26-equivalent estimator is reconstructed using strictly prior match-level rows at each historical cutoff.
 - Added `V64_V26_ENGINE_PARITY_GAP.md` with model-spec comparison, evidence boundaries and safe next steps. No model implementation, coefficient, workbook or historical prediction changed.
 - V26 numerical engine parity remains OPEN. V26 workbook records 0 accepted prospective live locks; historical replay rows remain historical only.
+
+- Additional read-only diagnostic: reapplying V26's currently stored league/team coefficients to all 303 historical forecast rows reproduced neither home nor away lambdas exactly (home lambda MAE 0.1760; away MAE 0.1434; 0/303 exact for either). The stored coefficient table is not a per-fixture historical coefficient archive, so a chronological refit or historical coefficient snapshots are required. Details in `V64_V26_ENGINE_PARITY_GAP.md`.
