@@ -30,3 +30,9 @@ Last-match minutes and last-five minutes use only matches with kickoff before ta
 
 ### Implementation status
 lineup_data_pipeline.py keeps confirmed/probable/substitute roles distinct and requires pre-kickoff publication and capture timestamps. injury_suspension_registry.py preserves explicit absence reasons and does not turn squad absence into injury. Real five-league lineup/injury payload coverage remains UNKNOWN until private probes are run.
+
+## Phase 2 provenance hardening (2026-12-13)
+
+The Phase 2 lineup normalizer now requires a source identifier and source URL in addition to timezone-aware publication and capture timestamps. Eligibility requires publication time <= collection time < kickoff. Confirmed and probable XI remain distinct roles; absent or untraceable source evidence remains UNKNOWN. The injury registry requires source ID, source URL and pre-kickoff publication/capture chronology.
+
+Publication timestamp is mandatory for lineup and injury/availability evidence; a generic event_time is not treated as a publication timestamp. Collection time must follow publication time and remain strictly before kickoff.

@@ -28,3 +28,22 @@
 ## Implementation status
 
 odds_snapshot_pipeline.py rejects post-kickoff rows, distinguishes observed-window movement from true market opening/closing, and computes no-vig 1X2 only from complete markets. Real odds payloads, bookmaker coverage and licensed five-league coverage remain unverified.
+
+
+## OddsRelay event-history semantics addendum (2026-12-13)
+
+The current historical API exposes event change rows with timestamp, event_id, bookmaker, market, outcome, price and last_update; pagination uses limit/cursor, and meta.gaps must be inspected before treating a window as complete. Gzip is required for the historical raw-board endpoint. The normalizer maps the provider timestamp to observed/event time and requires the collector's own capture time separately. The provider event ID is retained; canonical fixture identity must come from a verified crosswalk, and no source-record ID is fabricated.
+
+Important opening-price distinction: the daily closing file defines open_at/open_price as the first time an outcome was seen in the file's observation window. That window starts when the file opens for the day, not necessarily when the market first opened. close_at/close_price is the last price/change at or before kickoff. Therefore the daily file's open_price must be labelled provider-window/day-open, not global market opening. Only a separate event history that actually reaches market inception can substantiate true market opening. The closing endpoint can substantiate a provider-recorded pre-kickoff close.
+
+Historical odds paid plans are personal-use only. Business use, including internal business use, requires an Enterprise contract. Region archive floors differ; UK/IE history begins 2026-10-17, while the additional listed regions begin 2026-11-16 and are bookmakers-only. The actual five-league/bookmaker/market coverage and archive completeness must be measured per event; do not extrapolate from the global catalogue.
+
+Source: https://oddsrelay.io/docs/guides/historical-odds
+
+### Phase 2 provenance and no-vig gate
+
+Normalized odds are model-eligible only with source_id, a provider-native source_record_id or provider_event_id, bookmaker, market, outcome, decimal price and a strict observed_at <= collected_at < kickoff chronology and event_time <= collected_at < kickoff; event time and observation time are stored separately. The no-vig 1X2 function additionally requires one canonical fixture, one bookmaker, one provider source, one market, all three outcomes exactly once, and one shared observed timestamp. A complete 1/X/2 assembled from different snapshots is rejected. OddsRelay team-name outcomes are mapped to 1/2 only when an explicit fixture home/away crosswalk is supplied; exchange rows without bookmaker decimal price are not treated as decimal odds.
+
+For OddsRelay event-history rows, the adapter now requires the response's meta.gaps to be supplied explicitly. Missing gap metadata or any non-empty gap list forces UNKNOWN/model_eligible=false; only an explicitly empty gap list is eligible. Exchange rows with back_price/lay_price and no bookmaker price remain excluded from bookmaker decimal-odds/no-vig calculations.
+
+The OddsRelay closing-outcome mapper keeps open_at/open_price as provider-window/day-open metadata and close_at/close_price as the last pre-kickoff price. It never calls the daily open price a true market-opening line. If the daily closing archive is collected after kickoff, the row is audit-only and cannot enter pre-match model features; only a capture completed before kickoff can be model-eligible.
