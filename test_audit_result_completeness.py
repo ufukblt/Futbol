@@ -28,13 +28,14 @@ class ResultCompletenessAuditTests(unittest.TestCase):
             aliases={"aliases":{"Premier League":{"Open-Matchday":{
                 "Arsenal":"arsenal","Chelsea":"chelsea"
             }}}}
-            fp=root/"fixtures.csv";op=root/"observations.csv";ap=root/"aliases.json"
+            fp=root/"fixtures.csv";op=root/"observations.csv";ap=root/"aliases.json";mp=root/"manifest.json"
             with fp.open("w",encoding="utf-8",newline="") as f:
                 w=csv.DictWriter(f,fieldnames=fixtures[0].keys());w.writeheader();w.writerows(fixtures)
             with op.open("w",encoding="utf-8",newline="") as f:
                 w=csv.DictWriter(f,fieldnames=observations[0].keys());w.writeheader();w.writerows(observations)
             ap.write_text(json.dumps(aliases),encoding="utf-8")
-            report=audit_result_completeness(fp,op,ap,"2026-12-13T20:00:00Z")
+            mp.write_text(json.dumps({"upstream_build_summary":{"generated_at_utc":"2026-12-13T09:00:00Z","freshness_status":"FRESH","sha256":"c"*64},"records":[{"dataset":"results","league":"Premier League","upstream_latest_result_date":"2026-12-12"}]}),encoding="utf-8")
+            report=audit_result_completeness(fp,op,ap,"2026-12-13T20:00:00Z",open_manifest_path=mp)
             self.assertEqual(report["overall_status"],"BLOCKED")
             league=report["by_league"]["Premier League"]
             self.assertEqual(league["overdue_unresolved_fixture_count"],1)
@@ -58,7 +59,8 @@ class ResultCompletenessAuditTests(unittest.TestCase):
             with op.open("w",encoding="utf-8",newline="") as f:
                 w=csv.DictWriter(f,fieldnames=observations[0].keys());w.writeheader();w.writerows(observations)
             ap.write_text(json.dumps(aliases),encoding="utf-8")
-            report=audit_result_completeness(fp,op,ap,"2026-12-13T10:00:00Z")
+            mp.write_text(json.dumps({"upstream_build_summary":{"generated_at_utc":"2026-12-13T09:00:00Z","freshness_status":"FRESH","sha256":"c"*64},"records":[{"dataset":"results","league":"Premier League","upstream_latest_result_date":"2026-12-12"}]}),encoding="utf-8")
+            report=audit_result_completeness(fp,op,ap,"2026-12-13T10:00:00Z",open_manifest_path=mp)
             self.assertEqual(report["overall_status"],"FRESH")
             self.assertTrue(report["by_league"]["Premier League"]["eligible"])
 
