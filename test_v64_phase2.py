@@ -51,7 +51,7 @@ class TestV64Phase2(unittest.TestCase):
  def test_pre_kickoff_rows_count_as_verified_coverage(self):
   r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF"}])
   self.assertEqual(r["groups"][0]["verified_fixture_count"],1);self.assertEqual(r["groups"][0]["coverage_pct"],100.0)
-if __name__=="__main__":unittest.main()
+
 
 # CI recheck after syncing the latest Phase 1 baseline.
 
@@ -82,3 +82,6 @@ if __name__=="__main__":unittest.main()
  def test_no_vig_requires_fixture_and_bookmaker(self):
   rows=[{"model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2},{"model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3},{"model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4}]
   self.assertIsNone(no_vig_1x2(rows))
+
+if __name__ == "__main__":
+ unittest.main()
