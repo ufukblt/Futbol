@@ -34,3 +34,6 @@ Before creating any lock, the runner:
 The normalized Open-Matchday history is restricted/non-commercial research input. Form may be emitted as a separate research-only arm when all gates pass. The current normalized result feed contains no PIT xG; xG and Harman50 must remain null until a separate fresh xG source is verified. Do not borrow stale workbook xG to fill missing recent xG.
 
 A recent snapshot retrieval time alone does not certify result completeness. Any overdue unresolved matchday blocks that league, even if the remaining historical rows satisfy the 10-match and 14-day gates.
+
+
+The Open-Matchday manifest must also contain `upstream_build_summary` captured from the provider's `build_summary.json`. The runner checks the upstream `generated_at_utc`, `freshness_status` and SHA-256; each fixture/result record must carry the same build-summary hash. For every league, the normalized latest completed-result date must match the upstream build summary's `upstream_latest_result_date`. A new download timestamp does not override an old upstream build or missing result rows.
