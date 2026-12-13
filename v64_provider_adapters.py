@@ -34,7 +34,7 @@ class SnapshotStore:
         if not storage_allowed: raise ProviderError("Storage/retention permission not approved")
         collected_at=collected_at or utc_now()
         ev,ko,cap=parse_aware(event_time),parse_aware(kickoff_at),parse_aware(collected_at)
-        pre=bool(ev and ko and cap and ev<=ko and cap<=ko)
+        pre=bool(ev and cap and ko and ev<=cap<ko)
         digest=hashlib.sha256(raw).hexdigest()
         src=re.sub(r"[^A-Za-z0-9_-]","_",source_id)
         rid=re.sub(r"[^A-Za-z0-9_.-]","_",source_record_id or "UNKNOWN").replace("..","_")
