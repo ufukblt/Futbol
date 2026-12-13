@@ -38,6 +38,7 @@ jobs:
           import json
           from pathlib import Path
           p=json.loads(Path("/tmp/footballcharts_acceptance_report.json").read_text())
+          print(f"- Access mode: {p.get('access_mode')}")
           print(f"- Requests used: {p.get('request_count')}")
           print(f"- Raw payloads persisted: {p.get('raw_payloads_persisted')}")
           print(f"- Match-level source timestamp documented: {p.get('match_level_update_timestamp_documented')}")
