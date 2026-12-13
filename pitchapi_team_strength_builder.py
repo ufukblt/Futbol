@@ -27,7 +27,8 @@ def build(normalized_path: Path, fixtures_path: Path):
     if payload.get("schema") != "pitchapi-match-team-xg-v1":
         raise ValueError("Unsupported normalized match xG schema")
     matches = [m for m in payload.get("matches", []) if m.get("xg_complete") is True]
-    fixtures = list(csv.DictReader(fixtures_path.open(encoding="utf-8-sig", newline="")))
+    with fixtures_path.open(encoding="utf-8-sig", newline="") as handle:
+        fixtures = list(csv.DictReader(handle))
     output, rejected, used = [], [], set()
     for fx in fixtures:
         required = ("league", "home", "away", "home_team_id", "away_team_id", "kickoff_utc", "input_cutoff_utc")
@@ -85,7 +86,7 @@ def build(normalized_path: Path, fixtures_path: Path):
                 rejected.append({"fixture": fx.get("fixture_id"), "reason": "STALE_PROVIDER_SNAPSHOT",
                                  "team_id": team_id, "venue": venue, "age_hours": round(age, 2)})
                 continue
-            for m in chosen:
+            for _, _, m in chosen:
                 used_hashes = (m.get("shot_payload_sha256"), m.get("match_payload_sha256"))
                 if not all(isinstance(h, str) and len(h) == 64 for h in used_hashes):
                     raise ValueError(f"Missing source hash for match {m.get('match_id')}")
