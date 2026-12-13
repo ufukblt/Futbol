@@ -28,3 +28,8 @@
 ## Implementation status
 
 odds_snapshot_pipeline.py rejects post-kickoff rows, distinguishes observed-window movement from true market opening/closing, and computes no-vig 1X2 only from complete markets. Real odds payloads, bookmaker coverage and licensed five-league coverage remain unverified.
+
+
+## Superseding odds rights and capture research — 2026-12-13
+
+See `V64_DEEP_SOURCE_RESEARCH_2026-12-13.md`. Current official StrikerAPI docs describe hourly captures for next-four-day matches and 14–22 snapshots per match in top leagues, with `captured_at` null on some archive/final rows first fetched after kickoff. OddsRelay Terms effective 27 Oct 2026 require an Enterprise Order for Business/internal-business use; self-serve is personal use. No live bookmaker snapshot was collected; ODDS UNKNOWN and EV DISABLED remain unchanged.
