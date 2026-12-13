@@ -105,6 +105,72 @@ def load_bootstrap(csv_path=DEFAULT_CSV, manifest_path=DEFAULT_MANIFEST,
     return output, manifest
 
 
+def predict_xgmind_bootstrap(league, home_name, away_name, teams, manifest, registry,
+                              input_cutoff_utc, kickoff_utc, max_xg_age_days=45,
+                              min_lambda=0.15, max_lambda=4.0):
+    """Return a source-pure XGMind xG forecast input, or None when any PIT gate fails."""
+    if not input_cutoff_utc or not kickoff_utc:
+        return None
+    try:
+        cutoff = parse_utc(input_cutoff_utc)
+        kickoff = parse_utc(kickoff_utc)
+        team_snapshot = parse_utc(manifest["source_snapshot_retrieved_utc"])
+        baselines = manifest["league_xg_baselines"]
+        baseline_snapshot = parse_utc(baselines["retrieved_at_utc"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if cutoff >= kickoff or team_snapshot > cutoff or baseline_snapshot > cutoff:
+        return None
+    values = baselines.get("values", {}).get(league)
+    if not values:
+        return None
+    try:
+        base_home = float(values["avg_xg_home"])
+        base_away = float(values["avg_xg_away"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not all(math.isfinite(v) and v > 0 for v in (base_home, base_away)):
+        return None
+
+    alias_index = build_alias_index(registry, league)
+    home_key = alias_index.get(__import__("collect_xgmind_archive").norm(home_name))
+    away_key = alias_index.get(__import__("collect_xgmind_archive").norm(away_name))
+    if not home_key or not away_key or home_key == away_key:
+        return None
+    team_index = {(r["league"], r["canonical_team_key"]): r for r in teams}
+    home = team_index.get((league, home_key))
+    away = team_index.get((league, away_key))
+    if not home or not away:
+        return None
+
+    def fresh(team):
+        age = (kickoff.date() - team["latest_xg_match_date"]).days
+        return age if (team["latest_xg_match_date"] < kickoff.date()
+                       and 0 <= age <= max_xg_age_days
+                       and team["valid_xg_matches_last10"] == 10) else None
+
+    home_age, away_age = fresh(home), fresh(away)
+    if home_age is None or away_age is None:
+        return None
+    lh = home["xg_for_avg_last10"] * away["xg_against_avg_last10"] / base_home
+    la = away["xg_for_avg_last10"] * home["xg_against_avg_last10"] / base_away
+    lh = min(max_lambda, max(min_lambda, lh))
+    la = min(max_lambda, max(min_lambda, la))
+    return {
+        "lambda_home": round(lh, 6), "lambda_away": round(la, 6),
+        "input_source": "xgmind_bootstrap_last10",
+        "source_snapshot_ids": [manifest["source_raw_sha256"], baselines["source_sha256"]],
+        "observed_at_utc": [manifest["source_snapshot_retrieved_utc"], baselines["retrieved_at_utc"]],
+        "home_prior_valid_matches": home["valid_xg_matches_last10"],
+        "away_prior_valid_matches": away["valid_xg_matches_last10"],
+        "home_latest_xg_match_date": home["latest_xg_match_date"].isoformat(),
+        "away_latest_xg_match_date": away["latest_xg_match_date"].isoformat(),
+        "home_xg_age_days": home_age, "away_xg_age_days": away_age,
+        "league_avg_xg_home": base_home, "league_avg_xg_away": base_away,
+        "license": manifest["license"],
+    }
+
+
 def build_priors(fixtures, teams, manifest, max_xg_age_days=45):
     team_index = {(r["league"], r["canonical_team_key"]): r for r in teams}
     snapshot = parse_utc(manifest["source_snapshot_retrieved_utc"])
