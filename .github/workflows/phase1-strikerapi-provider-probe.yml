@@ -59,11 +59,14 @@ jobs:
           data=json.loads(p.read_text())['data']
           by={x.get('dataset'):x for x in data.get('datasets',[]) if isinstance(x,dict)}
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              for key in ('games','events','odds'):
+              for key in ('games','plays','events','odds'):
                   item=by.get(key,{})
                   fresh=item.get('status')=='fresh'
                   f.write(f"{key}_fresh={'true' if fresh else 'false'}\\n")
                   print(f"{key}: {item.get('status','UNKNOWN')} last_updated={item.get('last_updated')}")
+              event_item=by.get('plays') or by.get('events') or {}
+              event_fresh=event_item.get('status')=='fresh'
+              f.write(f"events_fresh={'true' if event_fresh else 'false'}\\n")
           PY
       - name: Collect point-in-time shot xG within a 300-credit hard cap
         if: steps.provider_status.outputs.events_fresh == 'true'
