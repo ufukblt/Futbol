@@ -37,7 +37,7 @@ def build(targets,out,key,last=4,max_credits=10,from_date=None,to_date=None):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     by_league=defaultdict(list)
     for r in targets:by_league[r["league"]].append(r)
-    selected={};manifests=[];errors=[]
+    selected={};manifests=[];errors=[];provider_results={}
     for league,rows in by_league.items():
         if len(manifests)*COST_PER_LEAGUE+COST_PER_LEAGUE>max_credits:
             errors.append({"league":league,"error":"CREDIT_BUDGET_EXHAUSTED"});continue
@@ -45,13 +45,34 @@ def build(targets,out,key,last=4,max_credits=10,from_date=None,to_date=None):
         if from_date:params["from"]=from_date
         if to_date:params["to"]=to_date
         try:
+            retrieved_at=utc_now()
             payload,status,headers=post("list_games",params,key)
             data=payload.get("data",payload) if isinstance(payload,dict) else {}
             games=data.get("games") if isinstance(data,dict) else None
             if not isinstance(games,list):raise ValueError("Expected data.games list")
             raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
             digest=hashlib.sha256(raw).hexdigest()
-            manifests.append({"league":league,"params":params,"http_status":status,"games_returned":len(games),"sha256":digest})
+            manifests.append({"league":league,"params":params,"http_status":status,"games_returned":len(games),"retrieved_at_utc":retrieved_at,"sha256":digest})
+            for g in games:
+                h=g.get("home") or {};a=g.get("away") or {}
+                hs=h.get("score");ascore=a.get("score")
+                gid=str(g.get("game_id") or "")
+                kickoff=g.get("starts_at")
+                try:
+                    parsed=datetime.fromisoformat(str(kickoff).replace("Z","+00:00"))
+                    if parsed.tzinfo is None: continue
+                except (TypeError,ValueError):
+                    continue
+                if (g.get("status")!="final" or not gid or not h.get("name") or not a.get("name")
+                    or isinstance(hs,bool) or not isinstance(hs,(int,float))
+                    or isinstance(ascore,bool) or not isinstance(ascore,(int,float))):
+                    continue
+                provider_results[gid]={"game_id":gid,"league":league,"stage":"league",
+                    "kickoff_utc":parsed.astimezone(timezone.utc).isoformat().replace("+00:00","Z"),
+                    "home_team":str(h["name"]),"away_team":str(a["name"]),
+                    "home_team_id":str(h.get("team_id") or ""),"away_team_id":str(a.get("team_id") or ""),
+                    "home_goals":int(hs),"away_goals":int(ascore),"status":"final",
+                    "retrieved_at_utc":retrieved_at,"source_response_sha256":digest}
         except (RuntimeError,ValueError) as exc:
             errors.append({"league":league,"error":str(exc)});continue
         for target in rows:
@@ -84,10 +105,14 @@ def build(targets,out,key,last=4,max_credits=10,from_date=None,to_date=None):
     with (out/"pit_games.csv").open("w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
         for row in sorted(selected.values(),key=lambda x:(x["league"],x["kickoff_utc"],x["game_id"])):w.writerow(row)
+    result_fields=["game_id","league","stage","kickoff_utc","home_team","away_team","home_team_id","away_team_id","home_goals","away_goals","status","retrieved_at_utc","source_response_sha256"]
+    with (out/"provider_results.csv").open("w",encoding="utf-8",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=result_fields);w.writeheader()
+        for row in sorted(provider_results.values(),key=lambda x:(x["league"],x["kickoff_utc"],x["game_id"])):w.writerow(row)
     result={"schema":"strikerapi-pit-game-crosswalk-v1","created_at_utc":utc_now(),
         "target_fixtures":len(targets),"league_queries":len(manifests),"estimated_credits_used":len(manifests)*COST_PER_LEAGUE,
-        "unique_pit_games":len(selected),"last_venue_matches_requested":last,
-        "queries":manifests,"errors":errors,"output":"pit_games.csv",
+        "unique_pit_games":len(selected),"provider_results_rows":len(provider_results),"last_venue_matches_requested":last,
+        "queries":manifests,"errors":errors,"output":"pit_games.csv","provider_results_output":"provider_results.csv",
         "policy":"Exact normalized team-name match only; no aliases or fuzzy matches; league stage only; strictly earlier UTC calendar dates than each target fixture; duplicate game IDs deduplicated."}
     (out/"summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     return result
