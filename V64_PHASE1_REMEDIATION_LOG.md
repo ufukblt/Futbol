@@ -183,3 +183,13 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - V27 comparison uses raw 1X2 (T=1.0); V26 archive uses T=0.91. These settings were kept separate. Both references are historical replays, not prospective immutable locks.
 - Added NumPy/SciPy as explicit dependencies and included the V26 engine tests in CI. Latest completed code test checkpoint before the final report-only commit: 216 Python tests passed, 1 skipped; 31 source collector tests passed. Final documentation commit requires its own completed CI run.
 - V26 candidate remains research-only; no production promotion, no merge, no Phase 2. Prospective locks remain 0 accepted.
+
+## Live public-source baseline audit — 2026-12-13
+
+- Inspected the real scheduled main-branch run [49079193912](https://github.com/ufukblt/Futbol/actions/runs/49079193912), its persisted manifests, reconciliation and normalized source-quality report. Added `V64_LIVE_PUBLIC_SOURCE_BASELINE_2026-12-13.md`.
+- Open-Matchday fetched 15/15 files; ESPN fetched 75/75 scoreboard requests and returned 72 events; the older main-branch candidate reconciliation marked 72/72 as matched. This is not the stricter later V64 branch reconciliation method.
+- Normalized snapshot: 1,752 fixtures, 11,090 observations, zero orphan observations and zero invalid/missing observation timestamps.
+- Result freshness: Premier League latest result 6 Dec (stale against 72h gate); La Liga, Bundesliga, Serie A and Ligue 1 latest result 11 Dec (fresh at evidence time).
+- Completed-match home/away goals populated 100% in all leagues. Shots, shots on target, corners and cards populated 100% Premier League and 98.69–99.29% in the other four leagues. These are completed-match CSV fields, not xG or future-fixture coverage.
+- Actual observed PitchAPI xG/xGA, shot metrics, big chances and lineup groups are 0/fixture; StrikerAPI lineup/availability/odds/movement are 0/fixture; manual injury/probable-XI observations are 0/fixture. These remain UNKNOWN/NULL.
+- The evidence run checked out main commit `b2a1b817...`; it is not validation of later V64 branch fixes. The feature branch manual live-source workflow remains undispatched because no workflow-dispatch action is available in this execution. No provider secret was used.
