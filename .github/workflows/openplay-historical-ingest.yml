@@ -1,0 +1,27 @@
+name: OpenPlay historical xG import
+on:
+  push:
+    branches: [main]
+    paths:
+      - "openplay_historical_ingest.py"
+      - ".github/workflows/openplay-historical-ingest.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install parquet readers
+        run: python -m pip install --disable-pip-version-check pandas pyarrow
+      - name: Download, checksum, normalize and securely import historical xG
+        env:
+          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
+        run: python openplay_historical_ingest.py
