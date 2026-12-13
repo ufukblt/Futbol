@@ -6,7 +6,7 @@ def normalize_odds_row(row,kickoff_at):
     obs,cap,ko=parse_aware(stamp),parse_aware(row.get("collected_at")),parse_aware(kickoff_at)
     p=row.get("decimal_odds"); valid=not isinstance(p,bool) and isinstance(p,(int,float)) and p>1
     chronology=bool(obs and cap and ko and obs<=cap and cap<ko)
-    ok=bool(chronology and valid and row.get("bookmaker") and row.get("market") and row.get("outcome"))
+    ok=bool(chronology and valid and row.get("source_id") and (row.get("source_record_id") or row.get("provider_event_id")) and row.get("bookmaker") and row.get("market") and row.get("outcome"))
     return {**{k:row.get(k) for k in ("fixture_id","provider_event_id","source_id","bookmaker","market","outcome","source_record_id")},
             "decimal_odds":p if valid else None,"observed_at":stamp,"event_time":row.get("event_time"),
             "collected_at":row.get("collected_at"),"kickoff_at":kickoff_at,
