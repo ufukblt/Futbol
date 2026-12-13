@@ -54,6 +54,31 @@ def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliat
         away_feature=feature_index.get((fx["league"],fx["away_team_id"],"away"))
         if not home_feature or not away_feature:
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"TEAM_FEATURE_ROW_MISSING"}); continue
+        if not pred.get("history_freshness",{}).get("fresh"):
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"STALE_TEAM_HISTORY"}); continue
+        if pred.get("asof_filter",{}).get("status")!="ASOF_FILTERED":
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"POINT_IN_TIME_FILTER_NOT_PASSED"}); continue
+        provenance=pred.get("history_provenance") or {}
+        if provenance.get("normalized_history_file_sha256")!=matches_hash:
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"NORMALIZED_HISTORY_HASH_MISMATCH"}); continue
+        league_history_hash=provenance.get("league_history_source_hash_manifest_sha256")
+        if not isinstance(league_history_hash,str) or len(league_history_hash)!=64:
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"LEAGUE_HISTORY_PROVENANCE_MISSING"}); continue
+        xg_hashes=(pred.get("xg") or {}).get("source_snapshot_ids")
+        if xg_hashes!=[home_feature.get("source_snapshot_sha256"),away_feature.get("source_snapshot_sha256")]:
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"XG_FEATURE_HASH_MISMATCH"}); continue
+        if not isinstance(home_feature.get("games"),int) or home_feature["games"]<3 or not isinstance(away_feature.get("games"),int) or away_feature["games"]<3:
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"INSUFFICIENT_VENUE_FEATURE_GAMES"}); continue
+        if not isinstance(home_feature.get("source_match_ids"),list) or len(home_feature["source_match_ids"])<3 or not isinstance(away_feature.get("source_match_ids"),list) or len(away_feature["source_match_ids"])<3:
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"VENUE_FEATURE_MATCH_PROVENANCE_MISSING"}); continue
+        try:
+            home_observed=utc(home_feature["observed_at_utc"]); away_observed=utc(away_feature["observed_at_utc"])
+        except Exception:
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"VENUE_FEATURE_TIMESTAMP_INVALID"}); continue
+        if home_observed>cutoff or away_observed>cutoff or (cutoff-home_observed)>timedelta(hours=168) or (cutoff-away_observed)>timedelta(hours=168):
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"VENUE_FEATURE_NOT_ASOF_OR_STALE"}); continue
+        if (now-cutoff)>timedelta(hours=12):
+            skipped.append({"event_id":fx.get("espn_event_id"),"reason":"INPUT_SNAPSHOT_OLDER_THAN_12_HOURS"}); continue
         slug=LEAGUE_SLUGS.get(fx["league"])
         if not slug:
             skipped.append({"event_id":fx.get("espn_event_id"),"reason":"UNAPPROVED_LEAGUE"}); continue
@@ -70,6 +95,7 @@ def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliat
           "model_version":"pitchapi-free-form-xg-harman50-v1",
           "source_snapshot_ids":[
             "pitchapi_match_history_sha256:"+matches_hash,
+            "pitchapi_league_history_manifest_sha256:"+league_history_hash,
             "pitchapi_team_features_sha256:"+features_hash,
             "fixture_reconciliation_sha256:"+rec_hash,
             "pitchapi_home_team_feature_sha256:"+str(home_feature["source_snapshot_sha256"]),
@@ -91,6 +117,10 @@ def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliat
             "source_series_separation":"FORM_GOALS_AND_PITCHAPI_XG_SEPARATE_FROM_WORKBOOK_SPORTMONKS_XG_AND_XGMIND",
             "forecast_window_hours":max_hours_to_kickoff,
             "team_history_freshness":pred.get("history_freshness"),
+            "asof_filter":pred.get("asof_filter"),
+            "history_provenance":provenance,
+            "historical_pit_backtest":"NOT_EVALUATED_NO_HISTORICAL_POINT_IN_TIME_CAPTURE",
+            "provider_rights_note":"Internal model use only; provider has not granted a licensed betting-feed integration.",
             "provider_xg_status":pred.get("provider_xg_status"),
             "provider_league_id":LEAGUE_PROVIDER_IDS[fx["league"]],
             "home_team_id":fx["home_team_id"],"away_team_id":fx["away_team_id"],
