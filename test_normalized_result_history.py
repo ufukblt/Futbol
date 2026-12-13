@@ -105,5 +105,20 @@ class NormalizedResultHistoryTests(unittest.TestCase):
         self.assertEqual(status["Premier League"]["overdue_unresolved_fixtures"][0]["reason"],
                          "COMPLETED_WITHOUT_VERIFIED_SCORE")
 
+
+    def test_timezone_naive_overdue_fixture_blocks_league(self):
+        fixtures=list(self.fixtures)+[{
+            "match_key":"naive","league":"Premier League",
+            "kickoff_utc":"2026-12-12T19:00:00",
+            "home_team":"Liverpool","away_team":"Leeds",
+            "match_status":"SCHEDULED_OR_UNKNOWN","is_completed":"false"
+        }]
+        rows,_=build_normalized_result_rows(
+            self.fixtures,self.observations,self.aliases,self.cutoff)
+        status=assess_league_result_freshness(fixtures,rows,self.cutoff)
+        self.assertEqual(status["Premier League"]["status"],"INELIGIBLE")
+        self.assertEqual(status["Premier League"]["overdue_unresolved_fixtures"][0]["reason"],
+                         "INVALID_OR_TIMEZONE_NAIVE_KICKOFF")
+
 if __name__=="__main__":
     unittest.main()
