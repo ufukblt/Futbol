@@ -264,5 +264,49 @@ class ProspectivePipelineTests(unittest.TestCase):
         self.assertIsNone(combine_harman50(form,None))
         self.assertIsNone(combine_harman50(None,xg))
 
+
+    def test_missing_upstream_build_provenance_blocks_locks(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);now=datetime(2026,12,13,10,tzinfo=timezone.utc)
+            workbook=root/"source.xlsx";workbook.write_bytes(b"test")
+            rec,espn,op=self.write_manifests(root,now)
+            fixtures,observations,aliases=self.write_normalized_inputs(root,now)
+            op_obj=json.loads(op.read_text());op_obj.pop("upstream_build_summary")
+            op.write_text(json.dumps(op_obj),encoding="utf-8")
+            result=create_locks(workbook,rec,espn,op,fixtures,observations,aliases,
+                                now=now,lock_root=root/"locks")
+            self.assertEqual(result["reason"],"MISSING_OR_INVALID_UPSTREAM_BUILD_PROVENANCE")
+            self.assertEqual(result["created"],0)
+
+    def test_stale_upstream_build_blocks_locks_even_when_download_is_fresh(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);now=datetime(2026,12,13,10,tzinfo=timezone.utc)
+            workbook=root/"source.xlsx";workbook.write_bytes(b"test")
+            rec,espn,op=self.write_manifests(root,now)
+            fixtures,observations,aliases=self.write_normalized_inputs(root,now)
+            op_obj=json.loads(op.read_text())
+            op_obj["upstream_build_summary"]["generated_at_utc"]=(now-timedelta(hours=100)).isoformat()
+            op_obj["upstream_build_summary"]["freshness_status"]="STALE"
+            op.write_text(json.dumps(op_obj),encoding="utf-8")
+            result=create_locks(workbook,rec,espn,op,fixtures,observations,aliases,
+                                now=now,lock_root=root/"locks")
+            self.assertEqual(result["reason"],"STALE_OR_FUTURE_UPSTREAM_BUILD")
+            self.assertEqual(result["created"],0)
+
+    def test_upstream_latest_result_date_must_match_normalized_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);now=datetime(2026,12,13,10,tzinfo=timezone.utc)
+            workbook=root/"source.xlsx";workbook.write_bytes(b"test")
+            rec,espn,op=self.write_manifests(root,now)
+            fixtures,observations,aliases=self.write_normalized_inputs(root,now)
+            op_obj=json.loads(op.read_text())
+            op_obj["records"][1]["upstream_latest_result_date"]=(now.date()-timedelta(days=2)).isoformat()
+            op.write_text(json.dumps(op_obj),encoding="utf-8")
+            result=create_locks(workbook,rec,espn,op,fixtures,observations,aliases,
+                                now=now,lock_root=root/"locks")
+            self.assertEqual(result["created"],0)
+            self.assertIn("UPSTREAM_LATEST_RESULT_DATE_MISMATCH",
+                          result["skipped_records"][0]["league_result_freshness"]["reasons"])
+
 if __name__=="__main__":
     unittest.main()
