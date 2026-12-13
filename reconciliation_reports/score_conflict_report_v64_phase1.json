@@ -1,10 +1,15 @@
 {
-  "schema": "v64-phase1-score-conflict-status-v1",
-  "status": "NOT_COMPUTABLE_OPENFOOTBALL_SNAPSHOT_MISSING",
-  "openfootball_manifest_present_in_v64_branch": false,
-  "open_matchday_snapshot_present": true,
-  "eligible_source_pair_available": false,
-  "compared_fixture_count": null,
-  "score_conflict_count": null,
-  "policy": "A missing comparison source is not zero conflicts. Count conflicts only after exact fixture identity and eligible source timestamps are verified."
+  "schema": "v64-phase1-score-conflict-status-v2",
+  "created_at_utc": "2026-12-13T00:05:00Z",
+  "openfootball_snapshot_status": "MISSING_OR_STALE",
+  "open_matchday_snapshot_status": "FRESH_AT_2026-12-12T22:05:06Z",
+  "espn_snapshot_status": "FRESH_AT_2026-12-12T22:05:06Z",
+  "compared_fixtures": null,
+  "score_conflicts": null,
+  "score_conflicts_status": "NOT_EVALUATED",
+  "unmatched": null,
+  "ambiguous": null,
+  "records": [],
+  "reason": "No fresh eligible OpenFootball latest manifest is committed in V64. The 2026/27 OpenFootball roster files were used only for alias construction and share a stale upstream commit from 2026-09-22. No score comparison is claimed.",
+  "policy": "Null means not evaluated, not zero. Open-Matchday and ESPN fixture identity joins do not establish score agreement with OpenFootball."
 }
