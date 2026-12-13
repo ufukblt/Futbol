@@ -65,7 +65,8 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             paths=self.setup_inputs(d,duplicate=True)
             provider=paths[0]
-            rows=list(csv.DictReader(provider.open(encoding="utf-8")))
+            with provider.open(encoding="utf-8",newline="") as f:
+                rows=list(csv.DictReader(f))
             rows[0]["retrieved_at_utc"]="2026-12-10T23:30:00Z"
             with provider.open("w",newline="",encoding="utf-8") as f:
                 w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
