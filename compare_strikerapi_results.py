@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Strict score reconciliation: Open-Matchday completed results vs StrikerAPI list_games.
+No fuzzy matching, no imputation, and no stale-source comparisons.
+"""
+from __future__ import annotations
+import argparse,csv,json,re,unicodedata
+from datetime import datetime,timezone
+from pathlib import Path
+
+def utc(v):
+    try: d=datetime.fromisoformat(str(v).replace("Z","+00:00"))
+    except (TypeError,ValueError): return None
+    if d.tzinfo is None or d.utcoffset() is None:return None
+    return d.astimezone(timezone.utc)
+
+def norm(v):
+    s=unicodedata.normalize("NFKD",str(v or ""))
+    s="".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+"," ",s.casefold()).strip()
+
+def truth(v): return str(v or "").strip().casefold() in {"1","true","yes","y"}
+
+def read_csv(path):
+    with open(path,encoding="utf-8-sig",newline="") as f:return list(csv.DictReader(f))
+
+def load_primary(fixtures_path,observations_path):
+    obs={}
+    for r in read_csv(observations_path):
+        if r.get("source")!="open-matchday" or r.get("evidence_status")!="COMPLETED_MATCH_STAT":continue
+        if r.get("field") not in {"home_goals","away_goals"}:continue
+        obs.setdefault(r.get("match_key"),{})[r["field"]]=r
+    rows=[]
+    for f in read_csv(fixtures_path):
+        if not truth(f.get("is_completed")) and str(f.get("match_status","")).upper()!="COMPLETED":continue
+        fields=obs.get(f.get("match_key"),{})
+        h=fields.get("home_goals");a=fields.get("away_goals")
+        if not h or not a:continue
+        try: hg=int(float(h["value"]));ag=int(float(a["value"]))
+        except (TypeError,ValueError):continue
+        stamp=utc(f.get("primary_retrieved_at_utc") or h.get("observed_at_utc"))
+        digest=f.get("primary_snapshot_sha256") or h.get("snapshot_sha256")
+        rows.append({"match_key":f.get("match_key"),"league":f.get("league"),
+            "kickoff_utc":f.get("kickoff_utc"),"home_team":f.get("home_team"),
+            "away_team":f.get("away_team"),"home_goals":hg,"away_goals":ag,
+            "observed_at_utc":stamp.isoformat().replace("+00:00","Z") if stamp else None,
+            "snapshot_sha256":digest})
+    return rows
+
+def load_status(path):
+    data=json.loads(Path(path).read_text(encoding="utf-8"))
+    if "data" in data and "datasets" not in data:data=data["data"]
+    if "data" in data and isinstance(data["data"],dict):data=data["data"]
+    return data
+
+def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
+            primary_max_age_hours=72,provider_max_age_hours=36,kickoff_tolerance_minutes=15):
+    now=now or datetime.now(timezone.utc)
+    primary=load_primary(fixtures_path,observations_path)
+    provider=read_csv(provider_path)
+    status=load_status(status_path)
+    datasets={x.get("dataset"):x for x in status.get("datasets",[]) if isinstance(x,dict)}
+    games_status=datasets.get("games",{})
+    games_updated=utc(games_status.get("last_updated"))
+    status_as_of=utc(status.get("as_of"))
+    primary_stamps=[utc(x.get("observed_at_utc")) for x in primary]
+    primary_stamps=[x for x in primary_stamps if x]
+    provider_stamps=[utc(x.get("retrieved_at_utc")) for x in provider]
+    provider_stamps=[x for x in provider_stamps if x]
+    primary_age=(now-max(primary_stamps)).total_seconds()/3600 if primary_stamps else None
+    provider_age=(now-max(provider_stamps)).total_seconds()/3600 if provider_stamps else None
+    games_age=(now-games_updated).total_seconds()/3600 if games_updated else None
+    gates={
+      "games_dataset_fresh":games_status.get("status")=="fresh" and games_age is not None and -0.1<=games_age<=provider_max_age_hours,
+      "provider_snapshot_recent":provider_age is not None and -0.1<=provider_age<=1,
+      "primary_snapshot_fresh":primary_age is not None and -0.1<=primary_age<=primary_max_age_hours,
+      "provider_status_timestamp_valid":status_as_of is not None and -0.1<=(now-status_as_of).total_seconds()/3600<=1,
+      "provider_results_have_sha":bool(provider) and all(len(str(x.get("source_response_sha256") or ""))==64 for x in provider),
+    }
+    if not all(gates.values()):
+        return {"schema":"provider-score-reconciliation-v1","status":"BLOCKED_SOURCE_FRESHNESS",
+            "freshness_gates":gates,"games_dataset_status":games_status.get("status"),
+            "games_last_updated":games_status.get("last_updated"),"games_age_hours":games_age,
+            "primary_age_hours":primary_age,"provider_response_age_hours":provider_age,
+            "open_matchday_completed_rows":len(primary),"provider_result_rows":len(provider),
+            "matched":0,"score_agreements":0,"score_conflicts":0,
+            "note":"No score comparison is accepted when either source is stale or provenance is missing."}
+    used=set();records=[];counts={"MATCHED_SCORE_AGREEMENT":0,"MATCHED_SCORE_CONFLICT":0,
+        "UNMATCHED":0,"AMBIGUOUS":0,"KICKOFF_CONFLICT":0}
+    for f in primary:
+        fk=(f["league"],norm(f["home_team"]),norm(f["away_team"]))
+        candidates=[(i,p) for i,p in enumerate(provider)
+                    if (p.get("league"),norm(p.get("home_team")),norm(p.get("away_team")))==fk]
+        fkick=utc(f.get("kickoff_utc"))
+        timed=[]
+        for i,p in candidates:
+            pkick=utc(p.get("kickoff_utc"))
+            if fkick and pkick:
+                delta=abs((pkick-fkick).total_seconds())/60
+                if delta<=kickoff_tolerance_minutes:timed.append((i,p,delta))
+        if len(timed)>1:
+            state="AMBIGUOUS"
+        elif len(timed)==1:
+            i,p,delta=timed[0];used.add(i)
+            same=int(p["home_goals"])==f["home_goals"] and int(p["away_goals"])==f["away_goals"]
+            state="MATCHED_SCORE_AGREEMENT" if same else "MATCHED_SCORE_CONFLICT"
+        elif candidates:
+            state="KICKOFF_CONFLICT"
+        else:
+            state="UNMATCHED"
+        counts[state]+=1
+        records.append({"match_key":f["match_key"],"league":f["league"],"home_team":f["home_team"],
+            "away_team":f["away_team"],"status":state})
+    provider_only=len(provider)-len(used)
+    matched=counts["MATCHED_SCORE_AGREEMENT"]+counts["MATCHED_SCORE_CONFLICT"]
+    return {"schema":"provider-score-reconciliation-v1",
+        "status":"VERIFIED_WITH_SCORE_CONFLICTS" if counts["MATCHED_SCORE_CONFLICT"] else "VERIFIED_NO_SCORE_CONFLICTS",
+        "freshness_gates":gates,"games_dataset_status":games_status.get("status"),
+        "games_last_updated":games_status.get("last_updated"),"games_age_hours":games_age,
+        "primary_age_hours":primary_age,"provider_response_age_hours":provider_age,
+        "open_matchday_completed_rows":len(primary),"provider_result_rows":len(provider),
+        "matched":matched,"score_agreements":counts["MATCHED_SCORE_AGREEMENT"],
+        "score_conflicts":counts["MATCHED_SCORE_CONFLICT"],
+        "unmatched":counts["UNMATCHED"],"ambiguous":counts["AMBIGUOUS"],
+        "kickoff_conflicts":counts["KICKOFF_CONFLICT"],"provider_only":provider_only,
+        "coverage_pct":round(100*matched/len(primary),2) if primary else None,
+        "records":records,
+        "limitations":["Exact normalized team names only; no fuzzy matching or guessed aliases.",
+          "StrikerAPI documents itself as an independent provider but does not publish a per-dataset upstream source list.",
+          "A provider-level score match is not proof of independent upstream source lineage.",
+          "Only fresh source snapshots are compared; unmatched is not a score conflict."]}
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--provider-results",required=True);p.add_argument("--fixtures",required=True)
+    p.add_argument("--observations",required=True);p.add_argument("--provider-status",required=True)
+    p.add_argument("--out",required=True);a=p.parse_args()
+    r=compare(a.provider_results,a.fixtures,a.observations,a.provider_status)
+    Path(a.out).parent.mkdir(parents=True,exist_ok=True)
+    Path(a.out).write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({k:v for k,v in r.items() if k!="records"},ensure_ascii=False,indent=2))
+    return 0 if r["status"].startswith("VERIFIED_") else 2
+if __name__=="__main__":raise SystemExit(main())
