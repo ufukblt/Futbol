@@ -148,7 +148,7 @@ def normalize(snapshot: Path):
                     except (TypeError, ValueError):
                         minute_value = None
                     shot_provider_id = shot.get("id") or shot.get("shot_id")
-                    shot_key = f"{period_index}:{shot_provider_id if shot_provider_id is not None else shot_index}"
+                    shot_key = f"{period_index}:{shot_provider_id if shot_provider_id is not None else 'noid'}:{shot_index}"
                     match_shots.append({
                         "match_id": match_id,
                         "shot_key": shot_key,
