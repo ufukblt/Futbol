@@ -372,19 +372,37 @@ def main():
             for q in csv.DictReader(f):
                 try: d=parse_day(q["date"])
                 except Exception: continue
-                hist=[r for r in rows if r["date"]<d]
-                hk=alias_lookup.get((q["league"],q["home"]),normalize_name(q["home"]))
-                ak=alias_lookup.get((q["league"],q["away"]),normalize_name(q["away"]))
-                freshness=team_history_freshness(hist,q["league"],hk,ak,d,args.max_history_age_days)
-                pf=predict(hist,q["league"],hk,ak,"form")
                 cutoff=q.get("input_cutoff_utc","").strip()
                 kickoff=q.get("kickoff_utc","").strip()
+                hk=alias_lookup.get((q["league"],q["home"]),normalize_name(q["home"]))
+                ak=alias_lookup.get((q["league"],q["away"]),normalize_name(q["away"]))
+                if args.provider_history:
+                    hist,asof_audit=filter_provider_history_asof(rows,q["league"],kickoff,cutoff)
+                else:
+                    hist=[r for r in rows if r["date"]<d]
+                    asof_audit={"status":"NOT_APPLICABLE_CANONICAL_WORKBOOK"}
+                freshness=team_history_freshness(hist,q["league"],hk,ak,d,args.max_history_age_days)
+                pf=predict(hist,q["league"],hk,ak,"form")
                 px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,cutoff,kickoff) if provider_supplied and cutoff and kickoff else None
-                if px is None and not provider_supplied: px=predict(hist,q["league"],hk,ak,"xg")
+                if px is None and args.provider_history and not provider_supplied:
+                    px=predict(hist,q["league"],hk,ak,"xg")
+                if px is None and not args.provider_history and not provider_supplied:
+                    px=predict(hist,q["league"],hk,ak,"xg")
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
-                data_status=("STALE_TEAM_HISTORY" if not freshness["fresh"] else ("READY" if pf and px else "PARTIAL_OR_INSUFFICIENT_HISTORY"))
+                data_status=("STALE_TEAM_HISTORY" if not freshness["fresh"] else ("READY" if pf and px else ("FORM_ONLY" if pf else "PARTIAL_OR_INSUFFICIENT_HISTORY")))
+                provenance=history_provenance(hist,q["league"],hk,ak) if args.provider_history else {"status":"SOURCE_HASHES_NOT_AVAILABLE_IN_WORKBOOK"}
+                if args.provider_history:
+                    provider_xg_status="PITCHAPI_HISTORY_ASOF_ELIGIBLE" if px else "PITCHAPI_HISTORY_ASOF_BLOCKED_OR_INSUFFICIENT"
+                elif provider_supplied:
+                    provider_xg_status="ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if not cutoff or not kickoff else "UNMATCHED_STALE_OR_SCOPE_BLOCKED")
+                else:
+                    provider_xg_status="HISTORICAL_WORKBOOK_NOT_PIT_VERIFIED" if px else "NOT_SUPPLIED"
                 forecasts.append({"date":d.isoformat(),"league":q["league"],"home":q["home"],"away":q["away"],
-                  "history_freshness":freshness,"form":pf,"xg":px,"harman50":ph,"data_status":data_status,"provider_xg_status":"ELIGIBLE" if px and px.get("input_source") else ("MISSING_CUTOFF_OR_KICKOFF" if provider_supplied and (not cutoff or not kickoff) else ("UNMATCHED_STALE_OR_SCOPE_BLOCKED" if provider_supplied else "NOT_SUPPLIED")),"xg_source":px.get("input_source") if px else ("historical_workbook" if px else None)})
+                  "input_cutoff_utc":cutoff or None,"kickoff_utc":kickoff or None,
+                  "history_freshness":freshness,"asof_filter":asof_audit,"history_provenance":provenance,
+                  "form":pf,"xg":px,"harman50":ph,"data_status":data_status,
+                  "provider_xg_status":provider_xg_status,
+                  "xg_source":px.get("input_source") if px and px.get("input_source") else ("pitchapi_shot_expected_goals" if px and args.provider_history else ("historical_workbook_unverified_pit" if px else None))})
         (OUT/"offline_forecasts_draft.json").write_text(json.dumps({"schema":"draft-not-locked","forecasts":forecasts},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"historical_matches":len(rows),"backtest":metrics},ensure_ascii=False))
 if __name__=="__main__": main()
