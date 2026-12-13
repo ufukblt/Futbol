@@ -5,7 +5,12 @@ on:
     paths:
       - "xgmind_public_archive_ingest.py"
       - ".github/workflows/xgmind-public-archive-ingest.yml"
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
+concurrency:
+  group: xgmind-public-archive-import
+  cancel-in-progress: false
 permissions:
   contents: read
   id-token: write
