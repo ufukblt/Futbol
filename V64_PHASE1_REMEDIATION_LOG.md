@@ -160,3 +160,13 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - Operational backup schedule, protected off-site digest/manifest storage and a real restore rehearsal remain OPEN.
 
 - Added `V64_DATABASE_OPERATIONS_RUNBOOK.md` covering private deployment boundaries, protected backup manifests, SQLite online backup, expected-digest restore, integrity/FK/migration/row-count checks, scheduling and the still-open production acceptance gate. It is an operating procedure, not a claim that a persistent database or restore rehearsal exists.
+
+
+## Deep five-league source research — 2026-12-13
+
+- Added `V64_DEEP_SOURCE_RESEARCH_2026-12-13.md` with a field-by-field source inventory for fixtures/results, xG, lineups, injuries/suspensions, odds, corners/cards/shots and referees; provider pricing/credits; current official terms; source-level license constraints; point-in-time semantics; and a controlled live-probe acceptance protocol.
+- Updated `V64_DATA_SOURCE_AND_LICENSE_AUDIT.md` to supersede earlier terms summaries. Key corrections: PitchAPI terms current as of 11 Dec 2026 but betting-integration licensing remains explicitly unresolved; OpenFootAPI Developer is a $14/month top-five xG/lineup challenger with upstream license obligations; API-Football terms do not grant league rights and betting use may need additional permission; OddsRelay business use requires Enterprise.
+- Direct StrikerAPI endpoint docs confirm `list_games` 2 credits with league/knockout stage filter, `get_events` 10 credits with shot `xg_point_in_time` plus cards/corners, `get_lineups` 5, `get_availability` 5 and `get_team_stats` 5. The latter includes league and cup stages together and is not accepted as league-only xG history.
+- Budget finding: a complete five-league sample of one target fixture per league with five previous games for each side requires up to 50 event calls (500 credits) plus five league schedule queries (10 credits), exceeding the 500-credit monthly free allowance before odds or lineup calls. Four-match history fits the budget but fails the current five-match xG completeness gate.
+- StrikerAPI `xg_point_in_time` is not a substitute for our own record capture timestamp; provider documentation says no record-level revision history. Historical values downloaded after a cutoff cannot be retroactively treated as immutable pre-kickoff evidence.
+- No live API credentials or provider payloads were used. Research report is documentation/rights analysis only; no source is promoted, no model changed, and Phase 2 remains closed.
