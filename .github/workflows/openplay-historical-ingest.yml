@@ -1,10 +1,7 @@
 name: OpenPlay historical xG import
 on:
-  push:
-    branches: [main]
-    paths:
-      - "openplay_historical_ingest.py"
-      - ".github/workflows/openplay-historical-ingest.yml"
+  # Manual only while the upstream repository and release assets return 404.
+  # This prevents routine repository commits from generating repeated failure emails.
   workflow_dispatch:
 permissions:
   contents: read
