@@ -62,7 +62,9 @@ jobs:
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
                   f.write("\n## Pre-match lineup collection: no eligible rows\n\nMissing lineups remain UNKNOWN.\n\n")
                   f.write(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
-              raise SystemExit(0)
+              # A green run with rejected fixtures but zero usable lineups hides a data outage.
+              # Keep an empty fixture window green; fail visibly when fixtures were observed but none qualified.
+              raise SystemExit(2 if rejections else 0)
 
           body={'schema':'pitchapi-pre-match-lineup-v1','created_at_utc':payload.get('created_at_utc'),
                 'source_window':payload.get('source_window'),'lineups':lineups,'rejections':rejections}
