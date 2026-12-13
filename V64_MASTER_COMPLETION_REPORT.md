@@ -83,3 +83,16 @@ This section supersedes the earlier intermediate import totals (10,946/11,126 ob
 - Canonical 529-match workbook independently re-read and unchanged: 529 unique rows, no duplicates, no missing/negative xG, same SHA-256.
 
 **Decision: PHASE 1 PARTIAL / HOLD.** All current engineering CI gates pass, but OpenFootball score reconciliation, full-season cross-source joins, two ESPN Ligue 1 roster observations, persistent production DB/restore rehearsal, source licensing, V26 numerical parity and prospective-lock requirements remain open. Phase 2 is not authorized.
+
+
+## Latest superseding Phase 1 evidence — 2026-12-13 00:05 UTC
+
+- Verified code head: `e8df2cabdd51fcd9e736da2be4e6ed559b7d1089`.
+- Python regression + strict snapshot QA: [49043648607](https://github.com/ufukblt/Futbol/actions/runs/49043648607), **180 tests passed**.
+- Source collector regression: [49043648648](https://github.com/ufukblt/Futbol/actions/runs/49043648648), **31 tests passed**.
+- Strict fixture comparison: 69 MATCHED; 3 OUTSIDE_ESPN_EVENT_WINDOW (2026-12-27 fixtures, ESPN window ends 2026-12-26); 0 true team-pair mismatches; 0 ambiguous; 0 kickoff conflicts.
+- Full strict adapter import: 1,752 fixtures; 12,398 observations; 661 results; 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity/FK clean.
+- The 529-match canonical workbook remains unchanged. No model coefficients were altered.
+- Phase 2 artifacts/workflow are excluded from the final tree and CI blocks reintroduction.
+
+**Decision remains PHASE 1 PARTIAL / HOLD.** OpenFootball score reconciliation, full licensed source coverage, persistent database deployment, V26 parity and prospective-lock gates remain open.
