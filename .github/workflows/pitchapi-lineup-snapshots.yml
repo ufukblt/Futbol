@@ -57,8 +57,8 @@ jobs:
                        'source_window':payload.get('source_window')}
               print(json.dumps(summary,ensure_ascii=False))
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-                  f.write("\\n## Pre-match lineup collection: no eligible rows\\n\\nMissing lineups remain UNKNOWN.\\n\\n")
-                  f.write(json.dumps(summary,ensure_ascii=False,indent=2)+'\\n')
+                  f.write("\n## Pre-match lineup collection: no eligible rows\n\nMissing lineups remain UNKNOWN.\n\n")
+                  f.write(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
               raise SystemExit(0)
 
           body={'schema':'pitchapi-pre-match-lineup-v1','created_at_utc':payload.get('created_at_utc'),
@@ -77,8 +77,8 @@ jobs:
                    'rejection_reason_counts':rejection_counts,'sample_rejections':rejections[:5]}
           print(json.dumps(summary,ensure_ascii=False))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write("\\n## Pre-match lineup ingestion\\n\\n\\x60\\x60\\x60json\\n")
-              f.write(json.dumps(summary,indent=2)+'\\n\\x60\\x60\\x60\\n')
+              f.write("\n## Pre-match lineup ingestion\n\n\x60\x60\x60json\n")
+              f.write(json.dumps(summary,indent=2)+'\n\x60\x60\x60\n')
           PY
       - name: Remove temporary lineup payloads
         if: always()
