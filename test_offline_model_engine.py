@@ -1,7 +1,7 @@
 import unittest, tempfile, json
 from pathlib import Path
 from datetime import date, datetime, timezone, timedelta
-from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness, load_pitchapi_history
+from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness, load_pitchapi_history, filter_provider_history_asof, history_provenance
 
 class OfflineModelTests(unittest.TestCase):
     def test_poisson_mass_grid_normalized(self):
@@ -146,7 +146,7 @@ class OfflineModelTests(unittest.TestCase):
         payload={"schema":"pitchapi-match-team-xg-v1","matches":[
           {"league":"Premier League","date":"2026-12-01","home_team":"Arsenal","away_team":"Chelsea",
            "home_goals":2,"away_goals":1,"score_complete":True,"home_xg":1.7,"away_xg":0.8,"xg_complete":True,
-           "match_id":"m1","observed_at_utc":"2026-12-02T00:00:00Z","shot_payload_sha256":"a"*64},
+           "match_id":"m1","observed_at_utc":"2026-12-02T00:00:00Z","shot_payload_sha256":"a"*64,"match_payload_sha256":"c"*64},
           {"league":"Premier League","date":"2026-12-02","home_team":"Chelsea","away_team":"Arsenal",
            "home_goals":None,"away_goals":None,"score_complete":False,"home_xg":1.0,"away_xg":1.1,"xg_complete":True,
            "match_id":"m2","observed_at_utc":"2026-12-03T00:00:00Z","shot_payload_sha256":"b"*64}
@@ -157,8 +157,36 @@ class OfflineModelTests(unittest.TestCase):
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["form_source"],"pitchapi_match_summary")
         self.assertEqual(rows[0]["xg_source"],"pitchapi_shot_expected_goals")
+        self.assertEqual(rows[0]["match_snapshot_sha256"],"c"*64)
         self.assertEqual(audit["skipped_missing_score"],1)
         self.assertEqual(audit["skipped_missing_xg"],0)
+
+
+    def test_pitchapi_history_is_filtered_by_observation_cutoff_and_same_day(self):
+        base={"league":"Premier League","home":"Arsenal","away":"Chelsea","home_key":"arsenal","away_key":"chelsea",
+              "hg":1,"ag":0,"hxg":1.2,"axg":0.4,"source_snapshot_sha256":"a"*64,"match_snapshot_sha256":"b"*64}
+        rows=[
+          {**base,"date":date(2026,12,1),"provider_match_id":"m1","observed_at_utc":"2026-12-02T00:00:00Z"},
+          {**base,"date":date(2026,12,2),"provider_match_id":"m2","observed_at_utc":"2026-12-04T19:30:00Z"},
+          {**base,"date":date(2026,12,4),"provider_match_id":"m3","observed_at_utc":"2026-12-04T18:00:00Z"},
+          {**base,"date":date(2026,12,1),"league":"La Liga","provider_match_id":"m4","observed_at_utc":"2026-12-02T00:00:00Z"}
+        ]
+        eligible,audit=filter_provider_history_asof(rows,"Premier League",
+            "2026-12-04T20:00:00Z","2026-12-04T19:00:00Z")
+        self.assertEqual([x["provider_match_id"] for x in eligible],["m1"])
+        self.assertEqual(audit["rows_eligible"],1)
+        self.assertEqual(audit["rows_excluded_missing_or_late_observation"],1)
+        self.assertEqual(audit["rows_excluded_same_or_future_day"],1)
+        provenance=history_provenance(eligible,"Premier League","arsenal","chelsea")
+        self.assertEqual(provenance["provider_match_ids"],["m1"])
+        self.assertEqual(len(provenance["source_snapshot_sha256s"]),2)
+
+    def test_pitchapi_history_asof_rejects_cutoff_at_or_after_kickoff(self):
+        rows=[{"league":"Premier League","date":date(2026,12,1),"observed_at_utc":"2026-12-02T00:00:00Z"}]
+        eligible,audit=filter_provider_history_asof(rows,"Premier League",
+            "2026-12-04T20:00:00Z","2026-12-04T20:00:00Z")
+        self.assertEqual(eligible,[])
+        self.assertEqual(audit["status"],"CUTOFF_NOT_BEFORE_KICKOFF")
 
     def test_provider_team_strength_loads_exact_league_team_venue_and_freshness(self):
         now=datetime.now(timezone.utc)
