@@ -9,6 +9,7 @@ on:
       - score_xgmind_priors.py
       - offline_model_engine.py
       - build_xgmind_bootstrap_priors.py
+      - score_xgmind_priors.py
       - data/xgmind/**
       - team_alias_registry_v64.json
       - adapt_source_snapshots.py
