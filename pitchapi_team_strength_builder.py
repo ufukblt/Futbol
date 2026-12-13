@@ -29,7 +29,8 @@ def build(normalized_path: Path, fixtures_path: Path):
     matches = [m for m in payload.get("matches", []) if m.get("xg_complete") is True]
     with fixtures_path.open(encoding="utf-8-sig", newline="") as handle:
         fixtures = list(csv.DictReader(handle))
-    output, rejected, used = [], [], set()
+    output, rejected, used = [], [], {}
+    reused_team_venue_features = 0
     for fx in fixtures:
         required = ("league", "home", "away", "home_team_id", "away_team_id", "kickoff_utc", "input_cutoff_utc")
         missing = [k for k in required if not (fx.get(k) or "").strip()]
@@ -46,8 +47,19 @@ def build(normalized_path: Path, fixtures_path: Path):
         ):
             key = (fx["league"].strip(), team_id, venue)
             if key in used:
-                rejected.append({"fixture": fx.get("fixture_id"), "reason": "DUPLICATE_TEAM_VENUE_IN_SLATE",
-                                 "team_id": team_id, "venue": venue})
+                previous = used[key]
+                if previous["team"] != team_name:
+                    rejected.append({"fixture": fx.get("fixture_id"), "reason": "TEAM_ID_NAME_CONFLICT",
+                                     "team_id": team_id, "fixture_team": team_name,
+                                     "provider_team": previous["team"]})
+                elif previous["cutoff"] != cutoff:
+                    rejected.append({"fixture": fx.get("fixture_id"),
+                                     "reason": "DUPLICATE_TEAM_VENUE_CUTOFF_CONFLICT",
+                                     "team_id": team_id, "venue": venue})
+                else:
+                    # Reuse the first PIT-safe row for this exact league/team/venue
+                    # and snapshot cutoff; the model engine keys features this way.
+                    reused_team_venue_features += 1
                 continue
             candidates = []
             names = set()
@@ -125,13 +137,14 @@ def build(normalized_path: Path, fixtures_path: Path):
                 "source_match_ids": [m["match_id"] for _, _, m in chosen],
                 "source": "pitchapi_team_last5"
             })
-            used.add(key)
+            used[key] = {"team": team_name, "cutoff": cutoff}
     return {
         "schema": "pitchapi-team-strength-input-v1",
         "competition_scope": "league_only",
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "window_last_n": WINDOW, "minimum_games": MIN_GAMES,
         "team_strength": output, "rejections": rejected,
+        "reused_team_venue_features": reused_team_venue_features,
         "fixtures_read": len(fixtures)
     }
 
