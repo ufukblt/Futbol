@@ -1,10 +1,7 @@
 name: PitchAPI verified xG ingestion
 on:
-  # Temporary one-time verification trigger; removed immediately after the run.
-  push:
-    paths:
-      - '.github/workflows/.pitchapi-once-trigger'
-  # Full 60-day provider collection is otherwise scheduled/manual only.
+  # Full 60-day provider collection is scheduled/manual only. Code pushes run
+  # mocked regression tests and must not trigger duplicate paid-quota API pulls.
   workflow_dispatch:
   schedule:
     - cron: '15 3 * * *'
