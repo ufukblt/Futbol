@@ -33,4 +33,4 @@ lineup_data_pipeline.py keeps confirmed/probable/substitute roles distinct and r
 
 ## Phase 2 provenance hardening (2026-12-13)
 
-The Phase 2 lineup normalizer now requires a source identifier and source URL in addition to timezone-aware publication and capture timestamps. Eligibility requires publication time <= collection time < kickoff. Confirmed and probable XI remain distinct roles; absent or untraceable source evidence remains UNKNOWN. The injury registry continues to require source URL and pre-kickoff publication/capture chronology.
+The Phase 2 lineup normalizer now requires a source identifier and source URL in addition to timezone-aware publication and capture timestamps. Eligibility requires publication time <= collection time < kickoff. Confirmed and probable XI remain distinct roles; absent or untraceable source evidence remains UNKNOWN. The injury registry requires source ID, source URL and pre-kickoff publication/capture chronology.
