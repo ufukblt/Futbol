@@ -7,6 +7,7 @@ from pathlib import Path
 from forecast_locker import lock_forecast
 
 LEAGUE_SLUGS={"Premier League":"eng-1","La Liga":"esp-1","Bundesliga":"ger-1","Serie A":"ita-1","Ligue 1":"fra-1"}
+LEAGUE_PROVIDER_IDS={"Premier League":"l_4WFCIZ","La Liga":"l_0ErfuF","Bundesliga":"l_1Isor4","Serie A":"l_0ALvwF","Ligue 1":"l_3FJFUl"}
 
 def utc(v):
     d=datetime.fromisoformat(str(v).replace("Z","+00:00"))
@@ -64,6 +65,8 @@ def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliat
           "input_cutoff_utc":cutoff.isoformat().replace("+00:00","Z"),
           "kickoff_utc":kickoff.isoformat().replace("+00:00","Z"),
           "league":fx["league"],"home":fx["home"],"away":fx["away"],
+          "provider_league_id":LEAGUE_PROVIDER_IDS[fx["league"]],
+          "home_team_id":fx["home_team_id"],"away_team_id":fx["away_team_id"],
           "model_version":"pitchapi-free-form-xg-harman50-v1",
           "source_snapshot_ids":[
             "pitchapi_match_history_sha256:"+matches_hash,
@@ -88,7 +91,14 @@ def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliat
             "source_series_separation":"FORM_GOALS_AND_PITCHAPI_XG_SEPARATE_FROM_WORKBOOK_SPORTMONKS_XG_AND_XGMIND",
             "forecast_window_hours":max_hours_to_kickoff,
             "team_history_freshness":pred.get("history_freshness"),
-            "provider_xg_status":pred.get("provider_xg_status")
+            "provider_xg_status":pred.get("provider_xg_status"),
+            "provider_league_id":LEAGUE_PROVIDER_IDS[fx["league"]],
+            "home_team_id":fx["home_team_id"],"away_team_id":fx["away_team_id"],
+            "home_feature_games":home_feature.get("games"),"away_feature_games":away_feature.get("games"),
+            "home_feature_observed_at_utc":home_feature.get("observed_at_utc"),
+            "away_feature_observed_at_utc":away_feature.get("observed_at_utc"),
+            "home_feature_source_match_ids":home_feature.get("source_match_ids"),
+            "away_feature_source_match_ids":away_feature.get("source_match_ids")
           }
         }
         record=lock_forecast(payload,now=now,root=lock_root or Path("/tmp/pitchapi_forecast_locks"))
