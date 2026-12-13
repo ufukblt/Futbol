@@ -57,7 +57,7 @@ Home/away xG and xGA remain source-specific. Penalty, non-penalty, open-play and
 - **StatsBomb Open Data:** selected competition-season static event data with shot-level xG, not a complete live five-league feed. Review the exact Public Data User Agreement before commercial/model deployment; public download is not blanket commercial permission.
 - **XGMind live API:** live five-league coverage, exact endpoints, timestamp semantics, credit costs, quotas and storage/model/redistribution terms remain UNKNOWN until credentials, current provider terms and representative payloads are inspected.
 
-Sources: https://github.com/ddzyx/xgmind-football-xg-dataset ; https://doi.org/10.7910/DVN/IJ84J8 ; https://github.com/nlbair/openplay ; https://github.com/nlbair/openplay/releases ; https://pitchapi.dev/terms ; https://pitchapi.dev/docs ; https://pitchapi.dev/pricing ; https://github.com/fm-devlab/11footy-dataset
+Sources: https://github.com/ddzyx/xgmind-football-xg-dataset ; https://doi.org/10.7910/DVN/IJ84J8 ; https://github.com/nlbair/openplay ; https://github.com/nlbair/openplay/releases ; https://pitchapi.dev/terms ; https://pitchapi.dev/docs ; https://pitchapi.dev/pricing ; https://pitchapi.dev/compare ; https://github.com/fm-devlab/11footy-dataset
 
 ### Phase 2 provider-specific shot mapping
 
