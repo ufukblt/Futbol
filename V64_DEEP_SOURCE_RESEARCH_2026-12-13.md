@@ -408,7 +408,7 @@ This collector is an ingestion and feature-generation layer only. It has not bee
 
 ### 16.6 xG decision
 
-**Approved candidate for lagged historical ingestion: XG Mind public CC BY 4.0 archive, conditional on CI and live-run QA.** Keep the existing 529-match xGTables/Sportmonks dataset intact as legacy data, but do not automate its 2026/27 refresh. Do not average providers. No paid plan, API key, trial or purchase is required for the XG Mind archive collector.
+**Approved for source-level ingestion and xG-only draft feature generation: XG Mind public CC BY 4.0 archive plus the preserved 2026-12-04 bootstrap.** CI, live source fetch, 96-team exact mapping, point-in-time priors and xG-only forecast QA have passed. Production promotion remains gated by upstream provenance/rights sign-off, independent walk-forward calibration and prospective lock evidence. Keep the existing 529-match xGTables/Sportmonks dataset intact as legacy data; do not automate its 2026/27 refresh. Do not average providers. No paid plan, API key, trial or purchase is required for the XG Mind path.
 
 References:
 - XG Mind GitHub dataset: https://github.com/ddzyx/xgmind-football-xg-dataset
