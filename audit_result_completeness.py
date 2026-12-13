@@ -34,6 +34,14 @@ def audit_result_completeness(fixtures_path, observations_path, alias_registry_p
     if open_manifest_path:
         manifest=json.loads(Path(open_manifest_path).read_text(encoding="utf-8"))
         upstream=manifest.get("upstream_build_summary") or upstream
+        summary_sha=str(upstream.get("sha256","")).lower()
+        relevant=[r for r in manifest.get("records",[]) if r.get("dataset") in {"fixtures","results"}]
+        datasets={r.get("dataset") for r in relevant}
+        hash_ok=(len(summary_sha)==64 and all(c in "0123456789abcdef" for c in summary_sha)
+                 and {"fixtures","results"}.issubset(datasets)
+                 and all(str(r.get("upstream_build_summary_sha256","")).lower()==summary_sha for r in relevant))
+        if not hash_ok:
+            upstream["freshness_status"]="HASH_MISMATCH_OR_MISSING"
         stamp=upstream.get("generated_at_utc")
         if stamp:
             from datetime import datetime
