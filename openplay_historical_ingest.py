@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Import OpenPlay's CC-BY-4.0 historical team-match xG as a separate provider stream."""
-import hashlib, json, os, pathlib, re, urllib.request, urllib.error
+import hashlib, json, os, pathlib, urllib.request
 import pandas as pd
 
 TAG = "data-v0.1.0"
@@ -8,41 +8,37 @@ REPO = "nlbair/openplay"
 OUT = pathlib.Path("/tmp/openplay-import")
 OUT.mkdir(exist_ok=True)
 
-def get(url, accept="*/*", headers=None):
-    h = {"User-Agent": "Futbol-xG-ingestor", "Accept": accept}
-    if headers:
-        h.update(headers)
-    req = urllib.request.Request(url, headers=h)
-    with urllib.request.urlopen(req, timeout=180) as response:
+def get(url, accept="*/*"):
+    # Deliberately unauthenticated: GITHUB_TOKEN from ufukblt/Futbol is
+    # repository-scoped and must never be sent to nlbair/openplay.
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Futbol-xG-ingestor",
+        "Accept": accept,
+    })
+    with urllib.request.urlopen(req, timeout=240) as response:
         return response.read()
 
-# IMPORTANT: GITHUB_TOKEN belongs to ufukblt/Futbol, not nlbair/openplay.
-# Do not send that repository-scoped token to a different public repository.
-# Resolve public release assets from GitHub's expanded-assets HTML page instead
-# of the cross-repository REST API, which returned 404 in Actions.
-expanded = f"https://github.com/{REPO}/releases/expanded_assets/{TAG}"
-html = get(expanded, "text/html; charset=utf-8").decode("utf-8", "replace")
-hrefs = re.findall(r"""href=["']([^"']+)["']""", html)
-assets = {}
-for href in hrefs:
-    if "/releases/download/" not in href:
-        continue
-    clean = href.split("?", 1)[0]
-    name = clean.rsplit("/", 1)[-1]
-    if name:
-        assets[name] = "https://github.com" + clean if clean.startswith("/") else clean
-
+# Resolve the public release metadata without the caller's repository token.
+api = f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}"
+release = json.loads(get(api, "application/vnd.github+json"))
+if release.get("tag_name") != TAG:
+    raise SystemExit("OPENPLAY_RELEASE_TAG_MISMATCH")
+assets = {a["name"]: a for a in release.get("assets", [])}
 required = ["checksums.json", "matches.parquet", "team_match_stats.parquet", "data_issues.csv"]
 missing = [name for name in required if name not in assets]
 if missing:
-    raise SystemExit("RELEASE_ASSET_LINKS_NOT_FOUND:" + ",".join(missing) +
-                     "; verify the upstream release actually publishes these assets")
+    raise SystemExit("OPENPLAY_RELEASE_ASSETS_MISSING:" + ",".join(missing))
 
+# Use GitHub's asset API URL with octet-stream negotiation; this is the
+# documented binary-download route and avoids the HTML expanded-assets page.
 for name in required:
-    (OUT / name).write_bytes(get(assets[name], "application/octet-stream"))
+    asset = assets[name]
+    payload = get(asset["url"], "application/octet-stream")
+    if not payload:
+        raise SystemExit("EMPTY_RELEASE_ASSET:" + name)
+    (OUT / name).write_bytes(payload)
 
 checks = json.loads((OUT / "checksums.json").read_text())
-# Verify every data file used in filtering or joins, not only the Parquet files.
 for name in ["matches.parquet", "team_match_stats.parquet", "data_issues.csv"]:
     expected = checks[name]["sha256"]
     actual = hashlib.sha256((OUT / name).read_bytes()).hexdigest()
