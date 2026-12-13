@@ -28,11 +28,13 @@ class RateLimiter:
 @dataclass
 class Snapshot:
     source_id:str; source_record_id:str|None; event_time:str|None; collected_at:str
-    kickoff_at:str|None; sha256:str; path:str; pre_kickoff_verified:bool; status:str; manifest_path:str|None=None
+    kickoff_at:str|None; sha256:str; path:str; pre_kickoff_verified:bool; status:str; manifest_path:str|None=None; storage_permission_basis:str|None=None
 class SnapshotStore:
     def __init__(self,root): self.root=Path(root)
-    def _write(self,source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed):
+    def _write(self,source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed,storage_permission_basis):
         if not storage_allowed: raise ProviderError("Storage/retention permission not approved")
+        if not isinstance(storage_permission_basis,str) or not storage_permission_basis.strip():
+            raise ProviderError("A storage/retention permission reference is required")
         collected_at=collected_at or utc_now()
         ev,ko,cap=parse_aware(event_time),parse_aware(kickoff_at),parse_aware(collected_at)
         pre=bool(ev and cap and ko and ev<=cap<ko)
@@ -47,7 +49,7 @@ class SnapshotStore:
                   "collected_at":collected_at,"kickoff_at":kickoff_at,"sha256":digest,
                   "payload_path":str(path),"pre_kickoff_verified":pre,
                   "status":"VERIFIED_PRE_KICKOFF" if pre else "UNKNOWN",
-                  "storage_permission_approved":True}
+                  "storage_permission_approved":True,"storage_permission_basis":storage_permission_basis}
         try:
             path.write_bytes(raw)
             manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,sort_keys=True,indent=2),encoding="utf-8")
@@ -55,7 +57,7 @@ class SnapshotStore:
             path.unlink(missing_ok=True); manifest_path.unlink(missing_ok=True)
             raise
         return Snapshot(source_id,source_record_id,event_time,collected_at,kickoff_at,digest,str(path),pre,
-                        "VERIFIED_PRE_KICKOFF" if pre else "UNKNOWN",str(manifest_path))
+                        "VERIFIED_PRE_KICKOFF" if pre else "UNKNOWN",str(manifest_path),storage_permission_basis)
     def verify(self,snapshot):
         try:
             manifest=json.loads(Path(snapshot.manifest_path).read_text(encoding="utf-8"))
@@ -69,14 +71,15 @@ class SnapshotStore:
                         and manifest.get("kickoff_at")==snapshot.kickoff_at
                         and manifest.get("pre_kickoff_verified")==snapshot.pre_kickoff_verified
                         and manifest.get("status")==snapshot.status
-                        and manifest.get("storage_permission_approved") is True)
+                        and manifest.get("storage_permission_approved") is True
+                        and manifest.get("storage_permission_basis")==snapshot.storage_permission_basis)
         except (OSError,ValueError,TypeError,AttributeError):
             return False
-    def save(self,source_id,source_record_id,payload,event_time,kickoff_at,collected_at=None,storage_allowed=False):
+    def save(self,source_id,source_record_id,payload,event_time,kickoff_at,collected_at=None,storage_allowed=False,storage_permission_basis=None):
         raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":"),default=str).encode()
-        return self._write(source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed)
-    def save_bytes(self,source_id,source_record_id,raw,event_time,kickoff_at,collected_at=None,storage_allowed=False):
-        return self._write(source_id,source_record_id,bytes(raw),event_time,kickoff_at,collected_at,storage_allowed)
+        return self._write(source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed,storage_permission_basis)
+    def save_bytes(self,source_id,source_record_id,raw,event_time,kickoff_at,collected_at=None,storage_allowed=False,storage_permission_basis=None):
+        return self._write(source_id,source_record_id,bytes(raw),event_time,kickoff_at,collected_at,storage_allowed,storage_permission_basis)
 class JsonHttpClient:
     def __init__(self,timeout=20,retries=2,interval=0.,opener=None):
         self.timeout=timeout; self.retries=max(0,retries); self.limiter=RateLimiter(interval); self.opener=opener or urlopen
@@ -144,9 +147,9 @@ class PublicArtifactAdapter:
             with self.opener(Request(url,headers={"User-Agent":"V64-Research-Audit/1.0"}),timeout=self.timeout) as r:
                 return r.read(),r.status,dict(r.headers)
         except (HTTPError,URLError,TimeoutError) as e: raise ProviderError(f"{self.source_id} fetch failed: {type(e).__name__}") from e
-    def snapshot(self,store,url,source_record_id,event_time,kickoff_at,collected_at=None,storage_allowed=False):
+    def snapshot(self,store,url,source_record_id,event_time,kickoff_at,collected_at=None,storage_allowed=False,storage_permission_basis=None):
         raw,status,headers=self.fetch_bytes(url)
-        snap=store.save_bytes(self.source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed)
+        snap=store.save_bytes(self.source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed,storage_permission_basis)
         return snap,status,headers
 class StatsBombOpenDataAdapter(PublicArtifactAdapter):
     def __init__(self,opener=None): super().__init__("statsbomb_open_data",opener)
