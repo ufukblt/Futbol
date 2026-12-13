@@ -78,6 +78,8 @@ def build_lock_payload(draft_path,fixtures_path,history_path,team_strength_path,
         fixture_hash=fixture.get("fixture_reconciliation_sha256")
         xg=forecast.get("xg") or {}
         xg_hashes=xg.get("source_snapshot_ids")
+        if normalized_hash!=history_sha:
+            skip("NORMALIZED_HISTORY_FILE_HASH_MISMATCH"); continue
         if not all(valid_sha(x) for x in (normalized_hash,league_hash,fixture_hash)) or not isinstance(xg_hashes,list) or len(xg_hashes)!=2 or not all(valid_sha(x) for x in xg_hashes):
             skip("SOURCE_HASH_PROVENANCE_INCOMPLETE"); continue
         home_id=str(fixture.get("home_team_id") or "")
@@ -88,7 +90,10 @@ def build_lock_payload(draft_path,fixtures_path,history_path,team_strength_path,
         feature_obs=[parse_utc(hf.get("observed_at_utc")),parse_utc(af.get("observed_at_utc"))]
         if any(x is None or x>cutoff or (cutoff-x).total_seconds()>168*3600 for x in feature_obs):
             skip("VENUE_FEATURES_NOT_ASOF_OR_STALE"); continue
-        forecast_id=f"{LEAGUE_SLUGS.get(league,'unknown')}-{fixture.get('espn_event_id')}"
+        event_id=str(fixture.get("espn_event_id") or "").strip()
+        if not event_id.isdigit():
+            skip("MISSING_OR_INVALID_ESPN_EVENT_ID"); continue
+        forecast_id=f"{LEAGUE_SLUGS.get(league,'unknown')}-{event_id}"
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}",forecast_id):
             skip("INVALID_CANONICAL_FORECAST_ID"); continue
         source_ids=[
@@ -123,7 +128,7 @@ def build_lock_payload(draft_path,fixtures_path,history_path,team_strength_path,
         }
         payload={
             "forecast_id":forecast_id,
-            "source_event_id":str(fixture.get("espn_event_id")),
+            "source_event_id":event_id,
             "league":league,"home":home,"away":away,
             "kickoff_utc":kickoff.isoformat().replace("+00:00","Z"),
             "input_cutoff_utc":cutoff.isoformat().replace("+00:00","Z"),
