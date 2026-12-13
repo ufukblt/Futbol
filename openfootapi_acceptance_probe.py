@@ -211,7 +211,8 @@ def run_probe(api_key, season, sample_per_league=3, delay=0.15):
         "season": season,
         "raw_payloads_persisted": False,
         "upstream_licence_must_be_checked_per_response": True,
-        "access_mode": "authenticated" if api_key else "public_no_key_preview",
+        "access_mode": ("public_demo_key_starter" if api_key == "of_demo_openfootapi_docs"
+                        else "account_api_key" if api_key else "NO_AUTH_CONFIGURED"),
         "by_league": {},
         "request_count": 0,
     }
@@ -293,11 +294,11 @@ def main():
     parser.add_argument("--sample-per-league", type=int, default=3)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    api_key = os.environ.get("OPENFOOTAPI_API_KEY", "").strip()
+    api_key = os.environ.get("OPENFOOTAPI_API_KEY", "").strip() or "of_demo_openfootapi_docs"
     if not 1 <= args.sample_per_league <= 10:
         print("sample-per-league must be 1..10", file=sys.stderr)
         return 2
-    report = run_probe(api_key, args.season, args.sample_per_league)
+    report = run_probe(api_key, args.season, args.sample_per_league, delay=2.1)
     output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
