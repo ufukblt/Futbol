@@ -286,3 +286,22 @@ Official documentation and terms were rechecked before implementation:
 - Python regression CI [run 49103844422](https://github.com/ufukblt/Futbol/actions/runs/49103844422): **244 tests passed, 1 skipped, 0 failures**.
 - Source collector CI [run 49103844418](https://github.com/ufukblt/Futbol/actions/runs/49103844418): **32 tests passed, 0 failures**.
 - The OpenFootAPI manual live workflow remains undispatched because no API key is configured. No private live response is claimed; no paid plan, merge, model promotion, prospective lock or Phase 2 activity occurred.
+
+
+## 15. Football Charts — second independent five-league xG and match-statistics candidate — 2026-12-13
+
+Official API, xG coverage, quality and terms pages were inspected. This is a separate provider from OpenFootAPI and StrikerAPI.
+
+- Five target league codes are explicit: Premier League `premier`, La Liga `spain1`, Bundesliga `germany1`, Serie A `italy1`, Ligue 1 `france1`.
+- Free key: 200 requests/day after email confirmation (100/day before confirmation); current and previous season fixtures, results, standings and model probabilities. No per-match xG or match-statistics payload on the free tier.
+- Personal plan: EUR 19/month or EUR 49 one-off All-Seasons Pass active through July 2027; 5,000 requests/day, personal/research use, historical seasons from 2015 (2019/20 excluded), per-match team xG and match statistics where held.
+- Provider-reported xG coverage as of 29 Nov 2026: Premier League 1,634 matches since 2022/23; Ligue 1 1,402; Bundesliga 1,320; Serie A 1,643; La Liga 1,654 — 7,653 reported matches across the five target leagues. These are provider coverage claims, not yet independently fetched and validated by V64.
+- The match statistics include team xG, shots, shots on target, corners, cards, possession and other fields where held. Missing `stats` or missing xG is null/absent, never zero. The source uses its upstream providers' xG models; it does not compute its own shot-level xG. No player xG, shot-by-shot coordinates, lineups or in-play event feed are supplied by this product.
+- API closing odds are market-average prices, not bookmaker-specific lines. The separate historical odds archive contains bookmaker opening/closing prices for 2020/21–2025/26; published coverage is 26 of 29 bookmakers, and the full 98-league archive is EUR 199 (single league EUR 29). No purchase was made.
+- Terms of sale (updated 9 Nov 2026): free key and Personal plan allow personal analysis, research, learning and private projects; attribution `Data by football-charts.com` is required; raw API responses or substantial extracts may not be redistributed. Commercial plan is required for anything other people use (app/site/bot/channel). This V64 project remains a private research workflow.
+- API documentation says the dataset refreshes daily around 06:00 UTC. The finished-match schema documents `kickoff_utc`, `source_url` and attribution but no per-match update timestamp. The probe therefore stores our capture timestamp and response SHA-256, records any optional record timestamp if returned, and leaves strict record-level freshness UNKNOWN when absent. A daily refresh claim alone does not pass the V64 strict freshness gate.
+- The provider's own result-quality page reports 4,447/4,448 score agreements (99.98%) against API-Football, generated 6 Sep 2026; this is a useful published cross-check but is not a substitute for V64's own current five-league comparison.
+- Added `footballcharts_acceptance_probe.py`: 11 read-only requests per run (catalog + results and fixtures for each league), summarizes xG completeness and the number of teams with at least five complete xG matches, plus shots/corners/cards coverage. It deliberately excludes the provider's own model probabilities and never writes raw payloads or model inputs.
+- Added `.github/workflows/phase1-footballcharts-provider-probe.yml`, manually dispatched and gated by the `FOOTBALL_CHARTS_API_KEY` GitHub Secret. A free key can verify fixtures/results; a Personal key is required to test paid xG/stat fields. No paid plan was purchased.
+- Added three unit tests for five-league mapping, five-match team xG coverage, missing xG handling and timezone-aware kickoff validation. Live API payload verification remains OPEN until the manual workflow runs with an authorized key.
+- This source is an xG/match-statistics challenger and possible future feed, not promoted to model input. No source was averaged with other providers; no model, archive, or Phase boundary changed.
