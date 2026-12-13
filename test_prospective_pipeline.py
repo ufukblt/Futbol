@@ -229,5 +229,23 @@ class ProspectivePipelineTests(unittest.TestCase):
             self.assertEqual(result["created"],0)
 
 
+
+    def test_normalized_result_hash_must_match_manifest(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);now=datetime(2026,12,13,10,tzinfo=timezone.utc)
+            workbook=root/"source.xlsx";workbook.write_bytes(b"test")
+            rec,espn,op=self.write_manifests(root,now)
+            fixtures,observations,aliases=self.write_normalized_inputs(root,now)
+            with observations.open(encoding="utf-8") as f:
+                rows=list(csv.DictReader(f))
+            rows[0]["snapshot_sha256"]="c"*64
+            with observations.open("w",encoding="utf-8",newline="") as f:
+                w=csv.DictWriter(f,fieldnames=rows[0].keys())
+                w.writeheader();w.writerows(rows)
+            result=create_locks(workbook,rec,espn,op,fixtures,observations,aliases,
+                                now=now,lock_root=root/"locks")
+            self.assertEqual(result["reason"],"NORMALIZED_RESULT_SOURCE_HASH_OR_CAPTURE_MISMATCH")
+            self.assertEqual(result["created"],0)
+
 if __name__=="__main__":
     unittest.main()
