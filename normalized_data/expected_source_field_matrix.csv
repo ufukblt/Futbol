@@ -1,166 +1,166 @@
-league,source,field,scope_column,storage_scope
-Premier League,open-matchday,fixture,,normalized_csv
-Premier League,open-matchday,home_goals,is_completed,normalized_csv
-Premier League,open-matchday,away_goals,is_completed,normalized_csv
-Premier League,open-matchday,home_shots,is_completed,normalized_csv
-Premier League,open-matchday,away_shots,is_completed,normalized_csv
-Premier League,open-matchday,home_shots_on_target,is_completed,normalized_csv
-Premier League,open-matchday,away_shots_on_target,is_completed,normalized_csv
-Premier League,open-matchday,home_fouls,is_completed,normalized_csv
-Premier League,open-matchday,away_fouls,is_completed,normalized_csv
-Premier League,open-matchday,home_corners,is_completed,normalized_csv
-Premier League,open-matchday,away_corners,is_completed,normalized_csv
-Premier League,open-matchday,home_yellow_cards,is_completed,normalized_csv
-Premier League,open-matchday,away_yellow_cards,is_completed,normalized_csv
-Premier League,open-matchday,home_red_cards,is_completed,normalized_csv
-Premier League,open-matchday,away_red_cards,is_completed,normalized_csv
-Premier League,espn,espn_event_id,espn_reconciliation_eligible,normalized_csv
-Premier League,espn,espn_kickoff_utc,espn_reconciliation_eligible,normalized_csv
-Premier League,espn,confirmed_lineup,espn_reconciliation_eligible,normalized_csv
-Premier League,espn,injury,espn_reconciliation_eligible,normalized_csv
-Premier League,pitchapi,xg,,private_supabase
-Premier League,pitchapi,xga,,private_supabase
-Premier League,pitchapi,shots,,private_supabase
-Premier League,pitchapi,shots_on_target,,private_supabase
-Premier League,pitchapi,big_chances,,private_supabase
-Premier League,pitchapi,probable_lineup,,private_supabase
-Premier League,pitchapi,confirmed_lineup,,private_supabase
-Premier League,strikerapi,odds,,disabled
-Premier League,strikerapi,odds_movement,,disabled
-Premier League,strikerapi,lineup,,disabled
-Premier League,strikerapi,availability,,disabled
-Premier League,manual,injury,,manual_missing
-Premier League,manual,suspension,,manual_missing
-Premier League,manual,probable_lineup,,manual_missing
-La Liga,open-matchday,fixture,,normalized_csv
-La Liga,open-matchday,home_goals,is_completed,normalized_csv
-La Liga,open-matchday,away_goals,is_completed,normalized_csv
-La Liga,open-matchday,home_shots,is_completed,normalized_csv
-La Liga,open-matchday,away_shots,is_completed,normalized_csv
-La Liga,open-matchday,home_shots_on_target,is_completed,normalized_csv
-La Liga,open-matchday,away_shots_on_target,is_completed,normalized_csv
-La Liga,open-matchday,home_fouls,is_completed,normalized_csv
-La Liga,open-matchday,away_fouls,is_completed,normalized_csv
-La Liga,open-matchday,home_corners,is_completed,normalized_csv
-La Liga,open-matchday,away_corners,is_completed,normalized_csv
-La Liga,open-matchday,home_yellow_cards,is_completed,normalized_csv
-La Liga,open-matchday,away_yellow_cards,is_completed,normalized_csv
-La Liga,open-matchday,home_red_cards,is_completed,normalized_csv
-La Liga,open-matchday,away_red_cards,is_completed,normalized_csv
-La Liga,espn,espn_event_id,espn_reconciliation_eligible,normalized_csv
-La Liga,espn,espn_kickoff_utc,espn_reconciliation_eligible,normalized_csv
-La Liga,espn,confirmed_lineup,espn_reconciliation_eligible,normalized_csv
-La Liga,espn,injury,espn_reconciliation_eligible,normalized_csv
-La Liga,pitchapi,xg,,private_supabase
-La Liga,pitchapi,xga,,private_supabase
-La Liga,pitchapi,shots,,private_supabase
-La Liga,pitchapi,shots_on_target,,private_supabase
-La Liga,pitchapi,big_chances,,private_supabase
-La Liga,pitchapi,probable_lineup,,private_supabase
-La Liga,pitchapi,confirmed_lineup,,private_supabase
-La Liga,strikerapi,odds,,disabled
-La Liga,strikerapi,odds_movement,,disabled
-La Liga,strikerapi,lineup,,disabled
-La Liga,strikerapi,availability,,disabled
-La Liga,manual,injury,,manual_missing
-La Liga,manual,suspension,,manual_missing
-La Liga,manual,probable_lineup,,manual_missing
-Bundesliga,open-matchday,fixture,,normalized_csv
-Bundesliga,open-matchday,home_goals,is_completed,normalized_csv
-Bundesliga,open-matchday,away_goals,is_completed,normalized_csv
-Bundesliga,open-matchday,home_shots,is_completed,normalized_csv
-Bundesliga,open-matchday,away_shots,is_completed,normalized_csv
-Bundesliga,open-matchday,home_shots_on_target,is_completed,normalized_csv
-Bundesliga,open-matchday,away_shots_on_target,is_completed,normalized_csv
-Bundesliga,open-matchday,home_fouls,is_completed,normalized_csv
-Bundesliga,open-matchday,away_fouls,is_completed,normalized_csv
-Bundesliga,open-matchday,home_corners,is_completed,normalized_csv
-Bundesliga,open-matchday,away_corners,is_completed,normalized_csv
-Bundesliga,open-matchday,home_yellow_cards,is_completed,normalized_csv
-Bundesliga,open-matchday,away_yellow_cards,is_completed,normalized_csv
-Bundesliga,open-matchday,home_red_cards,is_completed,normalized_csv
-Bundesliga,open-matchday,away_red_cards,is_completed,normalized_csv
-Bundesliga,espn,espn_event_id,espn_reconciliation_eligible,normalized_csv
-Bundesliga,espn,espn_kickoff_utc,espn_reconciliation_eligible,normalized_csv
-Bundesliga,espn,confirmed_lineup,espn_reconciliation_eligible,normalized_csv
-Bundesliga,espn,injury,espn_reconciliation_eligible,normalized_csv
-Bundesliga,pitchapi,xg,,private_supabase
-Bundesliga,pitchapi,xga,,private_supabase
-Bundesliga,pitchapi,shots,,private_supabase
-Bundesliga,pitchapi,shots_on_target,,private_supabase
-Bundesliga,pitchapi,big_chances,,private_supabase
-Bundesliga,pitchapi,probable_lineup,,private_supabase
-Bundesliga,pitchapi,confirmed_lineup,,private_supabase
-Bundesliga,strikerapi,odds,,disabled
-Bundesliga,strikerapi,odds_movement,,disabled
-Bundesliga,strikerapi,lineup,,disabled
-Bundesliga,strikerapi,availability,,disabled
-Bundesliga,manual,injury,,manual_missing
-Bundesliga,manual,suspension,,manual_missing
-Bundesliga,manual,probable_lineup,,manual_missing
-Serie A,open-matchday,fixture,,normalized_csv
-Serie A,open-matchday,home_goals,is_completed,normalized_csv
-Serie A,open-matchday,away_goals,is_completed,normalized_csv
-Serie A,open-matchday,home_shots,is_completed,normalized_csv
-Serie A,open-matchday,away_shots,is_completed,normalized_csv
-Serie A,open-matchday,home_shots_on_target,is_completed,normalized_csv
-Serie A,open-matchday,away_shots_on_target,is_completed,normalized_csv
-Serie A,open-matchday,home_fouls,is_completed,normalized_csv
-Serie A,open-matchday,away_fouls,is_completed,normalized_csv
-Serie A,open-matchday,home_corners,is_completed,normalized_csv
-Serie A,open-matchday,away_corners,is_completed,normalized_csv
-Serie A,open-matchday,home_yellow_cards,is_completed,normalized_csv
-Serie A,open-matchday,away_yellow_cards,is_completed,normalized_csv
-Serie A,open-matchday,home_red_cards,is_completed,normalized_csv
-Serie A,open-matchday,away_red_cards,is_completed,normalized_csv
-Serie A,espn,espn_event_id,espn_reconciliation_eligible,normalized_csv
-Serie A,espn,espn_kickoff_utc,espn_reconciliation_eligible,normalized_csv
-Serie A,espn,confirmed_lineup,espn_reconciliation_eligible,normalized_csv
-Serie A,espn,injury,espn_reconciliation_eligible,normalized_csv
-Serie A,pitchapi,xg,,private_supabase
-Serie A,pitchapi,xga,,private_supabase
-Serie A,pitchapi,shots,,private_supabase
-Serie A,pitchapi,shots_on_target,,private_supabase
-Serie A,pitchapi,big_chances,,private_supabase
-Serie A,pitchapi,probable_lineup,,private_supabase
-Serie A,pitchapi,confirmed_lineup,,private_supabase
-Serie A,strikerapi,odds,,disabled
-Serie A,strikerapi,odds_movement,,disabled
-Serie A,strikerapi,lineup,,disabled
-Serie A,strikerapi,availability,,disabled
-Serie A,manual,injury,,manual_missing
-Serie A,manual,suspension,,manual_missing
-Serie A,manual,probable_lineup,,manual_missing
-Ligue 1,open-matchday,fixture,,normalized_csv
-Ligue 1,open-matchday,home_goals,is_completed,normalized_csv
-Ligue 1,open-matchday,away_goals,is_completed,normalized_csv
-Ligue 1,open-matchday,home_shots,is_completed,normalized_csv
-Ligue 1,open-matchday,away_shots,is_completed,normalized_csv
-Ligue 1,open-matchday,home_shots_on_target,is_completed,normalized_csv
-Ligue 1,open-matchday,away_shots_on_target,is_completed,normalized_csv
-Ligue 1,open-matchday,home_fouls,is_completed,normalized_csv
-Ligue 1,open-matchday,away_fouls,is_completed,normalized_csv
-Ligue 1,open-matchday,home_corners,is_completed,normalized_csv
-Ligue 1,open-matchday,away_corners,is_completed,normalized_csv
-Ligue 1,open-matchday,home_yellow_cards,is_completed,normalized_csv
-Ligue 1,open-matchday,away_yellow_cards,is_completed,normalized_csv
-Ligue 1,open-matchday,home_red_cards,is_completed,normalized_csv
-Ligue 1,open-matchday,away_red_cards,is_completed,normalized_csv
-Ligue 1,espn,espn_event_id,espn_reconciliation_eligible,normalized_csv
-Ligue 1,espn,espn_kickoff_utc,espn_reconciliation_eligible,normalized_csv
-Ligue 1,espn,confirmed_lineup,espn_reconciliation_eligible,normalized_csv
-Ligue 1,espn,injury,espn_reconciliation_eligible,normalized_csv
-Ligue 1,pitchapi,xg,,private_supabase
-Ligue 1,pitchapi,xga,,private_supabase
-Ligue 1,pitchapi,shots,,private_supabase
-Ligue 1,pitchapi,shots_on_target,,private_supabase
-Ligue 1,pitchapi,big_chances,,private_supabase
-Ligue 1,pitchapi,probable_lineup,,private_supabase
-Ligue 1,pitchapi,confirmed_lineup,,private_supabase
-Ligue 1,strikerapi,odds,,disabled
-Ligue 1,strikerapi,odds_movement,,disabled
-Ligue 1,strikerapi,lineup,,disabled
-Ligue 1,strikerapi,availability,,disabled
-Ligue 1,manual,injury,,manual_missing
-Ligue 1,manual,suspension,,manual_missing
-Ligue 1,manual,probable_lineup,,manual_missing
+league,source,field,scope_column
+Premier League,open-matchday,fixture,
+Premier League,open-matchday,home_goals,is_completed
+Premier League,open-matchday,away_goals,is_completed
+Premier League,open-matchday,home_shots,is_completed
+Premier League,open-matchday,away_shots,is_completed
+Premier League,open-matchday,home_shots_on_target,is_completed
+Premier League,open-matchday,away_shots_on_target,is_completed
+Premier League,open-matchday,home_fouls,is_completed
+Premier League,open-matchday,away_fouls,is_completed
+Premier League,open-matchday,home_corners,is_completed
+Premier League,open-matchday,away_corners,is_completed
+Premier League,open-matchday,home_yellow_cards,is_completed
+Premier League,open-matchday,away_yellow_cards,is_completed
+Premier League,open-matchday,home_red_cards,is_completed
+Premier League,open-matchday,away_red_cards,is_completed
+Premier League,espn,espn_event_id,espn_reconciliation_eligible
+Premier League,espn,espn_kickoff_utc,espn_reconciliation_eligible
+Premier League,espn,confirmed_lineup,espn_reconciliation_eligible
+Premier League,espn,injury,espn_reconciliation_eligible
+Premier League,pitchapi,xg,
+Premier League,pitchapi,xga,
+Premier League,pitchapi,shots,
+Premier League,pitchapi,shots_on_target,
+Premier League,pitchapi,big_chances,
+Premier League,pitchapi,probable_lineup,
+Premier League,pitchapi,confirmed_lineup,
+Premier League,strikerapi,odds,
+Premier League,strikerapi,odds_movement,
+Premier League,strikerapi,lineup,
+Premier League,strikerapi,availability,
+Premier League,manual,injury,
+Premier League,manual,suspension,
+Premier League,manual,probable_lineup,
+La Liga,open-matchday,fixture,
+La Liga,open-matchday,home_goals,is_completed
+La Liga,open-matchday,away_goals,is_completed
+La Liga,open-matchday,home_shots,is_completed
+La Liga,open-matchday,away_shots,is_completed
+La Liga,open-matchday,home_shots_on_target,is_completed
+La Liga,open-matchday,away_shots_on_target,is_completed
+La Liga,open-matchday,home_fouls,is_completed
+La Liga,open-matchday,away_fouls,is_completed
+La Liga,open-matchday,home_corners,is_completed
+La Liga,open-matchday,away_corners,is_completed
+La Liga,open-matchday,home_yellow_cards,is_completed
+La Liga,open-matchday,away_yellow_cards,is_completed
+La Liga,open-matchday,home_red_cards,is_completed
+La Liga,open-matchday,away_red_cards,is_completed
+La Liga,espn,espn_event_id,espn_reconciliation_eligible
+La Liga,espn,espn_kickoff_utc,espn_reconciliation_eligible
+La Liga,espn,confirmed_lineup,espn_reconciliation_eligible
+La Liga,espn,injury,espn_reconciliation_eligible
+La Liga,pitchapi,xg,
+La Liga,pitchapi,xga,
+La Liga,pitchapi,shots,
+La Liga,pitchapi,shots_on_target,
+La Liga,pitchapi,big_chances,
+La Liga,pitchapi,probable_lineup,
+La Liga,pitchapi,confirmed_lineup,
+La Liga,strikerapi,odds,
+La Liga,strikerapi,odds_movement,
+La Liga,strikerapi,lineup,
+La Liga,strikerapi,availability,
+La Liga,manual,injury,
+La Liga,manual,suspension,
+La Liga,manual,probable_lineup,
+Bundesliga,open-matchday,fixture,
+Bundesliga,open-matchday,home_goals,is_completed
+Bundesliga,open-matchday,away_goals,is_completed
+Bundesliga,open-matchday,home_shots,is_completed
+Bundesliga,open-matchday,away_shots,is_completed
+Bundesliga,open-matchday,home_shots_on_target,is_completed
+Bundesliga,open-matchday,away_shots_on_target,is_completed
+Bundesliga,open-matchday,home_fouls,is_completed
+Bundesliga,open-matchday,away_fouls,is_completed
+Bundesliga,open-matchday,home_corners,is_completed
+Bundesliga,open-matchday,away_corners,is_completed
+Bundesliga,open-matchday,home_yellow_cards,is_completed
+Bundesliga,open-matchday,away_yellow_cards,is_completed
+Bundesliga,open-matchday,home_red_cards,is_completed
+Bundesliga,open-matchday,away_red_cards,is_completed
+Bundesliga,espn,espn_event_id,espn_reconciliation_eligible
+Bundesliga,espn,espn_kickoff_utc,espn_reconciliation_eligible
+Bundesliga,espn,confirmed_lineup,espn_reconciliation_eligible
+Bundesliga,espn,injury,espn_reconciliation_eligible
+Bundesliga,pitchapi,xg,
+Bundesliga,pitchapi,xga,
+Bundesliga,pitchapi,shots,
+Bundesliga,pitchapi,shots_on_target,
+Bundesliga,pitchapi,big_chances,
+Bundesliga,pitchapi,probable_lineup,
+Bundesliga,pitchapi,confirmed_lineup,
+Bundesliga,strikerapi,odds,
+Bundesliga,strikerapi,odds_movement,
+Bundesliga,strikerapi,lineup,
+Bundesliga,strikerapi,availability,
+Bundesliga,manual,injury,
+Bundesliga,manual,suspension,
+Bundesliga,manual,probable_lineup,
+Serie A,open-matchday,fixture,
+Serie A,open-matchday,home_goals,is_completed
+Serie A,open-matchday,away_goals,is_completed
+Serie A,open-matchday,home_shots,is_completed
+Serie A,open-matchday,away_shots,is_completed
+Serie A,open-matchday,home_shots_on_target,is_completed
+Serie A,open-matchday,away_shots_on_target,is_completed
+Serie A,open-matchday,home_fouls,is_completed
+Serie A,open-matchday,away_fouls,is_completed
+Serie A,open-matchday,home_corners,is_completed
+Serie A,open-matchday,away_corners,is_completed
+Serie A,open-matchday,home_yellow_cards,is_completed
+Serie A,open-matchday,away_yellow_cards,is_completed
+Serie A,open-matchday,home_red_cards,is_completed
+Serie A,open-matchday,away_red_cards,is_completed
+Serie A,espn,espn_event_id,espn_reconciliation_eligible
+Serie A,espn,espn_kickoff_utc,espn_reconciliation_eligible
+Serie A,espn,confirmed_lineup,espn_reconciliation_eligible
+Serie A,espn,injury,espn_reconciliation_eligible
+Serie A,pitchapi,xg,
+Serie A,pitchapi,xga,
+Serie A,pitchapi,shots,
+Serie A,pitchapi,shots_on_target,
+Serie A,pitchapi,big_chances,
+Serie A,pitchapi,probable_lineup,
+Serie A,pitchapi,confirmed_lineup,
+Serie A,strikerapi,odds,
+Serie A,strikerapi,odds_movement,
+Serie A,strikerapi,lineup,
+Serie A,strikerapi,availability,
+Serie A,manual,injury,
+Serie A,manual,suspension,
+Serie A,manual,probable_lineup,
+Ligue 1,open-matchday,fixture,
+Ligue 1,open-matchday,home_goals,is_completed
+Ligue 1,open-matchday,away_goals,is_completed
+Ligue 1,open-matchday,home_shots,is_completed
+Ligue 1,open-matchday,away_shots,is_completed
+Ligue 1,open-matchday,home_shots_on_target,is_completed
+Ligue 1,open-matchday,away_shots_on_target,is_completed
+Ligue 1,open-matchday,home_fouls,is_completed
+Ligue 1,open-matchday,away_fouls,is_completed
+Ligue 1,open-matchday,home_corners,is_completed
+Ligue 1,open-matchday,away_corners,is_completed
+Ligue 1,open-matchday,home_yellow_cards,is_completed
+Ligue 1,open-matchday,away_yellow_cards,is_completed
+Ligue 1,open-matchday,home_red_cards,is_completed
+Ligue 1,open-matchday,away_red_cards,is_completed
+Ligue 1,espn,espn_event_id,espn_reconciliation_eligible
+Ligue 1,espn,espn_kickoff_utc,espn_reconciliation_eligible
+Ligue 1,espn,confirmed_lineup,espn_reconciliation_eligible
+Ligue 1,espn,injury,espn_reconciliation_eligible
+Ligue 1,pitchapi,xg,
+Ligue 1,pitchapi,xga,
+Ligue 1,pitchapi,shots,
+Ligue 1,pitchapi,shots_on_target,
+Ligue 1,pitchapi,big_chances,
+Ligue 1,pitchapi,probable_lineup,
+Ligue 1,pitchapi,confirmed_lineup,
+Ligue 1,strikerapi,odds,
+Ligue 1,strikerapi,odds_movement,
+Ligue 1,strikerapi,lineup,
+Ligue 1,strikerapi,availability,
+Ligue 1,manual,injury,
+Ligue 1,manual,suspension,
+Ligue 1,manual,probable_lineup,

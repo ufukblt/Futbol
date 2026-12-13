@@ -1,70 +1,100 @@
 {
   "schema": "espn-team-injury-feed-audit-v1",
-  "retrieved_at_utc": "2026-12-13T20:59:09.936174Z",
+  "retrieved_at_utc": "2026-12-13T21:00:52.220886Z",
   "league_status": {
     "Premier League": {
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "215947b2b724098d9e6c8e4fbd54bda50ea3984414fedee21c4d8f9b0cf98b2e",
+      "sha256": "3959406840bd4b115f43e957aef2abfe614bc69cbd97495a8f7798e3e61e2990",
       "top_level_keys": [
         "injuries",
         "season",
         "status",
         "timestamp"
       ],
+      "payload_group_count": 0,
+      "payload_container": null,
+      "sample_group_keys": [],
+      "sample_team_id": null,
+      "sample_injury_entry_count": null,
+      "sample_injury_entry_keys": [],
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/injuries"
     },
     "La Liga": {
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "76324fb160fd62d51bcdaea6676051364e279a070efc28d24cc0604426db37a3",
+      "sha256": "08929516099b060dfee9ea85bfb00d3300387b15522429a1ffce5c74f4792c47",
       "top_level_keys": [
         "injuries",
         "season",
         "status",
         "timestamp"
       ],
+      "payload_group_count": 0,
+      "payload_container": null,
+      "sample_group_keys": [],
+      "sample_team_id": null,
+      "sample_injury_entry_count": null,
+      "sample_injury_entry_keys": [],
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/injuries"
     },
     "Bundesliga": {
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "60dce97b01f5f666cf13b00ba48961db74d606aa9bcbb1307200c5ee9e9a6e6b",
+      "sha256": "a2d51a8016f51806bb891d3ff4366cc7d5539354978102ea0f0b64adc12a5c99",
       "top_level_keys": [
         "injuries",
         "season",
         "status",
         "timestamp"
       ],
+      "payload_group_count": 0,
+      "payload_container": null,
+      "sample_group_keys": [],
+      "sample_team_id": null,
+      "sample_injury_entry_count": null,
+      "sample_injury_entry_keys": [],
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/injuries"
     },
     "Serie A": {
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "4cd58e3bb73c714781904146a4e13ab8750b4f54711d821755ca1cffa683d9b0",
+      "sha256": "8b23bae648c79a51b94b352dcf40b5293f5117da24e82b2bd5edd85634afb058",
       "top_level_keys": [
         "injuries",
         "season",
         "status",
         "timestamp"
       ],
+      "payload_group_count": 0,
+      "payload_container": null,
+      "sample_group_keys": [],
+      "sample_team_id": null,
+      "sample_injury_entry_count": null,
+      "sample_injury_entry_keys": [],
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/injuries"
     },
     "Ligue 1": {
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "3d951ed595a47361b8f7c67eb47402e084e4332118ced33ed1fda65c46f37dcb",
+      "sha256": "0e9ef6c670761c59171d327dc142bba6d63b213912a14aa23c600dbeeb22a45b",
       "top_level_keys": [
         "injuries",
         "season",
         "status",
         "timestamp"
       ],
+      "payload_group_count": 0,
+      "payload_container": null,
+      "sample_group_keys": [],
+      "sample_team_id": null,
+      "sample_injury_entry_count": null,
+      "sample_injury_entry_keys": [],
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/injuries"
     }
   },
