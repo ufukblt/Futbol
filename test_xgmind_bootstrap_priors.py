@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_xgmind_bootstrap_priors import load_bootstrap, build_priors, run as run_bootstrap
+from build_xgmind_bootstrap_priors import load_bootstrap, build_priors, run as run_bootstrap, predict_xgmind_bootstrap
 
 
 class XGMindBootstrapPriorTests(unittest.TestCase):
@@ -31,7 +31,10 @@ class XGMindBootstrapPriorTests(unittest.TestCase):
             "schema":"xgmind-team-state-bootstrap-v1","license":"CC BY 4.0",
             "source_snapshot_retrieved_utc":"2026-12-04T13:58:52Z",
             "source_raw_sha256":"a"*64,"bootstrap_csv_sha256":digest,
-            "team_count":2,"teams_by_league":{"Premier League":2}
+            "team_count":2,"teams_by_league":{"Premier League":2},
+            "league_xg_baselines":{"source":"XG Mind public CC BY 4.0 archive",
+                "retrieved_at_utc":"2026-12-13T12:07:14Z","source_sha256":"b"*64,
+                "values":{league:{"avg_xg_home":1.5,"avg_xg_away":1.2} for league in ["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]}}
         }
         self.manifest_path.write_text(json.dumps(manifest),encoding="utf-8")
         self.alias_path.write_text(json.dumps({
@@ -47,6 +50,23 @@ class XGMindBootstrapPriorTests(unittest.TestCase):
         self.assertEqual(len(teams),2)
         self.assertEqual({r["canonical_team_key"] for r in teams},{"alpha","beta"})
         self.assertEqual(manifest["license"],"CC BY 4.0")
+
+    def test_xgmind_predictor_uses_only_pre_cutoff_snapshots_and_source_baselines(self):
+        teams,manifest=load_bootstrap(self.csv_path,self.manifest_path,self.alias_path)
+        registry=json.loads(self.alias_path.read_text(encoding="utf-8"))
+        result=predict_xgmind_bootstrap(
+            "Premier League","Alpha FC","Beta FC",teams,manifest,registry,
+            "2026-12-13T13:00:00Z","2026-12-14T18:00:00Z"
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result["input_source"],"xgmind_bootstrap_last10")
+        self.assertGreater(result["lambda_home"],0)
+        self.assertGreater(result["lambda_away"],0)
+        too_early=predict_xgmind_bootstrap(
+            "Premier League","Alpha FC","Beta FC",teams,manifest,registry,
+            "2026-12-13T12:00:00Z","2026-12-14T18:00:00Z"
+        )
+        self.assertIsNone(too_early)
 
     def test_builds_prior_features_only_after_snapshot_and_before_kickoff(self):
         teams,manifest=load_bootstrap(self.csv_path,self.manifest_path,self.alias_path)
