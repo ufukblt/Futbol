@@ -83,3 +83,5 @@ The StrikerAPI adapter uses the documented REST form POST /v1/{tool} with x-api-
 Each approved raw snapshot is now paired with a JSON sidecar manifest recording source ID, provider-native record ID (nullable, never fabricated), event time, collection time, kickoff, SHA-256, storage-permission approval and pre-kickoff verification status. A failed manifest write removes the partial payload so untraceable raw files are not left behind.
 
 SnapshotStore.verify re-hashes the payload and cross-checks the persisted manifest against the in-memory snapshot identity and chronology; tampered payloads or mismatched manifests fail closed.
+
+Raw snapshot storage is fail-closed on both a boolean approval and a non-empty permission-basis reference (for example, the exact provider retention clause or an approved internal audit record). The reference is persisted in the manifest and integrity-checked on verification.
