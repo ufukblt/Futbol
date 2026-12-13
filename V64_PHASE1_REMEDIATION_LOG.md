@@ -35,9 +35,11 @@ New manual-only workflow:
 - `.github/workflows/phase1-strikerapi-provider-probe.yml`
 - Requires `STRIKERAPI_API_KEY` in GitHub Actions Secrets; no key is requested in chat or committed.
 - Selects one fresh, provenance-backed upcoming fixture per league.
-- Performs exact schedule crosswalk and league-stage history crosswalk.
-- Collects up to 400 credits of PIT shot xG for venue-specific history.
-- Collects a provider data-status check and odds only for exact schedule matches.
+- Performs exact schedule crosswalk and league-stage history crosswalk; exports sanitized provider final scores with per-query timestamps and response hashes.
+- Fetches provider data-status before accepting fields. PIT xG runs only when the events dataset is fresh; odds/movement runs only when the odds dataset is fresh; score comparison is blocked unless games data and both source snapshots pass freshness/provenance gates.
+- Collects up to 400 credits of PIT shot xG for venue-specific history, using only `xg_point_in_time`.
+- Collects odds and pre-kickoff line movement only for exact schedule matches.
+- Compares StrikerAPI final scores with Open-Matchday results using exact normalized home/away identity and <=15-minute kickoff tolerance; reports agreements, conflicts, unmatched, ambiguous and kickoff conflicts separately.
 - Publishes aggregate coverage counts only; raw provider responses remain on ephemeral runner storage and are deleted.
 - Manual only; not scheduled. Do not run more than once per free-credit month without checking the provider balance.
 
@@ -45,8 +47,8 @@ Worst-case planned credit budget for five exact fixtures:
 - schedule crosswalk: 2
 - five league history queries: 10
 - PIT shot-event calls: at most 400
-- data-status + five odds calls: at most 26
-- **maximum: 438 credits**, within the documented 500-credit free monthly allowance.
+- data-status + five odds + five movement calls: at most 76
+- **maximum: 488 credits**, within the documented 500-credit free monthly allowance, leaving 12 credits.
 
 This is a targeted probe, not full-league coverage. A missing secret, provider error, exact-name mismatch, null PIT xG or incomplete history remains explicitly reported. It cannot certify five-league production coverage by itself.
 
