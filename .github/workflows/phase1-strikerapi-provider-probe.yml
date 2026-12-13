@@ -44,7 +44,7 @@ jobs:
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
-          python strikerapi_pit_game_crosswalk.py --targets /tmp/v64_probe_targets.csv --out /tmp/strikerapi_probe/pit_crosswalk --last 4 --max-credits 10
+          python strikerapi_pit_game_crosswalk.py --targets /tmp/v64_probe_targets.csv --out /tmp/strikerapi_probe/pit_crosswalk --last 3 --max-credits 10
       - name: Verify StrikerAPI dataset freshness
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
@@ -65,13 +65,13 @@ jobs:
                   f.write(f"{key}_fresh={'true' if fresh else 'false'}\\n")
                   print(f"{key}: {item.get('status','UNKNOWN')} last_updated={item.get('last_updated')}")
           PY
-      - name: Collect point-in-time shot xG within a 400-credit hard cap
+      - name: Collect point-in-time shot xG within a 300-credit hard cap
         if: steps.provider_status.outputs.events_fresh == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
           if [ "$(wc -l < /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv)" -gt 1 ]; then
-            python strikerapi_pit_xg_collector.py --games /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv --out /tmp/strikerapi_probe/pit_xg --max-credits 400
+            python strikerapi_pit_xg_collector.py --games /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv --out /tmp/strikerapi_probe/pit_xg --max-credits 300
           else
             echo "PIT_XG_SKIPPED: no exact league-stage history IDs."
           fi
