@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - name: Install collector dependencies
         run: python -m pip install -r requirements.txt
-      - name: Collect upcoming five-league fixtures and lineup snapshots
+      - name: Collect only upcoming five-league fixtures and lineup snapshots
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
         run: |
@@ -32,7 +32,7 @@ jobs:
           TODAY="$(date -u +%F)"
           FUTURE_TO="$(date -u -d '2 days' +%F)"
           python pitchapi_collector.py --from "$TODAY" --to "$FUTURE_TO" \
-            --out /tmp/pitchapi_lineup_snapshot --endpoints summary,lineups --delay 1.05
+            --out /tmp/pitchapi_lineup_snapshot --endpoints summary,lineups --status upcoming --delay 1.05
           python pitchapi_manifest_integrity.py --snapshot /tmp/pitchapi_lineup_snapshot
           python pitchapi_lineup_normalizer.py --snapshot /tmp/pitchapi_lineup_snapshot \
             --out /tmp/pitchapi_lineup_snapshot/normalized_lineups.json
