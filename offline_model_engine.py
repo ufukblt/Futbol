@@ -14,6 +14,7 @@ DEFAULT_WORKBOOK=ROOT/"data"/"2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAK
 OUT=ROOT/"offline_outputs"
 WINDOW=5
 MIN_HISTORY=3
+MIN_PROVIDER_XG_GAMES=5
 MIN_LAMBDA=0.15
 MAX_LAMBDA=4.0
 MAX_GOALS=10
@@ -191,6 +192,7 @@ def load_provider_team_strength(path):
     payload=json.loads(Path(path).read_text(encoding="utf-8"))
     if payload.get("schema")!="strikerapi-team-strength-input-v1":
         raise ValueError("Unsupported provider team-strength schema")
+    # Provider PIT xG is a five-match input: reject partial 3/4-match samples even though the general engine permits 3 historical rows.
     # Current StrikerAPI team aggregates can include cup matches; reject until league-only scope is proven.
     if payload.get("competition_scope")!="league_only":
         return {}
@@ -206,7 +208,7 @@ def load_provider_team_strength(path):
             xf=num(row.get("xg_for")); xa=num(row.get("xg_against"))
             games=num(row.get("games"))
         except Exception: continue
-        if xf is None or xa is None or xf<0 or xa<0 or games is None or games<MIN_HISTORY: continue
+        if xf is None or xa is None or xf<0 or xa<0 or games is None or games<MIN_PROVIDER_XG_GAMES: continue
         digest=str(row["source_snapshot_sha256"])
         if len(digest)!=64 or any(ch not in "0123456789abcdef" for ch in digest.lower()): continue
         if not row.get("team_id"): continue
