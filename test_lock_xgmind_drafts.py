@@ -5,7 +5,7 @@ from openpyxl import Workbook
 from lock_xgmind_drafts import create_xgmind_locks
 
 class XGMindDraftLockTests(unittest.TestCase):
-    def setup_inputs(self, root, kickoff=None, team="Home FC"):
+    def setup_inputs(self, root, kickoff=None, team="Home FC", home_age=10, away_age=8):
         root=Path(root); root.mkdir(parents=True,exist_ok=True)
         kickoff=kickoff or datetime(2026,12,14,18,tzinfo=timezone.utc)
         cutoff=datetime(2026,12,13,12,tzinfo=timezone.utc)
@@ -19,7 +19,7 @@ class XGMindDraftLockTests(unittest.TestCase):
         ws.append(["fixture-hash","Premier League",team,"Away FC",kickoff.isoformat(),1.4,0.9,
                    0.48,0.29,0.23,"1-0",0.16,json.dumps([{"score":"1-0","p":0.16},
                    {"score":"1-1","p":0.12},{"score":"0-0","p":0.11}]),cutoff.isoformat(),
-                   (cutoff-timedelta(days=2)).isoformat(),"a"*64,"CC BY 4.0",20,18,
+                   (cutoff-timedelta(days=2)).isoformat(),"a"*64,"CC BY 4.0",home_age,away_age,
                    "DRAFT_XG_ONLY_NOT_LOCKED"])
         book=root/"v64.xlsx"; wb.save(book)
         rec={"espn_retrieved_at_utc":cutoff.isoformat(),"open_matchday_retrieved_at_utc":cutoff.isoformat(),
@@ -37,7 +37,7 @@ class XGMindDraftLockTests(unittest.TestCase):
             lock=json.loads((Path(d)/"locks"/"xgmind-event-1.json").read_text())
             self.assertIsNone(lock["predictions"]["form"])
             self.assertEqual(lock["model_version"],"xgmind-v64-bootstrap-2026-12-13")
-            self.assertEqual(lock["data_quality"]["xg_freshness_status"],"STALE_GT_14D")
+            self.assertEqual(lock["data_quality"]["xg_freshness_status"],"FRESH_LE_14D")\n            self.assertEqual(lock["created_at_utc"],now.isoformat())
 
     def test_past_or_too_close_kickoff_is_not_locked(self):
         with tempfile.TemporaryDirectory() as d:
