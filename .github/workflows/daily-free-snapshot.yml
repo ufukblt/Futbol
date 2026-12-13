@@ -12,7 +12,7 @@ on:
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
-      - 'audit_completed_forecasts.py'
+      - 'audit_completed_forecasts.py'\n      - 'lock_xgmind_drafts.py'\n      - 'evaluate_xgmind_scorecard.py'
       - '.github/workflows/daily-free-snapshot.yml'
   schedule:
     - cron: '25 5,11,17,23 * * *'
@@ -51,13 +51,13 @@ jobs:
           else
             echo "LOCKING_SKIPPED: canonical workbook is not present in repository data/. No forecasts were invented or locked."
           fi
-      - name: Commit immutable source snapshots and forecast audits
+      - name: Lock future XGMind draft forecasts when V64 workbook is installed\n        run: |\n          if [ -f data/V64_XGMIND_DRAFT_FORECASTS_2026-12-13.xlsx ]; then\n            python lock_xgmind_drafts.py\n          else\n            echo "XGMIND_LOCKING_SKIPPED: V64 workbook is not installed in data/. Existing drafts are not treated as locked forecasts."\n          fi\n      - name: Evaluate verified XGMind locks independently\n        run: python evaluate_xgmind_scorecard.py\n      - name: Commit immutable source snapshots, locks, audits and scorecard
 
         run: |
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
           mkdir -p forecast_locks post_match_audits
-          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data forecast_locks post_match_audits
+          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data forecast_locks post_match_audits xgmind_scorecard
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           for attempt in 1 2 3 4 5; do
             git fetch origin main
