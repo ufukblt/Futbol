@@ -83,6 +83,8 @@ def collect(games,out,key,max_credits,delay=0.2):
         params={"game_id":str(row["game_id"]),"league":league_slug,"kind":"shots"}
         try:
             payload,status,headers=post("get_events",params,key)
+            # A successful HTTP response consumes credits even if payload validation fails.
+            used += COST_PER_MATCH
             raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
             digest=hashlib.sha256(raw).hexdigest()
             xg,counts,missing,event_count=summarize_events(payload,row["home_team_id"],row["away_team_id"])
@@ -100,7 +102,7 @@ def collect(games,out,key,max_credits,delay=0.2):
                 "event_count":event_count,"observed_at_utc":stamp,
                 "source_snapshot_sha256":digest,"http_status":status
             })
-            hashes.append(digest); used+=COST_PER_MATCH
+            hashes.append(digest)
         except (RuntimeError,ValueError) as exc:
             errors.append({"game_id":str(row["game_id"]),"league":row["league"],"error":str(exc)})
         time.sleep(max(0,delay))
