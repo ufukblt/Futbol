@@ -46,7 +46,7 @@ Sources: https://github.com/statsbomb/open-data ; https://github.com/ddzyx/xgmin
 
 This addendum supersedes older summaries where they conflict.
 
-### PitchAPI: separate API data-use terms from betting-feed status
+### PitchAPI: provider API permission versus underlying competition rights
 - Terms of Use last updated 11 Dec 2026 state that API outputs may be used for commercial products, internal tools, research, publishing and redistribution; PitchAPI itself states no field-of-use restriction.
 - The current official terms contain no provider-imposed field-of-use restriction. However, PitchAPI explicitly does not claim ownership of third-party competition data and grants no exclusive rights. This is not a substitute for clearance of underlying competition-data rights in a downstream product.
 - Official product docs advertise 77 competitions, all 44 endpoints on Free, 15,000 requests/day, 600 requests/minute and 60 requests/minute on live snapshot. Free covers current and previous seasons; Pro adds archive to 2021, streaming/webhooks; Data adds bulk exports. Five target league IDs and actual endpoint payload coverage still require live proof.
