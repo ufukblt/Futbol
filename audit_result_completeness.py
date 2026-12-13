@@ -16,7 +16,7 @@ def read_csv(path):
 
 def audit_result_completeness(fixtures_path, observations_path, alias_registry_path,
                               cutoff_utc=None, max_result_age_hours=72,
-                              overdue_grace_hours=6):
+                              overdue_grace_hours=6, open_manifest_path=None):
     cutoff_utc = cutoff_utc or datetime.now(timezone.utc).isoformat()
     fixtures = read_csv(fixtures_path)
     observations = read_csv(observations_path)
@@ -30,6 +30,31 @@ def audit_result_completeness(fixtures_path, observations_path, alias_registry_p
         overdue_grace_hours=overdue_grace_hours,
         unresolved_lookback_hours=72,
     )
+    upstream = {"freshness_status":"UNKNOWN","generated_at_utc":None,"age_hours":None,"sha256":None}
+    if open_manifest_path:
+        manifest=json.loads(Path(open_manifest_path).read_text(encoding="utf-8"))
+        upstream=manifest.get("upstream_build_summary") or upstream
+        stamp=upstream.get("generated_at_utc")
+        if stamp:
+            from datetime import datetime
+            parsed=datetime.fromisoformat(str(stamp).replace("Z","+00:00"))
+            cutoff_dt=datetime.fromisoformat(str(cutoff_utc).replace("Z","+00:00"))
+            if parsed.tzinfo is None or cutoff_dt.tzinfo is None:
+                upstream["freshness_status"]="INVALID_TIMESTAMP"
+            else:
+                age=(cutoff_dt.astimezone(timezone.utc)-parsed.astimezone(timezone.utc)).total_seconds()/3600
+                upstream["age_hours"]=round(age,2)
+                if age < -5/60 or age > 72:
+                    upstream["freshness_status"]="STALE_OR_FUTURE"
+    upstream_ok=upstream.get("freshness_status")=="FRESH"
+    # Also require the build-summary latest result date to agree with normalized observations.
+    for league,status in by_league.items():
+        record=next((r for r in manifest.get("records",[]) if r.get("dataset")=="results" and r.get("league")==league),None) if open_manifest_path else None
+        expected=record.get("upstream_latest_result_date") if record else None
+        if not record or expected != status.get("latest_result_date"):
+            status["eligible"]=False
+            status["status"]="INELIGIBLE"
+            status.setdefault("reasons",[]).append("UPSTREAM_LATEST_RESULT_DATE_MISMATCH")
     return {
         "schema": "v64-league-result-completeness-v1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -38,7 +63,8 @@ def audit_result_completeness(fixtures_path, observations_path, alias_registry_p
         "observation_rows": len(observations),
         "verified_completed_result_rows": len(history),
         "unresolved_team_alias_count": len(unresolved_aliases),
-        "overall_status": "FRESH" if by_league and all(x["eligible"] for x in by_league.values()) else "BLOCKED",
+        "upstream_build_summary": upstream,
+        "overall_status": "FRESH" if upstream_ok and by_league and all(x["eligible"] for x in by_league.values()) else "BLOCKED",
         "by_league": by_league,
     }
 
@@ -48,6 +74,7 @@ def main():
     parser.add_argument("--fixtures", required=True)
     parser.add_argument("--observations", required=True)
     parser.add_argument("--alias-registry", default="team_alias_registry_v64.json")
+    parser.add_argument("--open-manifest", required=True)
     parser.add_argument("--cutoff-utc")
     parser.add_argument("--max-result-age-hours", type=float, default=72)
     parser.add_argument("--overdue-grace-hours", type=float, default=6)
@@ -55,13 +82,14 @@ def main():
     args = parser.parse_args()
     result = audit_result_completeness(
         args.fixtures, args.observations, args.alias_registry,
-        args.cutoff_utc, args.max_result_age_hours, args.overdue_grace_hours
+        args.cutoff_utc, args.max_result_age_hours, args.overdue_grace_hours, args.open_manifest
     )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
         "overall_status": result["overall_status"],
+        "upstream_build_summary": result["upstream_build_summary"],
         "verified_completed_result_rows": result["verified_completed_result_rows"],
         "by_league": {
             league: {
