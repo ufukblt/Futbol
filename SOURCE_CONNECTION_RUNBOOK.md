@@ -118,3 +118,19 @@ python offline_model_engine.py --workbook /private/canonical.xlsx --fixtures /pr
 The free StrikerAPI allowance is limited (documented as 500 credits/month); five league list calls consume 10 credits, and each shot-event match call consumes 10 credits. Actual costs and provider terms must be checked before each operational use. Never paste the key into chat or commit it. Never upload raw responses or derived per-team values to this public repository.
 
 The model's `--max-history-age-days` defaults to 14. A team without a strictly-prior match inside that window makes the fixture `STALE_TEAM_HISTORY`, not READY. This is a data-quality block, not a prediction failure. No forecast should be locked while team history is stale or required source fields are unverified.
+
+
+## Private five-league PIT xG probe (V68)
+
+The manual workflow [Private StrikerAPI PIT xG source probe](.github/workflows/private-strikerapi-pit-probe.yml) now performs the following sequence after `STRIKERAPI_API_KEY` is configured as a GitHub Actions secret:
+
+1. Calls `get_data_status` for each of the five target leagues (1 credit each) and requires the `events` dataset to be reported fresh.
+2. Reads `X-Credits-Remaining` from provider response headers. If the header is absent, the workflow holds rather than assuming the account still has its free allowance.
+3. Calculates a safe, dynamic history sample from the actual remaining balance. It reserves up to 20 credits for ten distinct club schedule queries and up to 400 credits for 40 shot-event matches (four home/away venue matches per target club).
+4. Collects the keyless Open-Matchday/ESPN fixture snapshots, reconciles fixtures, and selects one upcoming ESPN-matched fixture per league.
+5. Queries exact team-filtered league schedules, then collects only league-stage PIT shot xG. The shot collector stops at the per-run budget and the provider's live credit balance.
+6. Publishes only aggregate coverage counts by league. It does not publish team names, match IDs, match-level xG values or raw provider payloads. All temporary provider responses and derived inputs are deleted at job end.
+
+At a fresh 500-credit monthly balance, the maximum planned sample is 425 credits: 5 freshness checks + 20 team-schedule lookups + 400 shot-event calls. If the remaining balance is lower, the probe reduces the number of venue matches per target club; if fewer than 120 credits remain after freshness checks, it does not start the collection. This is a source-coverage probe only, not production ingestion or model promotion.
+
+The workflow is registered and active but must be manually dispatched after the account owner adds the secret. No API key should be pasted into chat, a source file, an issue or a commit.
