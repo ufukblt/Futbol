@@ -1,6 +1,6 @@
 {
   "schema": "xgmind-independent-scorecard-v1",
-  "generated_at_utc": "2026-12-13T12:58:11.378768+00:00",
+  "generated_at_utc": "2026-12-13T14:47:07.212824+00:00",
   "policy": "Only integrity-verified immutable pre-kickoff locks with matching post-kickoff result audits are scored. No draft forecasts, late locks, missing results, or modified records are included.",
   "model_track": "predictions.xg only",
   "status": "NO_ELIGIBLE_XGMIND_LOCKS",
