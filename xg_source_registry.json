@@ -128,7 +128,7 @@
       "license": "Terms last updated 2026-11-29 generally allow commercial/internal/research use and redistribution of API outputs; the official compare page explicitly says PitchAPI is not a licensed feed for broadcast or betting integration. No third-party competition rights or exclusivity granted.",
       "commercial_use": "GENERAL_API_OUTPUT_USE_ALLOWED_BY_TERMS; BROADCAST/BETTING_FEED_NOT_LICENSED",
       "model_training": "PRIVATE_INTERNAL_RESEARCH_CANDIDATE; obtain written clarification for any betting-related downstream integration",
-      "redistribution": "API_OUTPUT_REDIStribution_ALLOWED_BY_TERMS; NOT_A_LICENSED_BROADCAST_OR_BETTING_FEED; underlying third-party rights remain",
+      "redistribution": "API_OUTPUT_REDISTRIBUTION_ALLOWED_BY_TERMS; NOT_A_LICENSED_BROADCAST_OR_BETTING_FEED; UNDERLYING_THIRD_PARTY_RIGHTS_REMAIN",
       "betting_integration": "NOT_LICENSED_FOR_BROADCAST_OR_BETTING_INTEGRATION",
       "decision": "PRIVATE_INTERNAL_PROBE_ONLY_PENDING_WRITTEN_CLARIFICATION"
     },
