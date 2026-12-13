@@ -51,3 +51,13 @@ Acceptance requires: exact fixture joins; no duplicate keys; zero post-cutoff in
 - Workbook-to-workbook consistency: **PASS, limited to the documented 303 rows**.
 - Prospective locks: **0 accepted** in the inspected V26 workbook; no retrospective row is re-labelled as a live lock.
 - No model promotion, no main-branch change, no Phase 2.
+
+
+## 7. Static V26 coefficient snapshot is not a historical replay key
+
+A direct read-only calculation reapplied the V26 workbook's currently stored `Lig_Parametreleri` and `Takim_Katsayilari` to all 303 rows in `Gecmis_Tahminler`, using the workbook's documented log-linear equations. Team and league coefficients were present for all 303 rows, but the recomputed values matched neither stored lambda exactly in any row:
+
+- Home lambda mean absolute difference: **0.1760** (0/303 exact).
+- Away lambda mean absolute difference: **0.1434** (0/303 exact).
+
+This is consistent with the stored coefficient sheets being a later/current coefficient snapshot rather than the per-fixture historical coefficient states. It confirms that simply applying the workbook's final coefficient table cannot reproduce its historical forecast archive. A chronological refit or per-cutoff coefficient snapshots are required. The calculation was read-only and did not alter either workbook.
