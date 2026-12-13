@@ -135,7 +135,7 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
             result = nx.normalize(root)
             rejection = result["rejections"][0]
-            self.assertEqual(rejection["reason"], "SHOT_SCHEMA_UNAVAILABLE")
+            self.assertEqual(rejection["reason"], "SHOT_SCHEMA_INVALID")
             self.assertEqual(rejection["payload_shape"]["data_keys"], ["shot_events"])
             self.assertEqual(rejection["payload_shape"]["shot_events_type"], "list")
             self.assertNotIn("t_HOME", json.dumps(rejection))
