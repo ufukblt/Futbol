@@ -16,7 +16,7 @@ on:
       - "build_source_quality_report.py"
       - "test_source_quality_report.py"
       - "adapt_source_snapshots.py"
-      - "test_adapt_source_snapshots.py test_pitchapi_fixture_adapter.py test_pitchapi_xg_normalizer.py test_pitchapi_team_strength_builder.py"
+      - "test_adapt_source_snapshots.py"
       - "pitchapi_fixture_adapter.py"
       - "test_pitchapi_fixture_adapter.py"
       - "pitchapi_xg_normalizer.py"
@@ -40,6 +40,12 @@ on:
       - "test_source_quality_report.py"
       - "adapt_source_snapshots.py"
       - "test_adapt_source_snapshots.py"
+      - "pitchapi_fixture_adapter.py"
+      - "test_pitchapi_fixture_adapter.py"
+      - "pitchapi_xg_normalizer.py"
+      - "test_pitchapi_xg_normalizer.py"
+      - "pitchapi_team_strength_builder.py"
+      - "test_pitchapi_team_strength_builder.py"
       - ".github/workflows/test_pitchapi_collector.yml"
   workflow_dispatch:
 
@@ -52,4 +58,4 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run mocked source collector and audit tests
-        run: python -m unittest -v test_pitchapi_collector.py test_strikerapi_collector.py test_audit_source_snapshots.py test_validate_availability_evidence.py test_strikerapi_schedule_crosswalk.py test_source_quality_report.py test_adapt_source_snapshots.py
+        run: python -m unittest -v test_pitchapi_collector.py test_strikerapi_collector.py test_audit_source_snapshots.py test_validate_availability_evidence.py test_strikerapi_schedule_crosswalk.py test_source_quality_report.py test_adapt_source_snapshots.py test_pitchapi_fixture_adapter.py test_pitchapi_xg_normalizer.py test_pitchapi_team_strength_builder.py
