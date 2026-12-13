@@ -36,14 +36,14 @@ for mid,grp in joined.groupby("match_id",sort=False):
     h=grp[grp.side=="home"].iloc[0]; a=grp[grp.side=="away"].iloc[0]
     vals=[h.xg,a.xg,h.npxg,a.npxg]
     if pd.isna(h.xg) or pd.isna(a.xg) or float(h.xg)<0 or float(a.xg)<0: continue
-    if str(h.home_team_id)!=str(a.opponent_id) or str(a.home_team_id)!=str(h.opponent_id): 
+    if str(h.team_id)!=str(a.opponent_id) or str(a.team_id)!=str(h.opponent_id): 
         # opponent ids must cross-check, do not infer from names
         continue
     rows.append({
       "provider_match_id":str(mid),"competition_code":str(h.comp),"season_code":str(h.season),
       "match_date":str(pd.Timestamp(h.date).date()),
-      "home_team_id":str(h.home_team_id),"home_team":str(h.home_team),
-      "away_team_id":str(a.team_id),"away_team":str(a.team),
+      "home_team_id":str(h.team_id),"home_team":str(match.loc[match.match_id==mid,"home_team"].iloc[0]),
+      "away_team_id":str(a.team_id),"away_team":str(match.loc[match.match_id==mid,"away_team"].iloc[0]),
       "home_xg":float(h.xg),"away_xg":float(a.xg),
       "home_npxg":None if pd.isna(h.npxg) else float(h.npxg),
       "away_npxg":None if pd.isna(a.npxg) else float(a.npxg),
