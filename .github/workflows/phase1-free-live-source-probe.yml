@@ -1,6 +1,16 @@
 name: Phase 1 — free live source coverage probe
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - v64-phase1-remediation
+    paths:
+      - collect_xgmind_archive.py
+      - build_xgmind_bootstrap_priors.py
+      - data/xgmind/**
+      - team_alias_registry_v64.json
+      - adapt_source_snapshots.py
+      - .github/workflows/phase1-free-live-source-probe.yml
 permissions:
   contents: read
 jobs:
