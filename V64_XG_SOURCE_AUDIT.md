@@ -58,3 +58,7 @@ Home/away xG and xGA remain source-specific. Penalty, non-penalty, open-play and
 - **XGMind live API:** live five-league coverage, exact endpoints, timestamp semantics, credit costs, quotas and storage/model/redistribution terms remain UNKNOWN until credentials, current provider terms and representative payloads are inspected.
 
 Sources: https://github.com/ddzyx/xgmind-football-xg-dataset ; https://doi.org/10.7910/DVN/IJ84J8 ; https://github.com/nlbair/openplay ; https://github.com/nlbair/openplay/releases ; https://pitchapi.dev/terms ; https://pitchapi.dev/docs ; https://pitchapi.dev/pricing ; https://github.com/fm-devlab/11footy-dataset
+
+### Phase 2 provider-specific shot mapping
+
+The PitchAPI shot adapter maps provider shot IDs, team/player IDs, expected_goals, optional expected_goals_on_target and the documented Penalty situation into source-isolated xG fields. Missing xGOT remains NULL. Per-shot xG is not promoted to a team match aggregate unless a complete shot set and team mapping are independently verified. Historical shot event time and collector capture time must both precede the target fixture kickoff.
