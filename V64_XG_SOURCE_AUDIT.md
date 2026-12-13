@@ -58,3 +58,8 @@ Home/away xG and xGA remain source-specific. Penalty, non-penalty, open-play and
 - **XGMind live API:** live five-league coverage, exact endpoints, timestamp semantics, credit costs, quotas and storage/model/redistribution terms remain UNKNOWN until credentials, current provider terms and representative payloads are inspected.
 
 Sources: https://github.com/ddzyx/xgmind-football-xg-dataset ; https://doi.org/10.7910/DVN/IJ84J8 ; https://github.com/nlbair/openplay ; https://github.com/nlbair/openplay/releases ; https://pitchapi.dev/terms ; https://pitchapi.dev/docs ; https://pitchapi.dev/pricing ; https://github.com/fm-devlab/11footy-dataset
+
+
+## Superseding provider research — 2026-12-13
+
+The current provider comparison, updated PitchAPI terms (11 Dec 2026), OpenFootAPI Developer xG option, StrikerAPI point-in-time caveats, source-level license restrictions and live acceptance protocol are documented in `V64_DEEP_SOURCE_RESEARCH_2026-12-13.md`. In particular, StrikerAPI `xg_point_in_time` is not a source-record capture timestamp; no record-level revision history is retained. `get_team_stats` includes league and cup matches and is not a league-only substitute. No live API payloads were collected and xG remains NOT READY / HOLD.
