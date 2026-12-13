@@ -1,10 +1,10 @@
 {
-  "confirmed_lineup_matches": 1,
+  "confirmed_lineup_matches": 2,
   "skipped_reasons": {
     "NOT_PRE_KICKOFF": 4,
-    "INCOMPLETE_TEAM_ROSTERS": 4,
+    "CONFIRMED": 2,
     "FIXTURE_NOT_RECONCILED": 2,
-    "CONFIRMED": 1,
+    "INCOMPLETE_TEAM_ROSTERS": 3,
     "OUTSIDE_CONFIRMATION_WINDOW": 4
   },
   "max_age_hours": 12.0,

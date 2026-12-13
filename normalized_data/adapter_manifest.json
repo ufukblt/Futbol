@@ -1,9 +1,9 @@
 {
   "schema": "normalized-source-adapter-run-v1",
-  "generated_at_utc": "2026-12-13T18:00:59.054153Z",
-  "primary_snapshot_utc": "2026-12-13T18:00:39.343319+00:00",
-  "espn_snapshot_utc": "2026-12-13T18:00:40.718228+00:00",
-  "reconciliation_utc": "2026-12-13T18:00:58.851244+00:00",
+  "generated_at_utc": "2026-12-13T18:01:49.078629Z",
+  "primary_snapshot_utc": "2026-12-13T18:01:39.424156+00:00",
+  "espn_snapshot_utc": "2026-12-13T18:01:41.603024+00:00",
+  "reconciliation_utc": "2026-12-13T18:01:48.906958+00:00",
   "fixture_count": 1752,
   "league_counts": {
     "Premier League": 380,
@@ -16,11 +16,11 @@
   "espn_reconciliation_eligible": 62,
   "espn_not_reconciled": 1690,
   "observation_count": 11132,
-  "source_field_matrix_rows": 155,
+  "source_field_matrix_rows": 160,
   "outputs": {
     "fixtures": "normalized_data/normalized_fixtures.csv",
     "observations": "normalized_data/normalized_observations.csv",
     "expected_matrix": "normalized_data/expected_source_field_matrix.csv"
   },
-  "policy": "No fuzzy joins; no inference; source IDs remain separate; ESPN match only from existing MATCHED reconciliation; xG/lineups/injuries/odds remain absent until source adapters provide verified records."
+  "policy": "No fuzzy joins; no inference; source IDs remain separate; ESPN match only from existing MATCHED reconciliation; xG/injuries/odds remain absent until source adapters provide verified records; confirmed lineups are added only by the strict ESPN pre-kickoff extractor."
 }
