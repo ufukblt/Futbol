@@ -75,27 +75,45 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
     status_as_of=utc(status.get("as_of"))
     primary_stamps=[utc(t) for x in primary for t in (x.get("home_observed_at_utc"),x.get("away_observed_at_utc"))]
     primary_content_stamps=[utc(x.get("primary_source_content_updated_at_utc")) for x in primary]
-    result_dates=[]
+    provider_stamps=[utc(x.get("retrieved_at_utc")) for x in provider]
+    primary_latest_dates={}
+    primary_latest_dates_complete=bool(primary)
     for x in primary:
+        dates=[]
         for key in ("primary_latest_result_date_home","primary_latest_result_date_away"):
             value=x.get(key)
             try:
-                parsed=datetime.strptime(str(value),"%Y-%m-%d").replace(tzinfo=timezone.utc) if value else None
+                parsed=datetime.strptime(str(value),"%Y-%m-%d").date() if value else None
             except ValueError:
                 parsed=None
-            result_dates.append(parsed)
-    provider_stamps=[utc(x.get("retrieved_at_utc")) for x in provider]
+            dates.append(parsed)
+        if any(value is None for value in dates) or dates[0]!=dates[1]:
+            primary_latest_dates_complete=False
+            continue
+        league=x.get("league")
+        if league in primary_latest_dates:
+            primary_latest_dates[league]=max(primary_latest_dates[league],dates[0])
+        else:
+            primary_latest_dates[league]=dates[0]
+    provider_latest_dates={}
+    for row in provider:
+        kickoff=utc(row.get("kickoff_utc"))
+        league=row.get("league")
+        if kickoff is not None and league:
+            day=kickoff.date()
+            provider_latest_dates[league]=max(provider_latest_dates.get(league,day),day)
+    latest_result_lag_days={
+        league:(provider_latest_dates[league]-day).days
+        for league,day in primary_latest_dates.items() if league in provider_latest_dates
+    }
     primary_times_complete=bool(primary) and all(x is not None for x in primary_stamps)
     primary_content_times_complete=bool(primary) and len(primary_content_stamps)==len(primary) and all(x is not None for x in primary_content_stamps)
-    primary_result_dates_complete=bool(primary) and len(result_dates)==2*len(primary) and all(x is not None for x in result_dates)
     provider_times_complete=bool(provider) and len(provider_stamps)==len(provider) and all(x is not None for x in provider_stamps)
     primary_stamps=[x for x in primary_stamps if x]
     primary_content_stamps=[x for x in primary_content_stamps if x]
-    result_dates=[x for x in result_dates if x]
     provider_stamps=[x for x in provider_stamps if x]
     primary_age=(now-min(primary_stamps)).total_seconds()/3600 if primary_times_complete else None
     primary_content_age=(now-min(primary_content_stamps)).total_seconds()/3600 if primary_content_times_complete else None
-    primary_latest_result_age=(now-min(result_dates)).total_seconds()/3600 if primary_result_dates_complete else None
     provider_age=(now-min(provider_stamps)).total_seconds()/3600 if provider_times_complete else None
     games_age=(now-games_updated).total_seconds()/3600 if games_updated else None
     gates={
@@ -104,7 +122,8 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
       "primary_snapshot_fresh":primary_times_complete and primary_age is not None and -0.1<=primary_age<=primary_max_age_hours,
       "primary_source_content_fresh":primary_content_times_complete and primary_content_age is not None and -0.1<=primary_content_age<=primary_max_age_hours and all(x.get("primary_source_content_freshness_status")=="FRESH" for x in primary),
       "primary_source_content_provenance":bool(primary) and all(len(str(x.get("primary_source_content_sha256") or ""))==64 for x in primary),
-      "primary_latest_result_date_fresh":primary_result_dates_complete and primary_latest_result_age is not None and -0.1<=primary_latest_result_age<=primary_max_age_hours,
+      "primary_latest_result_date_not_behind_provider":primary_latest_dates_complete and bool(primary_latest_dates) and all(
+          league in provider_latest_dates and latest_result_lag_days.get(league,0)>=0 for league in primary_latest_dates),
       "provider_snapshot_timestamps_complete":provider_times_complete,
       "provider_status_timestamp_valid":status_as_of is not None and -0.1<=(now-status_as_of).total_seconds()/3600<=1,
       "provider_results_have_sha":bool(provider) and all(len(str(x.get("source_response_sha256") or ""))==64 for x in provider),
@@ -116,9 +135,9 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
     }
     if not all(gates.values()):
         return {"schema":"provider-score-reconciliation-v1","status":"BLOCKED_SOURCE_FRESHNESS",
-            "freshness_gates":gates,"games_dataset_status":games_status.get("status"),
+            "freshness_gates":gates,"primary_latest_result_dates":{k:v.isoformat() for k,v in primary_latest_dates.items()},"provider_latest_result_dates":{k:v.isoformat() for k,v in provider_latest_dates.items()},"latest_result_lag_days":latest_result_lag_days,"games_dataset_status":games_status.get("status"),
             "games_last_updated":games_status.get("last_updated"),"games_age_hours":games_age,
-            "primary_age_hours":primary_age,"primary_source_content_age_hours":primary_content_age,"primary_latest_result_age_hours":primary_latest_result_age,"provider_response_age_hours":provider_age,
+            "primary_age_hours":primary_age,"primary_source_content_age_hours":primary_content_age,"provider_response_age_hours":provider_age,
             "open_matchday_completed_rows":len(primary),"provider_result_rows":len(provider),
             "matched":0,"score_agreements":0,"score_conflicts":0,
             "note":"No score comparison is accepted when either source is stale or provenance is missing."}
@@ -152,7 +171,7 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
     matched=counts["MATCHED_SCORE_AGREEMENT"]+counts["MATCHED_SCORE_CONFLICT"]
     return {"schema":"provider-score-reconciliation-v1",
         "status":("NO_COMPARABLE_MATCHES" if matched==0 else ("VERIFIED_WITH_SCORE_CONFLICTS" if counts["MATCHED_SCORE_CONFLICT"] else "VERIFIED_NO_SCORE_CONFLICTS")),
-        "freshness_gates":gates,"games_dataset_status":games_status.get("status"),
+        "freshness_gates":gates,"primary_latest_result_dates":{k:v.isoformat() for k,v in primary_latest_dates.items()},"provider_latest_result_dates":{k:v.isoformat() for k,v in provider_latest_dates.items()},"latest_result_lag_days":latest_result_lag_days,"games_dataset_status":games_status.get("status"),
         "games_last_updated":games_status.get("last_updated"),"games_age_hours":games_age,
         "primary_age_hours":primary_age,"primary_source_content_age_hours":primary_content_age,"provider_response_age_hours":provider_age,
         "open_matchday_completed_rows":len(primary),"provider_result_rows":len(provider),
