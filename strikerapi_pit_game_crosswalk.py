@@ -48,6 +48,16 @@ def read_targets(path):
     return rows
 
 
+def _credits_remaining(headers):
+    for key, value in (headers or {}).items():
+        if str(key).casefold() == "x-credits-remaining":
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
 def _game_time(game):
     try:
         stamp = datetime.fromisoformat(str(game.get("starts_at", "")).replace("Z", "+00:00"))
@@ -79,7 +89,11 @@ def build(targets, out, key, last=4, max_credits=100, from_date=None, to_date=No
     queries = []
     errors = []
     credits_used = 0
+    provider_credits_remaining = None
     for (league, normalized), team_name in sorted(teams.items()):
+        if provider_credits_remaining is not None and provider_credits_remaining < COST_PER_TEAM:
+            errors.append({"league": league, "team": team_name, "error": "PROVIDER_CREDITS_LOW"})
+            break
         if credits_used + COST_PER_TEAM > max_credits:
             errors.append({
                 "league": league, "team": team_name,
@@ -101,6 +115,7 @@ def build(targets, out, key, last=4, max_credits=100, from_date=None, to_date=No
             payload, status, headers = post("list_games", params, key)
             # A successful HTTP response consumes credits even if its JSON schema is invalid.
             credits_used += COST_PER_TEAM
+            provider_credits_remaining = _credits_remaining(headers)
             data = payload.get("data", payload) if isinstance(payload, dict) else {}
             games = data.get("games") if isinstance(data, dict) else None
             if not isinstance(games, list):
@@ -211,6 +226,7 @@ def build(targets, out, key, last=4, max_credits=100, from_date=None, to_date=No
         "unique_target_teams": len(teams),
         "team_schedule_queries": len(queries),
         "estimated_credits_used": credits_used,
+        "provider_credits_remaining": provider_credits_remaining,
         "budget_credits": max_credits,
         "unique_pit_games": len(selected),
         "last_venue_matches_requested": last,
