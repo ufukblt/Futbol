@@ -66,7 +66,7 @@ def summarize_events(payload, home_id, away_id):
     return out,counts,missing,len(events)
 
 def collect(games,out,key,max_credits,delay=0.2):
-    if not 10<=max_credits<=125: raise ValueError("max_credits must be 10..125")
+    if not 10<=max_credits<=400: raise ValueError("max_credits must be 10..400; provider free-plan probe budget is capped at 400 credits per run")
     rows=read_games(games)
     root=Path(out); root.mkdir(parents=True,exist_ok=True)
     used=0; matches=[]; errors=[]; hashes=[]
