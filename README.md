@@ -5,10 +5,19 @@ This repository provides a keyless daily collection layer for the five major Eur
 ## Collects
 - 2026/27 fixtures, completed-results and goal-event CSVs for Premier League, La Liga, Bundesliga, Serie A and Ligue 1.
 - UTC retrieval timestamp, source URL, row count, columns, byte count and SHA-256 for each fetched file.
+- A separate XG Mind public archive collector (CC BY 4.0) for lagged historical team-match xG, with exact-alias point-in-time priors and a 45-day per-team age gate.
 - Immutable dated snapshot folders plus `data_snapshots/latest.json`. Goal-event files provide match date, teams, goal minute, running score (when supplied) and scorer (when supplied).
 
 ## Does not collect
-xG, confirmed lineups, injuries/suspensions, bookmaker odds or player availability. It does not estimate missing values or modify historical forecasts/results.
+Live/current-match xG, shot-level xG, confirmed lineups, injuries/suspensions, bookmaker odds or player availability. The XG Mind archive has a documented 30-day distribution lag; it is a historical prior source, not a current match feed. It does not estimate missing values or modify historical forecasts/results.
+
+## Lagged xG archive (V64)
+- Source: XG Mind public CSV archive, CC BY 4.0, with attribution to XG Mind.
+- Run: `python collect_xgmind_archive.py --out xgmind_snapshots`; optionally add `--fixtures normalized_data_v64/normalized_fixtures.csv` to build point-in-time team priors.
+- The collector filters by both league and country, stores source SHA-256/retrieval timestamp, preserves missing xG, resolves only exact aliases already in the V64 registry, excludes same-day/future observations, and returns HOLD if the source snapshot is after kickoff or the latest team xG observation is more than 45 days old.
+- The public archive documents a 30-day lag. It does not close current xG freshness for matches in that lag window.
+- The existing 529-match xGTables/Sportmonks values remain a separate legacy user archive. xGTables explicitly prohibits automated collection of its 2026/27 data; no refresh/scrape is performed. Provider xG values are never averaged.
+- Tests: `python -m unittest -v test_collect_xgmind_archive.py`.
 
 ## Automation
 The separate source-collection workflow is scheduled every six hours (05:25, 11:25, 17:25 and 23:25 UTC). Its live success is not yet certified. The offline QA workflow runs independently on changes to the model code. No API key or secret is required.
