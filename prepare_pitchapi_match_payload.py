@@ -14,8 +14,10 @@ MAX_MATCH_PAYLOAD_BYTES = 1_500_000
 def prepare_match_payload(payload: dict) -> tuple[dict, int, int]:
     if not isinstance(payload, dict):
         raise ValueError("normalized payload must be an object")
-    records = payload.get("records")
-    if not isinstance(records, list) or not records:
+    if payload.get("schema") != "pitchapi-match-team-xg-v1":
+        raise ValueError("unexpected normalized payload schema")
+    matches = payload.get("matches")
+    if not isinstance(matches, list) or not matches:
         raise ValueError("normalized payload has no match records")
     shots = payload.get("shots", [])
     if not isinstance(shots, list):
@@ -36,7 +38,7 @@ def main():
     match_payload, shot_count, size = prepare_match_payload(payload)
     Path(args.output).write_text(json.dumps(match_payload, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({
-        "match_records": len(match_payload["records"]),
+        "match_records": len(match_payload["matches"]),
         "shot_rows_retained_in_original": shot_count,
         "match_payload_bytes": size,
         "shot_array_in_match_payload": "shots" in match_payload,
