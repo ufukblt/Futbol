@@ -35,7 +35,7 @@ class XGEvaluationTests(unittest.TestCase):
             locks,audits=Path(d)/"locks",Path(d)/"audits"; locks.mkdir(); audits.mkdir()
             lock=self.make_lock(locks); self.make_audit(audits,lock)
             report=evaluate(locks,audits,now=self.now+timedelta(days=3),bootstrap_repetitions=100)
-            self.assertEqual(report["status"],"READY_FOR_REVIEW")
+            self.assertEqual(report["status"],"READY_FOR_REVIEW",report["counts"])
             self.assertEqual(report["models"]["xg"]["matches"],1)
     def test_unscored_draft_waits_for_outcome(self):
         with tempfile.TemporaryDirectory() as d:
