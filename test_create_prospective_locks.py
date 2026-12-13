@@ -31,6 +31,7 @@ class RecentFormHistoryTests(unittest.TestCase):
                 w.writeheader()
                 w.writerow({"date":"2026-12-10","home":"Man Utd","away":"Spurs","ft_home":"2","ft_away":"0"})
                 w.writerow({"date":"2026-12-13","home":"Arsenal","away":"Chelsea","ft_home":"","ft_away":""})
+                w.writerow({"date":"2026-12-20","home":"Man Utd","away":"Spurs","ft_home":"9","ft_away":"0"})
             manifest=root/"open.json"
             manifest.write_text(json.dumps({"records":[{"dataset":"results","status":"FETCHED","league":"Premier League",
                 "snapshot_dir":"20261213T140000Z","file":"results.csv","sha256":"a"*64}]}))
