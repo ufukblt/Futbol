@@ -84,8 +84,7 @@ class TestV64Phase2(unittest.TestCase):
   rows=[{"model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2},{"model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3},{"model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4}]
   self.assertIsNone(no_vig_1x2(rows))
 
-if __name__ == "__main__":
- unittest.main()
+
 
  def test_pitchapi_shot_mapper_preserves_penalty_and_missing_xgot(self):
   x=normalize_pitchapi_shot({"id":"s_123abc","team_id":"t_home","player":{"id":"p_123abc"},"expected_goals":0.76,"situation":"Penalty"}, "match-1","PL","2026/27",K,"2026-12-13T18:30:00Z","2026-12-13T19:00:00Z")
@@ -115,3 +114,6 @@ if __name__ == "__main__":
  def test_odds_without_provider_identity_is_not_eligible(self):
   x=normalize_odds_row({"observed_at":"2026-12-14T17:00:00Z","collected_at":"2026-12-14T17:01:00Z","decimal_odds":2.1,"bookmaker":"Book A","market":"1x2","outcome":"1"},K)
   self.assertFalse(x["model_eligible"])
+
+if __name__ == "__main__":
+ unittest.main()
