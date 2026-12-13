@@ -24,11 +24,27 @@ class LockTests(unittest.TestCase):
             del payload["predictions"]["xg"]
             with self.assertRaises(ValueError):
                 lock_forecast(payload,now,Path(d))
-    def test_rejects_created_after_input_cutoff(self):
+    def test_allows_creation_after_input_cutoff(self):
         with tempfile.TemporaryDirectory() as d:
             now=datetime(2026,12,1,tzinfo=timezone.utc)
             payload=self.payload()
             payload["created_at_utc"]=(now+timedelta(hours=1)).isoformat()
+            rec=lock_forecast(payload,now+timedelta(hours=2),Path(d))
+            self.assertEqual(rec["created_at_utc"],payload["created_at_utc"])
+
+    def test_rejects_creation_after_lock_time(self):
+        with tempfile.TemporaryDirectory() as d:
+            now=datetime(2026,12,1,tzinfo=timezone.utc)
+            payload=self.payload()
+            payload["created_at_utc"]=(now+timedelta(hours=1)).isoformat()
+            with self.assertRaises(ValueError):
+                lock_forecast(payload,now,Path(d))
+
+    def test_rejects_creation_before_input_cutoff(self):
+        with tempfile.TemporaryDirectory() as d:
+            now=datetime(2026,12,1,tzinfo=timezone.utc)
+            payload=self.payload()
+            payload["created_at_utc"]=(now-timedelta(hours=1)).isoformat()
             with self.assertRaises(ValueError):
                 lock_forecast(payload,now,Path(d))
     def test_reject_after_kickoff(self):
