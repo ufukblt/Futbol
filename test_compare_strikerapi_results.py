@@ -63,7 +63,7 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
             self.assertFalse(result["freshness_gates"]["primary_source_content_fresh"])
             self.assertEqual(result["matched"],0)
 
-    def test_stale_latest_league_result_date_blocks_comparison_even_if_build_was_recent(self):
+    def test_primary_latest_result_behind_provider_blocks_even_if_build_was_recent(self):
         with tempfile.TemporaryDirectory() as d:
             paths=self.setup_inputs(d)
             provider,fixtures,observations,status=paths
@@ -75,7 +75,7 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
                 w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
             result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
             self.assertEqual(result["status"],"BLOCKED_SOURCE_FRESHNESS")
-            self.assertFalse(result["freshness_gates"]["primary_latest_result_date_fresh"])
+            self.assertFalse(result["freshness_gates"]["primary_latest_result_date_not_behind_provider"])
             self.assertEqual(result["matched"],0)
 
     def test_primary_latest_result_lagging_provider_blocks_comparison(self):
