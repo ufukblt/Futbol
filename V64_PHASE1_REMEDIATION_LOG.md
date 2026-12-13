@@ -94,3 +94,9 @@ PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not sta
 - Home and away score observations must carry the same result-file SHA-256, source URLs, and matching observation timestamps. The fixture file hash is recorded separately from the result-file hash.
 - A zero-overlap comparison is `NO_COMPARABLE_MATCHES`, never `VERIFIED_NO_SCORE_CONFLICTS`.
 - Provider `games` freshness and the Open-Matchday 72-hour source window are mandatory before any score count is accepted.
+
+## 8. Regression verification update
+
+- GitHub Actions run for commit `62e2fae0f139100b58fadd8cafa7484d7b734328` completed successfully: **193 tests passed, 1 skipped, 0 failures**. The suite included V26 workbook parity, fresh-provenance probe-target selection, provider dataset-status capture, strict provider score reconciliation, and provider history crosswalk.
+- That run surfaced a non-failing `ResourceWarning` in the CSV-export test. The test now uses a context manager to close the file handle; this test-only cleanup is committed after the successful run and awaits subsequent CI confirmation.
+- The single skipped test requires a normalized canonical-ID snapshot that is not currently available in the repository. It is not counted as a pass or as data coverage.
