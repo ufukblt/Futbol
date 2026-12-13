@@ -324,3 +324,11 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - **OpenFootAPI: complementary candidate** for fixtures, lineups and live events; its upstream competition licences must be checked per response and match-level feature availability is best-effort.
 - **StrikerAPI: complementary private-source candidate** for PIT shot xG, lineups/availability and odds, subject to quota and secret availability. Its five-match venue history can exceed the free 500-credit monthly allowance for five-league coverage.
 - These are source-role decisions only. No source has been promoted into the model; all model inputs remain blocked until actual payload, timestamps, rights and cross-source validation pass.
+
+
+## 18. Football Charts no-key live-probe path — 2026-12-13
+
+- The official API docs allow 25 requests/day per IP without a key. The acceptance script now supports this public tier: it omits the Authorization header when no secret is configured and labels the report `no_key_public_25_per_day`.
+- One run consumes at most 11 calls (catalog + results and fixtures for each of five leagues), below the documented daily no-key allowance. A free key is optional and raises the allowance to 200/day after email confirmation; xG/statistics remain paid-plan fields.
+- The manual workflow no longer requires a secret to perform a fixture/results coverage probe. If a free or Personal key is added later as `FOOTBALL_CHARTS_API_KEY`, the same script automatically uses it and reports the access mode.
+- Added a regression test proving that no Authorization header is sent in no-key mode. This remains a public read-only probe; no raw payloads or model inputs are stored.
