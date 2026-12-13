@@ -100,10 +100,10 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
             return {"status":"SKIPPED","reason":f"STALE_{label}_SNAPSHOT","created":0,"skipped":0}
     rows=load_matches(workbook)
     rows,history_merge=merge_recent_open_matchday_results(rows,workbook,open_manifest_path,root=root)
-    alias={}
+    alias=load_alias_map(workbook)
     for r in rows:
-        alias[(r["league"],r["home"])]=r.get("home_key",normalize_name(r["home"]))
-        alias[(r["league"],r["away"])]=r.get("away_key",normalize_name(r["away"]))
+        alias.setdefault((r["league"],r["home"]),r.get("home_key",normalize_name(r["home"])))
+        alias.setdefault((r["league"],r["away"]),r.get("away_key",normalize_name(r["away"])))
     events={str(e.get("event_id")):e for e in espn.get("events",[]) if e.get("event_id")}
     created=[]; skipped=[]
     for fixture in rec.get("records",[]):
