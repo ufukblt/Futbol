@@ -40,6 +40,15 @@ def read_csv(path):
         return list(reader)
 
 
+def read_fixtures(path):
+    required = {"league", "kickoff_utc", "home_team_id", "away_team_id"}
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or not required.issubset(set(reader.fieldnames)):
+            raise ValueError("normalized fixture CSV schema is incomplete")
+        return list(reader)
+
+
 def load_bootstrap(csv_path=DEFAULT_CSV, manifest_path=DEFAULT_MANIFEST,
                    aliases_path=DEFAULT_ALIASES):
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
@@ -167,7 +176,7 @@ def write_csv(path, rows):
 def run(fixtures_path, out_dir, csv_path=DEFAULT_CSV, manifest_path=DEFAULT_MANIFEST,
         aliases_path=DEFAULT_ALIASES, max_xg_age_days=45):
     teams, manifest = load_bootstrap(csv_path, manifest_path, aliases_path)
-    fixtures = read_csv(fixtures_path)
+    fixtures = read_fixtures(fixtures_path)
     priors = build_priors(fixtures, teams, manifest, max_xg_age_days)
     out_dir = Path(out_dir)
     write_csv(out_dir / "prior_features.csv", priors)
