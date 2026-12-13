@@ -6,6 +6,7 @@ Never pass or print credentials on the command line.
 """
 from __future__ import annotations
 import argparse, json, os, sys, urllib.error, urllib.parse, urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 def request(url, key, method, path, payload=None, query=None, prefer=None):
@@ -102,12 +103,12 @@ def upload(matches_path: Path, strengths_path: Path, batch_size=250):
                     query={"on_conflict":"league,team_id,venue,source_snapshot_sha256"},
                     prefer="resolution=merge-duplicates,return=minimal")
         request(url,key,"PATCH",f"pitchapi_ingestion_runs?id=eq.{run_id}",
-                {"status":"completed","completed_at":"now()"},
+                {"status":"completed","completed_at":datetime.now(timezone.utc).isoformat()},
                 prefer="return=minimal")
     except Exception:
         try:
             request(url,key,"PATCH",f"pitchapi_ingestion_runs?id=eq.{run_id}",
-                    {"status":"failed","completed_at":"now()"},
+                    {"status":"failed","completed_at":datetime.now(timezone.utc).isoformat()},
                     prefer="return=minimal")
         except Exception:
             pass
