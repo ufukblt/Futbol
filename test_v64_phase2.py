@@ -159,5 +159,13 @@ class TestV64Phase2(unittest.TestCase):
   x=normalize_absence({"status":"confirmed_injured","event_time":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z","source_id":"club","source_url":"https://club.example"},K)
   self.assertEqual(x["model_status"],"UNKNOWN")
 
+
+
+ def test_nan_and_null_strings_do_not_count_as_values(self):
+  rows=[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m1","source_record_id":"r1","status":"VERIFIED_PRE_KICKOFF","value":float("nan")},{"league":"PL","source_id":"x","field":"xg","fixture_id":"m2","source_record_id":"r2","status":"VERIFIED_PRE_KICKOFF","value":"null"}]
+  r=build_quality_report([{"league":"PL","fixture_id":"m1"},{"league":"PL","fixture_id":"m2"}],rows)
+  self.assertEqual(r["groups"][0]["verified_fixture_count"],0)
+  self.assertEqual(r["groups"][0]["unknown_count"],2)
+
 if __name__ == "__main__":
  unittest.main()
