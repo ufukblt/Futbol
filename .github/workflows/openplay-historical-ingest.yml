@@ -23,4 +23,6 @@ jobs:
             const token = await core.getIDToken('supabase-openplay-ingest');
             core.exportVariable('OPENPLAY_OIDC_TOKEN', token);
       - name: Download, checksum, normalize and securely import historical xG
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python openplay_historical_ingest.py
