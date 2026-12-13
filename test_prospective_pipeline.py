@@ -3,7 +3,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from create_prospective_locks import create_locks, team_history_readiness
+from create_prospective_locks import create_locks, team_history_readiness, combine_harman50
 from audit_completed_forecasts import audit_completed
 from forecast_locker import lock_forecast
 
@@ -246,6 +246,16 @@ class ProspectivePipelineTests(unittest.TestCase):
                                 now=now,lock_root=root/"locks")
             self.assertEqual(result["reason"],"NORMALIZED_RESULT_SOURCE_HASH_OR_CAPTURE_MISMATCH")
             self.assertEqual(result["created"],0)
+
+
+    def test_harman50_is_arithmetic_mean_and_requires_both_arms(self):
+        form={"lambda_home":1.2,"lambda_away":0.8}
+        xg={"lambda_home":0.8,"lambda_away":1.0}
+        result=combine_harman50(form,xg)
+        self.assertEqual(result["lambda_home"],1.0)
+        self.assertEqual(result["lambda_away"],0.9)
+        self.assertIsNone(combine_harman50(form,None))
+        self.assertIsNone(combine_harman50(None,xg))
 
 if __name__=="__main__":
     unittest.main()
