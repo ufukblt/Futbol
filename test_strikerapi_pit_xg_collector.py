@@ -84,6 +84,23 @@ class PITXGCollectorTests(unittest.TestCase):
             self.assertIn(("Premier League","team h","home"),provider)
             self.assertIn(("Premier League","team a","away"),provider)
 
+    def test_successful_malformed_response_consumes_credit_before_next_match(self):
+        with tempfile.TemporaryDirectory() as d:
+            source=Path(d)/"games.csv"
+            source.write_text(
+                "game_id,league,stage,kickoff_utc,home_team,away_team,home_team_id,away_team_id\\n"
+                "1,Premier League,league,2026-12-01T12:00:00Z,A,B,H,A\\n"
+                "2,Premier League,league,2026-12-02T12:00:00Z,A,B,H,A\\n",
+                encoding="utf-8"
+            )
+            with patch("strikerapi_pit_xg_collector.post",return_value=({"data":{}},200,{})) as mock:
+                result=collect(source,Path(d)/"out","test-key",max_credits=10,delay=0)
+            self.assertEqual(result["estimated_credits_used"],10)
+            self.assertEqual(result["matches_collected"],0)
+            self.assertEqual(len(result["errors"]),1)
+            self.assertEqual(result["budget_skipped_matches"],1)
+            self.assertEqual(mock.call_count,1)
+
     def test_credit_budget_is_hard_capped(self):
         with tempfile.TemporaryDirectory() as d:
             source=Path(d)/"games.csv"
