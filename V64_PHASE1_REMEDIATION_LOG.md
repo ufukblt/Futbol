@@ -404,3 +404,24 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - Of these, **500** rows fall on/after 2026-08-01 (PL 100, La Liga 119, Bundesliga 81, Serie A 110, Ligue 1 90). All five latest dates remain 2026-11-08.
 - Updated the deep source research report with the corrected country-qualified counts. No source was promoted and no model inputs changed.
 
+
+
+## 22. XG Mind source merge and xG-only draft forecasts — 2026-12-13
+
+- Preserved the user's existing XG Mind 2026-12-04 team-state snapshot as data/xgmind/bootstrap_team_state_2026-12-04.csv with a SHA-256/licence/provenance manifest. It contains 96 current five-league teams; every team has 10 valid xG observations and latest team xG dates from 20–28 Nov.
+- Added seven explicit source-specific aliases to complete exact mapping at 96/96 current teams. No fuzzy team matching.
+- Added the bootstrap prior builder with CSV checksum validation, CC BY 4.0 validation, canonical team mapping, strict input-cutoff and kickoff gates, per-team 45-day freshness, and missing-data HOLD semantics.
+- Added XGMind league home/away xG baselines from the same provider's 6,719-row public archive. The source retrieval time and archive SHA-256 are recorded; baselines are not mixed with Sportmonks/xGTables.
+- Added score_xgmind_priors.py, which scores eligible bootstrap or live-archive prior features into a separate xG-only Poisson distribution. Output status is DRAFT_XG_ONLY_NOT_LOCKED.
+- Integrated both XG Mind input paths into offline_model_engine.py: --xgmind-bootstrap and --xgmind-live-priors. The engine rejects simultaneous provider inputs, checks source snapshots against the input cutoff, and emits Harman50 only when the separate Form component is fresh. No Form, Harman50, V26 weights or frozen predictions were changed.
+- Live run [49108626111](https://github.com/ufukblt/Futbol/actions/runs/49108626111), artifact ID 16673677626, completed successfully:
+  - Public lagged archive: 6,719/6,719 paired-xG rows, latest match 8 Nov (35-day lag), 61 xG-only draft forecasts.
+  - 4 Dec bootstrap: 96/96 teams exact-mapped, 137 xG-only draft forecasts within the strict current input cutoff and 45-day team-age gate.
+  - Bootstrap per league: PL 52, La Liga 26, Bundesliga 15, Serie A 32, Ligue 1 12.
+  - Public archive per league: PL 16, La Liga 15, Bundesliga 12, Serie A 15, Ligue 1 3.
+  - All 61 public-archive fixture IDs overlap the bootstrap set; bootstrap adds 76 fixtures. On the 61 overlaps, mean absolute lambda difference was 0.212 home / 0.221 away; top-score agreement 59%. Kept the snapshots separate; no averaging.
+  - QA passed for unique IDs per file, positive lambdas, normalized 1X2 probabilities, kickoff after cutoff, latest xG strictly before kickoff, and age <=45 days.
+- Tests: Python regression 289 tests, 1 pre-existing skip ([49108630449](https://github.com/ufukblt/Futbol/actions/runs/49108630449)); source collector 32 passed ([49108630411](https://github.com/ufukblt/Futbol/actions/runs/49108630411)); Offline Model QA 76 passed ([49108475510](https://github.com/ufukblt/Futbol/actions/runs/49108475510)).
+- The xG source discovery/fixture merge blocker is resolved for the current 45-day window. Production rights/provenance sign-off, independent walk-forward calibration, refresh before the bootstrap expires, and genuine prospective locks remain open.
+- No paid API, developer plan, paid trial, merge, deployment, model promotion or changes to the 529-match legacy archive.
+
