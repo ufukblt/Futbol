@@ -295,6 +295,12 @@ def run(out_dir, fixtures_path=None, aliases_path=None, payload=None, retrieved_
             status: sum(r.get("eligibility") == status for r in priors)
             for status in sorted({r.get("eligibility", "") for r in priors})
         }
+        manifest["prior_feature_columns"] = list(
+            dict.fromkeys(key for row in priors for key in row)
+        )
+        manifest["prior_feature_numeric_rows"] = sum(
+            r.get("eligibility") == "ELIGIBLE_LAGGED_XG" for r in priors
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
