@@ -226,3 +226,16 @@ The existing private provider workflow intentionally uses `strikerapi_pit_game_c
 At the maximum sample, five target fixtures (one per league) can consume up to 30 unique prior-match event calls × 10 credits = 300 credits, plus schedule/crosswalk and odds calls. A complete five-prior-match sample for both teams across five distinct target fixtures can exceed the free allowance (up to 510 event+schedule credits before odds). Do not silently reduce the model's five-match requirement to fit the free quota; keep xG/Harman50 null when the complete window is unavailable.
 
 Source workflow: `.github/workflows/phase1-strikerapi-provider-probe.yml`.
+
+## 11. Direct upstream result-file freshness verification
+
+Directly inspected the Open-Matchday repository `build_summary.json` and the five current-season `results_2627.csv` files, rather than relying only on the V64 normalized snapshot:
+
+- Upstream build summary `generated_utc`: **2026-12-12 14:19:45 UTC**. At the V64 readiness assessment time (2026-12-13 10:56 UTC), the build content was about 20.6 hours old. It is within the collector's 72-hour upstream-build freshness threshold, but that does not imply all league results are current.
+- Latest result dates in the upstream build summary and direct CSV rows: Premier League **6 Dec**; La Liga **11 Dec**; Bundesliga **11 Dec**; Serie A **11 Dec**; Ligue 1 **11 Dec**.
+- Direct inspection of all five `results_2627.csv` files found no 12 Dec result rows, while the corresponding `fixtures_2627.csv` files contain 12 Dec fixtures. This independently confirms the 21 overdue unresolved fixtures identified in the normalized V64 snapshot; the issue is upstream content incompleteness, not merely a local normalization failure.
+- The 13 Dec 06:56 V64 source download timestamp is newer than the upstream build timestamp. A fresh retrieval of unchanged CSV bytes must not be treated as a fresh result feed.
+
+The feature-branch `collect_free_data.py` already downloads `build_summary.json`, validates its season and timezone-aware generation timestamp, records its SHA-256 and per-league latest-result dates, and embeds that metadata in the snapshot manifest and each dataset record. The prospective lock runner now requires this upstream build provenance, verifies its freshness/hash, and checks that each normalized league latest-result date matches the upstream summary. The overdue-fixture gate remains an independent completeness check.
+
+Direct source files: https://github.com/oladeeayo/open-matchday/blob/master/build_summary.json ; https://github.com/oladeeayo/open-matchday/tree/master/data
