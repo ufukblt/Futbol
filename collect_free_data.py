@@ -37,17 +37,70 @@ def parse_csv(payload: bytes) -> tuple[list[str], int]:
         raise ValueError("CSV header missing")
     return list(rows.fieldnames), sum(1 for _ in rows)
 
+def parse_build_summary(payload: bytes, now=None, max_age_hours=72):
+    """Validate upstream build time; download time alone never establishes freshness."""
+    now = now or datetime.now(timezone.utc)
+    data = json.loads(payload.decode("utf-8-sig"))
+    if data.get("season") != SEASON:
+        raise ValueError("upstream build summary season mismatch")
+    stamp = data.get("generated_utc")
+    try:
+        generated = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("upstream generated_utc is missing or invalid") from exc
+    if generated.tzinfo is None or generated.utcoffset() is None:
+        raise ValueError("upstream generated_utc must include timezone")
+    age = (now - generated.astimezone(timezone.utc)).total_seconds() / 3600
+    if age < -5/60:
+        status = "FUTURE"
+    elif age <= max_age_hours:
+        status = "FRESH"
+    else:
+        status = "STALE"
+    leagues = {}
+    for item in data.get("leagues", []):
+        if isinstance(item, dict) and item.get("folder"):
+            leagues[str(item["folder"]).rstrip("/").split("/")[-1]] = {
+                "latest_result_date": item.get("latest"),
+                "results_count": item.get("results"),
+                "fixtures_count": item.get("fixtures"),
+            }
+    return {
+        "generated_at_utc": generated.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "age_hours": round(age, 2),
+        "freshness_status": status,
+        "sha256": hashlib.sha256(payload).hexdigest(),
+        "league_summary": leagues,
+    }
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     stamp = now.strftime("%Y%m%dT%H%M%SZ")
     day_dir = OUT / stamp
     day_dir.mkdir(parents=True, exist_ok=False)
     records = []
+    summary_meta = {"freshness_status": "UNKNOWN", "generated_at_utc": None,
+                    "age_hours": None, "sha256": None, "league_summary": {}}
+    summary_error = None
+    try:
+        summary_payload = fetch("https://raw.githubusercontent.com/oladeeayo/open-matchday/master/build_summary.json")
+        summary_meta = parse_build_summary(summary_payload, now)
+        (day_dir / "build_summary.json").write_bytes(summary_payload)
+    except Exception as exc:
+        summary_error = f"{type(exc).__name__}: {exc}"[:400]
     for league, folder in LEAGUES.items():
         for kind in ("fixtures", "results", "goals"):
             url = f"{BASE}/{folder}/{kind}_{SEASON}.csv"
+            league_meta = summary_meta.get("league_summary", {}).get(folder, {})
             item = {"league": league, "dataset": kind, "url": url,
-                    "retrieved_at_utc": now.isoformat(), "snapshot_dir": stamp, "status": "UNAVAILABLE"}
+                    "retrieved_at_utc": now.isoformat(), "snapshot_dir": stamp, "status": "UNAVAILABLE",
+                    "upstream_build_generated_at_utc": summary_meta.get("generated_at_utc"),
+                    "upstream_build_age_hours": summary_meta.get("age_hours"),
+                    "upstream_build_freshness_status": summary_meta.get("freshness_status", "UNKNOWN"),
+                    "upstream_build_summary_sha256": summary_meta.get("sha256"),
+                    "upstream_latest_result_date": league_meta.get("latest_result_date"),
+                    "upstream_results_count": league_meta.get("results_count"),
+                    "upstream_fixtures_count": league_meta.get("fixtures_count")}
             try:
                 payload = fetch(url)
                 fields, row_count = parse_csv(payload)
@@ -68,6 +121,7 @@ def main() -> int:
         "coverage": {"leagues": list(LEAGUES), "datasets_per_league": ["fixtures", "results", "goals"]},
         "counts": {"expected_files": 15, "fetched_files": fetched, "unavailable_files": 15-fetched},
         "records": records,
+        "upstream_build_summary": {**summary_meta, "error": summary_error},
         "excluded_fields": ["xG", "lineups", "injuries", "odds", "player_availability"],
         "policy": "Blank/missing values remain missing; no inferred values; no historical prediction is modified.",
     }
