@@ -1,0 +1,97 @@
+league,team_source_name,valid_xg_matches_total,valid_xg_matches_last10,xg_for_avg_last10,xg_against_avg_last10,latest_xg_match_date
+Bundesliga,1. FC Köln,33,10,1.664,1.556,2026-11-28
+Bundesliga,1899 Hoffenheim,32,10,1.893,1.545,2026-11-21
+Bundesliga,Bayer Leverkusen,32,10,2.183,1.617,2026-11-21
+Bundesliga,Bayern München,33,10,2.839,0.982,2026-11-28
+Bundesliga,Borussia Dortmund,32,10,1.593,1.267,2026-11-21
+Bundesliga,Borussia Mönchengladbach,32,10,1.694,1.932,2026-11-27
+Bundesliga,Eintracht Frankfurt,33,10,1.817,2.081,2026-11-28
+Bundesliga,FC Augsburg,32,10,2.156,2.412,2026-11-22
+Bundesliga,FC Schalke 04,11,10,1.143,2.204,2026-11-28
+Bundesliga,FSV Mainz 05,32,10,1.856,1.805,2026-11-28
+Bundesliga,Hamburger SV,33,10,1.161,1.719,2026-11-28
+Bundesliga,RB Leipzig,32,10,2.801,1.463,2026-11-21
+Bundesliga,SC Freiburg,32,10,1.746,1.111,2026-11-21
+Bundesliga,SC Paderborn 07,11,10,1.548,1.848,2026-11-28
+Bundesliga,SV Elversberg,11,10,1.449,2.036,2026-11-28
+Bundesliga,Union Berlin,33,10,0.9390000000000001,2.464,2026-11-28
+Bundesliga,VfB Stuttgart,33,10,2.065,1.964,2026-11-28
+Bundesliga,Werder Bremen,33,10,1.762,1.555,2026-11-27
+La Liga,Alaves,37,10,1.247,1.463,2026-11-21
+La Liga,Athletic Club,36,10,1.939,1.032,2026-11-28
+La Liga,Atletico Madrid,37,10,2.212,0.899,2026-11-28
+La Liga,Barcelona,35,10,3.142,1.142,2026-11-22
+La Liga,Celta Vigo,37,10,1.372,1.111,2026-11-21
+La Liga,Deportivo La Coruna,13,10,1.175,1.242,2026-11-21
+La Liga,Elche,38,10,1.087,1.736,2026-11-28
+La Liga,Espanyol,37,10,0.908,1.214,2026-11-20
+La Liga,Getafe,37,10,0.679,1.657,2026-11-22
+La Liga,Levante,38,10,1.203,2.034,2026-11-27
+La Liga,Malaga,14,10,1.007,2.019,2026-11-28
+La Liga,Osasuna,37,10,1.305,1.739,2026-11-22
+La Liga,Racing Santander,14,10,1.759,2.658,2026-11-27
+La Liga,Rayo Vallecano,37,10,1.342,1.285,2026-11-28
+La Liga,Real Betis,37,10,1.651,1.593,2026-11-28
+La Liga,Real Madrid,36,10,2.544,1.092,2026-11-21
+La Liga,Real Sociedad,37,10,1.639,1.8,2026-11-22
+La Liga,Sevilla,37,10,1.15,1.274,2026-11-21
+La Liga,Valencia,37,10,0.9259999999999999,1.672,2026-11-21
+La Liga,Villarreal,37,10,1.851,1.26,2026-11-22
+Ligue 1,Angers,32,10,1.129,2.126,2026-11-28
+Ligue 1,Auxerre,31,10,1.264,1.728,2026-11-21
+Ligue 1,Estac Troyes,11,10,1.454,1.458,2026-11-20
+Ligue 1,Le Havre,31,10,1.575,1.942,2026-11-20
+Ligue 1,Le Mans,11,10,1.742,1.892,2026-11-22
+Ligue 1,Lens,32,10,1.53,1.453,2026-11-28
+Ligue 1,Lille,30,10,1.299,1.362,2026-11-21
+Ligue 1,Lorient,31,10,1.239,1.123,2026-11-22
+Ligue 1,Lyon,31,10,1.529,1.073,2026-11-21
+Ligue 1,Marseille,30,10,1.677,2.609,2026-11-22
+Ligue 1,Monaco,30,10,1.283,1.37,2026-11-21
+Ligue 1,Nice,31,10,1.381,1.729,2026-11-21
+Ligue 1,Paris FC,32,10,1.809,1.072,2026-11-27
+Ligue 1,Paris Saint Germain,31,10,2.517,1.201,2026-11-21
+Ligue 1,Rennes,31,10,2.116,2.094,2026-11-22
+Ligue 1,Stade Brestois 29,31,10,1.777,1.455,2026-11-27
+Ligue 1,Strasbourg,31,10,1.448,1.729,2026-11-21
+Ligue 1,Toulouse,31,10,1.614,1.471,2026-11-21
+Premier League,Arsenal,35,10,1.592,0.9259999999999999,2026-11-21
+Premier League,Aston Villa,36,10,1.608,1.574,2026-11-28
+Premier League,Bournemouth,35,10,2.059,1.118,2026-11-21
+Premier League,Brentford,36,10,1.487,1.542,2026-11-28
+Premier League,Brighton,35,10,1.781,1.51,2026-11-22
+Premier League,Chelsea,36,10,1.065,1.704,2026-11-27
+Premier League,Coventry,12,10,1.119,1.817,2026-11-28
+Premier League,Crystal Palace,35,10,1.367,2.179,2026-11-21
+Premier League,Everton,35,10,1.391,1.535,2026-11-23
+Premier League,Fulham,34,10,1.393,1.338,2026-11-21
+Premier League,Hull City,11,10,1.074,1.51,2026-11-22
+Premier League,Ipswich,12,10,1.115,1.924,2026-11-28
+Premier League,Leeds,36,10,1.736,1.189,2026-11-28
+Premier League,Liverpool,35,10,1.705,1.228,2026-11-22
+Premier League,Manchester City,35,10,1.961,1.272,2026-11-21
+Premier League,Manchester United,36,10,1.422,2.153,2026-11-28
+Premier League,Newcastle,35,10,1.19,1.557,2026-11-21
+Premier League,Nottingham Forest,36,10,1.605,1.312,2026-11-27
+Premier League,Sunderland,35,10,1.508,1.545,2026-11-21
+Premier League,Tottenham,35,10,1.457,0.891,2026-11-21
+Serie A,AC Milan,37,10,1.583,1.336,2026-11-22
+Serie A,AS Roma,37,10,2.342,1.537,2026-11-21
+Serie A,Atalanta,37,10,1.897,1.92,2026-11-22
+Serie A,Bologna,38,10,1.577,1.584,2026-11-27
+Serie A,Cagliari,37,10,1.222,1.646,2026-11-21
+Serie A,Como,37,10,1.696,1.133,2026-11-21
+Serie A,Fiorentina,37,10,1.744,1.512,2026-11-23
+Serie A,Frosinone,13,10,2.019,1.949,2026-11-28
+Serie A,Genoa,37,10,1.144,1.298,2026-11-22
+Serie A,Inter,37,10,2.743,1.259,2026-11-22
+Serie A,Juventus,37,10,1.42,0.825,2026-11-22
+Serie A,Lazio,38,10,1.604,1.298,2026-11-28
+Serie A,Lecce,37,10,1.101,1.644,2026-11-21
+Serie A,Monza,12,10,1.683,1.556,2026-11-23
+Serie A,Napoli,37,10,2.052,1.23,2026-11-21
+Serie A,Parma,38,10,1.064,2.311,2026-11-28
+Serie A,Sassuolo,37,10,1.145,2.124,2026-11-22
+Serie A,Torino,38,10,1.164,1.36,2026-11-28
+Serie A,Udinese,37,10,1.156,2.282,2026-11-22
+Serie A,Venezia,13,10,1.335,1.803,2026-11-27
