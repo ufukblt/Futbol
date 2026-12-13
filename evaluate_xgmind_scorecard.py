@@ -164,8 +164,9 @@ def evaluate(lock_root=LOCKS, audit_root=AUDITS, out_root=OUT, iterations=10000)
         except Exception:
             continue
     rows, excluded = [], []
+    lock_files = [p for p in sorted(lock_root.glob("*.json")) if p.name != "latest_run.json"] if lock_root.exists() else []
     if lock_root.exists():
-        for path in sorted(lock_root.glob("*.json")):
+        for path in lock_files:
             if path.name == "latest_run.json": continue
             try:
                 lock = json.loads(path.read_text(encoding="utf-8"))
@@ -185,7 +186,10 @@ def evaluate(lock_root=LOCKS, audit_root=AUDITS, out_root=OUT, iterations=10000)
         "schema": "xgmind-independent-scorecard-v1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "policy": "Only integrity-verified immutable pre-kickoff locks with matching post-kickoff result audits are scored. No draft forecasts, late locks, missing results, or modified records are included.",
-        "model_track": "predictions.xg only", "overall": overall, "by_league": by_league, "by_freshness": by_freshness,
+        "model_track": "predictions.xg only",
+        "status": "SCORING_ACTIVE" if rows else ("NO_VALID_MATCHES" if lock_files else "NO_ELIGIBLE_XGMIND_LOCKS"),
+        "lock_files_seen": len(lock_files),
+        "overall": overall, "by_league": by_league, "by_freshness": by_freshness,
         "uncertainty": cluster_bootstrap(rows, iterations=iterations),
         "excluded_count": len(excluded),
         "excluded_reasons": dict(sorted(Counter(x["reason"] for x in excluded).items())),
