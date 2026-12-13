@@ -33,10 +33,16 @@ def select_targets(rows,now=None,days=14,require_all=True,max_snapshot_age_hours
         source=(row.get("primary_source") or "").strip().casefold()
         digest=(row.get("primary_snapshot_sha256") or "").strip()
         captured=parse_utc(row.get("primary_retrieved_at_utc"))
-        if source!="open-matchday" or len(digest)!=64 or captured is None:
+        content_digest=(row.get("primary_source_content_sha256") or "").strip()
+        content_updated=parse_utc(row.get("primary_source_content_updated_at_utc"))
+        if (source!="open-matchday" or len(digest)!=64 or captured is None
+                or len(content_digest)!=64 or content_updated is None
+                or row.get("primary_source_content_freshness_status")!="FRESH"):
             invalid_provenance+=1; continue
         age=(now.astimezone(timezone.utc)-captured).total_seconds()/3600
-        if age < -5/60 or age > max_snapshot_age_hours:
+        content_age=(now.astimezone(timezone.utc)-content_updated).total_seconds()/3600
+        if (age < -5/60 or age > max_snapshot_age_hours
+                or content_age < -5/60 or content_age > max_snapshot_age_hours):
             invalid_provenance+=1; continue
         kickoff=parse_utc(row.get("kickoff_utc"))
         if kickoff is None:
