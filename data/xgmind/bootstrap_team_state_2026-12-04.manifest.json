@@ -1,0 +1,62 @@
+{
+  "schema": "xgmind-team-state-bootstrap-v1",
+  "source": "XG Mind",
+  "source_url": "https://github.com/ddzyx/xgmind-football-xg-dataset",
+  "dataset_doi": "10.7910/DVN/IJ84J8",
+  "license": "CC BY 4.0",
+  "attribution": "XG Mind Research — https://xgmind.com/",
+  "source_snapshot_retrieved_utc": "2026-12-04T13:58:52.698345+00:00",
+  "source_raw_sha256": "d7fa4511be44c17b00bcd2e88eff8740a3da6f4f036c0b9053d4c8ebc954dc90",
+  "bootstrap_csv_sha256": "06d20f6c97108f3ee5d6380a5d59b349f3030eec222904d470ecf62de7f7fe5c",
+  "team_count": 96,
+  "teams_by_league": {
+    "Premier League": 20,
+    "La Liga": 20,
+    "Bundesliga": 18,
+    "Serie A": 20,
+    "Ligue 1": 18
+  },
+  "valid_xg_matches_last10": 10,
+  "latest_team_xg_match_date_by_league": {
+    "Premier League": [
+      "2026-11-21",
+      "2026-11-28"
+    ],
+    "La Liga": [
+      "2026-11-20",
+      "2026-11-28"
+    ],
+    "Bundesliga": [
+      "2026-11-21",
+      "2026-11-28"
+    ],
+    "Serie A": [
+      "2026-11-21",
+      "2026-11-28"
+    ],
+    "Ligue 1": [
+      "2026-11-20",
+      "2026-11-28"
+    ]
+  },
+  "source_archive_audit": {
+    "total_rows": 4000,
+    "five_league_rows": 1670,
+    "five_league_valid_xg_pairs": 1667,
+    "five_league_missing_xg_pairs": 3
+  },
+  "team_alias_coverage": "96/96 current-season teams resolve through exact V64 XG Mind aliases",
+  "use_policy": {
+    "allowed_for_fixtures_only_if_kickoff_after_snapshot": true,
+    "require_latest_xg_match_before_kickoff": true,
+    "max_team_xg_age_days": 45,
+    "require_valid_xg_matches_last10": 10,
+    "missing_or_unmapped": "HOLD/NULL; never impute",
+    "source_is_historical_prior_not_live_match_xg": true,
+    "do_not_average_with": "xGTables/Sportmonks or other provider xG series"
+  },
+  "files": {
+    "team_state": "bootstrap_team_state_2026-12-04.csv"
+  },
+  "status": "BOOTSTRAP_ONLY_PENDING_PROSPECTIVE_PIPELINE_INTEGRATION"
+}
