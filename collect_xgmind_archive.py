@@ -128,11 +128,15 @@ def parse_archive(payload: bytes, retrieved_at: datetime | None = None):
         dates = [r["match_date"] for r in subset]
         latest = max(dates) if dates else None
         lag_days = (retrieved_at.date() - date.fromisoformat(latest)).days if latest else None
+        avg_home = sum(float(r["xg_home"]) for r in valid) / len(valid) if valid else None
+        avg_away = sum(float(r["xg_away"]) for r in valid) / len(valid) if valid else None
         by_league[league] = {
             "rows": len(subset), "valid_xg_rows": len(valid),
             "missing_xg_rows": len(subset) - len(valid),
             "first_match_date": min(dates) if dates else None,
             "latest_match_date": latest, "latest_match_age_days": lag_days,
+            "avg_xg_home": None if avg_home is None else round(avg_home, 6),
+            "avg_xg_away": None if avg_away is None else round(avg_away, 6),
         }
 
     latest_all = max(r["match_date"] for r in rows)
