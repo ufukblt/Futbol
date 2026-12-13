@@ -3,7 +3,7 @@ from collect_espn_scoreboard import normalize_event, LEAGUES, DAYS_AHEAD
 
 class ESPNCollectorTests(unittest.TestCase):
     def test_five_leagues(self): self.assertEqual(len(LEAGUES),5)
-    def test_window(self): self.assertEqual(DAYS_AHEAD+1,15)
+    def test_window(self): self.assertEqual(DAYS_AHEAD+1,22)
     def test_event_normalization(self):
         e={"id":"123","name":"Home v Away","date":"2026-12-09T18:00Z",
            "status":{"type":{"name":"STATUS_SCHEDULED","state":"pre","completed":False}},
