@@ -17,18 +17,27 @@ def parse_utc(value):
 def truthy(value):
     return str(value or "").strip().casefold() in {"1","true","yes","y"}
 
-def select_targets(rows,now=None,days=14,require_all=True):
+def select_targets(rows,now=None,days=14,require_all=True,max_snapshot_age_hours=72):
     now=now or datetime.now(timezone.utc)
     if now.tzinfo is None: raise ValueError("now must be timezone-aware")
     end=now.astimezone(timezone.utc)+timedelta(days=days)
     selected={}
     invalid_timestamps=0
+    invalid_provenance=0
     completed_skipped=0
     for row in rows:
         league=(row.get("league") or "").strip()
         if league not in LEAGUES: continue
         if truthy(row.get("is_completed")) or str(row.get("match_status") or "").upper()=="COMPLETED":
             completed_skipped+=1; continue
+        source=(row.get("primary_source") or "").strip().casefold()
+        digest=(row.get("primary_snapshot_sha256") or "").strip()
+        captured=parse_utc(row.get("primary_retrieved_at_utc"))
+        if source!="open-matchday" or len(digest)!=64 or captured is None:
+            invalid_provenance+=1; continue
+        age=(now.astimezone(timezone.utc)-captured).total_seconds()/3600
+        if age < -5/60 or age > max_snapshot_age_hours:
+            invalid_provenance+=1; continue
         kickoff=parse_utc(row.get("kickoff_utc"))
         if kickoff is None:
             invalid_timestamps+=1; continue
@@ -46,6 +55,7 @@ def select_targets(rows,now=None,days=14,require_all=True):
     targets=[selected[league][1] for league in LEAGUES if league in selected]
     return {"targets":targets,"missing_leagues":missing,
             "invalid_timestamps_skipped":invalid_timestamps,
+            "invalid_provenance_or_stale_snapshot_rows_skipped":invalid_provenance,
             "completed_rows_skipped":completed_skipped,"window_days":days}
 
 def main():
