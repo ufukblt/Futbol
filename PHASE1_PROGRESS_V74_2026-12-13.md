@@ -11,6 +11,7 @@
 - Run 13 (7-day shot-schema verification): 61 accepted match rows, 3 rejected shot payloads.
 - Run 11 was a pre-v7 attempt that inserted no snapshot rows because the older deployed Edge Function handled conflicts incorrectly. It caused no mutation or data loss. The subsequent v7/v8 runs succeeded.
 - Null shot periods are classified as `SHOT_DATA_UNAVAILABLE`; no xG is imputed or changed to zero.
+- PitchAPI is used only as a private internal research source. Its published terms do not grant a licensed betting/broadcast feed; do not resell raw data or represent this pipeline as an approved sportsbook feed.
 
 ### Shot-level xG
 - Run 13 stored 1,786 individual shot rows across 61 matches.
