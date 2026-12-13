@@ -149,7 +149,8 @@ def main():
     unmatched_examples=unmatched_examples[:25]
     report={"schema":"fixture-reconciliation-v2","created_at_utc":now.isoformat(),
         "open_matchday_retrieved_at_utc":op.get("created_at_utc"),"espn_retrieved_at_utc":ep.get("created_at_utc"),
-        "open_matchday_snapshot_status":open_status,"espn_snapshot_status":espn_status,\n        "espn_event_window_start":espn_window_start,"espn_event_window_end":espn_window_end,
+        "open_matchday_snapshot_status":open_status,"espn_snapshot_status":espn_status,
+        "espn_event_window_start":espn_window_start,"espn_event_window_end":espn_window_end,
         "max_snapshot_age_hours":MAX_SNAPSHOT_AGE_HOURS,"kickoff_tolerance_minutes":KICKOFF_TOLERANCE_MINUTES,
         "method":"Fresh source snapshots; explicit league-scoped aliases; direction-preserving identity; date candidate +/-1 day; MATCHED only when kickoff delta <=15 minutes.",
         "counts":counts,"counts_by_league":counts_by_league,"unmatched_examples":unmatched_examples,
