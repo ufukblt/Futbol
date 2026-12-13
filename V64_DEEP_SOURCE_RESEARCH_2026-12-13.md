@@ -239,3 +239,13 @@ Directly inspected the Open-Matchday repository `build_summary.json` and the fiv
 The feature-branch `collect_free_data.py` already downloads `build_summary.json`, validates its season and timezone-aware generation timestamp, records its SHA-256 and per-league latest-result dates, and embeds that metadata in the snapshot manifest and each dataset record. The prospective lock runner now requires this upstream build provenance, verifies its freshness/hash, and checks that each normalized league latest-result date matches the upstream summary. The overdue-fixture gate remains an independent completeness check.
 
 Direct source files: https://github.com/oladeeayo/open-matchday/blob/master/build_summary.json ; https://github.com/oladeeayo/open-matchday/tree/master/data
+
+## 12. PitchAPI technical probe upgraded (not live-run)
+
+Official PitchAPI `/matches/{id}/shots` documentation confirms each shot has `team_id`, `expected_goals` (0–1), and optional `expected_goals_on_target`; shots are grouped by period. Team xG must be reconstructed by summing `expected_goals` per side, and npxG must exclude `situation=Penalty`. Missing xGOT is undefined, not zero. The official docs advertise 15,000 requests/day on the Free plan and shot-level xG across its 77 competitions, but this remains a provider claim until the actual five-league payload sample is measured.
+
+The private collector now records an explicit match index with league, kickoff, home/away team IDs and status. Added `pitchapi_coverage_report.py` to inspect the private raw payloads and emit only sanitized per-league counts: shot xG field completeness, matches with complete team-side xG, five-match team history coverage, confirmed vs predicted lineups, statistics and event endpoint coverage. The private workflow runs the collector and coverage report, writes aggregate output to GitHub Actions summary, and deletes raw payloads from `/tmp` without uploading artifacts.
+
+This is the strongest no-cost technical xG probe candidate found so far, but it is not yet accepted as a betting integration feed. PitchAPI's terms permit broad API output use, while its product docs explicitly state it is not a licensed betting-integration feed and does not grant third-party league rights. The workflow has not been run because no PITCHAPI_API_KEY secret is configured in the repository. Even a complete five-match xG response remains research-only until intended-use rights are clarified; do not merge PitchAPI xG with StrikerAPI or another provider.
+
+Official field reference: https://pitchapi.dev/docs/shots ; https://pitchapi.dev/xg-api ; https://pitchapi.dev/terms ; https://pitchapi.dev/football-data-api
