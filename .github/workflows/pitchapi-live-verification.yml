@@ -91,6 +91,22 @@ jobs:
           if shots_total == 0 or xg_nonnull == 0:
               raise SystemExit("No non-null shot xG values found; xG ingestion remains unverified.")
           PY
+          python pitchapi_xg_normalizer.py --snapshot /tmp/pitchapi_live_probe --out /tmp/pitchapi_live_probe/normalized_match_xg.json
+          python - <<'PY'
+          import json, pathlib, collections, os
+          p=pathlib.Path('/tmp/pitchapi_live_probe/normalized_match_xg.json')
+          d=json.loads(p.read_text())
+          reasons=collections.Counter(x.get('reason') for x in d.get('rejections',[]))
+          summary={'matches_normalized':d.get('matches_normalized'),
+                   'matches_rejected':d.get('matches_rejected'),
+                   'rejection_reasons':dict(reasons),
+                   'private_output_only':True}
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('\\n## Normalized match-level xG coverage\\n\\n\x60\x60\x60json\\n'+json.dumps(summary,indent=2)+'\\n\x60\x60\x60\\n')
+          print(json.dumps(summary))
+          if not d.get('matches_normalized'):
+              raise SystemExit('No complete match-level xG records after strict normalization.')
+          PY
           rm -rf /tmp/pitchapi_live_probe
 
 # Triggered once to verify the configured secret against live provider responses.
