@@ -1,0 +1,70 @@
+import csv,json,tempfile,unittest
+from datetime import datetime,timezone
+from pathlib import Path
+from compare_strikerapi_results import compare
+
+class StrikerAPIResultReconciliationTests(unittest.TestCase):
+    def setup_inputs(self,root,provider_score=(2,1),provider_home="Arsenal",duplicate=False,stale=False):
+        root=Path(root)
+        fixtures=root/"fixtures.csv"; observations=root/"observations.csv"
+        provider=root/"provider.csv"; status=root/"status.json"
+        with fixtures.open("w",newline="",encoding="utf-8") as f:
+            w=csv.DictWriter(f,fieldnames=["match_key","league","kickoff_utc","home_team","away_team","match_status","is_completed","primary_retrieved_at_utc","primary_snapshot_sha256"])
+            w.writeheader();w.writerow({"match_key":"m1","league":"Premier League","kickoff_utc":"2026-12-12T15:00:00Z",
+                "home_team":"Arsenal","away_team":"Chelsea","match_status":"COMPLETED","is_completed":"true",
+                "primary_retrieved_at_utc":"2026-12-12T23:00:00Z","primary_snapshot_sha256":"a"*64})
+        with observations.open("w",newline="",encoding="utf-8") as f:
+            w=csv.DictWriter(f,fieldnames=["match_key","source","field","value","observed_at_utc","evidence_status","snapshot_sha256","source_url"])
+            w.writeheader()
+            for field,value in [("home_goals",2),("away_goals",1)]:
+                w.writerow({"match_key":"m1","source":"open-matchday","field":field,"value":value,
+                    "observed_at_utc":"2026-12-12T23:00:00Z","evidence_status":"COMPLETED_MATCH_STAT",
+                    "snapshot_sha256":"b"*64,"source_url":"https://source.example/results.csv"})
+        rows=[{"game_id":"p1","league":"Premier League","stage":"league","kickoff_utc":"2026-12-12T15:00:00Z",
+            "home_team":provider_home,"away_team":"Chelsea","home_goals":provider_score[0],"away_goals":provider_score[1],
+            "status":"final","retrieved_at_utc":"2026-12-12T23:30:00Z","source_response_sha256":"c"*64}]
+        if duplicate: rows.append(dict(rows[0],game_id="p2"))
+        with provider.open("w",newline="",encoding="utf-8") as f:
+            w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+        last="2026-12-11T00:00:00Z" if stale else "2026-12-12T23:00:00Z"
+        status.write_text(json.dumps({"as_of":"2026-12-12T23:30:00Z","datasets":[
+            {"dataset":"games","status":"fresh" if not stale else "stale","last_updated":last}]}),encoding="utf-8")
+        return provider,fixtures,observations,status
+
+    def test_matching_score_is_verified(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths=self.setup_inputs(d)
+            result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
+            self.assertEqual(result["status"],"VERIFIED_NO_SCORE_CONFLICTS")
+            self.assertEqual(result["matched"],1)
+            self.assertEqual(result["score_agreements"],1)
+
+    def test_score_conflict_is_reported_not_overwritten(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths=self.setup_inputs(d,provider_score=(1,1))
+            result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
+            self.assertEqual(result["status"],"VERIFIED_WITH_SCORE_CONFLICTS")
+            self.assertEqual(result["score_conflicts"],1)
+
+    def test_stale_provider_games_dataset_blocks_comparison(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths=self.setup_inputs(d,stale=True)
+            result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
+            self.assertEqual(result["status"],"BLOCKED_SOURCE_FRESHNESS")
+            self.assertEqual(result["matched"],0)
+
+    def test_name_variants_are_not_fuzzy_matched(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths=self.setup_inputs(d,provider_home="Arsenal FC")
+            result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
+            self.assertEqual(result["unmatched"],1)
+            self.assertEqual(result["matched"],0)
+
+    def test_duplicate_exact_provider_candidates_are_ambiguous(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths=self.setup_inputs(d,duplicate=True)
+            result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
+            self.assertEqual(result["ambiguous"],1)
+            self.assertEqual(result["matched"],0)
+
+if __name__=="__main__":unittest.main()
