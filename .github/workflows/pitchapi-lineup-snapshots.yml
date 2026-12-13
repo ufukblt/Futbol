@@ -48,14 +48,21 @@ jobs:
           payload=json.load(open('/tmp/pitchapi_lineup_snapshot/normalized_lineups.json',encoding='utf-8'))
           lineups=payload.get('lineups',[])
           rejections=payload.get('rejections',[])
-          rejection_counts=dict(Counter(x.get('reason','UNKNOWN') for x in rejections))\n          status_counts=dict(Counter(x.get('lineup_status','UNKNOWN') for x in lineups))
+          rejection_counts=dict(Counter(x.get('reason','UNKNOWN') for x in rejections))
+          status_counts=dict(Counter(x.get('lineup_status','UNKNOWN') for x in lineups))
           if not lineups:
               summary={'status':'no_eligible_pre_match_lineups','lineups':0,'rejections':len(rejections),
                        'rejection_reason_counts':rejection_counts,'sample_rejections':rejections[:5],
                        'source_window':payload.get('source_window')}
               print(json.dumps(summary,ensure_ascii=False))
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-                  f.write('\n## Pre-match lineup collection: no eligible rows\n\nMissing lineups remain UNKNOWN.\n\n'+json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
+                  f.write('
+## Pre-match lineup collection: no eligible rows
+
+Missing lineups remain UNKNOWN.
+
+'+json.dumps(summary,ensure_ascii=False,indent=2)+'
+')
               raise SystemExit(0)
           body={'schema':'pitchapi-pre-match-lineup-v1','created_at_utc':payload.get('created_at_utc'),
                 'source_window':payload.get('source_window'),'lineups':lineups,'rejections':rejections}
@@ -67,12 +74,19 @@ jobs:
           with urllib.request.urlopen(req,timeout=60) as response:
               result=json.loads(response.read().decode('utf-8'))
           summary={'status':result.get('status'),'ingestion_run_id':result.get('ingestion_run_id'),
-                   'lineups_submitted':result.get('lineups_submitted'),'lineups_inserted':result.get('lineups_inserted'),\n                   'lineup_status_counts':status_counts,
+                   'lineups_submitted':result.get('lineups_submitted'),'lineups_inserted':result.get('lineups_inserted'),
+                   'lineup_status_counts':status_counts,
                    'duplicate_lineups_ignored':result.get('duplicate_lineups_ignored'),'rejections':len(rejections),
                    'rejection_reason_counts':rejection_counts,'sample_rejections':rejections[:5]}
           print(json.dumps(summary))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write('\n## Pre-match lineup ingestion\n\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+              f.write('
+## Pre-match lineup ingestion
+
+```json
+'+json.dumps(summary,indent=2)+'
+```
+')
           PY
       - name: Remove temporary lineup payloads
         if: always()
