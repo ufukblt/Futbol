@@ -48,7 +48,7 @@ jobs:
           payload=json.load(open('/tmp/pitchapi_lineup_snapshot/normalized_lineups.json',encoding='utf-8'))
           lineups=payload.get('lineups',[])
           rejections=payload.get('rejections',[])
-          rejection_counts=dict(Counter(x.get('reason','UNKNOWN') for x in rejections))
+          rejection_counts=dict(Counter(x.get('reason','UNKNOWN') for x in rejections))\n          status_counts=dict(Counter(x.get('lineup_status','UNKNOWN') for x in lineups))
           if not lineups:
               summary={'status':'no_eligible_pre_match_lineups','lineups':0,'rejections':len(rejections),
                        'rejection_reason_counts':rejection_counts,'sample_rejections':rejections[:5],
@@ -67,7 +67,7 @@ jobs:
           with urllib.request.urlopen(req,timeout=60) as response:
               result=json.loads(response.read().decode('utf-8'))
           summary={'status':result.get('status'),'ingestion_run_id':result.get('ingestion_run_id'),
-                   'lineups_submitted':result.get('lineups_submitted'),'lineups_inserted':result.get('lineups_inserted'),
+                   'lineups_submitted':result.get('lineups_submitted'),'lineups_inserted':result.get('lineups_inserted'),\n                   'lineup_status_counts':status_counts,
                    'duplicate_lineups_ignored':result.get('duplicate_lineups_ignored'),'rejections':len(rejections),
                    'rejection_reason_counts':rejection_counts,'sample_rejections':rejections[:5]}
           print(json.dumps(summary))
