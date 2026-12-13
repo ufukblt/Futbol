@@ -18,7 +18,7 @@ class TestV64Phase2(unittest.TestCase):
    with self.assertRaises(ProviderError):SnapshotStore(d).save("x","i",{},None,K,storage_allowed=False)
  def test_naive_time_unknown(self): self.assertIsNone(parse_aware("2026-12-14T17:00:00"))
  def test_lineup_roles_separate(self):
-  b={"published_at":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z"}
+  b={"published_at":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z","source_id":"club-official","source_url":"https://club.example/team-sheet"}
   a=normalize_lineup_record({**b,"lineup_role":"confirmed_starting_xi"},K)
   p=normalize_lineup_record({**b,"lineup_role":"probable_starting_xi"},K)
   self.assertNotEqual(a["lineup_role"],p["lineup_role"])
@@ -108,3 +108,10 @@ if __name__ == "__main__":
   home=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"Home FC","price":2.0},K,"2026-12-14T17:01:00Z","fixture-1","Home FC","Away FC")
   away=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"Away FC","price":4.0},K,"2026-12-14T17:01:00Z","fixture-1","Home FC","Away FC")
   self.assertEqual(home["outcome"],"1");self.assertEqual(away["outcome"],"2")
+
+ def test_lineup_without_source_url_is_not_eligible(self):
+  x=normalize_lineup_record({"published_at":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z","lineup_role":"confirmed_starting_xi","source_id":"feed"},K)
+  self.assertEqual(x["status"],"UNKNOWN")
+ def test_odds_without_provider_identity_is_not_eligible(self):
+  x=normalize_odds_row({"observed_at":"2026-12-14T17:00:00Z","collected_at":"2026-12-14T17:01:00Z","decimal_odds":2.1,"bookmaker":"Book A","market":"1x2","outcome":"1"},K)
+  self.assertFalse(x["model_eligible"])
