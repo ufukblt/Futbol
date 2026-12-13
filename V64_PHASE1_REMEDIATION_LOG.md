@@ -104,8 +104,8 @@ PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not sta
 
 ## 8. Regression verification update
 
-- GitHub Actions run for commit `bf3aa14ee54574d20f9e4aa427beba586c0a5bb0` completed successfully: **204 tests passed, 1 skipped, 0 failures**. The full suite includes upstream Open-Matchday build metadata parsing, stale-content target rejection, score-reconciliation content freshness gates, V26 workbook parity, provider dataset-status capture and provider history crosswalk.
-- A separate mocked source-collector/audit workflow also completed successfully on the same commit.
+- GitHub Actions run for commit `eed47171a602ae1e3224b3de609ef239b069e327` completed successfully: **205 tests passed, 1 skipped, 0 failures**. The full suite includes upstream Open-Matchday build metadata parsing, stale-content target rejection, score-reconciliation content freshness gates, V26 workbook parity, provider dataset-status capture and provider history crosswalk.
+- A separate mocked source-collector/audit workflow also completed successfully on the same commit (31 tests).
 - Provider freshness classification fails closed when `plays` and `events` disagree; the GitHub Actions output writer is tested for real newline delimiters.
 - Earlier non-failing CSV `ResourceWarning`s were corrected with context managers; the latest full run produced no resource warnings.
 - The single skipped test requires a normalized canonical-ID snapshot that is not currently available in the repository. It is not counted as a pass or as data coverage.
@@ -115,3 +115,11 @@ PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not sta
 Added `.github/workflows/phase1-free-live-source-probe.yml`. It can be launched manually from GitHub Actions without a provider secret. It collects the latest Open-Matchday build summary and CSV snapshots, the expanded 21-day ESPN scoreboard window, fixture reconciliation, normalized coverage and the source-quality report. It publishes only a sanitized summary in the Actions run and removes local snapshots afterward. It does not commit data, upload raw payloads, create predictions or modify model history.
 
 This workflow is prepared but has **not yet been run**. Its live output is still required to close the ESPN horizon and current upstream coverage gates.
+
+## 10. Per-league upstream result freshness
+
+- The collector now captures the upstream `build_summary.json` generation timestamp, SHA-256, and each league's `latest` completed-result date separately from the local retrieval timestamp.
+- Normalized completed-match observations retain the per-league latest result date and upstream build provenance.
+- Score reconciliation requires the latest actual result date for both home/away observations to be no older than the configured 72-hour window. A recently generated summary cannot make an old league result feed appear fresh.
+- Regression coverage includes a fresh build summary with a stale latest-result date; the comparison is blocked rather than counted as agreement or conflict.
+- The currently observed Open-Matchday summary was generated on 12 December 2026, but the five major leagues' latest-result dates differ (for example, Premier League 6 December versus several others 11 December). Summary freshness is not equivalent to all-league result freshness; this source remains informational/non-commercial and must pass per-league gates before any comparison.
