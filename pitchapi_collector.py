@@ -87,13 +87,19 @@ def is_target_league(match):
     if not name: return False
     return name.casefold() in TARGET_LEAGUES
 
-def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15):
+def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None):
     if end < start:
         raise ValueError("--to must be on or after --from")
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"schema": "pitchapi-raw-snapshot-v1", "created_at_utc": utc_now(),
                 "window": {"from": start.isoformat(), "to": end.isoformat()},
                 "records": [], "matches_seen": 0, "matches_skipped_unclassified_or_out_of_scope": 0, "league_counts": {}, "data_shape_errors": [], "errors": []}
+    selected = tuple(endpoints or ("summary", "shots", "lineups", "stats", "events", "players", "advanced"))
+    endpoint_map = {"summary": "", "shots": "/shots", "lineups": "/lineups", "stats": "/stats", "events": "/events", "players": "/players", "advanced": "/advanced"}
+    unknown = sorted(set(selected) - set(endpoint_map))
+    if unknown or not selected:
+        raise ValueError(f"Unsupported or empty endpoint selection: {unknown}")
+    suffixes = tuple(endpoint_map[name] for name in selected)
     seen = set()
     day = start
     while day <= end:
@@ -123,7 +129,7 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
             manifest["matches_seen"] += 1
             league_name = match_league_name(match)
             manifest["league_counts"][league_name] = manifest["league_counts"].get(league_name, 0) + 1
-            for suffix in MATCH_ENDPOINTS:
+            for suffix in suffixes:
                 stamp = utc_now()
                 endpoint = f"/matches/{quote(str(match_id), safe='')}{suffix}"
                 try:
@@ -155,11 +161,13 @@ def main():
     parser.add_argument("--to", dest="end", required=True, help="UTC calendar date YYYY-MM-DD")
     parser.add_argument("--out", default="pitchapi_snapshots")
     parser.add_argument("--delay", type=float, default=0.15)
+    parser.add_argument("--endpoints", default="summary,shots", help="Comma-separated endpoints: summary,shots,lineups,stats,events,players,advanced")
     args = parser.parse_args()
     key = os.environ.get("PITCHAPI_API_KEY")
     if not key:
         parser.error("Set PITCHAPI_API_KEY as an environment variable or GitHub Actions secret; never pass it on the command line.")
-    collect(date.fromisoformat(args.start), date.fromisoformat(args.end), Path(args.out), key, args.delay)
+    selected = tuple(x.strip() for x in args.endpoints.split(",") if x.strip())
+    collect(date.fromisoformat(args.start), date.fromisoformat(args.end), Path(args.out), key, args.delay, selected)
 
 if __name__ == "__main__":
     main()
