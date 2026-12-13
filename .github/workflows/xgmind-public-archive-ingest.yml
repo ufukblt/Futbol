@@ -1,0 +1,28 @@
+name: XGMind public historical xG archive import
+on:
+  push:
+    branches: [main]
+    paths:
+      - "xgmind_public_archive_ingest.py"
+      - ".github/workflows/xgmind-public-archive-ingest.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Mint short-lived GitHub OIDC token
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('supabase-xgmind-archive-ingest');
+            core.exportVariable('XGMIND_OIDC_TOKEN', token);
+      - name: Download, validate and import XGMind archive
+        run: python xgmind_public_archive_ingest.py
