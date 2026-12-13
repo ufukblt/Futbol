@@ -28,7 +28,7 @@ ALIASES={
  "r racing club":"racing santander","rc deportivo":"deportivo a coruna",
  "rcd espanyol de barcelona":"espanyol","sevilla fc":"sevilla",
  "valencia cf":"valencia","villarreal cf":"villarreal",
- "1 fc union berlin":"fc union berlin","1 fsv mainz 05":"mainz 05",
+ "1 fc union berlin":"union berlin","1 fsv mainz 05":"mainz 05",
  "bayer 04 leverkusen":"bayer leverkusen","fc augsburg":"augsburg",
  "fc schalke 04":"schalke 04","sc freiburg":"freiburg",
  "sc paderborn 07":"paderborn","sv 07 elversberg":"elversberg",
