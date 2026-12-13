@@ -1,9 +1,5 @@
 name: PitchAPI predicted and confirmed lineups
 on:
-  # Temporary one-time verification trigger; removed immediately after the run.
-  push:
-    paths:
-      - '.github/workflows/.pitchapi-lineup-once-trigger'
   workflow_dispatch:
   schedule:
     - cron: '45 3 * * *'
