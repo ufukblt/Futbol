@@ -6,6 +6,8 @@ on:
       - v64-phase1-remediation
     paths:
       - collect_xgmind_archive.py
+      - score_xgmind_priors.py
+      - offline_model_engine.py
       - build_xgmind_bootstrap_priors.py
       - data/xgmind/**
       - team_alias_registry_v64.json
@@ -51,6 +53,15 @@ jobs:
             python collect_xgmind_archive.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --out /tmp/v64_free_probe/xgmind
           else
             python collect_xgmind_archive.py --out /tmp/v64_free_probe/xgmind
+          fi
+      - name: Score current lagged XG Mind archive priors as xG-only drafts
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/v64_free_probe/xgmind/prior_features.csv ] && [ -f /tmp/v64_free_probe/xgmind/manifest.json ]; then
+            python score_xgmind_priors.py --priors /tmp/v64_free_probe/xgmind/prior_features.csv --source-manifest /tmp/v64_free_probe/xgmind/manifest.json --out /tmp/v64_free_probe/xgmind
+          else
+            echo "Current XG Mind archive priors unavailable; xG-only scoring skipped."
           fi
       - name: Build point-in-time xG priors from the preserved 2026-12-04 bootstrap
         if: always()
@@ -131,6 +142,13 @@ jobs:
                   lines.append(f"- XG Mind {league}: {json.dumps(counts,ensure_ascii=False)}")
           else:
               lines.append("- XG Mind archive: NOT_FETCHED_OR_VALIDATION_FAILED")
+          live_xg_forecast=load('/tmp/v64_free_probe/xgmind/xg_forecast_manifest.json')
+          if live_xg_forecast:
+              lines += [f"- XG Mind live-archive xG-only draft forecasts: {live_xg_forecast.get('forecast_count')}",
+                        f"- XG Mind live-archive held rows: {live_xg_forecast.get('held_count')}; reasons: {json.dumps(live_xg_forecast.get('held_reasons',{}),ensure_ascii=False)}",
+                        f"- XG Mind live-archive forecast status: {live_xg_forecast.get('forecast_status')}"]
+          else:
+              lines.append("- XG Mind live-archive xG-only scoring: NOT_RUN_OR_VALIDATION_FAILED")
           bootstrap=load('/tmp/v64_free_probe/xgmind_bootstrap/manifest.json')
           if bootstrap:
               lines += [f"- XG Mind 4 Dec bootstrap: {bootstrap.get('team_count')} teams; {bootstrap.get('fixture_count')} fixtures",
