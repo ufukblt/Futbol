@@ -205,7 +205,7 @@ def predict_fixture(history: Iterable[Mapping], league: str, home: str, away: st
         "lambda_away": lambda_away, "1x2_raw": score["1x2_raw"],
         "1x2_calibrated": calibrated, "most_likely_score": score["most_likely_score"],
         "top_scores": score["top_scores"], "history_matches": model["matches"],
-        "excluded_missing_xg_history_rows": model["excluded_missing_xg"],
+        "excluded_missing_xg_history_rows": len(prior) - len(trainable_prior) + model["excluded_missing_xg"],
         "home_prior_home_matches": home_prior_home, "home_prior_away_matches": home_prior_away,
         "away_prior_home_matches": away_prior_home, "away_prior_away_matches": away_prior_away,
         "eligibility": eligibility, "ridge": float(ridge), "temperature": float(temperature),
