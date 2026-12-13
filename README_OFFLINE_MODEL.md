@@ -58,3 +58,21 @@ Forecast readiness also checks each side's latest strictly-prior match date. By 
 `strikerapi_pit_xg_collector.py` is the strict alternative to season/team aggregates whose cup scope is unclear. It accepts exact `list_games(stage=league)` rows and fetches shot events, using only `xg_point_in_time`. Each match costs 10 StrikerAPI credits; run budget is capped at 125. It writes sanitized per-match PIT xG and venue-specific last-five team aggregates (minimum three complete matches), with exact IDs, UTC observation timestamps and SHA-256 hashes. Raw provider responses are not stored. The monthly 500-credit free plan supports selective match coverage, not every match in all five leagues. See [SOURCE_CONNECTION_RUNBOOK.md](SOURCE_CONNECTION_RUNBOOK.md) for the exact CSV schema and command. Live credentials and provider responses are still required before model use.
 
 The preparation step is `strikerapi_pit_game_crosswalk.py`: it takes a target fixture CSV (`date,league,home_team,away_team`), calls `list_games(stage=league,status=final)` once per league, and selects recent home history for the target home team plus recent away history for the target away team. Exact normalized team names only; unmatched names are reported, never guessed. Its `pit_games.csv` output feeds `strikerapi_pit_xg_collector.py`. A one-target-per-league slate with four venue matches per team is expected to fit the 500-credit monthly free plan (up to 10 credits for five league queries plus up to 400 credits for shot events), subject to actual unique match count and provider coverage.
+
+
+### PitchAPI shot-level xG integration (V72)
+
+`pitchapi_xg_normalizer.py` converts private raw collector snapshots into `pitchapi-match-team-xg-v1` records. It reads the documented `data.periods[].shots[]` structure, joins each shot only by exact `team_id` against the match summary's `home_team.id` / `away_team.id`, sums `expected_goals`, and verifies both source payload hashes. A match is rejected if any shot has missing xG, an unknown team ID, malformed period data, unavailable shot data, or a non-finished status. Missing values are never converted to zero.
+
+`pitchapi_team_strength_builder.py` creates venue-specific last-five team xG/xGA inputs from those normalized match records. It requires a target fixture CSV with exact `home_team_id` / `away_team_id`, timezone-aware `kickoff_utc` and `input_cutoff_utc` (cutoff strictly before kickoff), exact league/team names, at least three complete prior venue matches, and source observations no older than 168 hours. Duplicate team/venue entries in one slate, identity conflicts and insufficient history are rejected. It emits `pitchapi-team-strength-input-v1`, which the offline engine accepts as a distinct source from StrikerAPI.
+
+Example (all files and outputs must remain in a private location):
+```bash
+python pitchapi_xg_normalizer.py --snapshot /private/pitchapi_snapshot --out /private/match_team_xg.json
+python pitchapi_team_strength_builder.py --matches /private/match_team_xg.json --fixtures /private/fixtures_with_pitchapi_ids.csv --out /private/model_inputs.json
+python offline_model_engine.py --workbook PATH --fixtures /private/fixtures_with_pitchapi_ids.csv --provider-team-strength /private/model_inputs.json
+```
+
+The live probe on 2026-12-13 collected 95 five-league matches, 1,965 shots and 1,964 non-null shot xG values. Strict normalization accepted 70 matches and rejected 25: 24 `ANALYTICS_UNAVAILABLE` responses and one incomplete shot-xG match. These counts are coverage diagnostics, not proof of five-match team-history readiness. The current seven-day sample is not sufficient to seed last-five venue aggregates for all teams; historical backfill across the free current/previous-season window and private durable storage are required before production model use.
+
+Raw provider payloads, normalized match xG and model inputs must not be committed to this public repository or exposed as public workflow artifacts. Public workflows print only aggregate coverage counts and delete temporary files.
