@@ -2,6 +2,7 @@ name: Source collector tests
 
 on:
   push:
+    branches: [main, master]
     paths:
       - "pitchapi_collector.py"
       - "test_pitchapi_collector.py"
