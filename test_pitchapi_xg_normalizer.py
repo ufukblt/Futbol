@@ -48,6 +48,11 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             self.assertAlmostEqual(row["home_npxg"], 0.2)
             self.assertAlmostEqual(row["away_npxg"], 0.3)
             self.assertEqual(row["home_penalty_xg"], 0.0)
+            self.assertEqual(len(result["shots"]), 2)
+            self.assertEqual(result["shots"][0]["team_id"], "t_HOME")
+            self.assertAlmostEqual(result["shots"][0]["expected_goals"], 0.2)
+            self.assertEqual(result["shots"][0]["shot_key"], "0:0")
+            self.assertTrue(result["shots"][0]["shot_payload_sha256"])
 
     def test_penalty_xg_is_excluded_from_npxg(self):
         with tempfile.TemporaryDirectory() as tmp:
