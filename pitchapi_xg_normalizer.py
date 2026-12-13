@@ -89,9 +89,19 @@ def normalize(snapshot: Path):
             rejects.append({"match_id": match_id, "reason": "NON_TARGET_COMPETITION_ID",
                             "league_id": league_id, "provider_league_name": league.get("name")})
             continue
-        periods = shots_payload.get("data", {}).get("periods") if isinstance(shots_payload, dict) else None
+        shot_data = shots_payload.get("data") if isinstance(shots_payload, dict) else None
+        if not isinstance(shot_data, dict):
+            rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_INVALID", "payload_shape": payload_shape(shots_payload)})
+            continue
+        if "periods" not in shot_data:
+            rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_INVALID", "payload_shape": payload_shape(shots_payload)})
+            continue
+        periods = shot_data.get("periods")
+        if periods is None:
+            rejects.append({"match_id": match_id, "reason": "SHOT_DATA_UNAVAILABLE", "payload_shape": payload_shape(shots_payload)})
+            continue
         if not isinstance(periods, list):
-            rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_UNAVAILABLE", "payload_shape": payload_shape(shots_payload)})
+            rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_INVALID", "payload_shape": payload_shape(shots_payload)})
             continue
         totals = {home["id"]: 0.0, away["id"]: 0.0}
         npxg_totals = {home["id"]: 0.0, away["id"]: 0.0}
