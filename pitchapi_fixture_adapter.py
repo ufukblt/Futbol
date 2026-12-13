@@ -20,7 +20,7 @@ ALIASES={
  "bayern":"bayern munchen","bayern munich":"bayern munchen",
  "fc bayern munchen":"bayern munchen","gladbach":"borussia monchengladbach",
  "dortmund":"borussia dortmund","leverkusen":"bayer leverkusen",
- "frankfurt":"eintracht frankfurt","union berlin":"fc union berlin",
+ "frankfurt":"eintracht frankfurt",
  "atletico":"atletico madrid","atletico de madrid":"atletico madrid",
  "alaves":"deportivo alaves","celta":"celta vigo","athletic":"athletic club",
  "ca osasuna":"osasuna","elche cf":"elche","fc barcelona":"barcelona",
