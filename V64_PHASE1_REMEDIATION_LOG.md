@@ -151,3 +151,10 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - V26 numerical engine parity remains OPEN. V26 workbook records 0 accepted prospective live locks; historical replay rows remain historical only.
 
 - Additional read-only diagnostic: reapplying V26's currently stored league/team coefficients to all 303 historical forecast rows reproduced neither home nor away lambdas exactly (home lambda MAE 0.1760; away MAE 0.1434; 0/303 exact for either). The stored coefficient table is not a per-fixture historical coefficient archive, so a chronological refit or historical coefficient snapshots are required. Details in `V64_V26_ENGINE_PARITY_GAP.md`.
+
+
+## SQLite restore integrity hardening — 2026-12-13
+
+- Added an optional expected SHA-256 check to `restore_database`. It validates the exact backup bytes before SQLite integrity checking and restoration; malformed or mismatched hashes fail closed.
+- Added regression tests for correct-digest round-trip, valid-database digest mismatch and malformed digest. This is a code/test improvement only; no persistent database or backup was created.
+- Operational backup schedule, protected off-site digest/manifest storage and a real restore rehearsal remain OPEN.
