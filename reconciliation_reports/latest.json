@@ -1,50 +1,14 @@
 {
   "schema": "fixture-reconciliation-v1",
-  "created_at_utc": "2026-12-13T17:25:21.830317+00:00",
-  "open_matchday_retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-  "espn_retrieved_at_utc": "2026-12-13T17:25:09.932097+00:00",
+  "created_at_utc": "2026-12-13T17:59:45.720658+00:00",
+  "open_matchday_retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+  "espn_retrieved_at_utc": "2026-12-13T17:59:31.769052+00:00",
   "method": "Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping.",
   "counts": {
-    "MATCHED": 72
+    "MATCHED": 62
   },
-  "total": 72,
+  "total": 62,
   "records": [
-    {
-      "league": "Premier League",
-      "open_date": "2026-12-13",
-      "open_time": "15:00",
-      "open_home": "Arsenal",
-      "open_away": "Bournemouth",
-      "status": "MATCHED",
-      "espn_event_id": "401878746",
-      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "Premier League",
-      "open_date": "2026-12-13",
-      "open_time": "15:00",
-      "open_home": "Brighton",
-      "open_away": "Everton",
-      "status": "MATCHED",
-      "espn_event_id": "401878745",
-      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "Premier League",
-      "open_date": "2026-12-13",
-      "open_time": "15:00",
-      "open_home": "Sunderland",
-      "open_away": "Nott'm Forest",
-      "status": "MATCHED",
-      "espn_event_id": "401878741",
-      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
     {
       "league": "Premier League",
       "open_date": "2026-12-13",
@@ -324,30 +288,6 @@
     {
       "league": "La Liga",
       "open_date": "2026-12-13",
-      "open_time": "14:00",
-      "open_home": "Atlético de Madrid",
-      "open_away": "Valencia CF",
-      "status": "MATCHED",
-      "espn_event_id": "401882776",
-      "espn_kickoff_utc": "2026-12-13T13:00:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "La Liga",
-      "open_date": "2026-12-13",
-      "open_time": "16:15",
-      "open_home": "RC Deportivo",
-      "open_away": "Athletic Club",
-      "status": "MATCHED",
-      "espn_event_id": "401882774",
-      "espn_kickoff_utc": "2026-12-13T15:15:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "La Liga",
-      "open_date": "2026-12-13",
       "open_time": "18:30",
       "open_home": "Real Sociedad",
       "open_away": "Getafe CF",
@@ -504,30 +444,6 @@
     {
       "league": "Bundesliga",
       "open_date": "2026-12-13",
-      "open_time": "15:30",
-      "open_home": "1. FSV Mainz 05",
-      "open_away": "SC Freiburg",
-      "status": "MATCHED",
-      "espn_event_id": "401884706",
-      "espn_kickoff_utc": "2026-12-13T14:30:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "Bundesliga",
-      "open_date": "2026-12-13",
-      "open_time": "17:30",
-      "open_home": "TSG Hoffenheim",
-      "open_away": "FC Bayern München",
-      "status": "MATCHED",
-      "espn_event_id": "401884707",
-      "espn_kickoff_utc": "2026-12-13T16:30:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "Bundesliga",
-      "open_date": "2026-12-13",
       "open_time": "19:30",
       "open_home": "SV Werder Bremen",
       "open_away": "Bayer 04 Leverkusen",
@@ -642,30 +558,6 @@
       "status": "MATCHED",
       "espn_event_id": "401884693",
       "espn_kickoff_utc": "2026-12-20T18:30:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "Serie A",
-      "open_date": "2026-12-13",
-      "open_time": "12:30",
-      "open_home": "Lazio",
-      "open_away": "Roma",
-      "status": "MATCHED",
-      "espn_event_id": "401875007",
-      "espn_kickoff_utc": "2026-12-13T11:30:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "Serie A",
-      "open_date": "2026-12-13",
-      "open_time": "15:00",
-      "open_home": "Internazionale",
-      "open_away": "Torino",
-      "status": "MATCHED",
-      "espn_event_id": "401874766",
-      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
       "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },
@@ -834,18 +726,6 @@
       "status": "MATCHED",
       "espn_event_id": "401874777",
       "espn_kickoff_utc": "2026-12-20T19:45:00+00:00",
-      "kickoff_delta_minutes": 0,
-      "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
-    },
-    {
-      "league": "Ligue 1",
-      "open_date": "2026-12-13",
-      "open_time": "15:00",
-      "open_home": "FC Lorient",
-      "open_away": "LOSC Lille",
-      "status": "MATCHED",
-      "espn_event_id": "401876372",
-      "espn_kickoff_utc": "2026-12-13T14:00:00+00:00",
       "kickoff_delta_minutes": 0,
       "note": "Name/date candidate only; review kickoff delta and source differences before any model use."
     },

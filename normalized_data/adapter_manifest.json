@@ -1,9 +1,9 @@
 {
   "schema": "normalized-source-adapter-run-v1",
-  "generated_at_utc": "2026-12-13T17:25:22.013111Z",
-  "primary_snapshot_utc": "2026-12-13T17:25:08.650541+00:00",
-  "espn_snapshot_utc": "2026-12-13T17:25:09.932097+00:00",
-  "reconciliation_utc": "2026-12-13T17:25:21.830317+00:00",
+  "generated_at_utc": "2026-12-13T17:59:45.859726Z",
+  "primary_snapshot_utc": "2026-12-13T17:59:29.852395+00:00",
+  "espn_snapshot_utc": "2026-12-13T17:59:31.769052+00:00",
+  "reconciliation_utc": "2026-12-13T17:59:45.720658+00:00",
   "fixture_count": 1752,
   "league_counts": {
     "Premier League": 380,
@@ -12,9 +12,9 @@
     "Serie A": 380,
     "Ligue 1": 306
   },
-  "espn_matched": 72,
-  "espn_reconciliation_eligible": 72,
-  "espn_not_reconciled": 1680,
+  "espn_matched": 62,
+  "espn_reconciliation_eligible": 62,
+  "espn_not_reconciled": 1690,
   "observation_count": 11132,
   "source_field_matrix_rows": 155,
   "outputs": {

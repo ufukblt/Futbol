@@ -1,6 +1,6 @@
 {
   "schema": "futbol-free-snapshot-v1",
-  "created_at_utc": "2026-12-13T17:25:08.650541+00:00",
+  "created_at_utc": "2026-12-13T17:59:29.852395+00:00",
   "season": "2026/27",
   "source": "open-matchday",
   "source_branch": "master",
@@ -29,11 +29,11 @@
       "league": "Premier League",
       "dataset": "fixtures",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/fixtures_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ENG_1_premier-league_fixtures_2627.csv",
-      "rows": 236,
+      "rows": 233,
       "columns": [
         "gw",
         "date",
@@ -41,18 +41,18 @@
         "home",
         "away"
       ],
-      "bytes": 9352,
-      "sha256": "a21e1b8f271db355c3da7a8a927cdd0bebfdf30bbcadc3c6df08be76f954ed49"
+      "bytes": 9227,
+      "sha256": "4bf75d2eb068ebe4f24258e177a9b31fa808b54491a7a70ee4cac352fe4bf312"
     },
     {
       "league": "Premier League",
       "dataset": "results",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ENG_1_premier-league_results_2627.csv",
-      "rows": 144,
+      "rows": 147,
       "columns": [
         "gw",
         "date",
@@ -84,18 +84,18 @@
         "goal_minutes",
         "source"
       ],
-      "bytes": 14638,
-      "sha256": "d2e7c894ba9c80a938570e7d79b146f35b2e684764c079114a525557edf96dda"
+      "bytes": 14905,
+      "sha256": "ae1b3ed7d078e23191d0647f417c4b9b067c56b5c98b1f3f0166fe128b2a9749"
     },
     {
       "league": "Premier League",
       "dataset": "goals",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/goals_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ENG_1_premier-league_goals_2627.csv",
-      "rows": 330,
+      "rows": 341,
       "columns": [
         "gw",
         "date",
@@ -106,18 +106,18 @@
         "score_away",
         "scorer"
       ],
-      "bytes": 12917,
-      "sha256": "e4242296b165f0436b6a8b3a58581426eeb079189b267efcfbafe1dcf15721a4"
+      "bytes": 13377,
+      "sha256": "b9c3ce6715695709805df92f824e4ef8d1b9a59f239c28540f19d4e18c7e4b7e"
     },
     {
       "league": "La Liga",
       "dataset": "fixtures",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/fixtures_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ESP_1_la-liga_fixtures_2627.csv",
-      "rows": 223,
+      "rows": 221,
       "columns": [
         "gw",
         "date",
@@ -125,18 +125,18 @@
         "home",
         "away"
       ],
-      "bytes": 10638,
-      "sha256": "0577dcd3fce747a8679a63faa4d149a61bd34fabd91405a5cb4609b0199e87cc"
+      "bytes": 10537,
+      "sha256": "a145eda3978eebdac0a276d8f22cc7b794cab6fe8314a13fd45ef3a65a23d3b6"
     },
     {
       "league": "La Liga",
       "dataset": "results",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ESP_1_la-liga_results_2627.csv",
-      "rows": 157,
+      "rows": 159,
       "columns": [
         "gw",
         "date",
@@ -168,18 +168,18 @@
         "goal_minutes",
         "source"
       ],
-      "bytes": 17360,
-      "sha256": "0a0cb9494d507fbccc34f1b2bab4e85e49e49d578e8a729be425aba8f37f4dad"
+      "bytes": 17550,
+      "sha256": "95e8cbcb8d18f1c263d8ee61e4092195aebb71799e7803d68ec7a9a6e5915fd0"
     },
     {
       "league": "La Liga",
       "dataset": "goals",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/goals_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ESP_1_la-liga_goals_2627.csv",
-      "rows": 408,
+      "rows": 413,
       "columns": [
         "gw",
         "date",
@@ -190,18 +190,18 @@
         "score_away",
         "scorer"
       ],
-      "bytes": 19290,
-      "sha256": "e694c4fc56c8d693f4772f638dc7443cb30afba75b47c4de91668b30cfc4bf00"
+      "bytes": 19545,
+      "sha256": "a05b66595b393c8f19e5065ea68b381bc1e81c295cc8b1ea0fb1404ef1dad455"
     },
     {
       "league": "Bundesliga",
       "dataset": "fixtures",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/GER_1_bundesliga/fixtures_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "GER_1_bundesliga_fixtures_2627.csv",
-      "rows": 192,
+      "rows": 190,
       "columns": [
         "gw",
         "date",
@@ -209,18 +209,18 @@
         "home",
         "away"
       ],
-      "bytes": 10266,
-      "sha256": "d54dd4a9d26c02287f76e26295c27d0ee1276bb7d3498a0a2b913d6543744e5e"
+      "bytes": 10162,
+      "sha256": "f2612c3fdd835c6f550ac99e84d23c202fa786579630218f4bb923bae161d7ca"
     },
     {
       "league": "Bundesliga",
       "dataset": "results",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/GER_1_bundesliga/results_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "GER_1_bundesliga_results_2627.csv",
-      "rows": 114,
+      "rows": 116,
       "columns": [
         "gw",
         "date",
@@ -252,18 +252,18 @@
         "goal_minutes",
         "source"
       ],
-      "bytes": 13758,
-      "sha256": "0a256c48fb13fb59b5eb381402c572f5a1fd8ba8f9f3ccbd6aa4d36273867728"
+      "bytes": 13963,
+      "sha256": "a0e324658b0e2b15164682f6ca76512342eaee209f0a28d40e25de57bacdb53b"
     },
     {
       "league": "Bundesliga",
       "dataset": "goals",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/GER_1_bundesliga/goals_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "GER_1_bundesliga_goals_2627.csv",
-      "rows": 397,
+      "rows": 404,
       "columns": [
         "gw",
         "date",
@@ -274,18 +274,18 @@
         "score_away",
         "scorer"
       ],
-      "bytes": 25990,
-      "sha256": "0950bf1da45fd6c5f3f25ea1c524f05d4e911e8d60c3dc216024ee0f431752bb"
+      "bytes": 26437,
+      "sha256": "095ab89e51686cde3668edbbe40c9bab8402e9bc94f1ae7a065adae4aae8fa7e"
     },
     {
       "league": "Serie A",
       "dataset": "fixtures",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/fixtures_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ITA_1_serie-a_fixtures_2627.csv",
-      "rows": 236,
+      "rows": 234,
       "columns": [
         "gw",
         "date",
@@ -293,18 +293,18 @@
         "home",
         "away"
       ],
-      "bytes": 8661,
-      "sha256": "ca50a1972ea368c0f710fe4446ca8a1511ec11861a40568a7f14a8c4cb2449e3"
+      "bytes": 8586,
+      "sha256": "417220b3e4f5c67782b5be459214f42289788bc2891d33acda015e378d8aa7fd"
     },
     {
       "league": "Serie A",
       "dataset": "results",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ITA_1_serie-a_results_2627.csv",
-      "rows": 144,
+      "rows": 146,
       "columns": [
         "gw",
         "date",
@@ -336,18 +336,18 @@
         "goal_minutes",
         "source"
       ],
-      "bytes": 14309,
-      "sha256": "82e3c93dc2ccb7c7b809ae2e91a55df398124432e99bf1d6915334630d4db594"
+      "bytes": 14471,
+      "sha256": "c22a08a101ec753660ae2e3586674e8c364d5db0492c2d6c2166dd4e4625a24c"
     },
     {
       "league": "Serie A",
       "dataset": "goals",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/goals_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "ITA_1_serie-a_goals_2627.csv",
-      "rows": 354,
+      "rows": 359,
       "columns": [
         "gw",
         "date",
@@ -358,18 +358,18 @@
         "score_away",
         "scorer"
       ],
-      "bytes": 12942,
-      "sha256": "4d32b7207a085193b46b91b8c6800e9f1fbeade01ec3467fdacf9f30a125e629"
+      "bytes": 13133,
+      "sha256": "51c17c1ad39ae31628a24d5ca485332e95422a145eeb26fb2d0bcb0414aa2be2"
     },
     {
       "league": "Ligue 1",
       "dataset": "fixtures",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/fixtures_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "FRA_1_ligue-1_fixtures_2627.csv",
-      "rows": 183,
+      "rows": 182,
       "columns": [
         "gw",
         "date",
@@ -377,18 +377,18 @@
         "home",
         "away"
       ],
-      "bytes": 9035,
-      "sha256": "ae249e6fcd8eec524cb75a55e5614d82392a9c1c1b79aa2a1f2d14fea68a8398"
+      "bytes": 8992,
+      "sha256": "4cdb933c0f9c4550790788fdd0fc6bad845e9773417be6f1721ad1474de5afde"
     },
     {
       "league": "Ligue 1",
       "dataset": "results",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "FRA_1_ligue-1_results_2627.csv",
-      "rows": 123,
+      "rows": 124,
       "columns": [
         "gw",
         "date",
@@ -420,18 +420,18 @@
         "goal_minutes",
         "source"
       ],
-      "bytes": 13702,
-      "sha256": "43b2bef20d348b201cb1efcde65d56ce13f5a49c1ca06ce9b8e7e042835710fa"
+      "bytes": 13788,
+      "sha256": "3bb0a18200dfe23026afb345a09d727f20099f44b0073813a8b28d6d315fa654"
     },
     {
       "league": "Ligue 1",
       "dataset": "goals",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/goals_2627.csv",
-      "retrieved_at_utc": "2026-12-13T17:25:08.650541+00:00",
-      "snapshot_dir": "20261213T172508Z",
+      "retrieved_at_utc": "2026-12-13T17:59:29.852395+00:00",
+      "snapshot_dir": "20261213T175929Z",
       "status": "FETCHED",
       "file": "FRA_1_ligue-1_goals_2627.csv",
-      "rows": 281,
+      "rows": 283,
       "columns": [
         "gw",
         "date",
@@ -442,8 +442,8 @@
         "score_away",
         "scorer"
       ],
-      "bytes": 13930,
-      "sha256": "87dabfb2ea10238a61540e7c8c7def2724546b1287884caadedc1beb20b683fb"
+      "bytes": 14016,
+      "sha256": "87aa013a077877a03010e4b7462ef15ef04df1dc44fdc9426b1e1b0f1f5c6d90"
     }
   ],
   "excluded_fields": [
