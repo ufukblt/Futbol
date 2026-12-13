@@ -72,7 +72,7 @@ jobs:
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
       - name: Audit per-league result completeness before prospective locks
         continue-on-error: true
-        run: python audit_result_completeness.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --alias-registry team_alias_registry_v64.json --out normalized_data/result_completeness_report.json
+        run: python audit_result_completeness.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --alias-registry team_alias_registry_v64.json --open-manifest data_snapshots/latest.json --out normalized_data/result_completeness_report.json
       - name: Audit completed matches against prior immutable locks
         continue-on-error: true
         run: python audit_completed_forecasts.py
