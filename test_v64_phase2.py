@@ -167,5 +167,11 @@ class TestV64Phase2(unittest.TestCase):
   self.assertEqual(r["groups"][0]["verified_fixture_count"],0)
   self.assertEqual(r["groups"][0]["unknown_count"],2)
 
+
+
+ def test_odds_event_time_after_capture_is_rejected(self):
+  r=normalize_odds_row({"observed_at":"2026-12-14T17:00:00Z","event_time":"2026-12-14T17:02:00Z","collected_at":"2026-12-14T17:01:00Z","decimal_odds":2.1,"source_id":"book-feed","provider_event_id":"e1","bookmaker":"Book A","market":"1x2","outcome":"1"},K)
+  self.assertFalse(r["model_eligible"])
+
 if __name__ == "__main__":
  unittest.main()
