@@ -1,9 +1,6 @@
 name: PitchAPI verified xG ingestion
 on:
-  # Temporary one-time 60-day shot-history backfill; removed after queueing.
-  push:
-    paths:
-      - '.github/workflows/.pitchapi-60day-backfill'
+  # Full provider collection is scheduled/manual only; code pushes run tests.
   workflow_dispatch:
   schedule:
     - cron: '15 3 * * *'
