@@ -299,7 +299,10 @@ def main():
                 cutoff=q.get("input_cutoff_utc","").strip()
                 kickoff=q.get("kickoff_utc","").strip()
                 if xgmind_supplied and cutoff and kickoff:
-                    px=predict_xgmind_bootstrap(q["league"],q["home"],q["away"],xgmind_teams,xgmind_manifest,xgmind_registry,cutoff,kickoff,args.max_xg_age_days)
+                    xg_input=predict_xgmind_bootstrap(q["league"],q["home"],q["away"],xgmind_teams,xgmind_manifest,xgmind_registry,cutoff,kickoff,args.max_xg_age_days)
+                    px=summarize(xg_input["lambda_home"],xg_input["lambda_away"]) if xg_input else None
+                    if px and xg_input:
+                        px.update(xg_input)
                 elif provider_supplied and cutoff and kickoff:
                     px=predict_xg_provider(hist,q["league"],q["home"],q["away"],provider_strength,cutoff,kickoff)
                 elif not provider_supplied and not xgmind_supplied:
