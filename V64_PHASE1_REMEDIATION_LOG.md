@@ -97,6 +97,7 @@ PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not sta
 
 ## 8. Regression verification update
 
-- GitHub Actions run for commit `97d35f66ac91cb0af7c911ddc6c4341d67eb731b` completed successfully: **194 tests passed, 1 skipped, 0 failures**. The suite included V26 workbook parity, fresh-provenance probe-target selection, provider dataset-status capture, strict provider score reconciliation, and provider history crosswalk.
-- Two non-failing CSV `ResourceWarning`s were found in test helpers and corrected with context managers. The subsequent full run passed with no `ResourceWarning` output.
+- GitHub Actions run for commit `766bd0fc508adbffa873f5a170887b2c074e96f5` completed successfully: **198 tests passed, 1 skipped, 0 failures**. The suite includes V26 workbook parity, fresh-provenance probe-target selection, provider dataset-status capture, strict provider score reconciliation, provider history crosswalk, and provider freshness output formatting.
+- Provider freshness classification now fails closed when `plays` and `events` disagree, and the GitHub Actions output writer is covered by tests to ensure real newline delimiters.
+- Earlier non-failing CSV `ResourceWarning`s were corrected with context managers; the latest full run produced no resource warnings.
 - The single skipped test requires a normalized canonical-ID snapshot that is not currently available in the repository. It is not counted as a pass or as data coverage.
