@@ -16,8 +16,8 @@ def no_vig_1x2(rows):
     eligible=[r for r in rows if r.get("model_eligible") and str(r.get("market","")).lower() in {"1x2","h2h","match_winner"}]
     # Never combine fixtures, bookmakers or markets; require exactly one price per outcome.
     if any(not r.get("fixture_id") or not r.get("bookmaker") for r in eligible): return None
-    if any(not r.get("observed_at") for r in eligible): return None
-    scopes={(r.get("fixture_id"),r.get("bookmaker"),str(r.get("market")).lower(),r.get("observed_at")) for r in eligible}
+    if any(not r.get("observed_at") or not r.get("source_id") for r in eligible): return None
+    scopes={(r.get("fixture_id"),r.get("bookmaker"),r.get("source_id"),str(r.get("market")).lower(),r.get("observed_at")) for r in eligible}
     if len(scopes)!=1: return None
     p={}
     for r in eligible:
