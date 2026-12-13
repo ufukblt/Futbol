@@ -195,3 +195,19 @@ The provider's own Data Atlas explicitly states that coverage is a product claim
 - **Implication:** StrikerAPI remains the strongest single technical candidate for current shot xG and odds, but it is not a complete all-field five-league feed. For each fixture, V64 must persist event count, shot count, missing-xG fraction, provider data-status timestamp, odds book count and lineup availability. `AVAILABLE` in the atlas never overrides a stale dataset status or missing fixture-level fields.
 
 Source: https://strikerapi.com/docs/atlas
+
+## 10. Real public-source baseline observed on main — 2026-12-13 06:56 UTC
+
+An actual scheduled GitHub Actions run (49079193912) fetched public sources on the main branch. This is real observed data, but it checked out main commit `b2a1b817...`, not the later V64 feature branch, and used the older candidate reconciliation method.
+
+- Open-Matchday: 15/15 CSV files fetched for five leagues.
+- ESPN: 75/75 scoreboard requests fetched across a 15-day window; 72 events returned.
+- Older reconciliation: 72/72 rows marked `MATCHED`, but each was explicitly labelled a name/date candidate requiring review. This is not the later strict 21-day V64 reconciliation acceptance gate.
+- Normalized snapshot: 1,752 fixtures and 11,090 observations; zero orphan observations and zero invalid/missing observation timestamps.
+- Latest actual result by league: Premier League 6 Dec 2026 (stale at evidence time); La Liga, Bundesliga, Serie A and Ligue 1 11 Dec 2026 (fresh under the 72-hour rule at evidence time).
+- Completed-match home/away goals populated 100% in every league. Shots, shots on target, corners, yellow cards and red cards populated 100% in Premier League and 98.69–99.29% in the other leagues.
+- Actual observed xG/xGA, big chances, lineups, injury evidence, StrikerAPI availability, bookmaker odds and odds movement remained 0 observed values across all five leagues. Their state is UNKNOWN/NULL, not zero.
+
+Therefore the public snapshot validates only the fixture/result and completed-match-statistics layer. It does not validate xG, future fixture coverage, team news or odds. The Premier League latest-result lag must block its current-form calculations until a newer result is observed. Full details are in `V64_LIVE_PUBLIC_SOURCE_BASELINE_2026-12-13.md`.
+
+Evidence: https://github.com/ufukblt/Futbol/actions/runs/49079193912
