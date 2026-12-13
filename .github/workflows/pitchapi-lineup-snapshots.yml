@@ -33,6 +33,7 @@ jobs:
           FUTURE_TO="$(date -u -d '2 days' +%F)"
           python pitchapi_collector.py --from "$TODAY" --to "$FUTURE_TO" \
             --out /tmp/pitchapi_lineup_snapshot --endpoints summary,lineups --delay 1.05
+          python pitchapi_manifest_integrity.py --snapshot /tmp/pitchapi_lineup_snapshot
           python pitchapi_lineup_normalizer.py --snapshot /tmp/pitchapi_lineup_snapshot \
             --out /tmp/pitchapi_lineup_snapshot/normalized_lineups.json
       - name: Ingest append-only lineups with GitHub OIDC
