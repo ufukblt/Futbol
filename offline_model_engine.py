@@ -67,6 +67,37 @@ def load_matches(path):
     wb.close()
     return sorted(data,key=lambda x:(x["date"],x["league"],x["home"],x["away"]))
 
+def load_pitchapi_history(path):
+    """Load only PitchAPI match results and shot-xG; never blend another xG provider."""
+    payload=json.loads(Path(path).read_text(encoding="utf-8"))
+    if payload.get("schema")!="pitchapi-match-team-xg-v1":
+        raise ValueError("Unsupported provider-history schema")
+    rows=[]; skipped_score=0; skipped_xg=0
+    for m in payload.get("matches",[]):
+        if m.get("xg_complete") is not True or num(m.get("home_xg")) is None or num(m.get("away_xg")) is None:
+            skipped_xg+=1; continue
+        if m.get("score_complete") is not True or num(m.get("home_goals")) is None or num(m.get("away_goals")) is None:
+            skipped_score+=1; continue
+        home=str(m.get("home_team") or "").strip(); away=str(m.get("away_team") or "").strip()
+        league=str(m.get("league") or "").strip()
+        if not home or not away or not league: continue
+        rows.append({
+          "league":league,"date":parse_day(m.get("date")),"home":home,"away":away,
+          "home_key":normalize_name(home),"away_key":normalize_name(away),
+          "hg":int(m["home_goals"]),"ag":int(m["away_goals"]),
+          "hxg":float(m["home_xg"]),"axg":float(m["away_xg"]),
+          "npxg_complete":bool(m.get("npxg_complete")),
+          "home_npxg":num(m.get("home_npxg")),"away_npxg":num(m.get("away_npxg")),
+          "form_source":"pitchapi_match_summary","xg_source":"pitchapi_shot_expected_goals",
+          "provider_match_id":m.get("match_id"),
+          "observed_at_utc":m.get("observed_at_utc"),
+          "source_snapshot_sha256":m.get("shot_payload_sha256")
+        })
+    rows.sort(key=lambda x:(x["date"],x["league"],x["home"],x["away"]))
+    return rows,{"provider":"pitchapi_only","rows_read":len(payload.get("matches",[])),
+                 "usable_rows":len(rows),"skipped_missing_score":skipped_score,
+                 "skipped_missing_xg":skipped_xg,"xg_source":"pitchapi_shot_expected_goals"}
+
 def poisson(lam,k):
     return math.exp(-lam)*lam**k/math.factorial(k)
 
@@ -245,15 +276,22 @@ def main():
     ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
     ap.add_argument("--fixtures",help="CSV with league,date,home,away columns for offline prediction")
     ap.add_argument("--provider-team-strength",help="Sanitized StrikerAPI or PitchAPI model_inputs.json; exact team/league/venue keys only, max age 168h")
+    ap.add_argument("--provider-history",help="Normalized provider match JSON; when set, Form and xG baselines use only that provider history")
     ap.add_argument("--max-history-age-days",type=int,default=14,help="Maximum age of each team latest prior match for READY status (default: 14)")
     args=ap.parse_args()
-    rows=load_matches(Path(args.workbook))
+    provider_history_audit=None
+    if args.provider_history:
+        rows,provider_history_audit=load_pitchapi_history(Path(args.provider_history))
+    else:
+        rows=load_matches(Path(args.workbook))
     provider_supplied=bool(args.provider_team_strength)
     provider_strength=load_provider_team_strength(args.provider_team_strength)
     OUT.mkdir(exist_ok=True)
     metrics,detail=evaluate(rows)
     report={"schema":"offline-form-xg-harman50-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
-      "source_workbook":Path(args.workbook).name,"historical_matches":len(rows),
+      "history_source_type":"pitchapi_only" if args.provider_history else "canonical_workbook",
+      "source_history_file":Path(args.provider_history).name if args.provider_history else Path(args.workbook).name,
+      "provider_history_audit":provider_history_audit,"historical_matches":len(rows),
       "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",
       "competition_scope":"Predictions require prior history in the exact league/competition label; no cross-competition fallback is allowed.",
       "window_last_n_matches":WINDOW,"minimum_team_history_all_venues":MIN_HISTORY,
