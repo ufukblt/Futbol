@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Import XG Mind's CC-BY-4.0 public historical match xG archive separately."""
+import csv, hashlib, io, json, os, urllib.request, datetime
+
+SOURCE="https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/main/data/european_football_xg_matches.csv"
+ALLOWED={"Premier League","La Liga","Serie A","Bundesliga","Ligue 1"}
+def get(url):
+    req=urllib.request.Request(url,headers={"User-Agent":"Futbol-xG-ingestor","Accept":"text/csv"})
+    with urllib.request.urlopen(req,timeout=180) as r: return r.read()
+raw=get(SOURCE)
+sha=hashlib.sha256(raw).hexdigest()
+text=raw.decode("utf-8-sig")
+reader=csv.DictReader(io.StringIO(text))
+def valint(v):
+    return int(v) if v not in (None,"") else None
+def valfloat(v):
+    return float(v) if v not in (None,"") else None
+rows=[]
+for r in reader:
+    if r.get("league") not in ALLOWED: continue
+    # Preserve nulls as null; never turn missing values into zero.
+    rows.append({
+      "match_id":r["match_id"],"match_date":r["match_date"],
+      "season_year":valint(r.get("season_year")),"league_code":r.get("league_code"),
+      "league":r["league"],"country":r.get("country"),"round":r.get("round"),
+      "home_team":r["home_team"],"away_team":r["away_team"],
+      "home_score":valint(r.get("home_score")),"away_score":valint(r.get("away_score")),
+      "half_home_score":valint(r.get("half_home_score")),"half_away_score":valint(r.get("half_away_score")),
+      "xg_home":valfloat(r.get("xg_home")),"xg_away":valfloat(r.get("xg_away")),
+      "shots_total_home":valint(r.get("shots_total_home")),"shots_total_away":valint(r.get("shots_total_away")),
+      "shots_on_target_home":valint(r.get("shots_on_target_home")),"shots_on_target_away":valint(r.get("shots_on_target_away")),
+      "corners_home":valint(r.get("corners_home")),"corners_away":valint(r.get("corners_away")),
+      "possession_home":valfloat(r.get("possession_home")),"possession_away":valfloat(r.get("possession_away")),
+      "result":r.get("result") or None
+    })
+if not rows: raise SystemExit("NO_BIG_FIVE_ROWS_FOUND")
+# Exclude rows without both xG values from the xG archive, but retain count in audit.
+eligible=[r for r in rows if r["xg_home"] is not None and r["xg_away"] is not None]
+if not eligible: raise SystemExit("NO_COMPLETE_XG_ROWS")
+token=os.environ["XGMIND_OIDC_TOKEN"]
+endpoint="https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/xgmind-public-archive-ingest"
+headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
+sent=0
+for start in range(0,len(eligible),400):
+    body={"schema":"xgmind-public-match-xg-v1","snapshot_sha256":sha,
+      "source_updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+      "license":"CC-BY-4.0","attribution":"XG Mind","matches":eligible[start:start+400]}
+    req=urllib.request.Request(endpoint,data=json.dumps(body).encode(),headers=headers,method="POST")
+    with urllib.request.urlopen(req,timeout=120) as response:
+        result=json.loads(response.read().decode()); sent+=result.get("upserted",0)
+print(json.dumps({"status":"completed","provider":"xgmind_public_archive",
+ "source":SOURCE,"source_sha256":sha,"big_five_rows":len(rows),
+ "complete_xg_rows":len(eligible),"missing_xg_rows":len(rows)-len(eligible),
+ "upserted":sent,"league_counts":{l:sum(1 for x in eligible if x["league"]==l) for l in sorted(ALLOWED)},
+ "license":"CC-BY-4.0","attribution":"XG Mind"}))
+if sent!=len(eligible): raise SystemExit("UPSERT_COUNT_MISMATCH")
