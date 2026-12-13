@@ -39,12 +39,12 @@ class PITXGCollectorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"duplicate game_id"):
                 read_games(p)
 
-    def test_builds_venue_specific_league_only_model_inputs(self):
+    def test_builds_venue_specific_five_match_league_only_model_inputs(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); source=root/"games.csv"
             rows=[]
-            for i in range(3):
-                rows.append([str(i+1),"Premier League","league",f"2026-12-0{i+1}T12:00:00Z","Team H","Team A","H","A"])
+            for i in range(5):
+                rows.append([str(i+1),"Premier League","league",f"2026-12-{i+1:02d}T12:00:00Z","Team H","Team A","H","A"])
             with source.open("w",newline="",encoding="utf-8") as f:
                 w=csv.writer(f);w.writerow(["game_id","league","stage","kickoff_utc","home_team","away_team","home_team_id","away_team_id"]);w.writerows(rows)
             payload={"data":{"events":[
@@ -52,25 +52,43 @@ class PITXGCollectorTests(unittest.TestCase):
                 {"team_id":"A","shot":{"xg":0.8,"xg_point_in_time":0.1}},
             ]}}
             with patch("strikerapi_pit_xg_collector.post",return_value=(payload,200,{})):
-                result=collect(source,root/"out","test-key",max_credits=30,delay=0)
-            self.assertEqual(result["estimated_credits_used"],30)
-            self.assertEqual(result["matches_collected"],3)
+                result=collect(source,root/"out","test-key",max_credits=50,delay=0)
+            self.assertEqual(result["estimated_credits_used"],50)
+            self.assertEqual(result["matches_collected"],5)
             self.assertEqual(result["team_strength_rows"],2)
             model=json.loads((root/"out"/"model_inputs.json").read_text())
             self.assertEqual(model["competition_scope"],"league_only")
+            self.assertEqual(model["minimum_games_per_team_venue"],5)
+            self.assertTrue(model["model_ready"])
             home=next(x for x in model["team_strength"] if x["venue"]=="home")
             away=next(x for x in model["team_strength"] if x["venue"]=="away")
             self.assertAlmostEqual(home["xg_for"],0.2)
             self.assertAlmostEqual(home["xg_against"],0.1)
             self.assertAlmostEqual(away["xg_for"],0.1)
             self.assertAlmostEqual(away["xg_against"],0.2)
-            self.assertEqual(home["games"],3)
+            self.assertEqual(home["games"],5)
             self.assertTrue(home["source_snapshot_sha256"])
-            # Verify the emitted file is accepted by the actual offline model loader.
             provider=load_provider_team_strength(root/"out"/"model_inputs.json")
             self.assertEqual(len(provider),2)
             self.assertIn(("Premier League","team h","home"),provider)
             self.assertIn(("Premier League","team a","away"),provider)
+
+    def test_three_match_probe_is_diagnostic_not_model_input(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); source=root/"games.csv"
+            rows=[[str(i+1),"Premier League","league",f"2026-12-{i+1:02d}T12:00:00Z","Team H","Team A","H","A"] for i in range(3)]
+            with source.open("w",newline="",encoding="utf-8") as f:
+                w=csv.writer(f);w.writerow(["game_id","league","stage","kickoff_utc","home_team","away_team","home_team_id","away_team_id"]);w.writerows(rows)
+            payload={"data":{"events":[{"team_id":"H","shot":{"xg_point_in_time":0.2}},
+                                      {"team_id":"A","shot":{"xg_point_in_time":0.1}}]}}
+            with patch("strikerapi_pit_xg_collector.post",return_value=(payload,200,{})):
+                result=collect(source,root/"out","test-key",max_credits=30,delay=0)
+            self.assertEqual(result["matches_collected"],3)
+            self.assertEqual(result["team_strength_rows"],0)
+            model=json.loads((root/"out"/"model_inputs.json").read_text())
+            self.assertEqual(model["team_strength"],[])
+            self.assertFalse(model["model_ready"])
+            self.assertEqual(load_provider_team_strength(root/"out"/"model_inputs.json"),{})
 
     def test_credit_budget_is_hard_capped(self):
         with tempfile.TemporaryDirectory() as d:
