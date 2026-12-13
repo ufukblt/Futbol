@@ -31,6 +31,14 @@ class LockTests(unittest.TestCase):
             payload["created_at_utc"]=(now+timedelta(hours=1)).isoformat()
             with self.assertRaises(ValueError):
                 lock_forecast(payload,now,Path(d))
+    def test_rejects_input_cutoff_after_forecast_creation(self):
+        with tempfile.TemporaryDirectory() as d:
+            now=datetime(2026,12,1,tzinfo=timezone.utc)
+            payload=self.payload()
+            payload["input_cutoff_utc"]=(now+timedelta(minutes=1)).isoformat()
+            with self.assertRaises(ValueError):
+                lock_forecast(payload,now,Path(d))
+
     def test_reject_after_kickoff(self):
         with tempfile.TemporaryDirectory() as d:
             now=datetime(2026,12,3,tzinfo=timezone.utc)
