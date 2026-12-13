@@ -10,10 +10,18 @@ def get(url, accept="application/vnd.github+json", extra_headers=None):
     headers={"Accept":accept,"User-Agent":"Futbol-xG-ingestor"}
     if extra_headers: headers.update(extra_headers)
     req=urllib.request.Request(url,headers=headers)
-    with urllib.request.urlopen(req,timeout=120) as r: return r.read()
+    with urllib.request.urlopen(req,timeout=180) as r: return r.read()
+# Use authenticated GitHub release API (Actions GITHUB_TOKEN) to avoid
+# anonymous API rate limits and resolve the exact asset API URLs.
+release=json.loads(get("https://api.github.com/repos/nlbair/openplay/releases/tags/"+TAG,
+                      extra_headers={"Authorization":"Bearer "+os.environ["GITHUB_TOKEN"]}))
+assets={a["name"]:a["url"] for a in release.get("assets",[])}
 required=["checksums.json","matches.parquet","team_match_stats.parquet"]
+missing=[n for n in required if n not in assets]
+if missing: raise SystemExit("RELEASE_ASSETS_MISSING:"+",".join(missing))
 for name in required:
-    (OUT/name).write_bytes(get(BASE+"/"+name,"application/octet-stream"))
+    (OUT/name).write_bytes(get(assets[name],"application/octet-stream",
+        {"Authorization":"Bearer "+os.environ["GITHUB_TOKEN"]}))
 checks=json.loads((OUT/"checksums.json").read_text())
 for name in ["matches.parquet","team_match_stats.parquet"]:
     expected=checks[name]["sha256"]
