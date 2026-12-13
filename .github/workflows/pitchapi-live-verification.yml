@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
       - name: Collect, normalize and securely ingest recent five-league xG
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
@@ -199,7 +201,6 @@ jobs:
           PY
 
       - name: Generate independent PitchAPI-only forecast drafts
-        continue-on-error: true
         run: |
           set -euo pipefail
           python offline_model_engine.py \
