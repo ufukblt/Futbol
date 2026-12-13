@@ -58,3 +58,11 @@
 - xGTables data/source terms: https://www.xgtables.io/data/ ; https://www.xgtables.io/sources/
 - Sportmonks terms: https://www.sportmonks.com/terms-of-service/
 - API-Football: https://www.api-football.com/pricing ; https://www.api-football.com/documentation-v3 ; https://www.api-football.com/terms
+
+
+## 6. Registry implementation and verification
+- Added `source_rights_registry.csv` with 9 independent source records, explicit rights/freshness/operational gates, and a separate decision per provider.
+- Added `test_source_rights_registry.py` and included it in the Python regression workflow.
+- CSV structure was checked: 15 columns in the header and all 9 source rows.
+- Regression workflow `49166093110` passed: 153 tests, including all four source-rights registry tests and the source-quality report tests.
+- Registry does not promote blocked or conditional providers; it records them as blocked/conditional until evidence changes.
