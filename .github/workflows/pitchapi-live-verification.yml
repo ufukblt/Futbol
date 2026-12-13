@@ -124,24 +124,29 @@ jobs:
           if not d.get('matches_normalized'):
               raise SystemExit('No complete match-level xG records after strict normalization.')
           PY
-          # Authenticate to Supabase with GitHub's short-lived OIDC token; no Supabase secret in GitHub.
-          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-pitchapi-ingest")"
-          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
-          export OIDC_TOKEN
-          python - <<'PY'
-          import json, os, urllib.request
-          payload=json.load(open('/tmp/pitchapi_live_probe/normalized_match_xg.json',encoding='utf-8'))
-          req=urllib.request.Request(
-              'https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/pitchapi-github-ingest',
-              data=json.dumps(payload).encode('utf-8'),
-              headers={'Authorization':'Bearer '+os.environ['OIDC_TOKEN'],'Content-Type':'application/json'},
-              method='POST')
-          with urllib.request.urlopen(req,timeout=60) as response:
-              result=json.loads(response.read().decode('utf-8'))
-              print(json.dumps(result))
-              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-                  f.write('\\n## Supabase private ingestion\\n\\n\x60\x60\x60json\\n'+json.dumps(result,indent=2)+'\\n\x60\x60\x60\\n')
-          PY
-          rm -rf /tmp/pitchapi_live_probe
+
+
+      - name: Ingest verified xG into private Supabase
+        run: |
+          set -euo pipefail
+        # Authenticate to Supabase with GitHub's short-lived OIDC token; no Supabase secret in GitHub.
+        OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-pitchapi-ingest")"
+        OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+        export OIDC_TOKEN
+        python - <<'PY'
+        import json, os, urllib.request
+        payload=json.load(open('/tmp/pitchapi_live_probe/normalized_match_xg.json',encoding='utf-8'))
+        req=urllib.request.Request(
+            'https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/pitchapi-github-ingest',
+            data=json.dumps(payload).encode('utf-8'),
+            headers={'Authorization':'Bearer '+os.environ['OIDC_TOKEN'],'Content-Type':'application/json'},
+            method='POST')
+        with urllib.request.urlopen(req,timeout=60) as response:
+            result=json.loads(response.read().decode('utf-8'))
+            print(json.dumps(result))
+            with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                f.write('\\n## Supabase private ingestion\\n\\n\x60\x60\x60json\\n'+json.dumps(result,indent=2)+'\\n\x60\x60\x60\\n')
+        PY
+        rm -rf /tmp/pitchapi_live_probe
 
 # OIDC-secured PitchAPI to Supabase ingestion; no Supabase key stored in GitHub.
