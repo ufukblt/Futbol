@@ -268,6 +268,26 @@ jobs:
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
                   f.write('\\n## Private append-only forecast lock storage\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
           PY
+      - name: Audit completed locks in separate append-only layer
+        run: |
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-forecast-audit-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          export OIDC_TOKEN
+          python - <<'PY'
+          import json, os, urllib.request
+          payload=json.load(open('/tmp/pitchapi_live_probe/normalized_match_xg.json',encoding='utf-8'))
+          req=urllib.request.Request(
+              'https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/football-forecast-audit-ingest',
+              data=json.dumps(payload).encode('utf-8'),
+              headers={'Authorization':'Bearer '+os.environ['OIDC_TOKEN'],'Content-Type':'application/json'},
+              method='POST')
+          with urllib.request.urlopen(req,timeout=60) as response:
+              result=json.loads(response.read().decode('utf-8'))
+              print(json.dumps(result))
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                  f.write('\\n## Append-only post-match audit\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
+          PY
       - name: Remove temporary raw provider payloads
         if: always()
         run: rm -rf /tmp/pitchapi_live_probe offline_outputs
