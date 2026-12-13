@@ -7,7 +7,7 @@ def normalize_lineup_record(row,kickoff_at):
     role=row.get("lineup_role") if row.get("lineup_role") in ROLES else "unknown"
     valid=bool(pub and cap and ko and pub<=cap<ko)
     prob=row.get("play_probability")
-    if not isinstance(prob,(int,float)) or not 0<=prob<=1 or not valid: prob=None
+    if isinstance(prob,bool) or not isinstance(prob,(int,float)) or not 0<=prob<=1 or not valid: prob=None
     status="VERIFIED_PRE_KICKOFF" if valid and role!="unknown" else "UNKNOWN"
     return {**{k:row.get(k) for k in ("match_id","team_id","player_id","source_id","source_record_id")},
             "lineup_role":role,"play_probability":prob,"published_at":published,"collected_at":captured,
