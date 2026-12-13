@@ -68,5 +68,26 @@ class PitchApiTeamStrengthBuilderTests(unittest.TestCase):
             result=build(mp,fp)
         self.assertTrue(any(x["reason"]=="CUTOFF_NOT_BEFORE_KICKOFF" for x in result["rejections"]))
 
+
+    def test_reuses_team_venue_feature_across_multiple_upcoming_fixtures(self):
+        rows=[]
+        for i in range(3):
+            day=f"2026-12-{i+1:02d}"
+            rows.append(match(f"m_H{i}",day,"t_H","Home FC",f"t_O{i}","Opponent",1.1,0.5))
+            rows.append(match(f"m_A1_{i}",day,f"t_OA{i}","Other Home","t_A1","Away One",0.4,1.0))
+            rows.append(match(f"m_A2_{i}",day,f"t_OB{i}","Other Home","t_A2","Away Two",0.4,1.2))
+        fixtures=(
+            "fx1,Premier League,Home FC,Away One,t_H,t_A1,2026-12-10T18:00:00Z,2026-12-09T23:00:00Z\n"
+            "fx2,Premier League,Home FC,Away Two,t_H,t_A2,2026-12-11T18:00:00Z,2026-12-09T23:00:00Z\n"
+        )
+        td,mp,fp=self.build_temp(rows,fixtures)
+        with td:
+            result=build(mp,fp)
+        self.assertEqual(len(result["team_strength"]),3)
+        self.assertEqual(result["reused_team_venue_features"],1)
+        self.assertFalse(any(x["reason"]=="DUPLICATE_TEAM_VENUE_IN_SLATE" for x in result["rejections"]))
+        home_rows=[x for x in result["team_strength"] if x["team_id"]=="t_H" and x["venue"]=="home"]
+        self.assertEqual(len(home_rows),1)
+
 if __name__=="__main__":
     unittest.main()
