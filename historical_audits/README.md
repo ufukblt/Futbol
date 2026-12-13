@@ -21,3 +21,15 @@ Interpretation:
 - This report must not be used to fill missing xG by estimation or to retroactively alter frozen forecasts.
 
 Attribution: 11footy dataset, https://github.com/fm-devlab/11footy-dataset, CC BY-NC 4.0.
+
+
+## Supplemental result audit — 2026-12-13
+
+A separate, user-supplied Mackolik screenshot transcription is stored in
+[`mackolik_2026-12-13_results_screenshot.csv`](mackolik_2026-12-13_results_screenshot.csv).
+
+- 19 final scores across the Premier League (5), La Liga (4), Bundesliga (3), Serie A (4), and Ligue 1 (3).
+- Red-card team labels are retained in a separate field where visible.
+- Provenance is explicitly marked `user_supplied_screenshot`; these rows are not represented as independently provider-verified.
+- This supplemental file is for result-history/audit use only. It does not populate xG, shots, lineups, injuries, odds, or pre-match forecast inputs, and it must not modify frozen forecasts.
+- The screenshot did not show the Türkiye 1. Lig match rows, so no Turkish second-tier results were added.
