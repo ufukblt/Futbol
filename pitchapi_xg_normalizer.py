@@ -81,6 +81,9 @@ def normalize(snapshot: Path):
                     missing_xg += 1
                 else:
                     totals[tid] += xg
+        if total_shots == 0:
+            rejects.append({"match_id": match_id, "reason": "NO_SHOTS_REPORTED"})
+            continue
         if unknown_team or malformed or missing_xg:
             rejects.append({"match_id": match_id, "reason": "INCOMPLETE_SHOT_COVERAGE",
                             "shots": total_shots, "missing_xg": missing_xg,
