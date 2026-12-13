@@ -81,10 +81,10 @@ class ProviderAdapter:
         if not key: raise ProviderError(f"Credential unavailable: {self.key_env}")
         return self.client.request(self.base_url+path,method,{"Accept":"application/json",self.header:self.prefix+key},body)
 class StrikerAPIAdapter(ProviderAdapter):
-    def __init__(self,client=None): super().__init__("strikerapi","https://mcp.strikerapi.com/v1","STRIKERAPI_API_KEY","x-api-key","",client,interval=1.)
+    def __init__(self,client=None): super().__init__("strikerapi","https://mcp.strikerapi.com/v1","STRIKERAPI_API_KEY","x-api-key","",client,interval=6.)
     def call_tool(self,tool,params): return self.fetch("/"+tool,"POST",params)
 class PitchAPIAdapter(ProviderAdapter):
-    def __init__(self,client=None): super().__init__("pitchapi","https://api.pitchapi.dev/v1","PITCHAPI_API_KEY","X-API-KEY","",client,interval=.1)
+    def __init__(self,client=None): super().__init__("pitchapi","https://api.pitchapi.dev/v1","PITCHAPI_API_KEY","X-API-KEY","",client,interval=1.)
 class APIFootballAdapter(ProviderAdapter):
     def __init__(self,client=None): super().__init__("api_football","https://v3.football.api-sports.io","API_FOOTBALL_KEY","x-apisports-key","",client,interval=1.)
 class XGMindLiveAdapter(ProviderAdapter):
