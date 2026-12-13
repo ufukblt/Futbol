@@ -195,6 +195,8 @@ def build_priors(fixtures, teams, manifest, max_xg_age_days=45, input_cutoff_utc
         base = {
             "fixture_id": fixture.get("canonical_match_id") or fixture.get("match_key", ""),
             "league": league, "kickoff_utc": kickoff.isoformat().replace("+00:00", "Z"),
+            "home_team_id": fixture.get("home_team_id", ""),
+            "away_team_id": fixture.get("away_team_id", ""),
             "home_team": fixture.get("home_team") or fixture.get("home") or "",
             "away_team": fixture.get("away_team") or fixture.get("away") or "",
             "xg_source": "xgmind_bootstrap_2026-12-04",
