@@ -45,6 +45,9 @@ class AdapterTests(unittest.TestCase):
                 matrix=list(csv.DictReader(f))
             self.assertTrue(any(x["league"]=="Premier League" and x["source"]=="espn" and x["field"]=="confirmed_lineup" for x in matrix))
             self.assertTrue(any(x["league"]=="Premier League" and x["source"]=="espn" and x["field"]=="injury" for x in matrix))
+            self.assertTrue(any(x["league"]=="Premier League" and x["source"]=="pitchapi" and x["field"]=="xg" and x["storage_scope"]=="private_supabase" for x in matrix))
+            self.assertTrue(any(x["league"]=="Premier League" and x["source"]=="strikerapi" and x["field"]=="lineup" and x["storage_scope"]=="disabled" for x in matrix))
+            self.assertTrue(any(x["league"]=="Premier League" and x["source"]=="manual" and x["field"]=="injury" and x["storage_scope"]=="manual_missing" for x in matrix))
 
     def test_rejects_duplicate_fixture_rows_instead_of_overwriting(self):
         with tempfile.TemporaryDirectory() as td:
