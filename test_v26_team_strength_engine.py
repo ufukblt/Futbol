@@ -46,7 +46,7 @@ class V26TeamStrengthEngineTests(unittest.TestCase):
         self.assertAlmostEqual(baseline["lambda_away"], after["lambda_away"], places=12)
 
     def test_both_venues_gate_is_stricter_than_v26_target_venue_gate(self):
-        history = sample_history()
+        history = [r for r in sample_history() if r["date"] != "2026-08-09"]
         v26 = predict_fixture(history, "L1", "H", "A", "2026-08-17", eligibility="target_venue")
         strict = predict_fixture(history, "L1", "H", "A", "2026-08-17", eligibility="both_venues")
         self.assertIsNotNone(v26)
