@@ -1,72 +1,90 @@
 {
-  "schema": "v64-fixture-reconciliation-summary-v2",
-  "created_at_utc": "2026-12-12T23:37:45Z",
-  "tested_commit": "9fc974a3618278df30f8ce8a4aaa53cf95b5f030",
-  "ci_run": "https://github.com/ufukblt/Futbol/actions/runs/49041737615",
-  "source_snapshot_utc": "2026-12-12T22:05:06Z",
-  "season": "2026/27",
-  "method": "Exact league-scoped Open-Matchday ↔ ESPN source aliases; home/away direction preserved; date +/-1 day candidate filter; strict MATCHED requires kickoff delta within 15 minutes and both source snapshots FRESH.",
-  "league_summary": [
+  "schema": "fixture-reconciliation-v3",
+  "created_at_utc": "2026-12-13T00:04:58Z",
+  "execution": {
+    "workflow_run_id": 49043648607,
+    "commit": "e8df2cabdd51fcd9e736da2be4e6ed559b7d1089",
+    "status": "SUCCESS",
+    "python_tests": 180,
+    "source_collector_tests": 31
+  },
+  "sources": {
+    "open_matchday": {
+      "snapshot_at_utc": "2026-12-12T22:05:06.113140+00:00",
+      "freshness": "FRESH"
+    },
+    "espn": {
+      "snapshot_at_utc": "2026-12-12T22:05:06.925031+00:00",
+      "freshness": "FRESH",
+      "event_count": 90,
+      "event_window_start": "2026-12-12",
+      "event_window_end": "2026-12-26"
+    }
+  },
+  "method": "Exact league and source-specific canonical home/away IDs; preserve direction; compare only dates within both the Open-Matchday 14-day fixture horizon and ESPN event-date range; final MATCHED requires kickoff delta <=15 minutes. No fuzzy auto-join.",
+  "counts": {
+    "MATCHED": 69,
+    "OUTSIDE_ESPN_EVENT_WINDOW": 3
+  },
+  "counts_by_league": {
+    "Premier League": {
+      "MATCHED": 23,
+      "OUTSIDE_ESPN_EVENT_WINDOW": 3
+    },
+    "La Liga": {
+      "MATCHED": 15
+    },
+    "Bundesliga": {
+      "MATCHED": 12
+    },
+    "Serie A": {
+      "MATCHED": 16
+    },
+    "Ligue 1": {
+      "MATCHED": 3
+    }
+  },
+  "open_matchday_rows_in_current_horizon": 72,
+  "compared_and_matched": 69,
+  "true_team_pair_unmatched": 0,
+  "ambiguous": 0,
+  "kickoff_unknown": 0,
+  "kickoff_conflicts": 0,
+  "outside_espn_event_window": 3,
+  "not_compared_full_inventory": 1680,
+  "full_normalized_fixture_inventory": {
+    "PremierLeague": 380,
+    "LaLiga": 380,
+    "Bundesliga": 306,
+    "SerieA": 380,
+    "Ligue1": 306,
+    "total": 1752
+  },
+  "nonmatched_examples": [
     {
       "league": "Premier League",
-      "fixtures": 380,
-      "strict_espn_joins": 27,
-      "espn_comparison_window": "CURRENT_WINDOW"
+      "open_date": "2026-12-27",
+      "open_time": "15:00",
+      "home": "Coventry",
+      "away": "Chelsea",
+      "status": "OUTSIDE_ESPN_EVENT_WINDOW"
     },
     {
-      "league": "La Liga",
-      "fixtures": 380,
-      "strict_espn_joins": 19,
-      "espn_comparison_window": "CURRENT_WINDOW"
+      "league": "Premier League",
+      "open_date": "2026-12-27",
+      "open_time": "17:30",
+      "home": "Man Utd",
+      "away": "Nott'm Forest",
+      "status": "OUTSIDE_ESPN_EVENT_WINDOW"
     },
     {
-      "league": "Bundesliga",
-      "fixtures": 306,
-      "strict_espn_joins": 17,
-      "espn_comparison_window": "CURRENT_WINDOW"
-    },
-    {
-      "league": "Serie A",
-      "fixtures": 380,
-      "strict_espn_joins": 19,
-      "espn_comparison_window": "CURRENT_WINDOW"
-    },
-    {
-      "league": "Ligue 1",
-      "fixtures": 306,
-      "strict_espn_joins": 8,
-      "espn_comparison_window": "CURRENT_WINDOW"
+      "league": "Premier League",
+      "open_date": "2026-12-27",
+      "open_time": "20:00",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "status": "OUTSIDE_ESPN_EVENT_WINDOW"
     }
   ],
-  "totals": {
-    "fixtures": 1752,
-    "strict_espn_joins": 90,
-    "outside_current_espn_window": 1662,
-    "approved_canonical_cross_source_joins": 90
-  },
-  "status": "STRICT_PARTIAL_OPENFOOTBALL_PENDING",
-  "openfootball": {
-    "manifest_present": false,
-    "reconciliation": "NOT_RUN",
-    "score_conflicts": null
-  },
-  "note": "90 strict identity/kickoff joins are confirmed in the 15-day ESPN window. The other 1,662 fixtures are outside that window, not failed joins. The strict join does not verify score agreement; OpenFootball score reconciliation remains not evaluated.",
-  "data_quality": {
-    "normalized_fixtures": 1752,
-    "normalized_observations": 12440,
-    "orphan_observations": 0,
-    "invalid_or_missing_timestamps": 0,
-    "source_quality_groups": 165
-  },
-  "database_import": {
-    "fixtures_imported": 1752,
-    "observations_imported": 12440,
-    "observations_skipped_missing_provenance": 0,
-    "results_imported": 661,
-    "team_stat_rows_imported": 1312,
-    "unmapped_leagues": 0,
-    "integrity": "ok",
-    "foreign_key_check": "ok",
-    "database_scope": "temporary CI database"
-  }
+  "caveat": "The three 2026-12-27 fixtures are beyond the ESPN event window ending 2026-12-26 and are not alias mismatches. The 1,680 fixtures outside the current Open-Matchday 14-day fixture horizon are not compared. OpenFootball score reconciliation is separate and NOT_EVALUATED."
 }
