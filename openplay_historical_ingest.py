@@ -13,10 +13,12 @@ def get(url, accept="application/vnd.github+json", extra_headers=None):
     with urllib.request.urlopen(req,timeout=180) as r: return r.read()
 # Use authenticated GitHub release API (Actions GITHUB_TOKEN) to avoid
 # anonymous API rate limits and resolve the exact asset API URLs.
-release=json.loads(get("https://api.github.com/repos/nlbair/openplay/releases/tags/"+TAG,
+release_list=json.loads(get("https://api.github.com/repos/nlbair/openplay/releases?per_page=100",
                       extra_headers={"Authorization":"Bearer "+os.environ["GITHUB_TOKEN"]}))
+release=next((r for r in release_list if r.get("tag_name")==TAG),None)
+if release is None: raise SystemExit("RELEASE_TAG_NOT_FOUND_IN_API:"+TAG)
 assets={a["name"]:a["url"] for a in release.get("assets",[])}
-required=["checksums.json","matches.parquet","team_match_stats.parquet"]
+required=["checksums.json","matches.parquet","team_match_stats.parquet","data_issues.csv"]
 missing=[n for n in required if n not in assets]
 if missing: raise SystemExit("RELEASE_ASSETS_MISSING:"+",".join(missing))
 for name in required:
@@ -29,8 +31,10 @@ for name in ["matches.parquet","team_match_stats.parquet"]:
     if actual!=expected: raise SystemExit("SHA256_MISMATCH:"+name)
 match=pd.read_parquet(OUT/"matches.parquet")
 team=pd.read_parquet(OUT/"team_match_stats.parquet")
+issues=pd.read_csv(OUT/"data_issues.csv")
 codes={"eng","esp","ita","ger","fra"}
-match=match[(match.comp.astype(str).isin(codes)) & (match.in_v1_scope==True) & (match.status_code==6)].copy()
+bad=set(issues.loc[issues.in_v1_scope==True,"match_id"].astype(str))
+match=match[(match.comp.astype(str).isin(codes)) & (match.in_v1_scope==True) & (match.status_code==6) & (match.score_matches_events==True) & (~match.match_id.astype(str).isin(bad))].copy()
 team=team[(team.comp.astype(str).isin(codes))].copy()
 # Strict match key: provider match id + competition + season. No fuzzy team-name matching.
 key=["match_id","comp","season"]
@@ -54,8 +58,9 @@ for (mid,comp,season),grp in joined.groupby(["match_id","comp","season"],sort=Fa
       "home_npxg":None if pd.isna(h.npxg) else float(h.npxg),
       "away_npxg":None if pd.isna(a.npxg) else float(a.npxg),
       "home_shots":int(h.shots),"away_shots":int(a.shots),
-      "source_xg_model":str(h.xg_model),"source_url":str(h.url),
-      "source_scraped_at":None if pd.isna(h.scraped_at) else str(h.scraped_at),
+      "source_xg_model":str(match.loc[(match.match_id==mid)&(match.comp==comp)&(match.season==season),"xg_model"].iloc[0]),
+      "source_url":str(match.loc[(match.match_id==mid)&(match.comp==comp)&(match.season==season),"url"].iloc[0]),
+      "source_scraped_at":str(match.loc[(match.match_id==mid)&(match.comp==comp)&(match.season==season),"scraped_at"].iloc[0]),
       "source_snapshot_sha256":hashlib.sha256((checks["matches.parquet"]["sha256"]+checks["team_match_stats.parquet"]["sha256"]).encode()).hexdigest(),
       "score_matches_events":bool(h.score_matches_events and a.score_matches_events)
     })
