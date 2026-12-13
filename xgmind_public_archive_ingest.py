@@ -54,3 +54,5 @@ print(json.dumps({"status":"completed","provider":"xgmind_public_archive",
  "upserted":sent,"league_counts":{l:sum(1 for x in eligible if x["league"]==l) for l in sorted(ALLOWED)},
  "license":"CC-BY-4.0","attribution":"XG Mind"}))
 if sent!=len(eligible): raise SystemExit("UPSERT_COUNT_MISMATCH")
+
+# Keep this provider isolated from PitchAPI, OpenPlay and the 529-match archive.
