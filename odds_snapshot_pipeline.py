@@ -12,11 +12,18 @@ def normalize_odds_row(row,kickoff_at):
             "collected_at":row.get("collected_at"),"kickoff_at":kickoff_at,
             "status":"VERIFIED_PRE_KICKOFF" if ok else "UNKNOWN","model_eligible":ok}
 def no_vig_1x2(rows):
+    eligible=[r for r in rows if r.get("model_eligible") and str(r.get("market","")).lower() in {"1x2","h2h","match_winner"}]
+    # Never combine fixtures, bookmakers or markets; require exactly one price per outcome.
+    scopes={(r.get("fixture_id"),r.get("bookmaker"),str(r.get("market")).lower()) for r in eligible}
+    if len(scopes)!=1: return None
     p={}
-    for r in rows:
-        if r.get("model_eligible") and str(r.get("market","")).lower() in {"1x2","h2h","match_winner"}:
-            p[str(r.get("outcome")).upper()]=r.get("decimal_odds")
-    if not all(k in p and isinstance(p[k],(int,float)) and p[k]>1 for k in ("1","X","2")): return None
+    for r in eligible:
+        outcome=str(r.get("outcome","")).upper()
+        if outcome not in {"1","X","2"} or outcome in p: return None
+        value=r.get("decimal_odds")
+        if isinstance(value,bool) or not isinstance(value,(int,float)) or value<=1: return None
+        p[outcome]=value
+    if set(p)!={"1","X","2"}: return None
     inv={k:1/p[k] for k in ("1","X","2")}; total=sum(inv.values())
     return {k:v/total for k,v in inv.items()} if total else None
 def derive_observed_window(rows):
