@@ -28,3 +28,14 @@
 ## Implementation status
 
 odds_snapshot_pipeline.py rejects post-kickoff rows, distinguishes observed-window movement from true market opening/closing, and computes no-vig 1X2 only from complete markets. Real odds payloads, bookmaker coverage and licensed five-league coverage remain unverified.
+
+
+## OddsRelay event-history semantics addendum (2026-12-13)
+
+The current historical API exposes event change rows with timestamp, event_id, bookmaker, market, outcome, price and last_update; pagination uses limit/cursor, and meta.gaps must be inspected before treating a window as complete. Gzip is required for the historical raw-board endpoint. The normalizer maps the provider timestamp to observed/event time and requires the collector's own capture time separately. The provider event ID is retained; canonical fixture identity must come from a verified crosswalk, and no source-record ID is fabricated.
+
+Important opening-price distinction: the daily closing file defines open_at/open_price as the first time an outcome was seen in the file's observation window. That window starts when the file opens for the day, not necessarily when the market first opened. close_at/close_price is the last price/change at or before kickoff. Therefore the daily file's open_price must be labelled provider-window/day-open, not global market opening. Only a separate event history that actually reaches market inception can substantiate true market opening. The closing endpoint can substantiate a provider-recorded pre-kickoff close.
+
+Historical odds paid plans are personal-use only. Business use, including internal business use, requires an Enterprise contract. Region archive floors differ; UK/IE history begins 2026-10-17, while the additional listed regions begin 2026-11-16 and are bookmakers-only. The actual five-league/bookmaker/market coverage and archive completeness must be measured per event; do not extrapolate from the global catalogue.
+
+Source: https://oddsrelay.io/docs/guides/historical-odds
