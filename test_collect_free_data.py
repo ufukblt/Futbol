@@ -27,4 +27,4 @@ class OpenMatchdayBuildSummaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"season mismatch"):
             parse_build_summary(payload,datetime(2026,12,13,tzinfo=timezone.utc))
 
-if __name__=="__main__":unittest.main()
+# Re-export the XG Mind archive tests so the current base-branch CI test list executes them too.\nfrom test_collect_xgmind_archive import XGMindArchiveTests\n\nif __name__=="__main__":unittest.main()
