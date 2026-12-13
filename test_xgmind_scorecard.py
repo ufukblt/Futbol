@@ -12,7 +12,7 @@ class XGMindScorecardTests(unittest.TestCase):
                 {"score":"1-1","p":0.12},{"score":"0-0","p":0.11}],
                 "p_home":0.48,"p_draw":0.29,"p_away":0.23}
         return {"forecast_id":fid,"created_at_utc":created.isoformat(),
-                "kickoff_utc":kickoff.isoformat(),"input_cutoff_utc":(created+timedelta(minutes=1)).isoformat(),
+                "kickoff_utc":kickoff.isoformat(),"input_cutoff_utc":(created-timedelta(minutes=1)).isoformat(),
                 "league":"Premier League","home":"Home FC","away":"Away FC","model_version":"xgmind-test-v1",
                 "source_event_id":fid,"source_snapshot_ids":["snapshot:test"],
                 "predictions":{"form":None,"xg":pred if xg else None,"harman50":None},
