@@ -182,3 +182,16 @@ Her sağlayıcı için gerçek API key, gerçek cevap ve her beş ligde ayrı te
 Bir sonraki işlem sırası: (1) mevcut Open-Matchday/ESPN/OpenFootball kaynağının güncel dosya bazlı freshness doğrulaması, (2) StrikerAPI için tek ve bütçesi önceden hesaplanmış beş-lig örnek probe, (3) API anahtarı olmadan denenebilen OpenFootAPI public/demo katmanının sadece fixture/metadata kontrolü, (4) ücretli plan veya yeni abonelik gerektiren hiçbir işlem için kullanıcı adına satın alma yapılmadan teknik coverage/rights raporu. Ancak bunlardan sonra model parity, SQLite production ops ve walk-forward aşamalarına dönülecek.
 
 **Faz 2, model promotion, ana dal merge ve tarihsel arşiv değişikliği yoktur.**
+
+## 9. StrikerAPI coverage-ledger recheck — 2026-12-13
+
+The provider's own Data Atlas explicitly states that coverage is a product claim, not a freshness signal; operational freshness is tracked separately. V64 must therefore evaluate both coverage and data-status freshness independently.
+
+- **Fixtures/results:** marked Available from 2001/02 to current for every match listed.
+- **Lineups and box scores:** marked Partial. Full box-score history begins at different dates by league; lineups are not a guarantee that every field is present for every fixture.
+- **Match events:** marked Partial. Goals/substitutions broadly present, cards from 2011/12, and shots/fouls/corners/offsides from 2012/13; provider reports about 70–75 events per match from 2013/14.
+- **Shot locations/xG:** marked Partial. Complete from 2013/14 in most leagues, with exceptions: Premier League 2012/13 only about three-quarters of matches; Champions League and Europa League coverage remain incomplete for some seasons; a season's xG is null if more than one-fifth of matches have few shots logged. The five target leagues are broadly covered but per-season/per-match completeness still needs measurement.
+- **Odds:** marked Partial. Daily feed has one or two books per match since 2024/25; the deeper archive has opening/closing from June 2020 for 16 competitions, with 6–8 books per match in most competitions since 2022/23. This is materially better than assuming a stable multi-book daily feed.
+- **Implication:** StrikerAPI remains the strongest single technical candidate for current shot xG and odds, but it is not a complete all-field five-league feed. For each fixture, V64 must persist event count, shot count, missing-xG fraction, provider data-status timestamp, odds book count and lineup availability. `AVAILABLE` in the atlas never overrides a stale dataset status or missing fixture-level fields.
+
+Source: https://strikerapi.com/docs/atlas
