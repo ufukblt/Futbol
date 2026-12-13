@@ -12,7 +12,7 @@ def post(url, payload, headers, timeout=90):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             raw = response.read()
-            return json.loads(raw.decode()), dict(response.headers)
+            return json.loads(raw.decode()), {k.lower():v for k,v in response.headers.items()}
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "replace")[:1000]
         raise RuntimeError(f"HTTP_{e.code}:{body}") from e
