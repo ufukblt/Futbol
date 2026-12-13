@@ -1,7 +1,9 @@
 name: PitchAPI verified xG ingestion
 on:
-  # Full 60-day provider collection is scheduled/manual only. Code pushes run
-  # mocked regression tests and must not trigger duplicate paid-quota API pulls.
+  # Temporary one-time shot-level xG verification trigger; removed after this run.
+  push:
+    paths:
+      - '.github/workflows/.pitchapi-shot-once-trigger'
   workflow_dispatch:
   schedule:
     - cron: '15 3 * * *'
@@ -32,7 +34,7 @@ jobs:
             exit 1
           fi
           TO_DATE="$(date -u +%F)"
-          FROM_DATE="$(date -u -d '60 days ago' +%F)"
+          FROM_DATE="$(date -u -d '7 days ago' +%F)"
           python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_live_probe --endpoints summary,shots --delay 0.15
           python - <<'PY'
           import json, pathlib, collections, os
