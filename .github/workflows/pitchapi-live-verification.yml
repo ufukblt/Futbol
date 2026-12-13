@@ -8,6 +8,8 @@ on:
       - "pitchapi_fixture_adapter.py"
       - "pitchapi_team_strength_builder.py"
       - "pitchapi_xg_normalizer.py"
+      - "create_pitchapi_prospective_locks.py"
+      - "forecast_locker.py"
   workflow_dispatch:
   schedule:
     - cron: '15 3 * * *'
@@ -131,52 +133,6 @@ jobs:
               raise SystemExit('No complete match-level xG records after strict normalization.')
           PY
 
-
-      - name: Build isolated PitchAPI-only pre-match draft diagnostics
-        run: |
-          set -euo pipefail
-          OUT_DIR="offline_outputs"
-          rm -rf "$OUT_DIR"
-          FIXTURES="/tmp/pitchapi_live_probe/features/upcoming_reconciled_fixtures.csv"
-          STRENGTH="/tmp/pitchapi_live_probe/features/pitchapi_team_strength_inputs.json"
-          HISTORY="/tmp/pitchapi_live_probe/normalized_match_xg.json"
-          if [ ! -s "$HISTORY" ] || [ ! -s "$FIXTURES" ] || [ ! -s "$STRENGTH" ]; then
-            echo "PITCHAPI_MODEL_DRAFTS: SKIPPED — normalized history, reconciled fixtures or venue features missing." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          set +e
-          python offline_model_engine.py --provider-history "$HISTORY" --provider-team-strength "$STRENGTH" --fixtures "$FIXTURES"
-          RC=$?
-          set -e
-          if [ "$RC" -ne 0 ] || [ ! -s "$OUT_DIR/offline_forecasts_draft.json" ]; then
-            echo "PITCHAPI_MODEL_DRAFTS: BLOCKED — isolated draft engine did not produce a complete draft file; no predictions were locked or published." >> "$GITHUB_STEP_SUMMARY"
-            rm -rf "$OUT_DIR"
-            exit 0
-          fi
-          python - <<'PY'
-          import json, pathlib, collections, os
-          root=pathlib.Path("offline_outputs")
-          draft=json.loads((root/"offline_forecasts_draft.json").read_text())
-          report=json.loads((root/"offline_backtest_summary.json").read_text())
-          rows=draft.get("forecasts",[])
-          counts=collections.Counter(x.get("data_status","UNKNOWN") for x in rows)
-          xg=collections.Counter(x.get("provider_xg_status","UNKNOWN") for x in rows)
-          summary={
-            "draft_fixtures":len(rows),
-            "data_status_counts":dict(counts),
-            "provider_xg_status_counts":dict(xg),
-            "backtest_status":report.get("backtest",{}).get("status","UNKNOWN"),
-            "history_source_type":report.get("history_source_type"),
-            "provider_history_rows":report.get("provider_history_audit",{}).get("usable_rows"),
-            "provider_history_sha256":report.get("provider_history_audit",{}).get("normalized_history_file_sha256"),
-            "immutable_locks_created":0,
-            "scorelines_or_raw_payloads_published":False
-          }
-          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
-            f.write("\n## PitchAPI-only pre-match draft QA (counts only)\n\n"+json.dumps(summary,indent=2)+"\n")
-          print(json.dumps(summary))
-          PY
-          rm -rf "$OUT_DIR"
 
       - name: Ingest verified xG into private Supabase
         run: |
