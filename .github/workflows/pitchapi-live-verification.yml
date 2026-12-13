@@ -128,4 +128,4 @@ jobs:
           PY
           rm -rf /tmp/pitchapi_live_probe
 
-# Triggered once to verify the configured secret against live provider responses.
+# OIDC-secured PitchAPI to Supabase ingestion; no Supabase key stored in GitHub.
