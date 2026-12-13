@@ -65,6 +65,18 @@ class XGMindScorecardTests(unittest.TestCase):
             report=evaluate(root/"locks",root/"audits",root/"out",iterations=10)
             self.assertEqual(report["excluded_reasons"],{"LOCK_HASH_MISMATCH":1})
 
+    def test_non_xgmind_model_track_is_excluded(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); kickoff=datetime(2026,12,1,18,tzinfo=timezone.utc)
+            payload=self.payload("match-core",kickoff)
+            payload["model_version"]="core-v1-historical-parity"
+            lock_forecast(payload,now=kickoff-timedelta(hours=2),root=root/"locks")
+            audit_result("match-core",{"home":1,"away":0,"source":"ESPN","source_event_id":"match-core"},
+                         audited_at=(kickoff+timedelta(hours=3)).isoformat(),root=root/"audits",lock_root=root/"locks")
+            report=evaluate(root/"locks",root/"audits",root/"out",iterations=10)
+            self.assertEqual(report["scored_forecasts"],0)
+            self.assertEqual(report["excluded_reasons"],{"NOT_XGMIND_MODEL_VERSION":1})
+
     def test_date_cluster_bootstrap_requires_multiple_dates(self):
         self.assertEqual(cluster_bootstrap([{"date":"2026-12-01"}])["iterations"],0)
 
