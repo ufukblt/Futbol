@@ -4,6 +4,13 @@
 
 ## 1. OpenFootball independent score source — still blocked by upstream content
 
+### Open-Matchday primary-feed build freshness — strengthened
+
+The primary collector now fetches the upstream `build_summary.json` in addition to the 15 league CSVs. It validates the season and timezone-aware `generated_utc`, records the summary SHA-256, build age, per-league latest result date and upstream fixture/result counts. A fresh download timestamp cannot make a stale upstream build fresh.
+
+The normalized adapter carries this upstream content timestamp and digest onto each fixture. Provider target selection and independent score reconciliation now require both the local snapshot and upstream build content to be fresh (72-hour maximum) and provenance-backed. Missing/unknown metadata blocks those operations rather than silently falling back to retrieval time. The per-league `latest` result date is retained as context; it is not treated as stale solely because a league had no recent completed fixture.
+
+
 The collector already uses the upstream file's last-commit timestamp, not the time at which this repository downloaded the file. That is the correct freshness rule. Downloading a stale file today must not make it fresh.
 
 The upstream OpenFootball README explains that the generated JSON mirror is refreshed daily, but the upstream Football.TXT source repositories are not automatically refreshed daily. A recent repository-wide commit is therefore not evidence that each league-season file contains current results. The current 2026/27 Premier League text fixture file contains the 12 December matchday fixtures without final scores. The current file is not eligible to verify those scores merely because its URL responds.
@@ -97,7 +104,8 @@ PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not sta
 
 ## 8. Regression verification update
 
-- GitHub Actions run for commit `766bd0fc508adbffa873f5a170887b2c074e96f5` completed successfully: **198 tests passed, 1 skipped, 0 failures**. The suite includes V26 workbook parity, fresh-provenance probe-target selection, provider dataset-status capture, strict provider score reconciliation, provider history crosswalk, and provider freshness output formatting.
-- Provider freshness classification now fails closed when `plays` and `events` disagree, and the GitHub Actions output writer is covered by tests to ensure real newline delimiters.
+- GitHub Actions run for commit `bf3aa14ee54574d20f9e4aa427beba586c0a5bb0` completed successfully: **204 tests passed, 1 skipped, 0 failures**. The full suite includes upstream Open-Matchday build metadata parsing, stale-content target rejection, score-reconciliation content freshness gates, V26 workbook parity, provider dataset-status capture and provider history crosswalk.
+- A separate mocked source-collector/audit workflow also completed successfully on the same commit.
+- Provider freshness classification fails closed when `plays` and `events` disagree; the GitHub Actions output writer is tested for real newline delimiters.
 - Earlier non-failing CSV `ResourceWarning`s were corrected with context managers; the latest full run produced no resource warnings.
 - The single skipped test requires a normalized canonical-ID snapshot that is not currently available in the repository. It is not counted as a pass or as data coverage.
