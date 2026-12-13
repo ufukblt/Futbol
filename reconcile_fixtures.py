@@ -114,15 +114,20 @@ def main():
         league_counts[row["status"]]=league_counts.get(row["status"],0)+1
     OUT.mkdir(exist_ok=True)
     stamp=now.strftime("%Y%m%dT%H%M%SZ")
+    unmatched_examples=[{key:row.get("league"),"home":row.get("open_home"),"away":row.get("open_away"),"status":row.get("status")}
+        for row in records if row.get("status")!="MATCHED"][:25]
     report={"schema":"fixture-reconciliation-v2","created_at_utc":now.isoformat(),
         "open_matchday_retrieved_at_utc":op.get("created_at_utc"),"espn_retrieved_at_utc":ep.get("created_at_utc"),
         "open_matchday_snapshot_status":open_status,"espn_snapshot_status":espn_status,
         "max_snapshot_age_hours":MAX_SNAPSHOT_AGE_HOURS,"kickoff_tolerance_minutes":KICKOFF_TOLERANCE_MINUTES,
         "method":"Fresh source snapshots; explicit league-scoped aliases; direction-preserving identity; date candidate +/-1 day; MATCHED only when kickoff delta <=15 minutes.",
-        "counts":counts,"counts_by_league":counts_by_league,"total":len(records),"records":records}
+        "counts":counts,"counts_by_league":counts_by_league,"unmatched_examples":unmatched_examples,
+        "total":len(records),"records":records}
     (OUT/f"{stamp}.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({"total":len(records),"counts":counts,"counts_by_league":counts_by_league,"open_matchday_snapshot_status":open_status,"espn_snapshot_status":espn_status},ensure_ascii=False))
+    print(json.dumps({"total":len(records),"counts":counts,"counts_by_league":counts_by_league,
+        "unmatched_examples":unmatched_examples,
+        "open_matchday_snapshot_status":open_status,"espn_snapshot_status":espn_status},ensure_ascii=False))
     return 0
 
 if __name__=="__main__": raise SystemExit(main())
