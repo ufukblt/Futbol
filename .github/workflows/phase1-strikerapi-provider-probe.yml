@@ -50,6 +50,11 @@ jobs:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
           python strikerapi_pit_xg_collector.py --games /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv --out /tmp/strikerapi_probe/pit_xg --max-credits 400
+      - name: Verify StrikerAPI dataset freshness
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python fetch_strikerapi_data_status.py --out /tmp/strikerapi_probe/data_status.json
       - name: Collect timestamped odds and provider data status for exact matched fixtures
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
@@ -74,10 +79,15 @@ jobs:
                           'away_team_id':r.get('striker_away_team_id','')})
           PY
           if [ -s /tmp/strikerapi_probe/odds_games.csv ]; then
-            python strikerapi_collector.py --games /tmp/strikerapi_probe/odds_games.csv --out /tmp/strikerapi_probe/odds --max-credits 125 --include-data-status
+            python strikerapi_collector.py --games /tmp/strikerapi_probe/odds_games.csv --out /tmp/strikerapi_probe/odds --max-credits 125
           else
             echo "ODDS_PROBE_SKIPPED: no exact provider fixture IDs; no guessed IDs were used."
           fi
+      - name: Reconcile fresh StrikerAPI scores against Open-Matchday results
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python compare_strikerapi_results.py --provider-results /tmp/strikerapi_probe/pit_crosswalk/provider_results.csv --fixtures /tmp/v64_probe_normalized/normalized_fixtures.csv --observations /tmp/v64_probe_normalized/normalized_observations.csv --provider-status /tmp/strikerapi_probe/data_status.json --out /tmp/strikerapi_probe/results_audit.json
       - name: Publish sanitized coverage summary only
         if: always()
         run: |
@@ -96,6 +106,18 @@ jobs:
                         f"- Team coverage by league: {json.dumps(dict(by_league),ensure_ascii=False)}"]
           else:
               lines.append("- PIT xG result: NOT_RUN / unavailable")
+          score=root/'results_audit.json'
+          if score.exists():
+              d=json.loads(score.read_text())
+              lines += [f"- Provider score cross-check: {d.get('status')}",
+                        f"- Open-Matchday completed rows: {d.get('open_matchday_completed_rows',0)}",
+                        f"- Provider result rows: {d.get('provider_result_rows',0)}",
+                        f"- Exact matched scores: {d.get('matched',0)}",
+                        f"- Score agreements: {d.get('score_agreements',0)}",
+                        f"- Score conflicts: {d.get('score_conflicts',0)}",
+                        f"- Unmatched / ambiguous / kickoff conflicts: {d.get('unmatched',0)} / {d.get('ambiguous',0)} / {d.get('kickoff_conflicts',0)}"]
+          else:
+              lines.append("- Provider score cross-check: NOT_RUN / unavailable")
           odds=root/'odds'/'manifest.json'
           if odds.exists():
               d=json.loads(odds.read_text())
