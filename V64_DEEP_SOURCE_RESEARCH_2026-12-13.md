@@ -251,3 +251,37 @@ This is the strongest no-cost technical xG probe candidate found so far, but it 
 Official field reference: https://pitchapi.dev/docs/shots ; https://pitchapi.dev/xg-api ; https://pitchapi.dev/terms ; https://pitchapi.dev/football-data-api
 
 The PitchAPI collector now enforces a 45-day maximum date span before making any request, protecting the free daily quota from an accidental oversized backfill. The coverage report verifies each private raw payload against its recorded SHA-256 before reading it; a corrupt or mismatched payload is excluded from xG coverage.
+
+
+## 13. Football Charts — second public result-source challenger
+
+Official provider documentation and coverage pages were reviewed on 2026-12-13.
+
+- REST base: `https://api.football-charts.com/api/v1`. League codes are `premier`, `spain1`, `germany1`, `italy1`, `france1`; the provider's public catalogue lists current and previous seasons.
+- No-key REST access is documented at 25 requests/day per IP. A free key raises this to 200/day after email confirmation. The free tier is for personal projects/research with attribution (“Data by football-charts.com”); raw redistribution is not permitted. The provider says apps, sites, bots or channels used by others require its Commercial plan.
+- Free tier provides fixtures, results, tables, goal timing and its own public model probabilities. It does **not** provide match xG/statistics, live scores, lineups, player data or bookmaker odds.
+- Personal plan is €19/month (or €49 one-off through July 2027) and provides historical seasons, match statistics including team xG, shots, corners and cards, plus market-average closing odds. Official docs list xG/statistics for 66 leagues and show xG from 2022/23 for each of the five target top flights. The odds are market-average closing values, not bookmaker-level opening/closing histories. The public provider model's probabilities are a benchmark only and must not be substituted for V64 model predictions.
+- Provider claims daily data refresh at about 06:00 UTC. The API payload exposes source URL, attribution and fetched time; the current V64 probe explicitly checks whether per-match update timestamps are present. A daily fetch timestamp is not proof that each historical record was available at an earlier forecast cutoff. Strict historical point-in-time use requires our own dated snapshots and source hashes.
+- Source independence is not yet certified. Every league's returned source URL and attribution must be inspected; if it resolves to the same upstream source already used by another V64 arm, it is not counted as an independent cross-check.
+- Added `footballcharts_acceptance_probe.py`, `test_footballcharts_acceptance_probe.py` and manual workflow `.github/workflows/phase1-footballcharts-public-probe.yml`. The probe is capped at 11 requests per run (catalog + results + fixtures for five leagues), sends no Authorization header in no-key mode, retains only sanitized counts/timestamps/hashes, and never uploads raw responses.
+- This probe is a public fixtures/results coverage test, not proof of xG, injury, lineup, odds or referee coverage. It has not been live-dispatched from this environment; mocked regression tests do not count as provider payload evidence.
+
+Decision: **ACCEPTANCE PROBE READY / LIVE SOURCE VALIDATION OPEN.** Use as a candidate independent results/fixtures source only after a real run confirms five-league catalog, season, endpoint status, attribution, source URLs, freshness and score reconciliation. Keep its xG/statistics/closing-odds fields unavailable on the free tier. Do not buy Personal or Commercial without explicit approval.
+
+Official references: https://www.football-charts.com/developers ; https://www.football-charts.com/match-statistics ; https://www.football-charts.com/csv-downloads ; https://www.football-charts.com/free-football-data .
+
+## 14. OpenFootAPI — five-league feature challenger
+
+Official documentation, coverage explorer, pricing and terms were reviewed on 2026-12-13.
+
+- Competition IDs documented for the target leagues: `comp_premier_league_eng`, `comp_laliga_es`, `comp_bundesliga_de`, `comp_serie_a_it`, `comp_ligue_1_fr`.
+- Starter: 5,000 requests/month for fixtures, results, competitions, standings and search. Developer: USD 14/month, 250,000 requests/month, events, confirmed lineups, and xG/shot maps for the five target leagues (best-effort per match).
+- The documented xG endpoint returns shot rows and per-shot xG where a source shot map exists. A resolved match without a usable shot map can return `404 feature_not_available`; a successful fixture or lineup request does not imply xG exists.
+- Every response carries `meta.sources`; each competition carries its applicable licence. OpenFootAPI terms permit internal statistical research, model training, evaluation, validation and long-term caching of lawfully received responses. They explicitly do not grant rights to redistribute upstream provider feeds; upstream licence obligations remain attached.
+- The service disclaims guaranteed availability/freshness and has no SLA. Therefore provider plan-level coverage is not accepted as fixture-level coverage.
+- Added `openfootapi_acceptance_probe.py`, `test_openfootapi_acceptance_probe.py` and manual workflow `.github/workflows/phase1-openfootapi-acceptance-probe.yml`. The probe uses explicit competition IDs, checks per-match xG/lineup/events responses, extracts source/licence metadata and timestamps, hashes responses, sanitizes match IDs, and does not persist or upload raw payloads. It supports no-key/public preview for catalogue and fixture/results probing; Developer-only endpoints will remain plan-restricted without a Developer key.
+- No OpenFootAPI key has been configured and no live API payload has been accepted. Mocked tests establish parser behaviour only.
+
+Decision: **TECHNICAL CHALLENGER / LIVE PAYLOAD AND RIGHTS AUDIT OPEN.** Free Starter may be used to test fixture/result coverage. Developer is a possible second xG/lineup challenger only after per-match source/licence metadata, 2026/27 sample coverage and intended-use rights are reviewed. No purchase or provider promotion has occurred.
+
+Official references: https://openfootapi.com/docs ; https://openfootapi.com/coverage ; https://openfootapi.com/pricing ; https://openfootapi.com/terms .
