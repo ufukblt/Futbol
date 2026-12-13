@@ -15,7 +15,7 @@ class XGEvaluationTests(unittest.TestCase):
           "p_away":sum(v for (h,a),v in grid.items() if h<a),
           "score":f"{ranked[0][0][0]}-{ranked[0][0][1]}","score_probability":ranked[0][1],
           "top3":[{"score":f"{h}-{a}","p":p} for (h,a),p in ranked]}
-        record={"forecast_id":"fixture-1","created_at_utc":self.now.isoformat(),
+        record={"forecast_id":"fixture-1","source_event_id":"event-1","created_at_utc":self.now.isoformat(),
           "input_cutoff_utc":self.now.isoformat(),"kickoff_utc":(self.now+timedelta(days=1)).isoformat(),
           "locked_at_utc":self.now.isoformat(),"league":"Premier League","home":"A","away":"B",
           "predictions":{"xg":pred,"form":None,"harman50":None},
@@ -62,6 +62,16 @@ class XGEvaluationTests(unittest.TestCase):
             path.write_text(json.dumps(obj))
             report=evaluate(locks,audits,now=self.now+timedelta(days=3))
             self.assertEqual(report["counts"]["outcome_source_provenance_missing"],1)
+    def test_outcome_snapshot_must_be_post_kickoff(self):
+        with tempfile.TemporaryDirectory() as d:
+            locks,audits=Path(d)/"locks",Path(d)/"audits"; locks.mkdir(); audits.mkdir()
+            lock=self.make_lock(locks); self.make_audit(audits,lock)
+            path=audits/"fixture-1.json"; obj=json.loads(path.read_text())
+            obj["actual_result"]["source_snapshot_created_at_utc"]=self.now.isoformat()
+            obj.pop("audit_sha256"); obj["audit_sha256"]=hashlib.sha256(canonical(obj)).hexdigest()
+            path.write_text(json.dumps(obj))
+            report=evaluate(locks,audits,now=self.now+timedelta(days=3))
+            self.assertEqual(report["counts"]["outcome_snapshot_not_post_kickoff"],1)
     def test_audit_before_kickoff_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             locks,audits=Path(d)/"locks",Path(d)/"audits"; locks.mkdir(); audits.mkdir()
