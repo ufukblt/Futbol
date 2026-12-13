@@ -13,7 +13,8 @@ def classify(payload):
     result={}
     for key in ("games","plays","events","odds"):
         result[f"{key}_fresh"]=by.get(key,{}).get("status")=="fresh"
-    result["events_fresh"]=result["plays_fresh"] or result["events_fresh"]
+    event_items=[by[key] for key in ("plays","events") if key in by]
+    result["events_fresh"]=bool(event_items) and all(item.get("status")=="fresh" for item in event_items)
     return result
 
 def write_github_outputs(values,path):
