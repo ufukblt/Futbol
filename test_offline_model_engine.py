@@ -2,8 +2,43 @@ import unittest, tempfile, json
 from pathlib import Path
 from datetime import date, datetime, timezone, timedelta
 from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness
+from build_xgmind_bootstrap_priors import load_bootstrap as load_xgmind_bootstrap, predict_xgmind_bootstrap
 
 class OfflineModelTests(unittest.TestCase):
+    def test_xgmind_bootstrap_generates_pit_expected_goals_from_real_snapshot(self):
+        root=Path(__file__).parent
+        teams,manifest=load_xgmind_bootstrap(
+            root/"data/xgmind/bootstrap_team_state_2026-12-04.csv",
+            root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json",
+            root/"team_alias_registry_v64.json"
+        )
+        registry=json.loads((root/"team_alias_registry_v64.json").read_text(encoding="utf-8"))
+        result=predict_xgmind_bootstrap(
+            "Premier League","Arsenal","Aston Villa",teams,manifest,registry,
+            "2026-12-13T13:00:00Z","2026-12-14T18:00:00Z"
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result["input_source"],"xgmind_bootstrap_last10")
+        self.assertGreater(result["lambda_home"],0)
+        self.assertGreater(result["lambda_away"],0)
+        distribution=summarize(result["lambda_home"],result["lambda_away"])
+        self.assertAlmostEqual(distribution["p_home"]+distribution["p_draw"]+distribution["p_away"],1.0,places=5)
+        self.assertTrue(distribution["score"])
+
+    def test_xgmind_bootstrap_blocks_baseline_not_available_at_cutoff(self):
+        root=Path(__file__).parent
+        teams,manifest=load_xgmind_bootstrap(
+            root/"data/xgmind/bootstrap_team_state_2026-12-04.csv",
+            root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json",
+            root/"team_alias_registry_v64.json"
+        )
+        registry=json.loads((root/"team_alias_registry_v64.json").read_text(encoding="utf-8"))
+        result=predict_xgmind_bootstrap(
+            "Premier League","Arsenal","Aston Villa",teams,manifest,registry,
+            "2026-12-13T12:00:00Z","2026-12-14T18:00:00Z"
+        )
+        self.assertIsNone(result)
+
     def test_poisson_mass_grid_normalized(self):
         d=score_distribution(1.4,1.1)
         self.assertAlmostEqual(sum(x[2] for x in d),1.0,places=10)
