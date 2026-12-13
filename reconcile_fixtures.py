@@ -89,7 +89,8 @@ def main():
             for row in csv.DictReader(f):
                 try: d=parse_date(row.get("date",""))
                 except (TypeError,ValueError): continue
-                if not (now.date() <= d <= (now+timedelta(days=14)).date()): continue
+                # Keep the reconciliation horizon aligned with the ESPN collector (today + 21 days).
+                if not (now.date() <= d <= (now+timedelta(days=21)).date()): continue
                 h=row.get("home",""); a=row.get("away","")
                 base={"league":rec.get("league"),"open_date":row.get("date"),"open_time":row.get("time"),"open_home":h,"open_away":a}
                 if open_status!="FRESH":
