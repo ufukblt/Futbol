@@ -37,7 +37,8 @@ class XGMindDraftLockTests(unittest.TestCase):
             lock=json.loads((Path(d)/"locks"/"xgmind-event-1.json").read_text())
             self.assertIsNone(lock["predictions"]["form"])
             self.assertEqual(lock["model_version"],"xgmind-v64-bootstrap-2026-12-13")
-            self.assertEqual(lock["data_quality"]["xg_freshness_status"],"FRESH_LE_14D")\n            self.assertEqual(lock["created_at_utc"],now.isoformat())
+            self.assertEqual(lock["data_quality"]["xg_freshness_status"],"FRESH_LE_14D")
+            self.assertEqual(lock["created_at_utc"],now.isoformat())
 
     def test_past_or_too_close_kickoff_is_not_locked(self):
         with tempfile.TemporaryDirectory() as d:
