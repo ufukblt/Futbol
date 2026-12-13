@@ -240,3 +240,11 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - The 300-credit/three-match private probe remains deliberately a source-quality diagnostic. It does **not** meet the five-match model-input gate. A full five-match history for one target per five leagues can require 500 event credits plus 10 league-history credits before odds, status, lineups or availability; it cannot fit the 500-credit free monthly allowance.
 - Added regression tests for a complete five-match input and for a three-match diagnostic sample being rejected by the model loader. CI is running on the new branch head; results will be recorded only after completion.
 - No provider key or live provider call was used. No predictions, canonical workbook, model coefficients or main-branch files were changed. Phase 1 remains HOLD; no Phase 2 or merge.
+
+## 12. PIT xG eligibility regression verification — 2026-12-13
+
+- Python regression suite on the code-change commit: **220 tests passed, 1 skipped, 0 failures** (run [49101665077](https://github.com/ufukblt/Futbol/actions/runs/49101665077)). The skipped normalized canonical-ID snapshot test remains a data-availability limitation, not a pass.
+- Source collector suite: **31 tests passed, 0 failures** (run [49101664971](https://github.com/ufukblt/Futbol/actions/runs/49101664971)).
+- New tests prove five complete venue matches are accepted and a three-match sample yields zero model-ready rows and is rejected by the provider model loader.
+- The two successful CI runs cover code commit `c38b03580379f2c9b180be727b940ec1d6da4196`. Subsequent commits only append documentation; no source or model code changed after the tested commit.
+- PR #5 remains open and draft; no merge, Phase 2, production deployment, provider credential use or live private API request occurred.
