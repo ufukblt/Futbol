@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Collect conservative ESPN soccer injury reports using the league endpoint only.
 
-The league-wide endpoint is retained as a diagnostic only: it returned empty
-payloads for all five leagues in the last verified run. Team-scoped reports are
-queried for teams present in the current ESPN scoreboard window. Only explicit
-player injury records become observations; empty/unsupported responses remain
-UNKNOWN and never imply that a squad is fully fit.
+Team-scoped soccer routes returned empty objects during the probe and are
+disabled. The league endpoint is queried once per league. Only explicit player
+injury records become observations; empty/unsupported responses remain UNKNOWN
+and never imply that a squad is fully fit.
 """
 from __future__ import annotations
 import argparse, csv, hashlib, json, time
