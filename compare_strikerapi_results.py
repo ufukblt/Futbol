@@ -127,7 +127,7 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
     provider_only=len(provider)-len(used)
     matched=counts["MATCHED_SCORE_AGREEMENT"]+counts["MATCHED_SCORE_CONFLICT"]
     return {"schema":"provider-score-reconciliation-v1",
-        "status":"VERIFIED_WITH_SCORE_CONFLICTS" if counts["MATCHED_SCORE_CONFLICT"] else "VERIFIED_NO_SCORE_CONFLICTS",
+        "status":("NO_COMPARABLE_MATCHES" if matched==0 else ("VERIFIED_WITH_SCORE_CONFLICTS" if counts["MATCHED_SCORE_CONFLICT"] else "VERIFIED_NO_SCORE_CONFLICTS")),
         "freshness_gates":gates,"games_dataset_status":games_status.get("status"),
         "games_last_updated":games_status.get("last_updated"),"games_age_hours":games_age,
         "primary_age_hours":primary_age,"provider_response_age_hours":provider_age,
