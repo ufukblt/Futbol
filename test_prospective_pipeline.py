@@ -27,7 +27,8 @@ class ProspectivePipelineTests(unittest.TestCase):
                     "kickoff_utc":kickoff.isoformat().replace("+00:00","Z"),
                     "home_team":home,"away_team":away,
                     "match_status":"COMPLETED","is_completed":"true",
-                    "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64
+                    "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64,
+                    "primary_retrieved_at_utc":now.isoformat()
                 })
                 aliases[home]=home.lower()
                 aliases[away]=away.lower()
@@ -35,7 +36,7 @@ class ProspectivePipelineTests(unittest.TestCase):
                     observations.append({
                         "match_key":key,"source":"open-matchday","field":field,
                         "value":str(value),
-                        "observed_at_utc":(now-timedelta(hours=1)).isoformat().replace("+00:00","Z"),
+                        "observed_at_utc":now.isoformat().replace("+00:00","Z"),
                         "evidence_status":"COMPLETED_MATCH_STAT","snapshot_sha256":snapshot
                     })
         if overdue:
@@ -45,7 +46,8 @@ class ProspectivePipelineTests(unittest.TestCase):
                 "kickoff_utc":past.isoformat().replace("+00:00","Z"),
                 "home_team":"A","away_team":"B",
                 "match_status":"SCHEDULED_OR_UNKNOWN","is_completed":"false",
-                "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64
+                "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64,
+                "primary_retrieved_at_utc":now.isoformat()
             })
             aliases["A"]="a";aliases["B"]="b"
         target=now+timedelta(days=1)
@@ -54,13 +56,14 @@ class ProspectivePipelineTests(unittest.TestCase):
             "kickoff_utc":target.isoformat().replace("+00:00","Z"),
             "home_team":"A","away_team":"B",
             "match_status":"SCHEDULED_OR_UNKNOWN","is_completed":"false",
-            "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64
+            "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64,
+            "primary_retrieved_at_utc":now.isoformat()
         })
         fixture_path=root/"normalized_fixtures.csv"
         observation_path=root/"normalized_observations.csv"
         alias_path=root/"aliases.json"
         with fixture_path.open("w",encoding="utf-8",newline="") as f:
-            w=csv.DictWriter(f,fieldnames=["match_key","league","kickoff_utc","home_team","away_team","match_status","is_completed","primary_source","primary_snapshot_sha256"])
+            w=csv.DictWriter(f,fieldnames=["match_key","league","kickoff_utc","home_team","away_team","match_status","is_completed","primary_source","primary_snapshot_sha256","primary_retrieved_at_utc"])
             w.writeheader();w.writerows(fixtures)
         with observation_path.open("w",encoding="utf-8",newline="") as f:
             w=csv.DictWriter(f,fieldnames=["match_key","source","field","value","observed_at_utc","evidence_status","snapshot_sha256"])
@@ -82,8 +85,8 @@ class ProspectivePipelineTests(unittest.TestCase):
             "status_state":"pre","completed":False
         }]}
         op={"created_at_utc":now.isoformat(),"records":[
-            {"dataset":"fixtures","sha256":"b"*64},
-            {"dataset":"results","sha256":"a"*64}
+            {"dataset":"fixtures","sha256":"b"*64,"retrieved_at_utc":now.isoformat()},
+            {"dataset":"results","sha256":"a"*64,"retrieved_at_utc":now.isoformat()}
         ]}
         for name,obj in (("rec.json",rec),("espn.json",espn),("open.json",op)):
             (root/name).write_text(json.dumps(obj),encoding="utf-8")
