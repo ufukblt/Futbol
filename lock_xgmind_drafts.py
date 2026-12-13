@@ -107,7 +107,9 @@ def create_xgmind_locks(workbook_path=DEFAULT_WORKBOOK,reconciliation_path=DEFAU
             if len(xg_sha)!=64 or any(c not in "0123456789abcdef" for c in xg_sha):
                 raise ValueError("INVALID_XGMIND_SOURCE_SHA256")
             ha=parse_num(row["home_xg_age_days"]); aa=parse_num(row["away_xg_age_days"])
-            if ha<0 or aa<0: raise ValueError("INVALID_XG_AGE")\n            if max(ha,aa)>14:\n                raise ValueError("STALE_XG_INPUT_GT_14D")
+            if ha<0 or aa<0: raise ValueError("INVALID_XG_AGE")
+            if max(ha,aa)>14:
+                raise ValueError("STALE_XG_INPUT_GT_14D")
             top3=json.loads(str(row["top3"]))
             if not isinstance(top3,list) or len(top3)<3: raise ValueError("INVALID_TOP3_JSON")
             xg={
