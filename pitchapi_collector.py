@@ -108,12 +108,19 @@ def match_metadata(match, league, day):
     stage=match.get("stage") or match.get("round")
     if isinstance(stage,dict):
         stage=stage.get("name") or stage.get("type")
+    status=match.get("status") or match.get("state")
+    if isinstance(status,dict):
+        status=status.get("state") or status.get("name") or status.get("type")
+    status_text=str(status).casefold() if status is not None else ""
+    completed=bool(match.get("completed")) or status_text in {"completed","finished","final","ft","played","post"}
     return {
         "match_id":str(match.get("id")),
         "date_utc":day.isoformat(),
         "kickoff_utc":kickoff,
         "league":league,
         "stage":str(stage) if stage is not None else None,
+        "match_status":str(status) if status is not None else None,
+        "completed":completed,
         "home_team_id":str(home_id) if home_id is not None else None,
         "home_team":str(home_name) if home_name is not None else None,
         "away_team_id":str(away_id) if away_id is not None else None,
@@ -178,6 +185,11 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
                         stage=data.get("stage") or data.get("round")
                         if isinstance(stage,dict): stage=stage.get("name") or stage.get("type")
                         if stage is not None: meta["stage"]=str(stage)
+                        status=data.get("status") or data.get("state")
+                        if isinstance(status,dict): status=status.get("state") or status.get("name") or status.get("type")
+                        if status is not None:
+                            meta["match_status"]=str(status)
+                            meta["completed"]=bool(data.get("completed")) or str(status).casefold() in {"completed","finished","final","ft","played","post"}
                 except PitchAPIError as exc:
                     manifest["errors"].append({"source_key": endpoint, "retrieved_at_utc": stamp, "error": str(exc)})
                     if "status=429" in str(exc):
