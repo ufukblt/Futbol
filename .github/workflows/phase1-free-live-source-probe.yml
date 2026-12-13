@@ -79,6 +79,7 @@ jobs:
           completeness=load('/tmp/v64_free_probe/result_completeness_report.json')
           if completeness:
               lines.append(f"- Result completeness overall: {completeness.get('overall_status')}")
+              lines.append(f"- Upstream content build: {json.dumps(completeness.get('upstream_build_summary',{}),ensure_ascii=False)}")
               for league,status in completeness.get('by_league',{}).items():
                   lines.append(f"- Result completeness {league}: {json.dumps({'status':status.get('status'),'latest_result_date':status.get('latest_result_date'),'latest_result_age_hours':status.get('latest_result_age_hours'),'overdue_unresolved_fixture_count':status.get('overdue_unresolved_fixture_count'),'reasons':status.get('reasons')},ensure_ascii=False)}")
           else:
