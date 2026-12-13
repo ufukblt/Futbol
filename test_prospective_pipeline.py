@@ -2,15 +2,24 @@ import json, tempfile, unittest
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from unittest.mock import patch
+from openpyxl import Workbook
 from create_prospective_locks import create_locks
 from audit_completed_forecasts import audit_completed
 from forecast_locker import lock_forecast
 
 class ProspectivePipelineTests(unittest.TestCase):
+    def make_workbook(self, path):
+        wb=Workbook()
+        ws=wb.active; ws.title="Takim_Adi_Denetimi"
+        ws.append(["Lig","Kaynak takım adı","Standart eşleşme anahtarı","Kaynak"])
+        ws.append(["Premier League","A","a","test"])
+        ws.append(["Premier League","B","b","test"])
+        wb.save(path)
+
     def test_create_lock_requires_two_fresh_sources_and_records_missing_fields(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); now=datetime(2026,12,9,16,tzinfo=timezone.utc)
-            workbook=root/"source.xlsx"; workbook.write_bytes(b"test")
+            workbook=root/"source.xlsx"; self.make_workbook(workbook)
             kickoff=now+timedelta(days=1)
             rec={"records":[{"status":"MATCHED","espn_event_id":"e1","league":"Premier League",
                 "open_home":"A","open_away":"B"}]}
@@ -61,7 +70,7 @@ class ProspectivePipelineTests(unittest.TestCase):
     def test_partial_model_lock_preserves_unavailable_tracks_as_null(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); now=datetime(2026,12,9,16,tzinfo=timezone.utc)
-            workbook=root/"source.xlsx"; workbook.write_bytes(b"test")
+            workbook=root/"source.xlsx"; self.make_workbook(workbook)
             kickoff=now+timedelta(days=1)
             rec={"records":[{"status":"MATCHED","espn_event_id":"e2","league":"Premier League","open_home":"A","open_away":"B"}]}
             espn={"created_at_utc":now.isoformat(),"events":[{"event_id":"e2","league_slug":"eng.1","kickoff_utc":kickoff.isoformat(),"status_state":"pre","completed":False}]}
