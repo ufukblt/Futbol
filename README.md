@@ -19,6 +19,7 @@ Live/current-match xG, shot-level xG, confirmed lineups, injuries/suspensions, b
 - The public archive documents a 30-day lag. It does not close current xG freshness for matches in that lag window.
 - The existing 529-match xGTables/Sportmonks values remain a separate legacy user archive. xGTables explicitly prohibits automated collection of its 2026/27 data; no refresh/scrape is performed. Provider xG values are never averaged.
 - Tests: `python -m unittest -v test_collect_xgmind_archive.py`.
+- XG-only draft scoring: `python score_xgmind_priors.py --priors xgmind_bootstrap_priors/prior_features.csv --source-manifest data/xgmind/bootstrap_team_state_2026-12-04.manifest.json --out xgmind_bootstrap_priors`. It emits a separate score distribution only for fixtures strictly after the current input cutoff; forecasts are draft/unlocked and are not blended with Form, Harman50 or V26.
 
 ## Automation
 The separate source-collection workflow is scheduled every six hours (05:25, 11:25, 17:25 and 23:25 UTC). Its live success is not yet certified. The offline QA workflow runs independently on changes to the model code. No API key or secret is required.
