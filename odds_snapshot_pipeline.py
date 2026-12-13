@@ -72,3 +72,31 @@ def normalize_oddsrelay_change(row,kickoff_at,collected_at,fixture_id=None,home_
         out["history_status"]="GAP_FREE";out["history_gap_count"]=0
     # Exchange rows use back_price/lay_price, not bookmaker decimal price; keep them out of 1X2 no-vig.
     return out
+
+def normalize_oddsrelay_closing_outcome(row,kickoff_at,collected_at,fixture_id=None,home_team=None,away_team=None):
+    """Map OddsRelay daily closing row; its open price is only first-seen in that UTC-day file."""
+    raw_outcome=str(row.get("name") or row.get("outcome") or "").strip()
+    outcome=raw_outcome
+    if raw_outcome.casefold() in {"draw","tie"}: outcome="X"
+    elif raw_outcome=="1" or raw_outcome.upper()=="X" or raw_outcome=="2": outcome=raw_outcome.upper()
+    elif home_team and raw_outcome.casefold()==str(home_team).casefold(): outcome="1"
+    elif away_team and raw_outcome.casefold()==str(away_team).casefold(): outcome="2"
+    close_price=row.get("close_price")
+    valid_close=not isinstance(close_price,bool) and isinstance(close_price,(int,float)) and close_price>1
+    open_price=row.get("open_price")
+    valid_open=not isinstance(open_price,bool) and isinstance(open_price,(int,float)) and open_price>1
+    mapped={"fixture_id":fixture_id,"provider_event_id":row.get("event_id"),
+            "source_id":"oddsrelay","source_record_id":row.get("source_record_id"),
+            "bookmaker":row.get("bookmaker"),"market":row.get("market"),
+            "outcome":outcome,"decimal_odds":close_price if valid_close else None,
+            "observed_at":row.get("close_at"),"event_time":row.get("close_at"),
+            "collected_at":collected_at}
+    out=normalize_odds_row(mapped,kickoff_at)
+    out.update({"provider_window_open_at":row.get("open_at"),
+                "provider_window_open_price":open_price if valid_open else None,
+                "provider_pre_kickoff_close_at":row.get("close_at"),
+                "provider_pre_kickoff_close_price":close_price if valid_close else None,
+                "opening_semantics":"FIRST_SEEN_IN_UTC_DAY_WINDOW",
+                "closing_semantics":"LAST_PRICE_AT_OR_BEFORE_KICKOFF",
+                "audit_only":not out["model_eligible"]})
+    return out
