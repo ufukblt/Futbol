@@ -8,7 +8,7 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
         rawdir.mkdir()
         payloads = {
             "matches/m_ABC123": {"data": {
-                "id": "m_ABC123", "status": status, "date": "2026-12-12",
+                "id": "m_ABC123", "status": status, "date": "2026-12-12", "score_home": 1, "score_away": 0,
                 "time_utc": "2026-12-12T18:00:00Z",
                 "league": {"id": "l_4WFCIZ", "name": "Premier League"},
                 "home_team": {"id": "t_HOME", "name": "Home FC"},
@@ -38,6 +38,9 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             row = result["matches"][0]
             self.assertEqual(row["home_team_id"], "t_HOME")
             self.assertEqual(row["away_team_id"], "t_AWAY")
+            self.assertEqual(row["home_goals"], 1)
+            self.assertEqual(row["away_goals"], 0)
+            self.assertTrue(row["score_complete"])
             self.assertAlmostEqual(row["home_xg"], 0.2)
             self.assertAlmostEqual(row["away_xg"], 0.3)
             self.assertTrue(row["xg_complete"])
