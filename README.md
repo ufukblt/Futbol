@@ -14,6 +14,7 @@ Live/current-match xG, shot-level xG, confirmed lineups, injuries/suspensions, b
 ## Lagged xG archive (V64)
 - Source: XG Mind public CSV archive, CC BY 4.0, with attribution to XG Mind.
 - Run: `python collect_xgmind_archive.py --out xgmind_snapshots`; optionally add `--fixtures normalized_data_v64/normalized_fixtures.csv` to build point-in-time team priors.
+- Immediate bootstrap: the preserved 2026-12-04 XG Mind snapshot contains last-10 xG-for/xG-against priors for all 96 current five-league teams in `data/xgmind/bootstrap_team_state_2026-12-04.csv`; provenance and SHA-256 are in the adjacent manifest. Build fixture priors with `python build_xgmind_bootstrap_priors.py --fixtures normalized_data_v64/normalized_fixtures.csv --out xgmind_bootstrap_priors`.
 - The collector filters by both league and country, stores source SHA-256/retrieval timestamp, preserves missing xG, resolves only exact aliases already in the V64 registry, excludes same-day/future observations, and returns HOLD if the source snapshot is after kickoff or the latest team xG observation is more than 45 days old.
 - The public archive documents a 30-day lag. It does not close current xG freshness for matches in that lag window.
 - The existing 529-match xGTables/Sportmonks values remain a separate legacy user archive. xGTables explicitly prohibits automated collection of its 2026/27 data; no refresh/scrape is performed. Provider xG values are never averaged.
