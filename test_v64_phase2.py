@@ -122,8 +122,7 @@ class TestV64Phase2(unittest.TestCase):
   rows=[{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:01:00Z"},{"fixture_id":"m","bookmaker":"A","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
   self.assertIsNone(no_vig_1x2(rows))
 
-if __name__ == "__main__":
- unittest.main()
+
 
  def test_verified_but_empty_value_does_not_count_coverage(self):
   r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":None}])
@@ -142,3 +141,6 @@ if __name__ == "__main__":
  def test_quality_freshness_uses_collection_time(self):
   r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":0.4,"event_time":"2026-12-01T17:00:00Z","collected_at":"2026-12-14T17:00:00Z"}])
   self.assertEqual(r["groups"][0]["latest_collected_at"],"2026-12-14T17:00:00Z")
+
+if __name__ == "__main__":
+ unittest.main()
