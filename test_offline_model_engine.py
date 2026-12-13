@@ -1,7 +1,7 @@
 import unittest, tempfile, json
 from pathlib import Path
 from datetime import date, datetime, timezone, timedelta
-from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness
+from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness, load_pitchapi_history
 
 class OfflineModelTests(unittest.TestCase):
     def test_poisson_mass_grid_normalized(self):
@@ -141,6 +141,24 @@ class OfflineModelTests(unittest.TestCase):
         self.assertEqual(outcome(1,1),1)
         self.assertEqual(outcome(0,2),2)
 
+
+    def test_pitchapi_history_isolated_and_requires_complete_score_and_xg(self):
+        payload={"schema":"pitchapi-match-team-xg-v1","matches":[
+          {"league":"Premier League","date":"2026-12-01","home_team":"Arsenal","away_team":"Chelsea",
+           "home_goals":2,"away_goals":1,"score_complete":True,"home_xg":1.7,"away_xg":0.8,"xg_complete":True,
+           "match_id":"m1","observed_at_utc":"2026-12-02T00:00:00Z","shot_payload_sha256":"a"*64},
+          {"league":"Premier League","date":"2026-12-02","home_team":"Chelsea","away_team":"Arsenal",
+           "home_goals":None,"away_goals":None,"score_complete":False,"home_xg":1.0,"away_xg":1.1,"xg_complete":True,
+           "match_id":"m2","observed_at_utc":"2026-12-03T00:00:00Z","shot_payload_sha256":"b"*64}
+        ]}
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"history.json"; path.write_text(json.dumps(payload))
+            rows,audit=load_pitchapi_history(path)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["form_source"],"pitchapi_match_summary")
+        self.assertEqual(rows[0]["xg_source"],"pitchapi_shot_expected_goals")
+        self.assertEqual(audit["skipped_missing_score"],1)
+        self.assertEqual(audit["skipped_missing_xg"],0)
 
     def test_provider_team_strength_loads_exact_league_team_venue_and_freshness(self):
         now=datetime.now(timezone.utc)
