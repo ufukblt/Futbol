@@ -395,3 +395,12 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - No source in this pass closes current five-league xG, lineups, injury, bookmaker odds and referee coverage simultaneously. No provider has been promoted to production/model inputs.
 - Updated V64_DEEP_SOURCE_RESEARCH_2026-12-13.md with detailed coverage, licence, freshness, and acceptance decisions. No model code, weights, historical archive, locks, secrets, paid plans, merges, deployment or Phase 2 work changed.
 
+
+
+### XG Mind league-country crosswalk correction — 2026-12-13
+
+- A second pass grouped XG Mind rows by both league name and country, avoiding false inclusion of similarly named competitions in other countries.
+- Corrected five-league total: **6,719** rows, not 7,601. Country-specific totals: England Premier League 1,432; Spain La Liga 1,469; Germany Bundesliga 1,170; Italy Serie A 1,450; France Ligue 1 1,198.
+- Of these, **500** rows fall on/after 2026-08-01 (PL 100, La Liga 119, Bundesliga 81, Serie A 110, Ligue 1 90). All five latest dates remain 2026-11-08.
+- Updated the deep source research report with the corrected country-qualified counts. No source was promoted and no model inputs changed.
+
