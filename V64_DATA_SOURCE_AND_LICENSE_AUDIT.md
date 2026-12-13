@@ -77,3 +77,5 @@ The Phase 2 quality report counts only populated, in-scope values toward coverag
 ### Adapter request pacing
 
 The generic StrikerAPI adapter now paces at 6 seconds per request (10/minute), the conservative rate applicable when the account balance falls below 100 credits. PitchAPI is paced at 1 second per request (60/minute), matching its more restrictive live-snapshot rate rather than the higher general API ceiling. These are per-process pacing guards, not a substitute for account-level credit/quota accounting or live response headers.
+
+The StrikerAPI adapter uses the documented REST form POST /v1/{tool} with x-api-key and JSON Content-Type; tool names are restricted to safe lowercase identifiers. HTTP 429 handling honors numeric or HTTP-date Retry-After values, with bounded backoff. These controls do not bypass provider credit limits.
