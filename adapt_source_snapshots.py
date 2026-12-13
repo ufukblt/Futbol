@@ -175,7 +175,7 @@ def build(root: Path, out: Path):
         "open-matchday":["fixture","home_goals","away_goals","home_shots","away_shots",
             "home_shots_on_target","away_shots_on_target","home_fouls","away_fouls",
             "home_corners","away_corners","home_yellow_cards","away_yellow_cards","home_red_cards","away_red_cards"],
-        "espn":["espn_event_id","espn_kickoff_utc","confirmed_lineup"],
+        "espn":["espn_event_id","espn_kickoff_utc","confirmed_lineup","injury"],
         "pitchapi":["xg","xga","shots","shots_on_target","big_chances","probable_lineup","confirmed_lineup"],
         "strikerapi":["odds","odds_movement","lineup","availability"],
         "manual":["injury","suspension","probable_lineup"],
