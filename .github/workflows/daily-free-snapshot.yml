@@ -10,6 +10,7 @@ on:
       - 'reconcile_fixtures.py'
       - 'adapt_source_snapshots.py'
       - 'build_source_quality_report.py'
+      - 'normalized_data/expected_source_field_matrix.csv'
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
