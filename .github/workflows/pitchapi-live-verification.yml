@@ -98,7 +98,7 @@ jobs:
               raise SystemExit("No non-null shot xG values found; xG ingestion remains unverified.")
           PY
           python pitchapi_xg_normalizer.py --snapshot /tmp/pitchapi_live_probe --out /tmp/pitchapi_live_probe/normalized_match_xg.json
-      # Team alias crosswalk refreshed against live provider team IDs on 2026-12-13.
+      # Team alias crosswalk v3 verified against live provider team IDs on 2026-12-13.
       - name: Build point-in-time venue-specific xG features for upcoming fixtures
         continue-on-error: true
         run: |
