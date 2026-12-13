@@ -141,5 +141,21 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             self.assertNotIn("t_HOME", json.dumps(rejection))
             self.assertNotIn("0.2", json.dumps(rejection))
 
+    def test_null_periods_are_classified_as_data_unavailable_not_schema_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_snapshot(root)
+            shot_path = root / "raw" / "matches__m_ABC123__shots.json"
+            shot_path.write_text(json.dumps({"data": {"match_id": "m_ABC123", "periods": None}}), encoding="utf-8")
+            manifest = json.loads((root / "manifest.json").read_text())
+            rec = next(x for x in manifest["records"] if x["source_key"].endswith("/shots"))
+            rec["sha256"] = hashlib.sha256(shot_path.read_bytes()).hexdigest()
+            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            result = nx.normalize(root)
+            self.assertEqual(result["matches_normalized"], 0)
+            rejection = result["rejections"][0]
+            self.assertEqual(rejection["reason"], "SHOT_DATA_UNAVAILABLE")
+            self.assertEqual(rejection["payload_shape"]["periods_type"], "NoneType")
+
 if __name__ == "__main__":
     unittest.main()
