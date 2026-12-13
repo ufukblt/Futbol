@@ -1,471 +1,71 @@
 {
   "schema": "espn-team-injury-feed-audit-v1",
-  "retrieved_at_utc": "2026-12-13T20:58:19.061187Z",
+  "retrieved_at_utc": "2026-12-13T20:59:09.936174Z",
   "league_status": {
     "Premier League": {
-      "teams_queried": 20,
-      "teams_with_explicit_injuries": 0,
-      "teams_empty_unverified": 20,
-      "teams_with_errors": 0,
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
       "explicit_injury_records": 0,
-      "team_status": {
-        "306": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "331": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "337": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "349": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "357": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "359": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "360": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "361": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "362": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "363": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "364": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "366": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "367": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "368": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "370": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "373": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "382": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "384": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "388": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        },
-        "393": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "800408dc2162cec1b7f23bcaa3b3a3a830238d80d03052732ee967b360826c89"
-        }
-      }
+      "sha256": "215947b2b724098d9e6c8e4fbd54bda50ea3984414fedee21c4d8f9b0cf98b2e",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ],
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/injuries"
     },
     "La Liga": {
-      "teams_queried": 20,
-      "teams_with_explicit_injuries": 0,
-      "teams_empty_unverified": 20,
-      "teams_with_errors": 0,
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
       "explicit_injury_records": 0,
-      "team_status": {
-        "101": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "102": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "1068": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "1538": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "243": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "244": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "2922": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "3751": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "83": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "85": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "86": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "87": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "88": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "89": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "90": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "93": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "94": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "96": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "97": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        },
-        "99": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "0f5f24b5d2ce4a33b47d69cd7805ef2d22b4898b86a5b5ba8203522df2c6a7a7"
-        }
-      }
+      "sha256": "76324fb160fd62d51bcdaea6676051364e279a070efc28d24cc0604426db37a3",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ],
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/injuries"
     },
     "Bundesliga": {
-      "teams_queried": 18,
-      "teams_with_explicit_injuries": 0,
-      "teams_empty_unverified": 18,
-      "teams_with_errors": 0,
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
       "explicit_injury_records": 0,
-      "team_status": {
-        "10388": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "11420": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "122": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "124": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "125": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "126": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "127": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "131": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "132": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "133": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "134": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "137": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "268": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "2950": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "3307": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "3841": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "598": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        },
-        "7911": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "d126ecbdfed3dcc9c5bdc1d4900fe7ec0e8c339976e6b764190b5aff03ee483c"
-        }
-      }
+      "sha256": "60dce97b01f5f666cf13b00ba48961db74d606aa9bcbb1307200c5ee9e9a6e6b",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ],
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/injuries"
     },
     "Serie A": {
-      "teams_queried": 20,
-      "teams_with_explicit_injuries": 0,
-      "teams_empty_unverified": 20,
-      "teams_with_errors": 0,
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
       "explicit_injury_records": 0,
-      "team_status": {
-        "103": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "104": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "105": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "107": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "109": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "110": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "111": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "112": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "113": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "114": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "115": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "118": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "17530": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "239": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "2572": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "2925": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "3263": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "3997": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "4007": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        },
-        "4057": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "60e6e83eaf476b3ca172534443dd7c0c9e25a5b887c595c8ffee0d23bda6df80"
-        }
-      }
+      "sha256": "4cd58e3bb73c714781904146a4e13ab8750b4f54711d821755ca1cffa683d9b0",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ],
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/injuries"
     },
     "Ligue 1": {
-      "teams_queried": 6,
-      "teams_with_explicit_injuries": 0,
-      "teams_empty_unverified": 6,
-      "teams_with_errors": 0,
+      "status": "EMPTY_UNVERIFIED",
+      "team_groups": 0,
       "explicit_injury_records": 0,
-      "team_status": {
-        "166": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "bbb62aeafb71a3872711b68c76fb49aea93985c8504ecd1a80bbd8da74f137e3"
-        },
-        "167": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "bbb62aeafb71a3872711b68c76fb49aea93985c8504ecd1a80bbd8da74f137e3"
-        },
-        "169": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "bbb62aeafb71a3872711b68c76fb49aea93985c8504ecd1a80bbd8da74f137e3"
-        },
-        "174": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "bbb62aeafb71a3872711b68c76fb49aea93985c8504ecd1a80bbd8da74f137e3"
-        },
-        "176": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "bbb62aeafb71a3872711b68c76fb49aea93985c8504ecd1a80bbd8da74f137e3"
-        },
-        "273": {
-          "status": "EMPTY_UNVERIFIED",
-          "explicit_injury_records": 0,
-          "sha256": "bbb62aeafb71a3872711b68c76fb49aea93985c8504ecd1a80bbd8da74f137e3"
-        }
-      }
+      "sha256": "3d951ed595a47361b8f7c67eb47402e084e4332118ced33ed1fda65c46f37dcb",
+      "top_level_keys": [
+        "injuries",
+        "season",
+        "status",
+        "timestamp"
+      ],
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/injuries"
     }
   },
   "fixture_observations": 0,
