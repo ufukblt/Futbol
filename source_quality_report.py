@@ -21,10 +21,14 @@ def build_quality_report(fixtures,observations,generated_at=None,expected_fields
             return value is not None and not (isinstance(value,str) and not value.strip())
         present={r.get("fixture_id") for r in rows
                  if r.get("fixture_id") in den.get(league,set()) and r.get("status") in VERIFIED and has_value(r)}
+        pre_present={r.get("fixture_id") for r in rows
+                     if r.get("fixture_id") in den.get(league,set()) and r.get("status")=="VERIFIED_PRE_KICKOFF" and has_value(r)}
         stamps=[d for r in rows if (d:=parse_aware(r.get("collected_at")))]
         out.append({"league":league,"source_id":source,"field":field,"fixture_denominator":n,
             "verified_fixture_count":len(present),"coverage_pct":round(100*len(present)/n,2) if n else None,
-            "latest_observed_at":max(stamps).isoformat().replace("+00:00","Z") if stamps else None,
+            "pre_kickoff_verified_fixture_count":len(pre_present),
+            "pre_kickoff_coverage_pct":round(100*len(pre_present)/n,2) if n else None,
+            "latest_collected_at":max(stamps).isoformat().replace("+00:00","Z") if stamps else None,
             "unknown_count":sum(r.get("status") not in VERIFIED or not has_value(r) for r in rows),
             "duplicate_observation_rows":len(rows)-len({(r.get("fixture_id"),r.get("source_record_id")) for r in rows}),
             "status":"MEASURED" if n else "UNKNOWN_DENOMINATOR"})
