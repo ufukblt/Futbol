@@ -18,7 +18,7 @@
 - All 61 matches passed the shot-sum vs match-level xG reconciliation: zero home/away xG mismatches and zero shot-count mismatches.
 - npxG/penalty-xG decomposition passed for all 61 matches.
 - Shot table has RLS enabled, no anon/authenticated access, service_role INSERT only, and an UPDATE/DELETE rejection trigger.
-- A separate 60-day shot-history backfill is currently running; do not count its rows until the workflow and database checks complete.
+- A 60-day attempt collected 393 normalized matches and 11,227 shots, but the match-level Supabase POST returned HTTP 413 because the shot array was included in the same request. No rows were written. A split-payload helper now removes shots from the match request and leaves them for separate 500-row batches; regression tests passed. The next 60-day retry stopped during collection with HTTP 429 `DAILY_QUOTA_EXCEEDED` after 848 successful requests, before any Supabase write. No partial database changes occurred. Do not retry before the provider's daily quota reset; the next scheduled run is after 00:00 UTC.
 
 ### XGMind append-only history
 - Current public-archive snapshot table: 15,202 rows across two 7,601-row source snapshots.
@@ -72,8 +72,10 @@ Latest generated report:
 
 ## Evidence
 
-- PitchAPI verified ingestion: https://github.com/ufukblt/Futbol/actions/runs/49163570565
-- PitchAPI 60-day shot backfill (in progress at report time): https://github.com/ufukblt/Futbol/actions/runs/49163993716
+- PitchAPI verified 7-day shot ingestion: https://github.com/ufukblt/Futbol/actions/runs/49163570565
+- 60-day collection with HTTP 413 payload failure: https://github.com/ufukblt/Futbol/actions/runs/49163993716
+- 60-day retry stopped at provider daily quota (HTTP 429): https://github.com/ufukblt/Futbol/actions/runs/49164760829
+- Match/shot payload split regression tests: https://github.com/ufukblt/Futbol/actions/runs/49164683115
 - Python regression tests: https://github.com/ufukblt/Futbol/actions/runs/49163455015
 - Source collector tests: https://github.com/ufukblt/Futbol/actions/runs/49163468162
 - XGMind archive: https://github.com/ddzyx/xgmind-football-xg-dataset
