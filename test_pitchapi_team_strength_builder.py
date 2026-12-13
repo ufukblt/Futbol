@@ -9,6 +9,8 @@ def match(mid, day, home_id, home, away_id, away, hxg, axg, observed=None):
             "home_team_id": home_id, "home_team": home,
             "away_team_id": away_id, "away_team": away,
             "home_xg": hxg, "away_xg": axg, "xg_complete": True,
+            "home_npxg": max(0.0, hxg-0.1), "away_npxg": max(0.0, axg-0.05),
+            "home_penalty_xg": 0.1, "away_penalty_xg": 0.05, "npxg_complete": True,
             "observed_at_utc": stamp, "shot_payload_sha256": mid.replace("m_", "a").ljust(64,"a")[:64],
             "match_payload_sha256": mid.replace("m_", "b").ljust(64,"b")[:64]}
 
@@ -40,6 +42,10 @@ class PitchApiTeamStrengthBuilderTests(unittest.TestCase):
         self.assertEqual(home["source"],"pitchapi_team_last5")
         self.assertEqual(home["team_id"],"t_H")
         self.assertEqual(away["team_id"],"t_A")
+        self.assertAlmostEqual(home["npxg_for"], 1.2)
+        self.assertAlmostEqual(away["npxg_for"], 1.25)
+        self.assertTrue(home["npxg_complete"])
+        self.assertTrue(away["npxg_complete"])
 
     def test_same_team_id_but_different_name_is_rejected(self):
         rows=[match(f"m_{i}",f"2026-12-{i+1:02d}","t_H","Different Name",f"t_O{i}","Other",1,0.5) for i in range(3)]
