@@ -37,6 +37,17 @@ def _day(value) -> date:
     raise ValueError("date must be a date, datetime or ISO-8601 string")
 
 
+def _is_missing_xg(value):
+    if value is None:
+        return True
+    if isinstance(value, str) and not value.strip():
+        return True
+    try:
+        return math.isnan(float(value))
+    except (TypeError, ValueError):
+        return False
+
+
 def _finite_xg(value, field):
     if value is None or isinstance(value, bool):
         raise ValueError(f"{field} is missing")
@@ -61,7 +72,7 @@ def fit_league(rows: Iterable[Mapping], ridge: float = 2.0) -> dict:
     data = []
     excluded_missing_xg = 0
     for row in raw_data:
-        if row.get("home_xg") is None or row.get("away_xg") is None:
+        if _is_missing_xg(row.get("home_xg")) or _is_missing_xg(row.get("away_xg")):
             excluded_missing_xg += 1
             continue
         data.append(row)
@@ -169,7 +180,7 @@ def predict_fixture(history: Iterable[Mapping], league: str, home: str, away: st
             continue
         if _day(row["date"]) < target_day:
             prior.append(dict(row))
-    trainable_prior = [r for r in prior if r.get("home_xg") is not None and r.get("away_xg") is not None]
+    trainable_prior = [r for r in prior if not _is_missing_xg(r.get("home_xg")) and not _is_missing_xg(r.get("away_xg"))]
     home_prior_home = sum(1 for r in trainable_prior if str(r["home"]) == str(home))
     home_prior_away = sum(1 for r in trainable_prior if str(r["away"]) == str(home))
     away_prior_home = sum(1 for r in trainable_prior if str(r["home"]) == str(away))
