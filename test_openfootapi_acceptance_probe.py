@@ -59,6 +59,10 @@ class OpenFootAPIAcceptanceTests(unittest.TestCase):
         self.assertNotIn("private-match-id", str(report))
         self.assertFalse(report["raw_payloads_persisted"])
         self.assertEqual(report["by_league"]["Premier League"]["licence_status"], "METADATA_PRESENT")
+        match_record = report["by_league"]["Premier League"]["match_records"][0]
+        self.assertEqual(len(match_record["match_id_sha256"]), 64)
+        self.assertNotIn("private-match-id", str(match_record))
+        self.assertEqual(set(match_record["endpoints"]), {"xg", "lineups", "events"})
 
 
 if __name__ == "__main__":
