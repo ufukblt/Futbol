@@ -4,7 +4,7 @@ No fuzzy matching, no imputation, and no stale-source comparisons.
 """
 from __future__ import annotations
 import argparse,csv,json,re,unicodedata
-from datetime import datetime,timezone
+from datetime import datetime,timedelta,timezone
 from pathlib import Path
 
 def utc(v):
@@ -122,6 +122,9 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
       "primary_snapshot_fresh":primary_times_complete and primary_age is not None and -0.1<=primary_age<=primary_max_age_hours,
       "primary_source_content_fresh":primary_content_times_complete and primary_content_age is not None and -0.1<=primary_content_age<=primary_max_age_hours and all(x.get("primary_source_content_freshness_status")=="FRESH" for x in primary),
       "primary_source_content_provenance":bool(primary) and all(len(str(x.get("primary_source_content_sha256") or ""))==64 for x in primary),
+      "primary_latest_result_date_fresh":primary_latest_dates_complete and bool(primary_latest_dates) and all(
+          0 <= (now.date()-day).days <= max(0, int(primary_max_age_hours // 24)-1)
+          for day in primary_latest_dates.values()),
       "primary_latest_result_date_not_behind_provider":primary_latest_dates_complete and bool(primary_latest_dates) and all(
           league in provider_latest_dates and latest_result_lag_days.get(league,0)<=0 for league in primary_latest_dates),
       "provider_snapshot_timestamps_complete":provider_times_complete,
