@@ -241,5 +241,15 @@ class TestV64Phase2(unittest.TestCase):
    self.assertIsNone(m["source_record_id"])
    self.assertIsNone(m["event_time"])
 
+
+
+ def test_snapshot_manifest_verification_detects_tampering(self):
+  with tempfile.TemporaryDirectory() as d:
+   store=SnapshotStore(d)
+   s=store.save("x","id",{"xg":0.4},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True)
+   self.assertTrue(store.verify(s))
+   Path(s.path).write_bytes(b'{"xg":0.9}')
+   self.assertFalse(store.verify(s))
+
 if __name__ == "__main__":
  unittest.main()
