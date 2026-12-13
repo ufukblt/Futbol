@@ -415,3 +415,18 @@ References:
 - Harvard Dataverse catalog / CC BY 4.0 metadata: https://datasetcatalog.nlm.nih.gov/dataset?q=0003511337
 - xGTables data restriction: https://www.xgtables.io/data/
 - xGTables source declaration: https://www.xgtables.io/sources/
+
+
+### 16.7 Immediate bootstrap from the user's existing XG Mind snapshot
+
+The user's existing QA workbook already contained a usable team-state table, which was extracted rather than searched for again:
+- 96 current five-league teams: Premier League 20, La Liga 20, Bundesliga 18, Serie A 20, Ligue 1 18.
+- Every team has 10 valid last-match XG Mind observations.
+- Per-team latest xG match dates range from 2026-11-20 to 2026-11-28; on 2026-12-13 the ages are 15–23 days.
+- All 96 source team names now resolve to V64 canonical team IDs using exact, explicit XG Mind aliases. No fuzzy joins.
+- Snapshot retrieval is 2026-12-04 13:58:52.698345 UTC; the bootstrap is eligible only for fixture kickoffs strictly after this timestamp. Same-day/future xG observations are excluded.
+- Added data/xgmind/bootstrap_team_state_2026-12-04.csv (96 rows) and adjacent manifest with source hash, bootstrap CSV SHA-256, source attribution and CC BY 4.0 licence.
+- Added build_xgmind_bootstrap_priors.py. It verifies the CSV SHA-256 and licence, checks all 96 exact aliases, validates last-10 counts and xG values, and creates fixture-specific prior features only when both teams have valid history and their latest xG match is no older than 45 days.
+- Added test_xgmind_bootstrap_priors.py. The current regression suite imports these tests; latest verified run after the alias additions executed 258 tests with 1 pre-existing skip and passed. A subsequent commit adding the bootstrap loader and tests is awaiting its own CI result.
+- The bootstrap is not live match xG and is not yet wired into any model. It is a point-in-time feature source for fixtures after the 4 Dec retrieval; future refreshes use the public CC BY 4.0 archive with its documented 30-day lag, subject to freshness gates.
+
