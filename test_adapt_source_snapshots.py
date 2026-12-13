@@ -41,6 +41,9 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(result["espn_matched"],1)
             self.assertEqual(result["espn_reconciliation_eligible"],1)
             self.assertEqual(result["espn_not_reconciled"],2)
+            with open(out/"expected_source_field_matrix.csv",encoding="utf-8",newline="") as f:
+                matrix=list(csv.DictReader(f))
+            self.assertTrue(any(x["league"]=="Premier League" and x["source"]=="espn" and x["field"]=="confirmed_lineup" for x in matrix))
 
     def test_rejects_duplicate_fixture_rows_instead_of_overwriting(self):
         with tempfile.TemporaryDirectory() as td:
