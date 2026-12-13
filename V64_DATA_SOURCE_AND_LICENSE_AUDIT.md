@@ -12,7 +12,7 @@ Status date: 2026-12-13. This report preserves the distinction between source av
 | 11footy | Historical match/player/shot xG data | CC BY-NC 4.0 | Non-commercial research only; never merge into XGMind source rows |
 | football-data.co.uk | Historical results/statistics/odds | Personal/academic use restrictions; no commercial/AI training use per published policy | Not automated production input |
 | Understat, FBref, FotMob, SofaScore, WhoScored, Transfermarkt | Potential stats/xG/lineup context | Automated extraction and model-use rights not verified | Scraping excluded |
-| StrikerAPI | Potential player/team/statistics feed | Account/private key and provider terms required; free quota is not an open license | Disabled until owner credentials and terms review |
+| StrikerAPI | Player/team/statistics and odds-history REST/MCP endpoints; 31 tools advertised, top-five coverage must be measured per field/season | 500 free credits/month; 60 req/min, reduced to 10 req/min below 100 credits; REST POST /v1/{tool} | Private controlled probe candidate; derived outputs/model training allowed while account open, raw feed and bulk odds redistribution prohibited |
 | PitchAPI | Shot-level xG/xGOT, lineups, events and analytics | Terms updated 2026-12-11 allow commercial/internal/research and output redistribution; no provider field-of-use restriction. Underlying competition rights are not granted. | Private probe candidate; review underlying rights before downstream use |
 | Odds feeds | Timestamped market data | No fully verified free/open five-league source with suitable redistribution/model-use terms | Odds and EV remain UNKNOWN |
 
