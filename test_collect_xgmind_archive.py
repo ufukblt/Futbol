@@ -104,6 +104,21 @@ class XGMindArchiveTests(unittest.TestCase):
         features, _ = build_team_priors(rows, manifest, fixtures, self.registry)
         self.assertEqual(features[0]["eligibility"], "SNAPSHOT_NOT_PRE_KICKOFF")
 
+    def test_current_five_league_team_aliases_resolve_exactly(self):
+        from pathlib import Path
+        registry = json.loads((Path(__file__).parent / "team_alias_registry_v64.json").read_text(encoding="utf-8"))
+        current_teams = {
+            "Premier League": ["Arsenal","Aston Villa","Bournemouth","Brentford","Brighton","Chelsea","Coventry","Crystal Palace","Everton","Fulham","Hull City","Ipswich","Leeds","Liverpool","Manchester City","Manchester United","Newcastle","Nottingham Forest","Sunderland","Tottenham"],
+            "La Liga": ["Alaves","Athletic Club","Atletico Madrid","Barcelona","Celta Vigo","Deportivo La Coruna","Elche","Espanyol","Getafe","Levante","Malaga","Osasuna","Racing Santander","Rayo Vallecano","Real Betis","Real Madrid","Real Sociedad","Sevilla","Valencia","Villarreal"],
+            "Bundesliga": ["1. FC Köln","1899 Hoffenheim","Bayer Leverkusen","Bayern München","Borussia Dortmund","Borussia Mönchengladbach","Eintracht Frankfurt","FC Augsburg","FC Schalke 04","FSV Mainz 05","Hamburger SV","RB Leipzig","SC Freiburg","SC Paderborn 07","SV Elversberg","Union Berlin","VfB Stuttgart","Werder Bremen"],
+            "Serie A": ["AC Milan","AS Roma","Atalanta","Bologna","Cagliari","Como","Fiorentina","Frosinone","Genoa","Inter","Juventus","Lazio","Lecce","Monza","Napoli","Parma","Sassuolo","Torino","Udinese","Venezia"],
+            "Ligue 1": ["Angers","Auxerre","Estac Troyes","Le Havre","Le Mans","Lens","Lille","Lorient","Lyon","Marseille","Monaco","Nice","Paris FC","Paris Saint Germain","Rennes","Stade Brestois 29","Strasbourg","Toulouse"],
+        }
+        for league, names in current_teams.items():
+            aliases = build_alias_index(registry, league)
+            unresolved = [name for name in names if not aliases.get(__import__("collect_xgmind_archive").norm(name))]
+            self.assertEqual(unresolved, [], f"{league} unresolved XG Mind aliases")
+
     def test_unexpected_archive_lag_is_held_for_policy_review(self):
         rows, manifest = parse_archive(csv_payload(self.rows), self.retrieved)
         altered_manifest = dict(manifest)
