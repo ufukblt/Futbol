@@ -26,7 +26,8 @@ class ProspectivePipelineTests(unittest.TestCase):
                     "match_key":key,"league":"Premier League",
                     "kickoff_utc":kickoff.isoformat().replace("+00:00","Z"),
                     "home_team":home,"away_team":away,
-                    "match_status":"COMPLETED","is_completed":"true"
+                    "match_status":"COMPLETED","is_completed":"true",
+                    "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64
                 })
                 aliases[home]=home.lower()
                 aliases[away]=away.lower()
@@ -43,7 +44,8 @@ class ProspectivePipelineTests(unittest.TestCase):
                 "match_key":"overdue","league":"Premier League",
                 "kickoff_utc":past.isoformat().replace("+00:00","Z"),
                 "home_team":"A","away_team":"B",
-                "match_status":"SCHEDULED_OR_UNKNOWN","is_completed":"false"
+                "match_status":"SCHEDULED_OR_UNKNOWN","is_completed":"false",
+                "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64
             })
             aliases["A"]="a";aliases["B"]="b"
         target=now+timedelta(days=1)
@@ -51,13 +53,14 @@ class ProspectivePipelineTests(unittest.TestCase):
             "match_key":"target","league":"Premier League",
             "kickoff_utc":target.isoformat().replace("+00:00","Z"),
             "home_team":"A","away_team":"B",
-            "match_status":"SCHEDULED_OR_UNKNOWN","is_completed":"false"
+            "match_status":"SCHEDULED_OR_UNKNOWN","is_completed":"false",
+            "primary_source":"open-matchday","primary_snapshot_sha256":"b"*64
         })
         fixture_path=root/"normalized_fixtures.csv"
         observation_path=root/"normalized_observations.csv"
         alias_path=root/"aliases.json"
         with fixture_path.open("w",encoding="utf-8",newline="") as f:
-            w=csv.DictWriter(f,fieldnames=["match_key","league","kickoff_utc","home_team","away_team","match_status","is_completed"])
+            w=csv.DictWriter(f,fieldnames=["match_key","league","kickoff_utc","home_team","away_team","match_status","is_completed","primary_source","primary_snapshot_sha256"])
             w.writeheader();w.writerows(fixtures)
         with observation_path.open("w",encoding="utf-8",newline="") as f:
             w=csv.DictWriter(f,fieldnames=["match_key","source","field","value","observed_at_utc","evidence_status","snapshot_sha256"])
@@ -78,7 +81,10 @@ class ProspectivePipelineTests(unittest.TestCase):
             "event_id":event_id,"league_slug":"eng.1","kickoff_utc":kickoff.isoformat(),
             "status_state":"pre","completed":False
         }]}
-        op={"created_at_utc":now.isoformat()}
+        op={"created_at_utc":now.isoformat(),"records":[
+            {"dataset":"fixtures","sha256":"b"*64},
+            {"dataset":"results","sha256":"a"*64}
+        ]}
         for name,obj in (("rec.json",rec),("espn.json",espn),("open.json",op)):
             (root/name).write_text(json.dumps(obj),encoding="utf-8")
         return root/"rec.json",root/"espn.json",root/"open.json"
