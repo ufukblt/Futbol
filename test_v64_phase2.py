@@ -52,6 +52,7 @@ class TestV64Phase2(unittest.TestCase):
  def test_pre_kickoff_rows_count_as_verified_coverage(self):
   r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":0.0}])
   self.assertEqual(r["groups"][0]["verified_fixture_count"],1);self.assertEqual(r["groups"][0]["coverage_pct"],100.0)
+  self.assertEqual(r["groups"][0]["pre_kickoff_verified_fixture_count"],1);self.assertEqual(r["groups"][0]["pre_kickoff_coverage_pct"],100.0)
 
 
 # CI recheck after syncing the latest Phase 1 baseline.
@@ -133,3 +134,11 @@ if __name__ == "__main__":
   r=build_quality_report([{"league":"PL","fixture_id":"m1"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"orphan","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":0.4}])
   self.assertEqual(r["groups"][0]["verified_fixture_count"],0)
   self.assertEqual(r["groups"][0]["coverage_pct"],0.0)
+
+ def test_verified_postkickoff_data_is_not_pre_kickoff_coverage(self):
+  r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED","value":0.7,"collected_at":"2026-12-14T17:00:00Z"}])
+  self.assertEqual(r["groups"][0]["coverage_pct"],100.0)
+  self.assertEqual(r["groups"][0]["pre_kickoff_coverage_pct"],0.0)
+ def test_quality_freshness_uses_collection_time(self):
+  r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":0.4,"event_time":"2026-12-01T17:00:00Z","collected_at":"2026-12-14T17:00:00Z"}])
+  self.assertEqual(r["groups"][0]["latest_collected_at"],"2026-12-14T17:00:00Z")
