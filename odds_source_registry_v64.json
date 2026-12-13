@@ -1,0 +1,39 @@
+{
+  "schema": "odds-source-registry-v1",
+  "policy": "No odds or EV without licensed, timestamped snapshots. Free API quota does not equal open data license.",
+  "sources": [
+    {
+      "source_id": "football-data.co.uk",
+      "license": "PERSONAL_ACADEMIC_RESTRICTIONS",
+      "status": "EXCLUDED_FROM_AUTOMATED_MODEL_FEED",
+      "fields": "Historical results and selected odds",
+      "commercial_use": "Not cleared for commercial or AI training use",
+      "update_limit": "Published fair-use policy limits automated downloads"
+    },
+    {
+      "source_id": "public_free_api_tiers",
+      "license": "PROPRIETARY_PROVIDER_TERMS",
+      "status": "NOT_APPROVED",
+      "fields": "Potential odds",
+      "commercial_use": "Must review exact provider contract, retention and model-use rights"
+    },
+    {
+      "source_id": "open_licensed_five_league_odds",
+      "license": "NONE_VERIFIED",
+      "status": "NOT_AVAILABLE",
+      "fields": "Opening/current/closing odds",
+      "commercial_use": "UNKNOWN"
+    }
+  ],
+  "required_fields": [
+    "bookmaker_id",
+    "market",
+    "selection",
+    "decimal_odds",
+    "captured_at_utc",
+    "published_at_utc",
+    "source_snapshot_sha256",
+    "license_status",
+    "validation_status"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "v64-source-quality-report-v1",
+  "generated_at": "2026-12-13",
+  "overall_status": "PARTIAL_PHASE2_HOLD",
+  "verified_live_provider_payloads_in_this_execution": 0,
+  "five_leagues": {
+    "Premier League": {"fixture_identity_join": "90-match sample only; no xG/lineup/injury/odds payload proof", "xg": "UNKNOWN", "lineup": "UNKNOWN", "injury_suspension": "UNKNOWN", "odds": "UNKNOWN"},
+    "La Liga": {"fixture_identity_join": "90-match sample only; no xG/lineup/injury/odds payload proof", "xg": "UNKNOWN", "lineup": "UNKNOWN", "injury_suspension": "UNKNOWN", "odds": "UNKNOWN"},
+    "Bundesliga": {"fixture_identity_join": "90-match sample only; no xG/lineup/injury/odds payload proof", "xg": "UNKNOWN", "lineup": "UNKNOWN", "injury_suspension": "UNKNOWN", "odds": "UNKNOWN"},
+    "Serie A": {"fixture_identity_join": "90-match sample only; no xG/lineup/injury/odds payload proof", "xg": "UNKNOWN", "lineup": "UNKNOWN", "injury_suspension": "UNKNOWN", "odds": "UNKNOWN"},
+    "Ligue 1": {"fixture_identity_join": "90-match sample only; no xG/lineup/injury/odds payload proof", "xg": "UNKNOWN", "lineup": "UNKNOWN", "injury_suspension": "UNKNOWN", "odds": "UNKNOWN"}
+  },
+  "source_evidence": {
+    "phase1_latest_snapshot": "2026-12-12",
+    "fixtures": 1752,
+    "observations": 12440,
+    "strict_open_matchday_espn_fixture_joins": 90,
+    "joins_by_league": {"Premier League":27,"La Liga":19,"Bundesliga":17,"Serie A":19,"Ligue 1":8},
+    "note": "Fixture identity joins do not prove xG, lineup, injury, odds or score verification. The 90-match join sample is not full-season coverage."
+  },
+  "rules": ["UNKNOWN is not zero","No cross-provider xG averaging","No post-kickoff leakage","No market opening/closing inferred from one snapshot","No public raw provider payloads","No production promotion without license and live payload evidence"]
+}
