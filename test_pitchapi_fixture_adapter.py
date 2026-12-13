@@ -3,6 +3,19 @@ from pathlib import Path
 import pitchapi_fixture_adapter as adapter
 
 class PitchApiFixtureAdapterTests(unittest.TestCase):
+    def test_five_league_alias_crosswalk_is_exact(self):
+        pairs=[
+          ("Brighton","Brighton & Hove Albion"),
+          ("FC Barcelona","Barcelona"),
+          ("Atlético de Madrid","Atlético Madrid"),
+          ("Bayer 04 Leverkusen","Bayer Leverkusen"),
+          ("Internazionale","Inter"),
+          ("Olympique de Marseille","Marseille"),
+          ("RC Deportivo","Deportivo A Coruña")
+        ]
+        for left,right in pairs:
+            self.assertEqual(adapter.team_key(left),adapter.team_key(right))
+
     def test_exact_reconciliation_aliases_to_provider_team_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
