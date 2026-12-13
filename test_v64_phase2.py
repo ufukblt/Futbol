@@ -16,12 +16,19 @@ class TestV64Phase2(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    with self.assertRaises(ProviderError):SnapshotStore(d).save("x","i",{},None,K,storage_allowed=False)
  def test_naive_time_unknown(self): self.assertIsNone(parse_aware("2026-12-14T17:00:00"))
+ def test_snapshot_capture_must_follow_event_time(self):
+  with tempfile.TemporaryDirectory() as d:
+   s=SnapshotStore(d).save("x","e",{},"2026-12-14T17:30:00Z",K,"2026-12-14T17:00:00Z",True)
+   self.assertFalse(s.pre_kickoff_verified)
  def test_lineup_roles_separate(self):
   b={"published_at":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z"}
   a=normalize_lineup_record({**b,"lineup_role":"confirmed_starting_xi"},K)
   p=normalize_lineup_record({**b,"lineup_role":"probable_starting_xi"},K)
   self.assertNotEqual(a["lineup_role"],p["lineup_role"])
  def test_missing_lineup_time_unknown(self): self.assertEqual(normalize_lineup_record({"lineup_role":"confirmed_starting_xi"},K)["status"],"UNKNOWN")
+ def test_lineup_capture_cannot_precede_publication(self):
+  r=normalize_lineup_record({"lineup_role":"confirmed_starting_xi","published_at":"2026-12-14T17:30:00Z","collected_at":"2026-12-14T17:00:00Z"},K)
+  self.assertEqual(r["status"],"UNKNOWN")
  def test_absence_not_injury(self):
   x=normalize_absence({"status":"absent_from_squad","source_url":"https://club.example","published_at":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z"},K)
   self.assertEqual(x["model_status"],"ABSENT_REASON_UNKNOWN")
