@@ -144,7 +144,7 @@ def main():
     result = build(Path(args.matches), Path(args.fixtures))
     target = Path(args.out); target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"schema": result["schema"], "fixtures_read": len(result["fixtures_read"]),
+    print(json.dumps({"schema": result["schema"], "fixtures_read": result["fixtures_read"],
                       "team_strength_rows": len(result["team_strength"]),
                       "rejections": len(result["rejections"])}))
     if not result["team_strength"]:
