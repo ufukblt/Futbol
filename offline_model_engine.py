@@ -325,14 +325,19 @@ def predict_xgmind_live_prior(fixture,prior_index,manifest,input_cutoff_utc,kick
         return None
     if base_home<=0 or base_away<=0 or min(h_for,h_against,a_for,a_against)<0:
         return None
-    if h_n<2 or a_n<2 or h_age<0 or a_age<0 or h_age>max_xg_age_days or a_age>max_xg_age_days:
+    if (not float(h_n).is_integer() or not float(a_n).is_integer()
+            or not float(h_age).is_integer() or not float(a_age).is_integer()
+            or h_n<2 or a_n<2 or h_age<0 or a_age<0
+            or h_age>max_xg_age_days or a_age>max_xg_age_days):
         return None
     try:
         h_last=date.fromisoformat(row["home_latest_xg_match_date"])
         a_last=date.fromisoformat(row["away_latest_xg_match_date"])
     except (KeyError,TypeError,ValueError):
         return None
-    if h_last>=kickoff.date() or a_last>=kickoff.date():
+    if (h_last>=kickoff.date() or a_last>=kickoff.date()
+            or int(h_age)!=(kickoff.date()-h_last).days
+            or int(a_age)!=(kickoff.date()-a_last).days):
         return None
     lh=min(MAX_LAMBDA,max(MIN_LAMBDA,h_for*a_against/base_home))
     la=min(MAX_LAMBDA,max(MIN_LAMBDA,a_for*h_against/base_away))
