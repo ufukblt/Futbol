@@ -53,7 +53,8 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             paths=self.setup_inputs(d)
             provider,fixtures,observations,status=paths
-            rows=list(csv.DictReader(fixtures.open(encoding="utf-8")))
+            with fixtures.open(encoding="utf-8",newline="") as f:
+                rows=list(csv.DictReader(f))
             rows[0]["primary_source_content_updated_at_utc"]="2026-12-01T00:00:00Z"
             with fixtures.open("w",newline="",encoding="utf-8") as f:
                 w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
