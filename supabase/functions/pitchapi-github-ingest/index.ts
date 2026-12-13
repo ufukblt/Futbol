@@ -150,10 +150,10 @@ async function ingestLineupBatch(body: Record<string, unknown>, url: string, hea
   }
   const runRes = await fetch(url + "/rest/v1/pitchapi_ingestion_runs", {
     method: "POST", headers: { ...headers, prefer: "return=representation" },
-    body: JSON.stringify({ source: "pitchapi_lineups", started_at: iso(body.created_at_utc) || new Date().toISOString(),
+    body: JSON.stringify({ source: "pitchapi", started_at: iso(body.created_at_utc) || new Date().toISOString(),
       completed_at: null, status: "started", match_rows: 0, team_strength_rows: 0,
       rejected_rows: Array.isArray(body.rejections) ? body.rejections.length : 0,
-      metadata: { schema: body.schema, source_window: body.source_window, submitted_lineups: rows.length } })
+      metadata: { schema: body.schema, source_type: "lineups", source_window: body.source_window, submitted_lineups: rows.length } })
   });
   if (!runRes.ok) return response(502, { error: "LINEUP_INGESTION_RUN_CREATE_FAILED" });
   const runRows = await runRes.json();
@@ -173,7 +173,7 @@ async function ingestLineupBatch(body: Record<string, unknown>, url: string, hea
   const insertedCount = Array.isArray(inserted) ? inserted.length : 0;
   const done = await fetch(url + "/rest/v1/pitchapi_ingestion_runs?id=eq." + runId, { method: "PATCH", headers,
     body: JSON.stringify({ status: "completed", completed_at: new Date().toISOString(), match_rows: insertedCount,
-      metadata: { schema: body.schema, source_window: body.source_window, submitted_lineups: rows.length,
+      metadata: { schema: body.schema, source_type: "lineups", source_window: body.source_window, submitted_lineups: rows.length,
         inserted_lineups: insertedCount, duplicate_lineups_ignored: rows.length - insertedCount } }) });
   if (!done.ok) return response(502, { error: "LINEUP_INGESTION_RUN_FINALIZE_FAILED" });
   return response(200, { status: "completed", ingestion_run_id: runId,
