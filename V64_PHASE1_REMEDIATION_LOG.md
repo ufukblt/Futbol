@@ -313,3 +313,14 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - Python regression [run 49104216881](https://github.com/ufukblt/Futbol/actions/runs/49104216881): **247 passed, 1 skipped, 0 failures**. This includes the three new Football Charts acceptance-probe tests and five OpenFootAPI probe tests.
 - Source collector [run 49104216885](https://github.com/ufukblt/Futbol/actions/runs/49104216885): **32 passed, 0 failures**.
 - Both workflows succeeded. The manual Football Charts and OpenFootAPI live-provider workflows remain unrun because their respective secrets are not configured. These passing tests validate probe logic only, not live provider coverage or licensing of upstream match feeds.
+
+
+## 17. Alternative-source legal filter — 2026-12-13
+
+- **Understat direct scraping: excluded.** It has five-league team/player xG and shot-level data, but no official public API and no open licence was identified. Public visibility is not a reuse licence.
+- **API.SH Understat proxy: not promoted.** It offers 1,000 free monthly calls and structured Understat data, but its own terms say it retrieves public third-party websites, grants no rights in third-party copyrighted content, and warns that systematic copying of a substantial website database may be restricted. The proxy subscription does not cure Understat's underlying rights.
+- **FotMob unofficial API/scraping: excluded.** FotMob explicitly asked the soccerdata project in January 2026 to remove automated scraping/programmatic API access without prior approval. No integration is prepared.
+- **Football Charts: preferred candidate for team-level xG/statistics research** because it explicitly licenses its Personal tier for personal/research use with attribution and provides a published five-league xG coverage table. Its lack of match-level update timestamps and lack of lineup/player/event data remain acceptance gaps.
+- **OpenFootAPI: complementary candidate** for fixtures, lineups and live events; its upstream competition licences must be checked per response and match-level feature availability is best-effort.
+- **StrikerAPI: complementary private-source candidate** for PIT shot xG, lineups/availability and odds, subject to quota and secret availability. Its five-match venue history can exceed the free 500-credit monthly allowance for five-league coverage.
+- These are source-role decisions only. No source has been promoted into the model; all model inputs remain blocked until actual payload, timestamps, rights and cross-source validation pass.
