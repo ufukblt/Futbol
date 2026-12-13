@@ -360,3 +360,58 @@ Decision: CC0 RESULTS BACKUP / FRESHNESS CHECK REQUIRED.
 7. Missing fields remain NULL/UNVERIFIED. No source is promoted into model inputs on documentation claims alone.
 
 Research references: https://github.com/fm-devlab/11footy-dataset ; https://github.com/nlbair/openplay ; https://github.com/ddzyx/xgmind-football-xg-dataset ; https://github.com/oladeeayo/open-matchday ; https://github.com/openfootball/football.json ; https://www.football-data.co.uk/data ; https://github.com/hudl/open-data ; https://www.api-football.com/pricing ; https://www.football-data.org/pricing ; https://pitchapi.dev/terms .
+
+
+## 16. xG recovery decision — archive evidence and lawful refresh path (2026-12-13)
+
+### 16.1 Existing user-owned xG data was overlooked in the previous blocker wording
+
+The user's existing canonical 529-match workbook contains 529 complete paired xG rows through 2026-11-21. Its source inventory labels the data as xGTables v1 CSV / Sportmonks, split PL 107, La Liga 124, Serie A 114, Bundesliga 88, Ligue 1 96. This is a valid preserved legacy dataset, not an empty xG archive. It remains source-separated and is not overwritten.
+
+The separate FUTBOL_MODEL_XGMIND_TAMAMLANDI_QA_V1.xlsx contains an XG Mind raw snapshot retrieved 2026-12-04 13:58:52 UTC: 4,000 total rows; 1,670 five-league rows; 1,667 complete paired xG rows; 3 five-league rows missing xG; latest five-league match date 2026-11-28. Harvard Dataverse catalog metadata identifies the XG Mind dataset under CC BY 4.0. These records can support historical prior features for fixtures whose kickoff is after the recorded snapshot retrieval time; they are not current xG for the latest matches.
+
+### 16.2 xGTables 2026/27 automated refresh is explicitly prohibited
+
+The xGTables Data page states that 2026/27 Sportmonks data is displayed on its pages but is not available to download and may not be copied or collected by automated means. Therefore:
+- Preserve the existing 529 xGTables/Sportmonks values as a user-owned legacy source snapshot.
+- Do not automate the xGTables /data/v1 CSV endpoints or scrape its current-season pages.
+- Do not use xGTables current-season figures as an automated refresh source.
+- Its historical 2017/18–2025/26 Understat archive is a separate downloadable historical dataset and a different xG model; it is not interchangeable with current Sportmonks values.
+
+Official source terms: https://www.xgtables.io/data/ and https://www.xgtables.io/sources/.
+
+### 16.3 Public XG Mind CC BY 4.0 archive — actual file parsed
+
+The current public GitHub CSV was fetched and parsed, with country-qualified competition matching to avoid similarly named leagues:
+- 25,595 rows in the full archive.
+- 6,719 rows for the five target leagues: PL 1,432; La Liga 1,469; Bundesliga 1,170; Serie A 1,450; Ligue 1 1,198.
+- 6,719/6,719 five-league rows have both xG values present in this snapshot.
+- 500 rows fall on/after 2026-08-01: PL 100; La Liga 119; Bundesliga 81; Serie A 110; Ligue 1 90.
+- All five target leagues' latest match date in this archive is 2026-11-08. The archive README states a 30-day distribution lag; on 2026-12-13 this league-qualified data is 35 days old.
+- The archive provides match-level team xG, results, total shots, shots on target, corners and possession. It does not provide shot-level xG, lineups, injuries, odds or referee assignments. IDs are anonymized, so the model must use exact league/date/team identity only and leave unresolved matches unmatched.
+
+Existing V64 team alias registry exact normalized matching currently resolves 89/96 distinct 2026/27 teams in this archive: PL 19/20; La Liga 19/20; Bundesliga 15/18; Serie A 20/20; Ligue 1 16/18. The seven unresolved names remain unmatched; no fuzzy or guessed identity is accepted.
+
+### 16.4 Provider disagreement confirms separate source series are mandatory
+
+The existing 529-row xGTables/Sportmonks archive and the XG Mind 2026-12-04 snapshot produced 183 exact league/date/home/away overlaps using direction-preserving exact normalized names. Across those 183 joins, mean absolute xG difference was approximately 0.275 for home teams and 0.210 for away teams (median 0.224 and 0.153; maxima 1.150 and 0.941). This is not a basis for averaging providers. Keep XGMind, Sportmonks and any historical Understat/openplay series as separate source-specific features and evaluate them independently.
+
+### 16.5 Implemented no-cost xG ingestion path
+
+Added:
+- collect_xgmind_archive.py — downloads the public CC BY 4.0 XG Mind archive, validates schema and IDs, filters the five leagues by both league and country, hashes the exact payload, preserves missing xG as blank, records retrieval time and lag policy, and writes source-specific match rows plus a manifest.
+- test_collect_xgmind_archive.py — checks league-country filtering, source hash/license metadata, missing xG preservation, duplicate IDs, future-dated rows, negative values, exact alias mapping, same-day exclusion, stale history, post-kickoff snapshot rejection and lag-policy review.
+- The manual free-source probe now runs the collector, reports per-league coverage and prior-feature eligibility, and retains the filtered CC BY 4.0 match archive plus derived prior features as a 30-day audit artifact.
+- The prior-feature builder resolves only exact normalized aliases already present in the V64 registry; it calculates each team's last 10 available xG-for/xG-against observations strictly before kickoff, requires the source snapshot to predate kickoff, and marks data unusable when the team's latest xG match is older than 45 days. Missing or unmatched values remain blank/HOLD.
+
+This collector is an ingestion and feature-generation layer only. It has not been wired into Form, xG, Harman50 or V26 model inputs, has not changed any model weights, and has not produced prospective locks. CI and a real manual workflow run remain acceptance gates. The 30-day archive lag means this is a lagged xG history source, not a feed for the most recent 30 days of match events.
+
+### 16.6 xG decision
+
+**Approved candidate for lagged historical ingestion: XG Mind public CC BY 4.0 archive, conditional on CI and live-run QA.** Keep the existing 529-match xGTables/Sportmonks dataset intact as legacy data, but do not automate its 2026/27 refresh. Do not average providers. No paid plan, API key, trial or purchase is required for the XG Mind archive collector.
+
+References:
+- XG Mind GitHub dataset: https://github.com/ddzyx/xgmind-football-xg-dataset
+- Harvard Dataverse catalog / CC BY 4.0 metadata: https://datasetcatalog.nlm.nih.gov/dataset?q=0003511337
+- xGTables data restriction: https://www.xgtables.io/data/
+- xGTables source declaration: https://www.xgtables.io/sources/
