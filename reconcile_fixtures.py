@@ -128,7 +128,7 @@ def main():
         league_counts[row["status"]]=league_counts.get(row["status"],0)+1
     OUT.mkdir(exist_ok=True)
     stamp=now.strftime("%Y%m%dT%H%M%SZ")
-    nonmatched_examples=[]
+    unmatched_examples=[]
     for row in records:
         if row.get("status")=="MATCHED":
             continue
