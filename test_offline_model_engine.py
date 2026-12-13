@@ -2,6 +2,7 @@ import unittest, tempfile, json, csv, sys
 from openpyxl import Workbook
 from unittest.mock import patch
 import offline_model_engine
+from score_xgmind_priors import score_rows
 from pathlib import Path
 from datetime import date, datetime, timezone, timedelta
 from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness, load_xgmind_live_priors, predict_xgmind_live_prior
@@ -27,6 +28,44 @@ class OfflineModelTests(unittest.TestCase):
         distribution=summarize(result["lambda_home"],result["lambda_away"])
         self.assertAlmostEqual(distribution["p_home"]+distribution["p_draw"]+distribution["p_away"],1.0,places=5)
         self.assertTrue(distribution["score"])
+
+    def test_xgmind_prior_scorer_emits_separate_xg_only_score_forecast(self):
+        root=Path(__file__).parent
+        manifest=json.loads((root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json").read_text(encoding="utf-8"))
+        row={
+            "fixture_id":"fixture-arsenal-villa","league":"Premier League",
+            "kickoff_utc":"2026-12-14T18:00:00Z","input_cutoff_utc":"2026-12-13T13:00:00Z",
+            "xg_snapshot_retrieved_utc":manifest["source_snapshot_retrieved_utc"],
+            "xg_source_sha256":manifest["source_raw_sha256"],"xg_license":"CC BY 4.0",
+            "home_prior_xg_for_avg10":"1.592000","home_prior_xg_against_avg10":"0.926000",
+            "away_prior_xg_for_avg10":"1.608000","away_prior_xg_against_avg10":"1.574000",
+            "home_prior_valid_matches":"10","away_prior_valid_matches":"10",
+            "home_latest_xg_match_date":"2026-11-21","away_latest_xg_match_date":"2026-11-28",
+            "home_xg_age_days":"23","away_xg_age_days":"16","eligibility":"ELIGIBLE_BOOTSTRAP_XG"
+        }
+        forecasts,held=score_rows([row],manifest)
+        self.assertEqual(len(forecasts),1)
+        self.assertEqual(held, {})
+        self.assertEqual(forecasts[0]["forecast_status"],"DRAFT_XG_ONLY_NOT_LOCKED")
+        self.assertAlmostEqual(forecasts[0]["p_home"]+forecasts[0]["p_draw"]+forecasts[0]["p_away"],1.0,places=5)
+
+    def test_xgmind_prior_scorer_holds_rows_outside_current_input_cutoff(self):
+        root=Path(__file__).parent
+        manifest=json.loads((root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json").read_text(encoding="utf-8"))
+        row={
+            "fixture_id":"fixture-past","league":"Premier League",
+            "kickoff_utc":"2026-12-12T18:00:00Z","input_cutoff_utc":"2026-12-13T13:00:00Z",
+            "xg_snapshot_retrieved_utc":manifest["source_snapshot_retrieved_utc"],
+            "xg_source_sha256":manifest["source_raw_sha256"],"xg_license":"CC BY 4.0",
+            "home_prior_xg_for_avg10":"1.592","home_prior_xg_against_avg10":"0.926",
+            "away_prior_xg_for_avg10":"1.608","away_prior_xg_against_avg10":"1.574",
+            "home_prior_valid_matches":"10","away_prior_valid_matches":"10",
+            "home_latest_xg_match_date":"2026-11-21","away_latest_xg_match_date":"2026-11-28",
+            "home_xg_age_days":"21","away_xg_age_days":"14","eligibility":"ELIGIBLE_BOOTSTRAP_XG"
+        }
+        forecasts,held=score_rows([row],manifest)
+        self.assertEqual(forecasts,[])
+        self.assertEqual(held,{"POINT_IN_TIME_GATE_FAILED":1})
 
     def test_xgmind_bootstrap_blocks_baseline_not_available_at_cutoff(self):
         root=Path(__file__).parent
