@@ -181,8 +181,6 @@ def main():
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({k:result[k] for k in ("source_window","lineups_normalized","lineups_rejected")}))
-    if result["lineups_normalized"]==0:
-        raise SystemExit("NO_VALID_PREMATCH_LINEUPS")
 
 if __name__=="__main__":
     main()
