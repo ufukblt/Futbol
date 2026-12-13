@@ -50,6 +50,20 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             self.assertEqual(result["matches_normalized"], 0)
             self.assertEqual(result["rejections"][0]["reason"], "INCOMPLETE_SHOT_COVERAGE")
 
+    def test_empty_shot_feed_is_not_interpreted_as_zero_xg(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_snapshot(root)
+            p = root / "raw" / "matches__m_ABC123__shots.json"
+            p.write_text(json.dumps({"data": {"periods": []}}), encoding="utf-8")
+            records = json.loads((root / "manifest.json").read_text())
+            shot_record = next(x for x in records["records"] if x["source_key"].endswith("/shots"))
+            shot_record["sha256"] = hashlib.sha256(p.read_bytes()).hexdigest()
+            (root / "manifest.json").write_text(json.dumps(records), encoding="utf-8")
+            result = nx.normalize(root)
+            self.assertEqual(result["matches_normalized"], 0)
+            self.assertEqual(result["rejections"][0]["reason"], "NO_SHOTS_REPORTED")
+
     def test_unfinished_match_is_not_ingested(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
