@@ -98,11 +98,13 @@ def extract_meta(payload):
 
 
 def request_json(path, api_key, timeout=25):
-    request = Request(BASE + path, headers={
+    headers = {
         "Accept": "application/json",
-        "Authorization": "Bearer " + api_key,
         "User-Agent": "V64-Phase1-OpenFootAPI-Acceptance/1.0",
-    })
+    }
+    if api_key:
+        headers["Authorization"] = "Bearer " + api_key
+    request = Request(BASE + path, headers=headers)
     captured = utcnow()
     try:
         with urlopen(request, timeout=timeout) as response:
@@ -208,6 +210,7 @@ def run_probe(api_key, season, sample_per_league=3, delay=0.15):
         "season": season,
         "raw_payloads_persisted": False,
         "upstream_licence_must_be_checked_per_response": True,
+        "access_mode": "authenticated" if api_key else "public_no_key_preview",
         "by_league": {},
         "request_count": 0,
     }
@@ -290,9 +293,6 @@ def main():
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     api_key = os.environ.get("OPENFOOTAPI_API_KEY", "").strip()
-    if not api_key:
-        print("BLOCKED: OPENFOOTAPI_API_KEY is not configured", file=sys.stderr)
-        return 2
     if not 1 <= args.sample_per_league <= 10:
         print("sample-per-league must be 1..10", file=sys.stderr)
         return 2
