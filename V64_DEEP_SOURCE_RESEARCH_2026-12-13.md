@@ -249,3 +249,5 @@ The private collector now records an explicit match index with league, kickoff, 
 This is the strongest no-cost technical xG probe candidate found so far, but it is not yet accepted as a betting integration feed. PitchAPI's terms permit broad API output use, while its product docs explicitly state it is not a licensed betting-integration feed and does not grant third-party league rights. The workflow has not been run because no PITCHAPI_API_KEY secret is configured in the repository. Even a complete five-match xG response remains research-only until intended-use rights are clarified; do not merge PitchAPI xG with StrikerAPI or another provider.
 
 Official field reference: https://pitchapi.dev/docs/shots ; https://pitchapi.dev/xg-api ; https://pitchapi.dev/terms ; https://pitchapi.dev/football-data-api
+
+The PitchAPI collector now enforces a 45-day maximum date span before making any request, protecting the free daily quota from an accidental oversized backfill. The coverage report verifies each private raw payload against its recorded SHA-256 before reading it; a corrupt or mismatched payload is excluded from xG coverage.
