@@ -58,5 +58,11 @@ class PitchAPICollectorTests(unittest.TestCase):
         self.assertEqual(status, 404)
         self.assertEqual(payload["_collector_status"], "HTTP_404_UNCLASSIFIED")
 
+
+    def test_probe_window_is_capped_to_protect_free_quota(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError,"45-day"):
+                pc.collect(date(2026, 1, 1), date(2026, 3, 1), Path(tmp), "test-key", delay=0)
+
 if __name__ == "__main__":
     unittest.main()
