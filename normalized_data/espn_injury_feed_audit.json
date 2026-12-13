@@ -1,12 +1,12 @@
 {
   "schema": "espn-team-injury-feed-audit-v1",
-  "retrieved_at_utc": "2026-12-13T21:49:10.019400Z",
+  "retrieved_at_utc": "2026-12-13T22:02:14.358982Z",
   "league_status": {
     "Premier League": {
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "925929e2148db864140f3cbcf98143f8a726b3820c5c2a4f96c29a8e8a168c47",
+      "sha256": "9bc80319817be07973328d63cbd97235befe454216c6130c0143440efbc0d997",
       "top_level_keys": [
         "injuries",
         "season",
@@ -25,7 +25,7 @@
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "d949cb3d6eba0db3cd94c6d5dee1e4eacb3dcf503c52d5ff5eb009b40eec95ba",
+      "sha256": "1949301e8f42f4fbd466e7b2fa9edbffbbf197284a7c83d95fd745a7a98b2c11",
       "top_level_keys": [
         "injuries",
         "season",
@@ -44,7 +44,7 @@
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "7fe9f20c50d3e2a6a603117d47db60d28a5dea80d56fd22039af93b463b33ae5",
+      "sha256": "7153c4d776c947612774f233b07d1136e91b3850776767e4dbcd797174b9b8a0",
       "top_level_keys": [
         "injuries",
         "season",
@@ -63,7 +63,7 @@
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "5734b2c6cdfd00cb477dcacaecae20e8537f1fd4284dddf8bfb2d2c50547ddf9",
+      "sha256": "e3de0563cad7b54e11957a061bf0fc0db453602564cc00ff7b6c437f9374197c",
       "top_level_keys": [
         "injuries",
         "season",
@@ -82,7 +82,7 @@
       "status": "EMPTY_UNVERIFIED",
       "team_groups": 0,
       "explicit_injury_records": 0,
-      "sha256": "4403869b1455d8d1152e30178b0a0c9e35ca23f88c88d8b4e0888b04aa22eed4",
+      "sha256": "98d162980a5dff2249ae0c7bd0295c134ccbfbdd98d3b0bfa3f3f8cab6b528e5",
       "top_level_keys": [
         "injuries",
         "season",
