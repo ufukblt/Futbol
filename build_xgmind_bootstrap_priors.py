@@ -62,6 +62,19 @@ def load_bootstrap(csv_path=DEFAULT_CSV, manifest_path=DEFAULT_MANIFEST,
         raise ValueError("XG Mind bootstrap CSV SHA-256 mismatch")
     registry = json.loads(Path(aliases_path).read_text(encoding="utf-8"))
     retrieved = parse_utc(manifest["source_snapshot_retrieved_utc"])
+    baseline = manifest.get("league_xg_baselines", {})
+    if baseline.get("source") != "XG Mind public CC BY 4.0 archive":
+        raise ValueError("XG Mind league baseline source is missing or unapproved")
+    if baseline.get("source_sha256") is None or len(str(baseline["source_sha256"])) != 64:
+        raise ValueError("XG Mind league baseline source hash is invalid")
+    parse_utc(baseline["retrieved_at_utc"])
+    baseline_values = baseline.get("values", {})
+    for league in LEAGUES:
+        item = baseline_values.get(league, {})
+        for key in ("avg_xg_home", "avg_xg_away"):
+            value = float(item.get(key, 0))
+            if not math.isfinite(value) or value <= 0:
+                raise ValueError(f"invalid XG Mind league baseline: {league}/{key}")
     rows = read_csv(csv_path)
     if len(rows) != int(manifest.get("team_count", -1)):
         raise ValueError("XG Mind bootstrap team count mismatch")
