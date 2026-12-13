@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Build point-in-time xG priors from the preserved 2026-12-04 XG Mind snapshot.
+
+The bootstrap is a CC BY 4.0, source-attributed team-state snapshot. It is not
+refreshed automatically. Use only for fixtures after snapshot retrieval and
+only while each team's latest xG match is within the configured age limit.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+from collect_xgmind_archive import build_alias_index, parse_utc
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_CSV = ROOT / "data/xgmind/bootstrap_team_state_2026-12-04.csv"
+DEFAULT_MANIFEST = ROOT / "data/xgmind/bootstrap_team_state_2026-12-04.manifest.json"
+DEFAULT_ALIASES = ROOT / "team_alias_registry_v64.json"
+LEAGUES = {"Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1"}
+LEAGUE_IDS = {
+    "Premier League": "premier_league", "La Liga": "la_liga",
+    "Bundesliga": "bundesliga", "Serie A": "serie_a", "Ligue 1": "ligue_1",
+}
+REQUIRED = {
+    "league", "team_source_name", "valid_xg_matches_total", "valid_xg_matches_last10",
+    "xg_for_avg_last10", "xg_against_avg_last10", "latest_xg_match_date",
+}
+
+
+def read_csv(path):
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or not REQUIRED.issubset(set(reader.fieldnames)):
+            raise ValueError("bootstrap CSV schema is incomplete")
+        return list(reader)
+
+
+def load_bootstrap(csv_path=DEFAULT_CSV, manifest_path=DEFAULT_MANIFEST,
+                   aliases_path=DEFAULT_ALIASES):
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    if manifest.get("schema") != "xgmind-team-state-bootstrap-v1":
+        raise ValueError("unsupported XG Mind bootstrap manifest")
+    if manifest.get("license") != "CC BY 4.0":
+        raise ValueError("XG Mind bootstrap licence is not approved")
+    payload = Path(csv_path).read_bytes()
+    digest = hashlib.sha256(payload).hexdigest()
+    if digest != manifest.get("bootstrap_csv_sha256"):
+        raise ValueError("XG Mind bootstrap CSV SHA-256 mismatch")
+    registry = json.loads(Path(aliases_path).read_text(encoding="utf-8"))
+    retrieved = parse_utc(manifest["source_snapshot_retrieved_utc"])
+    rows = read_csv(csv_path)
+    if len(rows) != int(manifest.get("team_count", -1)):
+        raise ValueError("XG Mind bootstrap team count mismatch")
+
+    seen = set()
+    output = []
+    for row in rows:
+        league = row["league"]
+        if league not in LEAGUES:
+            raise ValueError(f"unexpected bootstrap league: {league}")
+        team = row["team_source_name"].strip()
+        alias_index = build_alias_index(registry, league)
+        team_key = alias_index.get(__import__("collect_xgmind_archive").norm(team))
+        if not team_key:
+            raise ValueError(f"unresolved exact XG Mind team alias: {league}/{team}")
+        key = (league, team_key)
+        if key in seen:
+            raise ValueError(f"duplicate XG Mind bootstrap team: {league}/{team_key}")
+        seen.add(key)
+        total = int(row["valid_xg_matches_total"])
+        last10 = int(row["valid_xg_matches_last10"])
+        xg_for, xg_against = float(row["xg_for_avg_last10"]), float(row["xg_against_avg_last10"])
+        if total < last10 or last10 != 10:
+            raise ValueError(f"invalid last-10 xG count for {league}/{team}")
+        if not all(math.isfinite(v) and v >= 0 for v in (xg_for, xg_against)):
+            raise ValueError(f"invalid xG value for {league}/{team}")
+        latest = date.fromisoformat(row["latest_xg_match_date"])
+        if latest >= retrieved.date():
+            raise ValueError(f"bootstrap includes same-day/future xG for {league}/{team}")
+        output.append({
+            "league": league, "team_source_name": team, "canonical_team_key": team_key,
+            "valid_xg_matches_total": total, "valid_xg_matches_last10": last10,
+            "xg_for_avg_last10": xg_for, "xg_against_avg_last10": xg_against,
+            "latest_xg_match_date": latest, "snapshot_retrieved_utc": retrieved,
+            "source": "xgmind_bootstrap_2026-12-04",
+            "license": manifest["license"], "source_sha256": manifest["source_raw_sha256"],
+        })
+    expected = sum(manifest.get("teams_by_league", {}).values())
+    if len(output) != expected:
+        raise ValueError("XG Mind bootstrap league counts do not sum to team count")
+    return output, manifest
+
+
+def build_priors(fixtures, teams, manifest, max_xg_age_days=45):
+    team_index = {(r["league"], r["canonical_team_key"]): r for r in teams}
+    snapshot = parse_utc(manifest["source_snapshot_retrieved_utc"])
+    output = []
+    for fixture in fixtures:
+        league = fixture.get("league", "")
+        kickoff = parse_utc(fixture.get("kickoff_utc", ""))
+        base = {
+            "fixture_id": fixture.get("canonical_match_id") or fixture.get("match_key", ""),
+            "league": league, "kickoff_utc": kickoff.isoformat().replace("+00:00", "Z"),
+            "xg_source": "xgmind_bootstrap_2026-12-04",
+            "xg_snapshot_retrieved_utc": snapshot.isoformat().replace("+00:00", "Z"),
+            "xg_source_sha256": manifest["source_raw_sha256"],
+            "xg_license": manifest["license"],
+        }
+        if snapshot >= kickoff:
+            output.append({**base, "eligibility": "SNAPSHOT_NOT_PRE_KICKOFF"})
+            continue
+        prefix = LEAGUE_IDS.get(league)
+        home_id = str(fixture.get("home_team_id", ""))
+        away_id = str(fixture.get("away_team_id", ""))
+        if not prefix or not home_id.startswith(prefix + ":") or not away_id.startswith(prefix + ":"):
+            output.append({**base, "eligibility": "INVALID_FIXTURE_IDENTITY"})
+            continue
+        home = team_index.get((league, home_id.split(":", 1)[1]))
+        away = team_index.get((league, away_id.split(":", 1)[1]))
+        if not home or not away:
+            output.append({**base, "eligibility": "UNMATCHED_TEAM"})
+            continue
+
+        def stats(team):
+            age = (kickoff.date() - team["latest_xg_match_date"]).days
+            if team["latest_xg_match_date"] >= kickoff.date():
+                return None
+            if age < 0 or age > max_xg_age_days or team["valid_xg_matches_last10"] != 10:
+                return None
+            return age
+
+        home_age, away_age = stats(home), stats(away)
+        if home_age is None or away_age is None:
+            output.append({**base, "eligibility": "INSUFFICIENT_OR_STALE_XG"})
+            continue
+        output.append({
+            **base,
+            "home_prior_xg_for_avg10": f'{home["xg_for_avg_last10"]:.6f}',
+            "home_prior_xg_against_avg10": f'{home["xg_against_avg_last10"]:.6f}',
+            "away_prior_xg_for_avg10": f'{away["xg_for_avg_last10"]:.6f}',
+            "away_prior_xg_against_avg10": f'{away["xg_against_avg_last10"]:.6f}',
+            "home_prior_valid_matches": home["valid_xg_matches_last10"],
+            "away_prior_valid_matches": away["valid_xg_matches_last10"],
+            "home_latest_xg_match_date": home["latest_xg_match_date"].isoformat(),
+            "away_latest_xg_match_date": away["latest_xg_match_date"].isoformat(),
+            "home_xg_age_days": home_age, "away_xg_age_days": away_age,
+            "eligibility": "ELIGIBLE_BOOTSTRAP_XG",
+        })
+    return output
+
+
+def write_csv(path, rows):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fields = list(rows[0]) if rows else []
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def run(fixtures_path, out_dir, csv_path=DEFAULT_CSV, manifest_path=DEFAULT_MANIFEST,
+        aliases_path=DEFAULT_ALIASES, max_xg_age_days=45):
+    teams, manifest = load_bootstrap(csv_path, manifest_path, aliases_path)
+    fixtures = read_csv(fixtures_path)
+    priors = build_priors(fixtures, teams, manifest, max_xg_age_days)
+    out_dir = Path(out_dir)
+    write_csv(out_dir / "prior_features.csv", priors)
+    summary = {
+        "schema": "xgmind-bootstrap-prior-report-v1",
+        "source_snapshot_retrieved_utc": manifest["source_snapshot_retrieved_utc"],
+        "source_raw_sha256": manifest["source_raw_sha256"],
+        "license": manifest["license"], "team_count": len(teams),
+        "fixture_count": len(fixtures),
+        "eligibility_counts": {
+            status: sum(r["eligibility"] == status for r in priors)
+            for status in sorted({r["eligibility"] for r in priors})
+        },
+        "max_xg_age_days": max_xg_age_days,
+        "model_ingestion_enabled": False,
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "manifest.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return summary
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fixtures", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--bootstrap", default=str(DEFAULT_CSV))
+    parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
+    parser.add_argument("--aliases", default=str(DEFAULT_ALIASES))
+    parser.add_argument("--max-xg-age-days", type=int, default=45)
+    args = parser.parse_args()
+    print(json.dumps(run(args.fixtures, args.out, args.bootstrap, args.manifest,
+                         args.aliases, args.max_xg_age_days), ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
