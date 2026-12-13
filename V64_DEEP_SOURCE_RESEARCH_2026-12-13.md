@@ -390,7 +390,7 @@ The current public GitHub CSV was fetched and parsed, with country-qualified com
 - All five target leagues' latest match date in this archive is 2026-11-08. The archive README states a 30-day distribution lag; on 2026-12-13 this league-qualified data is 35 days old.
 - The archive provides match-level team xG, results, total shots, shots on target, corners and possession. It does not provide shot-level xG, lineups, injuries, odds or referee assignments. IDs are anonymized, so the model must use exact league/date/team identity only and leave unresolved matches unmatched.
 
-Existing V64 team alias registry exact normalized matching currently resolves 89/96 distinct 2026/27 teams in this archive: PL 19/20; La Liga 19/20; Bundesliga 15/18; Serie A 20/20; Ligue 1 16/18. The seven unresolved names remain unmatched; no fuzzy or guessed identity is accepted.
+Existing V64 team alias registry exact normalized matching currently resolves 96/96 distinct 2026/27 teams in this archive: PL 20/20; La Liga 20/20; Bundesliga 18/18; Serie A 20/20; Ligue 1 18/18. The seven previously unresolved names were added as explicit XG Mind aliases only where the existing Open-Matchday/ESPN/OpenFootball registry already established the corresponding canonical team ID. All 96 current-season teams now resolve exactly; no fuzzy matching is used.
 
 ### 16.4 Provider disagreement confirms separate source series are mandatory
 
