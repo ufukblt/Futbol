@@ -28,7 +28,7 @@ class RateLimiter:
 @dataclass
 class Snapshot:
     source_id:str; source_record_id:str|None; event_time:str|None; collected_at:str
-    kickoff_at:str|None; sha256:str; path:str; pre_kickoff_verified:bool; status:str
+    kickoff_at:str|None; sha256:str; path:str; pre_kickoff_verified:bool; status:str; manifest_path:str|None=None
 class SnapshotStore:
     def __init__(self,root): self.root=Path(root)
     def _write(self,source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed):
