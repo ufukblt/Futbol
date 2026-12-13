@@ -104,7 +104,7 @@ PR #3 remains Phase 1 Draft/HOLD. PR #4 remains untouched and Phase 2 is not sta
 
 ## 8. Regression verification update
 
-- Latest recorded GitHub Actions run for commit `eed47171a602ae1e3224b3de609ef239b069e327` completed successfully: **205 tests passed, 1 skipped, 0 failures**. A subsequent focused run on the provider-relative result-lag tests also passed (207 tests total on its tested commit). The suite includes upstream Open-Matchday build metadata parsing, stale-content target rejection, score-reconciliation content freshness gates, V26 workbook parity, provider dataset-status capture and provider history crosswalk.
+- Latest full GitHub Actions run for commit `a29e4f615841d4be7aa8d67a7307ea0c61fd8e8c` completed successfully: **207 tests passed, 1 skipped, 0 failures**. The suite includes upstream Open-Matchday build metadata parsing, stale-content target rejection, provider-relative latest-result lag detection, score-reconciliation content freshness gates, V26 workbook parity, provider dataset-status capture and provider history crosswalk.
 - A separate mocked source-collector/audit workflow also completed successfully on the same commit (31 tests).
 - Provider freshness classification fails closed when `plays` and `events` disagree; the GitHub Actions output writer is tested for real newline delimiters.
 - Earlier non-failing CSV `ResourceWarning`s were corrected with context managers; the latest full run produced no resource warnings.
