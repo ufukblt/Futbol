@@ -32,7 +32,8 @@ def lock_forecast(payload, now=None, root=LOCKS):
     if cutoff>=kickoff: raise ValueError("input cutoff must precede kickoff")
     created=utc(payload["created_at_utc"]) if payload.get("created_at_utc") else None
     if created is None: raise ValueError("missing required field: created_at_utc")
-    if created>cutoff: raise ValueError("created_at_utc cannot be later than input_cutoff_utc")
+    if created<cutoff: raise ValueError("created_at_utc cannot be earlier than input_cutoff_utc")
+    if created>now: raise ValueError("created_at_utc cannot be in the future")
     required=("forecast_id","league","home","away","model_version","predictions","source_snapshot_ids","data_quality")
     for k in required:
         if k not in payload: raise ValueError(f"missing required field: {k}")
