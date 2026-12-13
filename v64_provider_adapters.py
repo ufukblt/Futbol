@@ -67,7 +67,9 @@ class SnapshotStore:
                         and manifest.get("event_time")==snapshot.event_time
                         and manifest.get("collected_at")==snapshot.collected_at
                         and manifest.get("kickoff_at")==snapshot.kickoff_at
-                        and manifest.get("pre_kickoff_verified")==snapshot.pre_kickoff_verified)
+                        and manifest.get("pre_kickoff_verified")==snapshot.pre_kickoff_verified
+                        and manifest.get("status")==snapshot.status
+                        and manifest.get("storage_permission_approved") is True)
         except (OSError,ValueError,TypeError,AttributeError):
             return False
     def save(self,source_id,source_record_id,payload,event_time,kickoff_at,collected_at=None,storage_allowed=False):
