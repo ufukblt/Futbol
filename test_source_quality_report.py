@@ -54,6 +54,18 @@ class SourceQualityReportTests(unittest.TestCase):
         self.assertEqual(r["groups"][0]["coverage_pct"], 0.0)
         self.assertEqual(r["groups"][0]["freshness_status"], "UNKNOWN")
 
+    def test_private_store_and_disabled_sources_are_not_reported_as_zero_csv_coverage(self):
+        expected = [
+            {"league":"Premier League","source":"pitchapi","field":"xg","storage_scope":"private_supabase"},
+            {"league":"Premier League","source":"strikerapi","field":"lineup","storage_scope":"disabled"},
+        ]
+        r = build_report(self.fixtures, [], self.now, expected=expected)
+        by_source = {g["source"]:g for g in r["groups"]}
+        self.assertIsNone(by_source["pitchapi"]["coverage_pct"])
+        self.assertEqual(by_source["pitchapi"]["freshness_status"],"SEPARATE_PRIVATE_STORE")
+        self.assertIsNone(by_source["strikerapi"]["coverage_pct"])
+        self.assertEqual(by_source["strikerapi"]["freshness_status"],"DISABLED_OPTIONAL_SOURCE")
+
     def test_scoped_denominator_uses_only_eligible_fixtures(self):
         fixtures = [dict(self.fixtures[0], espn_eligible="true"), dict(self.fixtures[1], espn_eligible="false")]
         expected = [{"league":"Premier League","source":"espn","field":"event_id","scope_column":"espn_eligible"}]
