@@ -118,7 +118,7 @@ def is_target_league(match):
     }
     return name.casefold() in aliases[expected]
 
-def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None, status: str = "all"):
+def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None, fixture_status: str = "all"):
     if end < start:
         raise ValueError("--to must be on or after --from")
     out.mkdir(parents=True, exist_ok=True)
