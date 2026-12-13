@@ -14,8 +14,6 @@ on:
         description: "Optional UTC end date (YYYY-MM-DD); set with from_date for a bounded backfill."
         required: false
         type: string
-  schedule:
-    - cron: '15 3 * * *'
 permissions:
   contents: read
   id-token: write
