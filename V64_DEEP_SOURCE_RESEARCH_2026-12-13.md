@@ -217,3 +217,12 @@ Evidence: https://github.com/ufukblt/Futbol/actions/runs/49079193912
 The private StrikerAPI workflow's 300-credit shot-event budget intentionally samples three prior home/away venue matches per target team. This is useful for verifying event payload shape, exact IDs, point-in-time shot xG presence, hashes and source freshness. It is not a complete five-match xG history and must not be promoted into the V63 last-five feature. The collector and model loader now require five complete league-stage venue matches before producing/accepting provider team-strength inputs. Three- or four-match samples remain diagnostic only and yield no model-ready provider rows.
 
 For one target fixture in each of the five leagues, five previous home matches plus five previous away matches can require 50 distinct event calls (500 credits), plus five league-stage history calls (10 credits). Team overlap may reduce actual unique event calls, but that reduction must be measured from exact IDs rather than assumed. The free monthly allowance cannot guarantee this full five-match sample even before odds, lineup, availability or status calls. No partial sample is filled with zeros or relabelled as five matches.
+
+
+## 10. Private StrikerAPI workflow budget and eligibility boundary
+
+The existing private provider workflow intentionally uses `strikerapi_pit_game_crosswalk.py --last 3` and a 300-credit PIT event cap, plus a 125-credit odds/movement cap. It is a narrow endpoint/field coverage probe designed to remain under the documented 500-credit free monthly allowance. It is **not** a five-match xG model validation: V63 requires complete xG for each team's last five prior matches. The probe summary now labels this explicitly as diagnostic-only and below model eligibility.
+
+At the maximum sample, five target fixtures (one per league) can consume up to 30 unique prior-match event calls × 10 credits = 300 credits, plus schedule/crosswalk and odds calls. A complete five-prior-match sample for both teams across five distinct target fixtures can exceed the free allowance (up to 510 event+schedule credits before odds). Do not silently reduce the model's five-match requirement to fit the free quota; keep xG/Harman50 null when the complete window is unavailable.
+
+Source workflow: `.github/workflows/phase1-strikerapi-provider-probe.yml`.
