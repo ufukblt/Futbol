@@ -9,10 +9,13 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
         fixtures=root/"fixtures.csv"; observations=root/"observations.csv"
         provider=root/"provider.csv"; status=root/"status.json"
         with fixtures.open("w",newline="",encoding="utf-8") as f:
-            w=csv.DictWriter(f,fieldnames=["match_key","league","kickoff_utc","home_team","away_team","match_status","is_completed","primary_retrieved_at_utc","primary_snapshot_sha256"])
+            w=csv.DictWriter(f,fieldnames=["match_key","league","kickoff_utc","home_team","away_team","match_status","is_completed","primary_retrieved_at_utc","primary_snapshot_sha256","primary_source_content_updated_at_utc",
+                "primary_source_content_sha256","primary_source_content_freshness_status"])
             w.writeheader();w.writerow({"match_key":"m1","league":"Premier League","kickoff_utc":"2026-12-12T15:00:00Z",
                 "home_team":"Arsenal","away_team":"Chelsea","match_status":"COMPLETED","is_completed":"true",
-                "primary_retrieved_at_utc":"2026-12-12T23:00:00Z","primary_snapshot_sha256":"a"*64})
+                "primary_retrieved_at_utc":"2026-12-12T23:00:00Z","primary_snapshot_sha256":"a"*64,
+                "primary_source_content_updated_at_utc":"2026-12-12T22:00:00Z",
+                "primary_source_content_sha256":"d"*64,"primary_source_content_freshness_status":"FRESH"})
         with observations.open("w",newline="",encoding="utf-8") as f:
             w=csv.DictWriter(f,fieldnames=["match_key","source","field","value","observed_at_utc","evidence_status","snapshot_sha256","source_url"])
             w.writeheader()
@@ -45,6 +48,19 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
             result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
             self.assertEqual(result["status"],"VERIFIED_WITH_SCORE_CONFLICTS")
             self.assertEqual(result["score_conflicts"],1)
+
+    def test_stale_upstream_primary_content_blocks_comparison(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths=self.setup_inputs(d)
+            provider,fixtures,observations,status=paths
+            rows=list(csv.DictReader(fixtures.open(encoding="utf-8")))
+            rows[0]["primary_source_content_updated_at_utc"]="2026-12-01T00:00:00Z"
+            with fixtures.open("w",newline="",encoding="utf-8") as f:
+                w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+            result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
+            self.assertEqual(result["status"],"BLOCKED_SOURCE_FRESHNESS")
+            self.assertFalse(result["freshness_gates"]["primary_source_content_fresh"])
+            self.assertEqual(result["matched"],0)
 
     def test_stale_provider_games_dataset_blocks_comparison(self):
         with tempfile.TemporaryDirectory() as d:
