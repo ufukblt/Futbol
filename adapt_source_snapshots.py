@@ -180,12 +180,21 @@ def build(root: Path, out: Path):
         "strikerapi":["odds","odds_movement","lineup","availability"],
         "manual":["injury","suspension","probable_lineup"],
     }
+    storage_scope_by_source={
+        "open-matchday":"normalized_csv",
+        "espn":"normalized_csv",
+        "pitchapi":"private_supabase",
+        "strikerapi":"disabled",
+        "manual":"manual_missing",
+    }
     for league in LEAGUES:
         for source,fields in expected_fields.items():
             for field in fields:
                 scope_column=("espn_reconciliation_eligible" if source=="espn" else
                               ("is_completed" if source=="open-matchday" and field not in {"fixture"} else ""))
-                expected.append({"league":league,"source":source,"field":field,"scope_column":scope_column})
+                expected.append({"league":league,"source":source,"field":field,
+                                 "scope_column":scope_column,
+                                 "storage_scope":storage_scope_by_source.get(source,"normalized_csv")})
 
     out.mkdir(parents=True,exist_ok=True)
     fixture_path=out/"normalized_fixtures.csv"
@@ -194,7 +203,7 @@ def build(root: Path, out: Path):
     write_csv(fixture_path,fixture_rows,list(fixture_rows[0]))
     obs_fields=["match_key","source","field","value","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
     write_csv(observation_path,observation_rows,obs_fields)
-    write_csv(expected_path,expected,["league","source","field","scope_column"])
+    write_csv(expected_path,expected,["league","source","field","scope_column","storage_scope"])
 
     summary={
         "schema":"normalized-source-adapter-run-v1",
