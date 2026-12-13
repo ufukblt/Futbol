@@ -273,3 +273,13 @@ This is the latest completed passing PR checkpoint at the time of this report. A
 - Temporary SQLite integration: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity OK; foreign-key check clean.
 - Migrations 006–008 add relational consistency, internal-vs-provider record identity and UTC timestamp guards for participant evidence.
 - This does not change the unresolved OpenFootball score reconciliation, licensing, live xG/lineup/availability/odds/referee, persistent deployment or prospective-lock blockers.
+
+
+## Latest superseding Phase 1 checkpoint — 2026-12-13 00:05 UTC
+
+- Code head tested: `e8df2cabdd51fcd9e736da2be4e6ed559b7d1089`.
+- Python + strict snapshot QA: 180 tests passed ([49043648607](https://github.com/ufukblt/Futbol/actions/runs/49043648607)).
+- Source collector regression: 31 tests passed ([49043648648](https://github.com/ufukblt/Futbol/actions/runs/49043648648)).
+- SQLite strict adapter import: 1,752 fixtures, 12,398 observations, 661 results, 1,312 team-stat rows; zero skipped, zero unmapped, integrity/FK clean.
+- Strict Open-Matchday ↔ ESPN reconciliation: 69 MATCHED, 3 OUTSIDE_ESPN_EVENT_WINDOW, 0 true team-pair mismatches, 0 ambiguous, 0 kickoff conflicts.
+- Phase 2 artifacts are excluded from the final Phase 1 tree and CI enforces this boundary.

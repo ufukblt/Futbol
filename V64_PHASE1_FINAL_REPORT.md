@@ -137,3 +137,16 @@ These are automated tests and fixture-based/integration checks. They do not prov
 **Not completed:** three-source score reconciliation, score-conflict count, all-season ESPN joins, current xG/lineup/availability/odds/referee feeds, license clearance, persistent production database, production restore drill, V26 parity and prospective lock acceptance gates.
 
 **Final status: PHASE 1 PARTIAL / HOLD.** Do not start Phase 2, do not merge PR #3, do not change model coefficients and do not claim production readiness. Continue only with the Phase 1 blockers above.
+
+
+## Superseding latest Phase 1 validation — 2026-12-13 00:05 UTC
+
+- Verified code head: `e8df2cabdd51fcd9e736da2be4e6ed559b7d1089`.
+- Python regression + strict snapshot QA: [run 49043648607](https://github.com/ufukblt/Futbol/actions/runs/49043648607), **180 tests passed**.
+- Source collector regression: [run 49043648648](https://github.com/ufukblt/Futbol/actions/runs/49043648648), **31 tests passed**.
+- Strict Open-Matchday ↔ ESPN reconciliation: 72 Open-Matchday fixtures in the current horizon; **69 MATCHED**, **3 OUTSIDE_ESPN_EVENT_WINDOW**, 0 true team-pair mismatches, 0 ambiguous, 0 kickoff conflicts. Per-league matches: PL 23, La Liga 15, Bundesliga 12, Serie A 16, Ligue 1 3.
+- The three 27 December fixtures are outside the ESPN event window ending 26 December, not alias failures.
+- Strict adapter: 1,752 fixtures, **12,398 observations**, 0 orphan rows, 0 invalid/missing timestamps, 165 source-quality groups.
+- Temporary SQLite import: 1,752 fixtures; 12,398 observations; 661 results; 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity OK; FK check clean.
+- OpenFootball score comparison remains NOT_EVALUATED/null because no fresh eligible OpenFootball snapshot exists.
+- The Phase 1 CI scope guard rejects reintroduced Phase 2-only adapters, pipelines, test module and workflow; the final branch tree was cleaned of those artifacts.

@@ -171,3 +171,12 @@ This is the latest completed passing PR checkpoint at the time of this report. A
 - Full adapter import: 1,752 fixtures, 12,440 observations, 661 results and 1,312 team-stat rows; no missing-provenance skips, no unmapped leagues, SQLite integrity OK and no foreign-key violations.
 - Provider-native IDs are not fabricated from internal hashes. Where the provider supplies no record ID, `source_record_id` remains NULL; deterministic `internal_row_id` remains separate. Aggregate score rows retain contributing source IDs in `source_record_ids_json` and only claim a single provider ID when all score components share that ID.
 - Migrations 006–008 add competition/source relational guards, internal row identity and remaining participant timestamp guards. Applied migration checksum drift is rejected.
+
+
+## Latest superseding full import evidence — 2026-12-13 00:05 UTC
+
+- [Python regression and full snapshot import run 49043648607](https://github.com/ufukblt/Futbol/actions/runs/49043648607): **180 tests passed**.
+- [Source collector regression run 49043648648](https://github.com/ufukblt/Futbol/actions/runs/49043648648): **31 tests passed**.
+- Temporary SQLite import: 1,752 fixtures; 12,398/12,398 observations; 661 match-result rows; 1,312 team-stat rows; zero provenance skips; zero unmapped leagues; integrity OK; no FK violations.
+- This supersedes the earlier 12,440-observation generated CI snapshot; the latest persisted-source run produced 12,398 rows. Both runs retained every emitted observation with no provenance skips.
+- UTC timestamp guards include migrations 005 and 008; relational/source integrity guards include migration 006; internal/provider identity separation is migration 007.
