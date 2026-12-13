@@ -1,9 +1,6 @@
 name: OpenPlay historical xG import
 on:
-  # Temporary one-time verification trigger; removed immediately after the run.
-  push:
-    paths:
-      - '.github/workflows/.openplay-once-trigger'
+  # Manual only until the upstream release endpoint is reachable and verified.
   workflow_dispatch:
 permissions:
   contents: read
