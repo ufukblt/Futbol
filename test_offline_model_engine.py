@@ -4,7 +4,7 @@ from unittest.mock import patch
 import offline_model_engine
 from pathlib import Path
 from datetime import date, datetime, timezone, timedelta
-from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness
+from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness, load_xgmind_live_priors, predict_xgmind_live_prior
 from build_xgmind_bootstrap_priors import load_bootstrap as load_xgmind_bootstrap, predict_xgmind_bootstrap
 
 class OfflineModelTests(unittest.TestCase):
@@ -86,6 +86,119 @@ class OfflineModelTests(unittest.TestCase):
             self.assertEqual(forecast["provider_xg_status"],"ELIGIBLE_XGMIND_BOOTSTRAP")
             self.assertIsNotNone(forecast["xg"].get("score"))
             self.assertIsNotNone(forecast["xg"].get("p_home"))
+            self.assertIsNotNone(forecast["harman50"])
+
+    def test_live_xgmind_prior_loader_and_prediction_require_exact_fixture_and_cutoff(self):
+        digest="a"*64
+        retrieved="2026-12-13T12:00:00Z"
+        manifest={
+            "schema":"xgmind-lagged-xg-snapshot-v1","source":"xgmind_public_archive",
+            "license":"CC BY 4.0","lag_policy_status":"EXPECTED_30_DAY_LAG",
+            "source_sha256":digest,"retrieved_at_utc":retrieved,"fixture_count":1,
+            "prior_feature_eligible_fixtures":1,"prior_feature_numeric_rows":1,
+            "prior_feature_columns":[
+                "fixture_id","kickoff_utc","league","home_team_id","away_team_id","xg_source",
+                "snapshot_retrieved_utc","source_sha256","eligibility",
+                "home_prior_xg_for_avg10","home_prior_xg_against_avg10",
+                "away_prior_xg_for_avg10","away_prior_xg_against_avg10",
+                "home_prior_valid_matches","away_prior_valid_matches",
+                "home_latest_xg_match_date","away_latest_xg_match_date",
+                "home_xg_age_days","away_xg_age_days"
+            ],
+            "by_league":{"Premier League":{"avg_xg_home":1.5,"avg_xg_away":1.2}}
+        }
+        row={
+            "fixture_id":"match-live-1","kickoff_utc":"2026-12-14T18:00:00Z",
+            "league":"Premier League","home_team_id":"premier_league:arsenal",
+            "away_team_id":"premier_league:astonvilla","xg_source":"xgmind_public_archive",
+            "snapshot_retrieved_utc":retrieved,"source_sha256":digest,"eligibility":"ELIGIBLE_LAGGED_XG",
+            "home_prior_xg_for_avg10":"1.8","home_prior_xg_against_avg10":"0.8",
+            "away_prior_xg_for_avg10":"1.1","away_prior_xg_against_avg10":"1.3",
+            "home_prior_valid_matches":"10","away_prior_valid_matches":"10",
+            "home_latest_xg_match_date":"2026-11-30","away_latest_xg_match_date":"2026-12-01",
+            "home_xg_age_days":"14","away_xg_age_days":"13"
+        }
+        with tempfile.TemporaryDirectory() as td:
+            temp=Path(td)
+            manifest_path=temp/"manifest.json"; manifest_path.write_text(json.dumps(manifest))
+            priors_path=temp/"prior_features.csv"
+            with priors_path.open("w",encoding="utf-8",newline="") as handle:
+                writer=csv.DictWriter(handle,fieldnames=list(row)); writer.writeheader(); writer.writerow(row)
+            index,loaded=load_xgmind_live_priors(priors_path,manifest_path)
+            fixture={"canonical_match_id":"match-live-1","league":"Premier League",
+                     "home_team_id":"premier_league:arsenal","away_team_id":"premier_league:astonvilla"}
+            result=predict_xgmind_live_prior(fixture,index,loaded,"2026-12-13T13:00:00Z","2026-12-14T18:00:00Z")
+            self.assertIsNotNone(result)
+            self.assertEqual(result["input_source"],"xgmind_public_archive_last10")
+            self.assertAlmostEqual(result["lambda_home"],1.56,places=5)
+            self.assertAlmostEqual(result["lambda_away"],0.733333,places=5)
+            self.assertIsNone(predict_xgmind_live_prior({**fixture,"canonical_match_id":"wrong-id"},index,loaded,
+                                                       "2026-12-13T13:00:00Z","2026-12-14T18:00:00Z"))
+            self.assertIsNone(predict_xgmind_live_prior(fixture,index,loaded,
+                                                       "2026-12-13T11:59:00Z","2026-12-14T18:00:00Z"))
+
+    def test_offline_engine_routes_live_xgmind_archive_to_xg_model_without_blending(self):
+        root=Path(__file__).parent
+        with tempfile.TemporaryDirectory() as td:
+            temp=Path(td)
+            workbook=temp/"synthetic.xlsx"
+            wb=Workbook()
+            ws=wb.active; ws.title="Mac_Duzeyi"
+            ws.append(["Lig","Tarih","Ev Sahibi","Deplasman","Ev Gol","Dep Gol","Ev xG","Dep xG"])
+            for row in [
+                ("2026-12-09","Arsenal","Chelsea",2,0,1.7,0.4),
+                ("2026-12-10","Chelsea","Arsenal",0,1,0.6,1.2),
+                ("2026-12-11","Arsenal","Liverpool",2,1,1.8,0.9),
+                ("2026-12-09","Aston Villa","Tottenham Hotspur",1,0,1.3,0.7),
+                ("2026-12-10","Tottenham Hotspur","Aston Villa",1,2,1.0,1.5),
+                ("2026-12-11","Aston Villa","Newcastle",2,1,1.6,0.8),
+            ]: ws.append(["Premier League",row[0],*row[1:]])
+            alias=wb.create_sheet("Takim_Adi_Denetimi")
+            alias.append(["Lig","Kaynak takım adı","Standart eşleşme anahtarı"])
+            for name,key in [("Arsenal","arsenal"),("Chelsea","chelsea"),("Liverpool","liverpool"),
+                             ("Aston Villa","astonvilla"),("Tottenham Hotspur","tottenhamhotspur"),("Newcastle","newcastle")]:
+                alias.append(["Premier League",name,key])
+            wb.save(workbook)
+            digest="b"*64; retrieved="2026-12-13T12:00:00Z"
+            columns=["fixture_id","kickoff_utc","league","home_team_id","away_team_id","xg_source",
+                     "snapshot_retrieved_utc","source_sha256","eligibility","home_prior_xg_for_avg10",
+                     "home_prior_xg_against_avg10","away_prior_xg_for_avg10","away_prior_xg_against_avg10",
+                     "home_prior_valid_matches","away_prior_valid_matches","home_latest_xg_match_date",
+                     "away_latest_xg_match_date","home_xg_age_days","away_xg_age_days"]
+            row={"fixture_id":"match-live-1","kickoff_utc":"2026-12-14T18:00:00Z","league":"Premier League",
+                 "home_team_id":"premier_league:arsenal","away_team_id":"premier_league:astonvilla",
+                 "xg_source":"xgmind_public_archive","snapshot_retrieved_utc":retrieved,"source_sha256":digest,
+                 "eligibility":"ELIGIBLE_LAGGED_XG","home_prior_xg_for_avg10":"1.8","home_prior_xg_against_avg10":"0.8",
+                 "away_prior_xg_for_avg10":"1.1","away_prior_xg_against_avg10":"1.3","home_prior_valid_matches":"10",
+                 "away_prior_valid_matches":"10","home_latest_xg_match_date":"2026-11-30",
+                 "away_latest_xg_match_date":"2026-12-01","home_xg_age_days":"14","away_xg_age_days":"13"}
+            priors=temp/"prior_features.csv"
+            with priors.open("w",encoding="utf-8",newline="") as handle:
+                writer=csv.DictWriter(handle,fieldnames=columns); writer.writeheader(); writer.writerow(row)
+            manifest={"schema":"xgmind-lagged-xg-snapshot-v1","source":"xgmind_public_archive","license":"CC BY 4.0",
+                      "lag_policy_status":"EXPECTED_30_DAY_LAG","source_sha256":digest,"retrieved_at_utc":retrieved,
+                      "fixture_count":1,"prior_feature_eligible_fixtures":1,"prior_feature_numeric_rows":1,
+                      "prior_feature_columns":columns,
+                      "by_league":{"Premier League":{"avg_xg_home":1.5,"avg_xg_away":1.2}}}
+            manifest_path=temp/"manifest.json"; manifest_path.write_text(json.dumps(manifest))
+            fixtures=temp/"fixtures.csv"
+            with fixtures.open("w",encoding="utf-8",newline="") as handle:
+                writer=csv.DictWriter(handle,fieldnames=["canonical_match_id","date","league","home","away","home_team_id","away_team_id","input_cutoff_utc","kickoff_utc"])
+                writer.writeheader()
+                writer.writerow({"canonical_match_id":"match-live-1","date":"2026-12-14","league":"Premier League",
+                                 "home":"Arsenal","away":"Aston Villa","home_team_id":"premier_league:arsenal",
+                                 "away_team_id":"premier_league:astonvilla","input_cutoff_utc":"2026-12-13T13:00:00Z",
+                                 "kickoff_utc":"2026-12-14T18:00:00Z"})
+            out=temp/"offline_outputs"
+            argv=["offline_model_engine.py","--workbook",str(workbook),"--fixtures",str(fixtures),
+                  "--xgmind-live-priors",str(priors),"--xgmind-live-manifest",str(manifest_path)]
+            with patch.object(offline_model_engine,"OUT",out),patch.object(sys,"argv",argv):
+                offline_model_engine.main()
+            forecast=json.loads((out/"offline_forecasts_draft.json").read_text(encoding="utf-8"))["forecasts"][0]
+            self.assertEqual(forecast["xg_source"],"xgmind_public_archive_last10")
+            self.assertEqual(forecast["provider_xg_status"],"ELIGIBLE_XGMIND_LIVE_ARCHIVE")
+            self.assertIsNotNone(forecast["xg"]["score"])
+            self.assertIsNotNone(forecast["form"])
             self.assertIsNotNone(forecast["harman50"])
 
     def test_poisson_mass_grid_normalized(self):
