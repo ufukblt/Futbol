@@ -57,9 +57,16 @@ def fit_league(rows: Iterable[Mapping], ridge: float = 2.0) -> dict:
     """
     if isinstance(ridge, bool) or not isinstance(ridge, (int, float)) or not math.isfinite(ridge) or ridge < 0:
         raise ValueError("ridge must be a finite non-negative number")
-    data = list(rows)
+    raw_data = list(rows)
+    data = []
+    excluded_missing_xg = 0
+    for row in raw_data:
+        if row.get("home_xg") is None or row.get("away_xg") is None:
+            excluded_missing_xg += 1
+            continue
+        data.append(row)
     if not data:
-        raise ValueError("at least one historical match is required")
+        raise ValueError("at least one historical match with complete home/away xG is required")
     teams = sorted({str(r["home"]) for r in data} | {str(r["away"]) for r in data})
     if len(teams) < 2:
         raise ValueError("at least two distinct teams are required")
@@ -93,7 +100,7 @@ def fit_league(rows: Iterable[Mapping], ridge: float = 2.0) -> dict:
         "teams": teams, "index": index, "bh": float(theta[0]), "ba": float(theta[1]),
         "attack": {team: float(theta[2+i]) for i, team in enumerate(teams)},
         "defence": {team: float(theta[2+n_teams+i]) for i, team in enumerate(teams)},
-        "matches": len(data), "ridge": float(ridge), "objective": float(result.fun),
+        "matches": len(data), "excluded_missing_xg": excluded_missing_xg, "ridge": float(ridge), "objective": float(result.fun),
         "optimizer_success": bool(result.success), "optimizer_message": str(result.message),
     }
 
@@ -162,10 +169,11 @@ def predict_fixture(history: Iterable[Mapping], league: str, home: str, away: st
             continue
         if _day(row["date"]) < target_day:
             prior.append(dict(row))
-    home_prior_home = sum(1 for r in prior if str(r["home"]) == str(home))
-    home_prior_away = sum(1 for r in prior if str(r["away"]) == str(home))
-    away_prior_home = sum(1 for r in prior if str(r["home"]) == str(away))
-    away_prior_away = sum(1 for r in prior if str(r["away"]) == str(away))
+    trainable_prior = [r for r in prior if r.get("home_xg") is not None and r.get("away_xg") is not None]
+    home_prior_home = sum(1 for r in trainable_prior if str(r["home"]) == str(home))
+    home_prior_away = sum(1 for r in trainable_prior if str(r["away"]) == str(home))
+    away_prior_home = sum(1 for r in trainable_prior if str(r["home"]) == str(away))
+    away_prior_away = sum(1 for r in trainable_prior if str(r["away"]) == str(away))
     if eligibility == "target_venue":
         eligible = home_prior_home >= min_matches and away_prior_away >= min_matches
     else:
@@ -173,7 +181,7 @@ def predict_fixture(history: Iterable[Mapping], league: str, home: str, away: st
                     and away_prior_home >= min_matches and away_prior_away >= min_matches)
     if not eligible:
         return None
-    model = fit_league(prior, ridge=ridge)
+    model = fit_league(trainable_prior, ridge=ridge)
     if str(home) not in model["index"] or str(away) not in model["index"]:
         return None
     lambda_home = math.exp(model["bh"] + model["attack"][str(home)] - model["defence"][str(away)])
@@ -186,6 +194,7 @@ def predict_fixture(history: Iterable[Mapping], league: str, home: str, away: st
         "lambda_away": lambda_away, "1x2_raw": score["1x2_raw"],
         "1x2_calibrated": calibrated, "most_likely_score": score["most_likely_score"],
         "top_scores": score["top_scores"], "history_matches": model["matches"],
+        "excluded_missing_xg_history_rows": model["excluded_missing_xg"],
         "home_prior_home_matches": home_prior_home, "home_prior_away_matches": home_prior_away,
         "away_prior_home_matches": away_prior_home, "away_prior_away_matches": away_prior_away,
         "eligibility": eligibility, "ridge": float(ridge), "temperature": float(temperature),
