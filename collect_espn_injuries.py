@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect conservative ESPN soccer injury reports using team-scoped endpoints.
+"""Collect conservative ESPN soccer injury reports using the league endpoint only.
 
 The league-wide endpoint is retained as a diagnostic only: it returned empty
 payloads for all five leagues in the last verified run. Team-scoped reports are
@@ -118,51 +118,40 @@ def parse_team_injury_payload(payload, team_id):
     return None, "SCHEMA_UNKNOWN"
 
 def collect_team_injuries(scoreboard, retrieved_at, pause_seconds=0.15):
-    """Use ESPN's league-level injury report; the team-specific route returns {}."""
-    team_ids={league:set() for league in LEAGUES}
-    for event in scoreboard.get("events",[]):
-        league=event.get("league")
-        if league not in team_ids:
-            continue
-        for team in event.get("teams",[]):
-            team_id=str(team.get("team_id") or "").strip()
-            if team_id:
-                team_ids[league].add(team_id)
-
+    """Use the league endpoint only; ESPN team-scoped soccer routes returned {}."""
     league_payloads={}
     for league,slug in LEAGUES.items():
         url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/injuries"
-        by_team={}
-        source_urls={}
-        source_hashes={}
-        statuses={}
         try:
             raw,payload=fetch_json(url)
+            by_team,status=parse_injury_groups(payload)
             digest=hashlib.sha256(raw).hexdigest()
-            parsed,status=parse_injury_groups(payload)
-            if parsed is None:
-                for team_id in sorted(team_ids[league]):
-                    statuses[team_id]={"status":"SCHEMA_UNKNOWN","sha256":digest,
-                                       "top_level_keys":sorted(payload) if isinstance(payload,dict) else []}
-            else:
-                by_team=parsed
-                for team_id in sorted(team_ids[league]):
-                    records=by_team.get(team_id,[])
-                    statuses[team_id]={
-                        "status":"AVAILABLE_WITH_ENTRIES" if records else "EMPTY_UNVERIFIED",
-                        "explicit_injury_records":len(records),"sha256":digest
-                    }
-                    source_urls[team_id]=url
-                    source_hashes[team_id]=digest
+            if by_team is None:
+                by_team={}
+            total=sum(len(v) for v in by_team.values())
+            feed_status={
+                "status":"AVAILABLE_WITH_ENTRIES" if total else ("EMPTY_UNVERIFIED" if status=="PARSED" else status),
+                "team_groups":len(by_team),
+                "explicit_injury_records":total,
+                "sha256":digest,
+                "top_level_keys":sorted(payload) if isinstance(payload,dict) else [],
+                "url":url,
+            }
+            league_payloads[league]={
+                "teams":by_team,
+                "team_urls":{team_id:url for team_id in by_team},
+                "team_hashes":{team_id:digest for team_id in by_team},
+                "feed_status":feed_status,
+                "team_status":{"league_feed":feed_status},
+            }
         except HTTPError as exc:
-            for team_id in sorted(team_ids[league]):
-                statuses[team_id]={"status":"HTTP_ERROR","http_status":exc.code,"url":url}
+            feed_status={"status":"HTTP_ERROR","http_status":exc.code,"url":url}
+            league_payloads[league]={"teams":{},"team_urls":{},"team_hashes":{},
+                                     "feed_status":feed_status,"team_status":{"league_feed":feed_status}}
         except (URLError,TimeoutError,ValueError) as exc:
-            for team_id in sorted(team_ids[league]):
-                statuses[team_id]={"status":"FETCH_ERROR","error":f"{type(exc).__name__}: {exc}"[:250],"url":url}
-        league_payloads[league]={"teams":by_team,"team_urls":source_urls,
-                                 "team_hashes":source_hashes,"team_status":statuses,
-                                 "league_url":url}
+            feed_status={"status":"FETCH_ERROR","error":f"{type(exc).__name__}: {exc}"[:250],"url":url}
+            league_payloads[league]={"teams":{},"team_urls":{},"team_hashes":{},
+                                     "feed_status":feed_status,"team_status":{"league_feed":feed_status}}
         if pause_seconds:
             time.sleep(pause_seconds)
     return league_payloads
@@ -223,15 +212,7 @@ def main():
         writer=csv.DictWriter(f,fieldnames=OBS_FIELDS);writer.writeheader();writer.writerows(rows)
     league_status={}
     for league,info in league_payloads.items():
-        statuses=list(info["team_status"].values())
-        league_status[league]={
-            "teams_queried":len(statuses),
-            "teams_with_explicit_injuries":sum(x.get("status")=="AVAILABLE_WITH_ENTRIES" for x in statuses),
-            "teams_empty_unverified":sum(x.get("status")=="EMPTY_UNVERIFIED" for x in statuses),
-            "teams_with_errors":sum(x.get("status") in {"HTTP_ERROR","FETCH_ERROR","SCHEMA_UNKNOWN"} for x in statuses),
-            "explicit_injury_records":sum(x.get("explicit_injury_records",0) for x in statuses),
-            "team_status":info["team_status"],
-        }
+        league_status[league]=info.get("feed_status",{"status":"UNKNOWN"})
     summary={"schema":"espn-team-injury-feed-audit-v1","retrieved_at_utc":now,
              "league_status":league_status,"fixture_observations":len(rows),
              "policy":"Only explicit player injury records become observations. Empty, unsupported and failed team responses remain UNKNOWN."}
