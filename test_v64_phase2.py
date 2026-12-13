@@ -13,7 +13,7 @@ K="2026-12-14T18:00:00Z"
 class TestV64Phase2(unittest.TestCase):
  def test_snapshot_hash_and_source_identity(self):
   with tempfile.TemporaryDirectory() as d:
-   s=SnapshotStore(d).save("strikerapi","e1",{"xg":.7},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True)
+   s=SnapshotStore(d).save("strikerapi","e1",{"xg":.7},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True,storage_permission_basis="test://retention-approved")
    self.assertEqual(s.source_record_id,"e1");self.assertTrue(s.pre_kickoff_verified)
    self.assertEqual(s.sha256,hashlib.sha256(Path(s.path).read_bytes()).hexdigest())
    manifest=json.loads(Path(s.manifest_path).read_text())
@@ -66,11 +66,11 @@ class TestV64Phase2(unittest.TestCase):
 
  def test_snapshot_rejects_event_after_capture(self):
   with tempfile.TemporaryDirectory() as d:
-   s=SnapshotStore(d).save("x","i",{},"2026-12-14T17:02:00Z",K,"2026-12-14T17:01:00Z",True)
+   s=SnapshotStore(d).save("x","i",{},"2026-12-14T17:02:00Z",K,"2026-12-14T17:01:00Z",True,storage_permission_basis="test://retention-approved")
    self.assertFalse(s.pre_kickoff_verified);self.assertEqual(s.status,"UNKNOWN")
  def test_snapshot_rejects_capture_at_kickoff(self):
   with tempfile.TemporaryDirectory() as d:
-   s=SnapshotStore(d).save("x","i",{},"2026-12-14T17:00:00Z",K,K,True)
+   s=SnapshotStore(d).save("x","i",{},"2026-12-14T17:00:00Z",K,K,True,storage_permission_basis="test://retention-approved")
    self.assertFalse(s.pre_kickoff_verified)
  def test_lineup_rejects_publish_after_capture(self):
   x=normalize_lineup_record({"published_at":"2026-12-14T16:02:00Z","collected_at":"2026-12-14T16:01:00Z","lineup_role":"confirmed_starting_xi"},K)
@@ -235,7 +235,7 @@ class TestV64Phase2(unittest.TestCase):
 
  def test_snapshot_manifest_preserves_unknown_chronology(self):
   with tempfile.TemporaryDirectory() as d:
-   s=SnapshotStore(d).save("x",None,{"xg":None},None,K,"2026-12-14T17:01:00Z",True)
+   s=SnapshotStore(d).save("x",None,{"xg":None},None,K,"2026-12-14T17:01:00Z",True,storage_permission_basis="test://retention-approved")
    m=json.loads(Path(s.manifest_path).read_text())
    self.assertEqual(m["status"],"UNKNOWN")
    self.assertIsNone(m["source_record_id"])
@@ -246,7 +246,7 @@ class TestV64Phase2(unittest.TestCase):
  def test_snapshot_manifest_verification_detects_tampering(self):
   with tempfile.TemporaryDirectory() as d:
    store=SnapshotStore(d)
-   s=store.save("x","id",{"xg":0.4},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True)
+   s=store.save("x","id",{"xg":0.4},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True,storage_permission_basis="test://retention-approved")
    self.assertTrue(store.verify(s))
    Path(s.path).write_bytes(b'{"xg":0.9}')
    self.assertFalse(store.verify(s))
@@ -256,7 +256,7 @@ class TestV64Phase2(unittest.TestCase):
  def test_snapshot_manifest_permission_tampering_is_rejected(self):
   with tempfile.TemporaryDirectory() as d:
    store=SnapshotStore(d)
-   s=store.save("x","id",{"xg":0.4},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True)
+   s=store.save("x","id",{"xg":0.4},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True,storage_permission_basis="test://retention-approved")
    manifest=json.loads(Path(s.manifest_path).read_text())
    manifest["storage_permission_approved"]=False
    Path(s.manifest_path).write_text(json.dumps(manifest))
@@ -286,6 +286,13 @@ class TestV64Phase2(unittest.TestCase):
  def test_oddsrelay_close_captured_before_kickoff_can_be_eligible(self):
   x=normalize_oddsrelay_closing_outcome({"event_id":"evt-1","bookmaker":"Book A","market":"h2h","name":"1","open_at":"2026-12-14T00:00:00Z","open_price":2.4,"close_at":"2026-12-14T17:59:00Z","close_price":2.0},K,"2026-12-14T17:59:30Z","fixture-1")
   self.assertTrue(x["model_eligible"]);self.assertFalse(x["audit_only"])
+
+
+
+ def test_snapshot_storage_requires_permission_reference(self):
+  with tempfile.TemporaryDirectory() as d:
+   with self.assertRaises(ProviderError):
+    SnapshotStore(d).save("x","id",{"xg":0.4},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True)
 
 if __name__ == "__main__":
  unittest.main()
