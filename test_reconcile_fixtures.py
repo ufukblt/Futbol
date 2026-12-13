@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from reconcile_fixtures import team_key, norm, snapshot_status, parse_espn_kickoff, kickoff_delta_minutes
+from reconcile_fixtures import team_key, norm, snapshot_status, parse_espn_kickoff, kickoff_delta_minutes, fixture_date_in_espn_window
 
 class FixtureAliasTests(unittest.TestCase):
     def test_premier_league_abbreviations_are_explicit(self):
@@ -29,6 +29,19 @@ class FixtureAliasTests(unittest.TestCase):
 
     def test_naive_espn_kickoff_is_rejected(self):
         self.assertIsNone(parse_espn_kickoff("2026-12-20T15:00:00"))
+
+    def test_fixture_after_latest_espn_date_is_not_compared(self):
+        dates=[datetime(2026,12,13,tzinfo=timezone.utc).date(),
+               datetime(2026,12,20,tzinfo=timezone.utc).date()]
+        self.assertFalse(fixture_date_in_espn_window("2026-12-27",dates))
+
+    def test_fixture_within_espn_event_date_range_is_comparable(self):
+        dates=[datetime(2026,12,13,tzinfo=timezone.utc).date(),
+               datetime(2026,12,20,tzinfo=timezone.utc).date()]
+        self.assertTrue(fixture_date_in_espn_window("2026-12-20",dates))
+
+    def test_empty_espn_event_window_never_marks_fixture_comparable(self):
+        self.assertFalse(fixture_date_in_espn_window("2026-12-20",[]))
 
     def test_kickoff_must_match_within_tolerance(self):
         dt=parse_espn_kickoff("2026-12-20T14:00:00Z")
