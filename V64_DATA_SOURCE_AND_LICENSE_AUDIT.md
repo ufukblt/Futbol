@@ -73,3 +73,7 @@ This addendum supersedes older summaries where they conflict.
 ### Phase 2 coverage-report semantics
 
 The Phase 2 quality report counts only populated, in-scope values toward coverage; numeric zero and boolean false remain valid observed values, while NULL/empty values do not. It reports overall verified coverage separately from verified-pre-kickoff coverage and uses collection time (not event time) for freshness. Observations for fixture IDs outside the supplied league denominator cannot inflate coverage. An unknown denominator remains null rather than zero.
+
+### Adapter request pacing
+
+The generic StrikerAPI adapter now paces at 6 seconds per request (10/minute), the conservative rate applicable when the account balance falls below 100 credits. PitchAPI is paced at 1 second per request (60/minute), matching its more restrictive live-snapshot rate rather than the higher general API ceiling. These are per-process pacing guards, not a substitute for account-level credit/quota accounting or live response headers.
