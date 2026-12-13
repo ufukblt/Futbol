@@ -89,5 +89,21 @@ class NormalizedResultHistoryTests(unittest.TestCase):
         self.assertIn("LATEST_RESULT_STALE",status["Premier League"]["reasons"])
 
 
+
+    def test_completed_fixture_without_verified_score_blocks_league(self):
+        fixtures=list(self.fixtures)+[{
+            "match_key":"completed_missing_score","league":"Premier League",
+            "kickoff_utc":"2026-12-12T19:00:00Z",
+            "home_team":"Liverpool","away_team":"Leeds",
+            "match_status":"COMPLETED","is_completed":"true"
+        }]
+        rows,_=build_normalized_result_rows(
+            self.fixtures,self.observations,self.aliases,self.cutoff)
+        status=assess_league_result_freshness(fixtures,rows,self.cutoff)
+        self.assertEqual(status["Premier League"]["status"],"INELIGIBLE")
+        self.assertEqual(status["Premier League"]["overdue_unresolved_fixture_count"],1)
+        self.assertEqual(status["Premier League"]["overdue_unresolved_fixtures"][0]["reason"],
+                         "COMPLETED_WITHOUT_VERIFIED_SCORE")
+
 if __name__=="__main__":
     unittest.main()
