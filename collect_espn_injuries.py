@@ -59,7 +59,10 @@ def _parse_player_entries(entries):
     return records
 
 def parse_injury_groups(payload):
+    """Parse ESPN league injury report groups (one row per team)."""
     groups=payload.get("injuries") if isinstance(payload,dict) else None
+    if not isinstance(groups,list):
+        groups=payload.get("items") if isinstance(payload,dict) else None
     if not isinstance(groups,list):
         return None, "SCHEMA_UNKNOWN"
     parsed={}
@@ -67,7 +70,7 @@ def parse_injury_groups(payload):
         if not isinstance(group,dict):
             continue
         team=group.get("team") or {}
-        team_id=str(team.get("id") or group.get("teamId") or "").strip()
+        team_id=str(team.get("id") or group.get("teamId") or group.get("id") or "").strip()
         entries=group.get("injuries")
         if not team_id or not isinstance(entries,list):
             continue
@@ -115,6 +118,7 @@ def parse_team_injury_payload(payload, team_id):
     return None, "SCHEMA_UNKNOWN"
 
 def collect_team_injuries(scoreboard, retrieved_at, pause_seconds=0.15):
+    """Use ESPN's league-level injury report; the team-specific route returns {}."""
     team_ids={league:set() for league in LEAGUES}
     for event in scoreboard.get("events",[]):
         league=event.get("league")
@@ -127,33 +131,40 @@ def collect_team_injuries(scoreboard, retrieved_at, pause_seconds=0.15):
 
     league_payloads={}
     for league,slug in LEAGUES.items():
+        url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/injuries"
         by_team={}
         source_urls={}
         source_hashes={}
         statuses={}
-        for team_id in sorted(team_ids[league]):
-            url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams/{team_id}/injuries"
-            try:
-                raw,payload=fetch_json(url)
-                records,status=parse_team_injury_payload(payload,team_id)
-                digest=hashlib.sha256(raw).hexdigest()
-                if status=="PARSED":
-                    by_team[team_id]=records
-                    statuses[team_id]={"status":"AVAILABLE_WITH_ENTRIES" if records else "EMPTY_UNVERIFIED",
-                                       "explicit_injury_records":len(records),"sha256":digest}
-                else:
-                    statuses[team_id]={"status":status,"sha256":digest,
+        try:
+            raw,payload=fetch_json(url)
+            digest=hashlib.sha256(raw).hexdigest()
+            parsed,status=parse_injury_groups(payload)
+            if parsed is None:
+                for team_id in sorted(team_ids[league]):
+                    statuses[team_id]={"status":"SCHEMA_UNKNOWN","sha256":digest,
                                        "top_level_keys":sorted(payload) if isinstance(payload,dict) else []}
-                source_urls[team_id]=url
-                source_hashes[team_id]=digest
-            except HTTPError as exc:
+            else:
+                by_team=parsed
+                for team_id in sorted(team_ids[league]):
+                    records=by_team.get(team_id,[])
+                    statuses[team_id]={
+                        "status":"AVAILABLE_WITH_ENTRIES" if records else "EMPTY_UNVERIFIED",
+                        "explicit_injury_records":len(records),"sha256":digest
+                    }
+                    source_urls[team_id]=url
+                    source_hashes[team_id]=digest
+        except HTTPError as exc:
+            for team_id in sorted(team_ids[league]):
                 statuses[team_id]={"status":"HTTP_ERROR","http_status":exc.code,"url":url}
-            except (URLError,TimeoutError,ValueError) as exc:
+        except (URLError,TimeoutError,ValueError) as exc:
+            for team_id in sorted(team_ids[league]):
                 statuses[team_id]={"status":"FETCH_ERROR","error":f"{type(exc).__name__}: {exc}"[:250],"url":url}
-            if pause_seconds:
-                time.sleep(pause_seconds)
         league_payloads[league]={"teams":by_team,"team_urls":source_urls,
-                                 "team_hashes":source_hashes,"team_status":statuses}
+                                 "team_hashes":source_hashes,"team_status":statuses,
+                                 "league_url":url}
+        if pause_seconds:
+            time.sleep(pause_seconds)
     return league_payloads
 
 def build_observations(fixtures, scoreboard, league_payloads, retrieved_at):
