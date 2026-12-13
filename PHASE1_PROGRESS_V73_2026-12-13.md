@@ -38,7 +38,7 @@
 - Latest snapshot-backed venue feature view: 192 rows, all with npxG values and 3–5 games.
 - Prospective forecast locks: 9/100, represented across all five leagues; every current lock passes the stored time-order, record-hash and three-track integrity checks.
 - Post-match audit rows: 0. At the last successful audit, no locked fixture had completed; this was a valid no-match outcome, not a pipeline error.
-- XGMind: 7,601 rows. Independent recomputation of the database match-payload hash passed 7,601/7,601 with zero mismatches. The stored Git blob SHA matches the current upstream CSV blob; independent raw-byte SHA-256 confirmation remains pending.
+- XGMind: 7,601 rows. Independent recomputation of the database match-payload hash passed 7,601/7,601 with zero mismatches. The stored Git blob SHA matches the current upstream CSV blob, and an independent SHA-256 recomputation of the exact upstream CSV bytes matched the stored source snapshot hash `b0c9abe01b030210d79692356441880c5d985432d55ee6113ec9693751f121d0` exactly.
 - OpenPlay: 0 rows; upstream endpoint remains unavailable.
 - No changes were made to the 529-match main archive or model coefficients.
 
