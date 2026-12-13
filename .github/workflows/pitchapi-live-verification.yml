@@ -111,6 +111,7 @@ jobs:
           # Authenticate to Supabase with GitHub's short-lived OIDC token; no Supabase secret in GitHub.
           OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-pitchapi-ingest")"
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          export OIDC_TOKEN
           python - <<'PY'
           import json, os, urllib.request
           payload=json.load(open('/tmp/pitchapi_live_probe/normalized_match_xg.json',encoding='utf-8'))
