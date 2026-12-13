@@ -243,6 +243,15 @@ def assess_league_result_freshness(fixtures, history_rows, prediction_cutoff_utc
             try:
                 kickoff = parse_utc(fixture.get("kickoff_utc"), "kickoff_utc")
             except ValueError:
+                unresolved.append({
+                    "match_key": fixture.get("match_key"),
+                    "kickoff_utc": fixture.get("kickoff_utc"),
+                    "home_team": fixture.get("home_team"),
+                    "away_team": fixture.get("away_team"),
+                    "age_hours": None,
+                    "status": status or "UNKNOWN",
+                    "reason": "INVALID_OR_TIMEZONE_NAIVE_KICKOFF",
+                })
                 continue
             age_hours = (cutoff - kickoff).total_seconds() / 3600
             if not (overdue_grace_hours < age_hours <= unresolved_lookback_hours):
