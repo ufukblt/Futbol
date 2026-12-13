@@ -131,13 +131,19 @@ jobs:
       - name: Ingest verified xG into private Supabase
         run: |
           set -euo pipefail
+          python prepare_pitchapi_match_payload.py \
+            --input /tmp/pitchapi_live_probe/normalized_match_xg.json \
+            --output /tmp/pitchapi_live_probe/match_level_ingest.json \
+            > /tmp/pitchapi_live_probe/match_payload_summary.json
+          echo "## Match-only payload size guard" >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/pitchapi_live_probe/match_payload_summary.json >> "$GITHUB_STEP_SUMMARY"
           # Authenticate to Supabase with GitHub's short-lived OIDC token; no Supabase secret in GitHub.
           OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-pitchapi-ingest")"
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
           export OIDC_TOKEN
           python - <<'PY'
           import json, os, urllib.request
-          payload=json.load(open('/tmp/pitchapi_live_probe/normalized_match_xg.json',encoding='utf-8'))
+          payload=json.load(open('/tmp/pitchapi_live_probe/match_level_ingest.json',encoding='utf-8'))
           # Keep the match-level request small; per-shot rows are sent in separate batches below.
           match_payload={k:payload[k] for k in ('schema','created_at_utc','source_window','matches','rejections')}
           req=urllib.request.Request(
