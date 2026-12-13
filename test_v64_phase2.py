@@ -1,6 +1,9 @@
 import hashlib,tempfile,unittest
+from email.message import Message
+from urllib.error import HTTPError
+from unittest.mock import patch
 from pathlib import Path
-from v64_provider_adapters import SnapshotStore,ProviderError,parse_aware,StrikerAPIAdapter,PitchAPIAdapter
+from v64_provider_adapters import SnapshotStore,ProviderError,parse_aware,StrikerAPIAdapter,PitchAPIAdapter,JsonHttpClient
 from lineup_data_pipeline import normalize_lineup_record,player_minutes_summary
 from injury_suspension_registry import normalize_absence
 from odds_snapshot_pipeline import normalize_odds_row,normalize_oddsrelay_change,derive_observed_window,no_vig_1x2
@@ -178,6 +181,45 @@ class TestV64Phase2(unittest.TestCase):
  def test_provider_rate_pacing_respects_conservative_limits(self):
   self.assertEqual(StrikerAPIAdapter().client.limiter.interval,6.0)
   self.assertEqual(PitchAPIAdapter().client.limiter.interval,1.0)
+
+
+
+ def test_json_http_client_sets_content_type_for_post(self):
+  class Response:
+   status=200
+   headers={}
+   def __enter__(self): return self
+   def __exit__(self,*args): return False
+   def read(self): return b'{"ok":true}'
+  seen={}
+  def opener(req,timeout):
+   seen["content_type"]=req.get_header("Content-type")
+   return Response()
+  client=JsonHttpClient(retries=0,interval=0,opener=opener)
+  payload,status,_=client.request("https://api.example/tool",method="POST",body={"a":1})
+  self.assertEqual(seen["content_type"],"application/json")
+  self.assertTrue(payload["ok"]);self.assertEqual(status,200)
+ def test_json_http_client_retries_429_using_retry_after(self):
+  class Response:
+   status=200
+   headers={}
+   def __enter__(self): return self
+   def __exit__(self,*args): return False
+   def read(self): return b'{"ok":true}'
+  calls={"n":0}
+  def opener(req,timeout):
+   calls["n"]+=1
+   if calls["n"]==1:
+    headers=Message();headers["Retry-After"]="0"
+    raise HTTPError(req.full_url,429,"rate limited",headers,None)
+   return Response()
+  client=JsonHttpClient(retries=1,interval=0,opener=opener)
+  with patch("v64_provider_adapters.time.sleep") as sleep:
+   payload,status,_=client.request("https://api.example/tool")
+  self.assertEqual(calls["n"],2);self.assertEqual(status,200);self.assertTrue(payload["ok"])
+  sleep.assert_called_once_with(0.0)
+ def test_strikerapi_rejects_unsafe_tool_name(self):
+  with self.assertRaises(ProviderError): StrikerAPIAdapter().call_tool("../get_standings",{})
 
 if __name__ == "__main__":
  unittest.main()
