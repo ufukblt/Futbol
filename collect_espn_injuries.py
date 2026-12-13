@@ -83,8 +83,12 @@ def parse_team_injury_payload(payload, team_id):
     injuries=payload.get("injuries")
     if isinstance(injuries,list):
         # Some ESPN variants return grouped league objects even on team routes.
-        grouped,status=parse_injury_groups(payload)
-        if grouped is not None:
+        has_team_groups=any(
+            isinstance(group,dict) and isinstance(group.get("team"),dict)
+            and isinstance(group.get("injuries"),list) for group in injuries
+        )
+        if has_team_groups:
+            grouped,status=parse_injury_groups(payload)
             return grouped.get(str(team_id),[]), status
         records=_parse_player_entries(injuries)
         if records is not None:
