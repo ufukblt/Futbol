@@ -1,6 +1,9 @@
 name: PitchAPI verified xG ingestion
 on:
-  # Full provider collection is scheduled/manual only; code pushes run tests.
+  push:
+    paths:
+      - '.github/workflows/pitchapi-live-verification.yml'
+  # One-time push execution is guarded by a commit-message marker; regular runs remain scheduled/manual.
   workflow_dispatch:
   schedule:
     - cron: '15 3 * * *'
@@ -12,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-probe:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[pitchapi-backfill-once]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
