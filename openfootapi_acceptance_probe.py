@@ -239,6 +239,7 @@ def run_probe(api_key, season, sample_per_league=3, delay=0.15):
             "xg": [],
             "lineups": [],
             "events": [],
+            "match_records": [],
             "licence_status": "UNKNOWN",
         }
         competition = catalog_index.get(competition_id)
@@ -281,6 +282,7 @@ def run_probe(api_key, season, sample_per_league=3, delay=0.15):
                     summary["lineup_status"] = lineup_shape(payload)
                 match_record["endpoints"][endpoint] = summary
                 item[endpoint].append(summary)
+            item["match_records"].append(match_record)
             report["by_league"].setdefault(league, item)
         report["by_league"][league] = item
 
