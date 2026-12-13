@@ -12,6 +12,7 @@ on:
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
+      - 'test_create_prospective_locks.py'
       - 'audit_completed_forecasts.py'
       - 'lock_xgmind_drafts.py'
       - 'evaluate_xgmind_scorecard.py'
@@ -29,6 +30,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Verify immutable lock and fresh-history guards
+        run: python -m unittest test_create_prospective_locks.py test_forecast_locker.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
