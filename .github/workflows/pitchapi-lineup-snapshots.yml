@@ -1,9 +1,5 @@
 name: PitchAPI predicted and confirmed lineups
 on:
-  # Temporary one-time retry after the OIDC allowlist correction.
-  push:
-    paths:
-      - '.github/workflows/.pitchapi-lineup-once-trigger'
   workflow_dispatch:
   schedule:
     - cron: '45 3 * * *'
