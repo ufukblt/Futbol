@@ -9,7 +9,7 @@ def validate_xg_observation(source_id:str,source_record_id:str|None,fixture_id:s
     chronology=bool(ko and ev and cap and ev<=cap and cap<ko)
     def number(key):
         v=values.get(key)
-        return v if isinstance(v,(int,float)) and v>=0 else None
+        return v if not isinstance(v,bool) and isinstance(v,(int,float)) and v>=0 else None
     return {"source_id":source_id,"source_record_id":source_record_id,"fixture_id":fixture_id,"league":league,"season":season,
         "kickoff_at":kickoff_at,"event_time":event_time,"collected_at":collected_at,
         "xg_for":number("xg_for"),"xg_against":number("xg_against"),"shot_xg":number("shot_xg"),
