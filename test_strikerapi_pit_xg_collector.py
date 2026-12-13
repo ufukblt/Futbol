@@ -88,9 +88,9 @@ class PITXGCollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             source=Path(d)/"games.csv"
             source.write_text(
-                "game_id,league,stage,kickoff_utc,home_team,away_team,home_team_id,away_team_id\\n"
-                "1,Premier League,league,2026-12-01T12:00:00Z,A,B,H,A\\n"
-                "2,Premier League,league,2026-12-02T12:00:00Z,A,B,H,A\\n",
+                "game_id,league,stage,kickoff_utc,home_team,away_team,home_team_id,away_team_id\n"
+                "1,Premier League,league,2026-12-01T12:00:00Z,A,B,H,A\n"
+                "2,Premier League,league,2026-12-02T12:00:00Z,A,B,H,A\n",
                 encoding="utf-8"
             )
             with patch("strikerapi_pit_xg_collector.post",return_value=({"data":{}},200,{})) as mock:
