@@ -1,68 +1,473 @@
 {
-  "schema": "espn-injury-feed-audit-v1",
-  "retrieved_at_utc": "2026-12-13T18:03:35.407990Z",
+  "schema": "espn-team-injury-feed-audit-v1",
+  "retrieved_at_utc": "2026-12-13T20:48:37.823969Z",
   "league_status": {
     "Premier League": {
-      "status": "EMPTY_UNVERIFIED",
-      "team_groups": 0,
+      "teams_queried": 20,
+      "teams_with_explicit_injuries": 0,
+      "teams_empty_unverified": 0,
+      "teams_with_errors": 20,
       "explicit_injury_records": 0,
-      "sha256": "aaaaebfe15fbb23369e3622ebfd0186fd9f5f0e9fb5852aa2a0cc2a3a087ac41",
-      "top_level_keys": [
-        "injuries",
-        "season",
-        "status",
-        "timestamp"
-      ]
+      "team_status": {
+        "306": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "331": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "337": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "349": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "357": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "359": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "360": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "361": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "362": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "363": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "364": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "366": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "367": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "368": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "370": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "373": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "382": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "384": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "388": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "393": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        }
+      }
     },
     "La Liga": {
-      "status": "EMPTY_UNVERIFIED",
-      "team_groups": 0,
+      "teams_queried": 20,
+      "teams_with_explicit_injuries": 0,
+      "teams_empty_unverified": 0,
+      "teams_with_errors": 20,
       "explicit_injury_records": 0,
-      "sha256": "804b3a4f5068814448aa967379c0ce9197adf0c4f87d62ee82c0ea27dba7ea23",
-      "top_level_keys": [
-        "injuries",
-        "season",
-        "status",
-        "timestamp"
-      ]
+      "team_status": {
+        "101": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "102": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "1068": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "1538": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "243": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "244": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "2922": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "3751": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "83": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "85": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "86": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "87": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "88": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "89": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "90": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "93": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "94": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "96": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "97": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "99": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        }
+      }
     },
     "Bundesliga": {
-      "status": "EMPTY_UNVERIFIED",
-      "team_groups": 0,
+      "teams_queried": 18,
+      "teams_with_explicit_injuries": 0,
+      "teams_empty_unverified": 0,
+      "teams_with_errors": 18,
       "explicit_injury_records": 0,
-      "sha256": "0079612eb417d2772c2eb71ce71c6c87f47d237e314e2cdc15c64ca4e53d0de2",
-      "top_level_keys": [
-        "injuries",
-        "season",
-        "status",
-        "timestamp"
-      ]
+      "team_status": {
+        "10388": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "11420": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "122": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "124": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "125": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "126": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "127": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "131": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "132": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "133": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "134": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "137": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "268": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "2950": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "3307": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "3841": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "598": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "7911": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        }
+      }
     },
     "Serie A": {
-      "status": "EMPTY_UNVERIFIED",
-      "team_groups": 0,
+      "teams_queried": 20,
+      "teams_with_explicit_injuries": 0,
+      "teams_empty_unverified": 0,
+      "teams_with_errors": 20,
       "explicit_injury_records": 0,
-      "sha256": "86f8b8a3fe28873fc8733d71129b635270a3055f533085db13ba08c827181a1d",
-      "top_level_keys": [
-        "injuries",
-        "season",
-        "status",
-        "timestamp"
-      ]
+      "team_status": {
+        "103": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "104": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "105": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "107": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "109": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "110": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "111": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "112": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "113": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "114": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "115": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "118": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "17530": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "239": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "2572": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "2925": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "3263": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "3997": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "4007": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "4057": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        }
+      }
     },
     "Ligue 1": {
-      "status": "EMPTY_UNVERIFIED",
-      "team_groups": 0,
+      "teams_queried": 6,
+      "teams_with_explicit_injuries": 0,
+      "teams_empty_unverified": 0,
+      "teams_with_errors": 6,
       "explicit_injury_records": 0,
-      "sha256": "f50bff594abf44c5d35901df95cdcb8f2a7620a28057108aeb3d5aea25525dd3",
-      "top_level_keys": [
-        "injuries",
-        "season",
-        "status",
-        "timestamp"
-      ]
+      "team_status": {
+        "166": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "167": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "169": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "174": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "176": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        },
+        "273": {
+          "status": "SCHEMA_UNKNOWN",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "top_level_keys": []
+        }
+      }
     }
   },
   "fixture_observations": 0,
-  "policy": "EMPTY_UNVERIFIED and HTTP/FETCH errors remain UNKNOWN; only explicit athlete injury records become observations."
+  "policy": "Only explicit player injury records become observations. Empty, unsupported and failed team responses remain UNKNOWN."
 }
