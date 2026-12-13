@@ -75,7 +75,7 @@ class XGMindBootstrapPriorTests(unittest.TestCase):
             "kickoff_utc":"2026-12-14T18:00:00Z",
             "home_team_id":"premier_league:alpha","away_team_id":"premier_league:beta"
         }]
-        priors=build_priors(fixtures,teams,manifest)
+        priors=build_priors(fixtures,teams,manifest,input_cutoff_utc="2026-12-13T13:00:00Z")
         self.assertEqual(priors[0]["eligibility"],"ELIGIBLE_BOOTSTRAP_XG")
         self.assertEqual(priors[0]["home_prior_xg_for_avg10"],"1.250000")
         self.assertEqual(priors[0]["away_prior_xg_for_avg10"],"1.050000")
@@ -85,7 +85,7 @@ class XGMindBootstrapPriorTests(unittest.TestCase):
         teams,manifest=load_bootstrap(self.csv_path,self.manifest_path,self.alias_path)
         fixtures=[{"league":"Premier League","kickoff_utc":"2026-12-04T13:00:00Z",
                    "home_team_id":"premier_league:alpha","away_team_id":"premier_league:beta"}]
-        self.assertEqual(build_priors(fixtures,teams,manifest)[0]["eligibility"],"SNAPSHOT_NOT_PRE_KICKOFF")
+        self.assertEqual(build_priors(fixtures,teams,manifest,input_cutoff_utc="2026-12-13T13:00:00Z")[0]["eligibility"],"INPUT_CUTOFF_NOT_PRE_KICKOFF")
 
     def test_unmatched_team_is_held(self):
         teams,manifest=load_bootstrap(self.csv_path,self.manifest_path,self.alias_path)
@@ -129,7 +129,7 @@ class XGMindBootstrapPriorTests(unittest.TestCase):
             fixtures,out,
             root/"data/xgmind/bootstrap_team_state_2026-12-04.csv",
             root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json",
-            root/"team_alias_registry_v64.json"
+            root/"team_alias_registry_v64.json",45,"2026-12-13T13:00:00Z"
         )
         self.assertEqual(summary["fixture_count"],1)
         self.assertEqual(summary["eligibility_counts"],{"ELIGIBLE_BOOTSTRAP_XG":1})
