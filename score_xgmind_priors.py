@@ -92,6 +92,7 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
             "fixture_id": row["fixture_id"], "league": row["league"],
             "home_team_id": row.get("home_team_id", ""),
             "away_team_id": row.get("away_team_id", ""),
+            "home_team": row.get("home_team", ""), "away_team": row.get("away_team", ""),
             "kickoff_utc": row["kickoff_utc"], "input_cutoff_utc": row["input_cutoff_utc"],
             "lambda_home": prediction["lambda_home"], "lambda_away": prediction["lambda_away"],
             "p_home": prediction["p_home"], "p_draw": prediction["p_draw"],
