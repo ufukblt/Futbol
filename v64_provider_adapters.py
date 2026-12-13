@@ -56,6 +56,20 @@ class SnapshotStore:
             raise
         return Snapshot(source_id,source_record_id,event_time,collected_at,kickoff_at,digest,str(path),pre,
                         "VERIFIED_PRE_KICKOFF" if pre else "UNKNOWN",str(manifest_path))
+    def verify(self,snapshot):
+        try:
+            manifest=json.loads(Path(snapshot.manifest_path).read_text(encoding="utf-8"))
+            raw=Path(snapshot.path).read_bytes()
+            digest=hashlib.sha256(raw).hexdigest()
+            return bool(digest==snapshot.sha256==manifest.get("sha256")
+                        and manifest.get("source_id")==snapshot.source_id
+                        and manifest.get("source_record_id")==snapshot.source_record_id
+                        and manifest.get("event_time")==snapshot.event_time
+                        and manifest.get("collected_at")==snapshot.collected_at
+                        and manifest.get("kickoff_at")==snapshot.kickoff_at
+                        and manifest.get("pre_kickoff_verified")==snapshot.pre_kickoff_verified)
+        except (OSError,ValueError,TypeError,AttributeError):
+            return False
     def save(self,source_id,source_record_id,payload,event_time,kickoff_at,collected_at=None,storage_allowed=False):
         raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":"),default=str).encode()
         return self._write(source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed)
