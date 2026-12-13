@@ -51,7 +51,7 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             self.assertEqual(len(result["shots"]), 2)
             self.assertEqual(result["shots"][0]["team_id"], "t_HOME")
             self.assertAlmostEqual(result["shots"][0]["expected_goals"], 0.2)
-            self.assertEqual(result["shots"][0]["shot_key"], "0:0")
+            self.assertEqual(result["shots"][0]["shot_key"], "0:noid:0")
             self.assertTrue(result["shots"][0]["shot_payload_sha256"])
 
     def test_penalty_xg_is_excluded_from_npxg(self):
