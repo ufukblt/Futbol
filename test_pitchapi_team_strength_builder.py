@@ -76,10 +76,11 @@ class PitchApiTeamStrengthBuilderTests(unittest.TestCase):
             rows.append(match(f"m_H{i}",day,"t_H","Home FC",f"t_O{i}","Opponent",1.1,0.5))
             rows.append(match(f"m_A1_{i}",day,f"t_OA{i}","Other Home","t_A1","Away One",0.4,1.0))
             rows.append(match(f"m_A2_{i}",day,f"t_OB{i}","Other Home","t_A2","Away Two",0.4,1.2))
-        fixtures=(
-            "fx1,Premier League,Home FC,Away One,t_H,t_A1,2026-12-10T18:00:00Z,2026-12-09T23:00:00Z\n"
-            "fx2,Premier League,Home FC,Away Two,t_H,t_A2,2026-12-11T18:00:00Z,2026-12-09T23:00:00Z\n"
-        )
+        fixtures = chr(10).join([
+            "fx1,Premier League,Home FC,Away One,t_H,t_A1,2026-12-10T18:00:00Z,2026-12-09T23:00:00Z",
+            "fx2,Premier League,Home FC,Away Two,t_H,t_A2,2026-12-11T18:00:00Z,2026-12-09T23:00:00Z",
+            ""
+        ])
         td,mp,fp=self.build_temp(rows,fixtures)
         with td:
             result=build(mp,fp)
