@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
   id-token: write
+concurrency:
+  group: pitchapi-free-xg-ingestion
+  cancel-in-progress: false
 jobs:
   live-probe:
     runs-on: ubuntu-latest
@@ -95,6 +98,17 @@ jobs:
               raise SystemExit("No non-null shot xG values found; xG ingestion remains unverified.")
           PY
           python pitchapi_xg_normalizer.py --snapshot /tmp/pitchapi_live_probe --out /tmp/pitchapi_live_probe/normalized_match_xg.json
+      - name: Build point-in-time venue-specific xG features for upcoming fixtures
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pitchapi_live_probe/features
+          python pitchapi_fixture_adapter.py \
+            --matches /tmp/pitchapi_live_probe/normalized_match_xg.json \
+            --fixtures normalized_data/normalized_fixtures.csv \
+            --out-dir /tmp/pitchapi_live_probe/features
+          echo "## Point-in-time team xG feature build" >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/pitchapi_live_probe/features/feature_build_summary.json >> "$GITHUB_STEP_SUMMARY"
           python - <<'PY'
           import json, pathlib, collections, os
           p=pathlib.Path('/tmp/pitchapi_live_probe/normalized_match_xg.json')
