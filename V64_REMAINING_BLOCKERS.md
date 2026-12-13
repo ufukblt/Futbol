@@ -25,7 +25,7 @@ Status: **OPEN — production HOLD**.
 ## Latest verified evidence — 2026-12-13
 
 - Exact current PR head: `40b66f498a710ccd2095716ece3950f454176152`.
-- Python regression suite: **220 passed, 1 skipped** ([run 49101763352](https://github.com/ufukblt/Futbol/actions/runs/49101763352)). Source collector suite: **31 passed** ([run 49101763348](https://github.com/ufukblt/Futbol/actions/runs/49101763348)).
+- Python regression suite: **221 passed, 1 skipped** ([run 49102162751](https://github.com/ufukblt/Futbol/actions/runs/49102162751)); source collector suite: **31 passed** ([run 49102162720](https://github.com/ufukblt/Futbol/actions/runs/49102162720)); Offline Model QA: **63 passed** ([run 49102159605](https://github.com/ufukblt/Futbol/actions/runs/49102159605)).
 - Real main-branch public-source baseline run 49079193912: Open-Matchday 15/15 files; ESPN 75/75 requests, 72 events; 1,752 fixtures; 11,090 normalized observations; zero orphan observations and zero invalid observation timestamps.
 - Result data: latest row 6 Dec for Premier League and 11 Dec for the other four leagues. In addition, 21 Dec 12 fixtures remain overdue/unresolved across all five leagues; therefore all five leagues are currently blocked for prospective Form locks.
 - Completed-match goals are populated for all current result rows; shots/corners/cards coverage 98.69–100%. These are historical completed-match stats, not xG or future-fixture coverage.
@@ -33,6 +33,7 @@ Status: **OPEN — production HOLD**.
 - V26 retrospective replay: 303/303 forecasts; home/away lambda MAE 0.0000537643 / 0.0000458865; top-score agreement 303/303. V27 102-row replay also matched closely. The live lock engine remains a separate research model.
 - Matched Form/xG/Harman50/V26 retrospective comparison: 301 common fixtures across three windows. V26 led log loss/Brier in each window; Harman50 led overall 1X2 accuracy. No blending or production promotion.
 - Disposable SQLite restore rehearsal: 529 match/xG rows, exact backup/restore hash, integrity/FK checks clean, wrong digest rejected. This is not persistent production DB validation.
+- Added `audit_result_completeness.py` to produce sanitized per-league overdue-result reports in both scheduled snapshots and the manual free-source probe. The feature-branch daily workflow was skipped by its main-only guard; the manual probe has not been dispatched.
 - Prospective readiness correction: 0 eligible leagues, 0 Form candidates and 0 accepted immutable locks. The previous 22-candidate history-only count is superseded by the overdue-result completeness gate.
 
 ## Release boundary
