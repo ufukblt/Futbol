@@ -1,5 +1,6 @@
 """Per-league/provider/field coverage; verified pre-kickoff rows count as verified."""
 from collections import defaultdict
+import math
 from datetime import datetime,timezone
 from v64_provider_adapters import parse_aware
 VERIFIED={"VERIFIED","VERIFIED_PRE_KICKOFF"}
@@ -18,7 +19,10 @@ def build_quality_report(fixtures,observations,generated_at=None,expected_fields
         n=len(den.get(league,set())) or None
         def has_value(row):
             value=row.get("value")
-            return value is not None and not (isinstance(value,str) and not value.strip())
+            if value is None: return False
+            if isinstance(value,str): return value.strip().casefold() not in {"","null","none","nan","n/a","na"}
+            if isinstance(value,float): return math.isfinite(value)
+            return True
         present={r.get("fixture_id") for r in rows
                  if r.get("fixture_id") in den.get(league,set()) and r.get("status") in VERIFIED and has_value(r)}
         pre_present={r.get("fixture_id") for r in rows
