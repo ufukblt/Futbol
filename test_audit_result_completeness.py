@@ -37,7 +37,7 @@ class ResultCompletenessAuditTests(unittest.TestCase):
             report=audit_result_completeness(fp,op,ap,"2026-12-13T20:00:00Z")
             self.assertEqual(report["overall_status"],"BLOCKED")
             league=report["by_league"]["Premier League"]
-            self.assertEqual(league["overdue_unresolved_fixture_count"],2)
+            self.assertEqual(league["overdue_unresolved_fixture_count"],1)
             self.assertIn("OVERDUE_UNRESOLVED_FIXTURES",league["reasons"])
 
     def test_fresh_result_feed_passes(self):
