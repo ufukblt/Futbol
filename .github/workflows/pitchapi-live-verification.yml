@@ -5,6 +5,15 @@ on:
       - '.github/workflows/pitchapi-live-verification.yml'
   # One-time push execution is guarded by a commit-message marker; regular runs remain scheduled/manual.
   workflow_dispatch:
+    inputs:
+      from_date:
+        description: "Optional UTC start date (YYYY-MM-DD); set with to_date for a bounded backfill."
+        required: false
+        type: string
+      to_date:
+        description: "Optional UTC end date (YYYY-MM-DD); set with from_date for a bounded backfill."
+        required: false
+        type: string
   schedule:
     - cron: '15 3 * * *'
 permissions:
@@ -28,14 +37,27 @@ jobs:
       - name: Collect, normalize and securely ingest recent five-league xG
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+          PITCHAPI_FROM_DATE: ${{ inputs.from_date }}
+          PITCHAPI_TO_DATE: ${{ inputs.to_date }}
         run: |
           set -euo pipefail
           if [ -z "${PITCHAPI_API_KEY:-}" ]; then
             echo "RESULT: SECRET_MISSING — PITCHAPI_API_KEY is not configured." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          TO_DATE="$(date -u +%F)"
-          FROM_DATE="$(date -u -d '60 days ago' +%F)"
+          # Daily schedule stays inside the free-tier quota. A historical backfill is
+          # explicit/manual and must provide both dates, avoiding repeated 60-day pulls.
+          if [ -n "${PITCHAPI_FROM_DATE:-}" ] || [ -n "${PITCHAPI_TO_DATE:-}" ]; then
+            if [ -z "${PITCHAPI_FROM_DATE:-}" ] || [ -z "${PITCHAPI_TO_DATE:-}" ]; then
+              echo "Both from_date and to_date are required for a manual backfill." >&2
+              exit 1
+            fi
+            FROM_DATE="$PITCHAPI_FROM_DATE"
+            TO_DATE="$PITCHAPI_TO_DATE"
+          else
+            FROM_DATE="$(date -u -d '1 day ago' +%F)"
+            TO_DATE="$(date -u +%F)"
+          fi
           python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_live_probe --endpoints summary,shots --delay 0.15
           python - <<'PY'
           import json, pathlib, collections, os
