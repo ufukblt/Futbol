@@ -63,20 +63,27 @@ jobs:
       - name: Evaluate verified XGMind locks independently
         run: python evaluate_xgmind_scorecard.py
       - name: Commit immutable source snapshots, locks, audits and scorecard
-
         run: |
+          set -euo pipefail
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
           mkdir -p forecast_locks post_match_audits
-          git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data forecast_locks post_match_audits xgmind_scorecard
-          git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           for attempt in 1 2 3 4 5; do
+            git rebase --abort >/dev/null 2>&1 || true
             git fetch origin main
-            git rebase origin/main
+            # Keep this run's timestamped outputs, but base the commit on the newest main.
+            # This avoids rebase conflicts in generated latest.json/CSV pointers.
+            git reset --mixed origin/main
+            git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data forecast_locks post_match_audits xgmind_scorecard
+            if git diff --cached --quiet; then
+              echo "No generated snapshot changes to commit."
+              exit 0
+            fi
+            git commit -m "data: daily five-league source snapshots $(date -u +%F)"
             if git push; then
               exit 0
             fi
-            echo "Push race on attempt $attempt; retrying after refreshing main."
+            echo "Push race on attempt $attempt; refreshing main and rebuilding the generated-data commit."
             sleep 2
           done
           exit 1
