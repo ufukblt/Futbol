@@ -161,7 +161,8 @@ def evaluate(lock_root="forecast_locks", audit_root="post_match_audits", now=Non
         if audit.get("locked_record_sha256")!=lock.get("record_sha256"):
             counts["audit_lock_hash_mismatch"]+=1; continue
         try:
-            if utc(audit.get("audited_at_utc"))<kickoff:
+            audited_at=utc(audit.get("audited_at_utc"))
+            if audited_at<kickoff:
                 raise ValueError("audit_before_kickoff")
             actual=audit.get("actual_result") or {}
             if not actual.get("source") or not actual.get("source_event_id") or not actual.get("source_snapshot_created_at_utc"):
