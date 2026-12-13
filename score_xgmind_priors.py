@@ -11,7 +11,30 @@ from datetime import date
 from pathlib import Path
 
 from collect_xgmind_archive import parse_utc
-from offline_model_engine import summarize
+MAX_GOALS = 10
+
+
+def poisson(lam, k):
+    return math.exp(-lam) * lam ** k / math.factorial(k)
+
+
+def summarize(lh, la):
+    grid = [(h, a, poisson(lh, h) * poisson(la, a))
+            for h in range(MAX_GOALS + 1) for a in range(MAX_GOALS + 1)]
+    total = sum(p for _, _, p in grid)
+    dist = [(h, a, p / total) for h, a, p in grid]
+    p_home = sum(p for h, a, p in dist if h > a)
+    p_draw = sum(p for h, a, p in dist if h == a)
+    p_away = max(0.0, 1.0 - p_home - p_draw)
+    best = max(dist, key=lambda x: x[2])
+    top3 = sorted(dist, key=lambda x: x[2], reverse=True)[:3]
+    return {
+        "lambda_home": round(lh, 4), "lambda_away": round(la, 4),
+        "p_home": round(p_home, 6), "p_draw": round(p_draw, 6),
+        "p_away": round(p_away, 6), "score": f"{best[0]}-{best[1]}",
+        "score_probability": round(best[2], 6),
+        "top3": [{"score": f"{h}-{a}", "p": round(p, 6)} for h, a, p in top3],
+    }
 
 REQUIRED_PRIORS = {
     "fixture_id", "league", "kickoff_utc", "input_cutoff_utc",
