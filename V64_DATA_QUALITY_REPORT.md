@@ -247,3 +247,17 @@ This is the latest completed passing PR checkpoint at the time of this report. A
 - Temporary SQLite integration: 1,752/1,752 fixtures; 12,440/12,440 observations; 661 results; 1,312 team-stat rows; 0 provenance skips; 0 unmapped leagues; integrity OK; foreign-key check clean.
 - Migrations 006–008 add relational consistency, internal-vs-provider record identity and UTC timestamp guards for participant evidence.
 - This does not change the unresolved OpenFootball score reconciliation, licensing, live xG/lineup/availability/odds/referee, persistent deployment or prospective-lock blockers.
+
+
+## Latest superseding strict snapshot QA — 2026-12-13 00:05 UTC
+
+[CI run 49043648607](https://github.com/ufukblt/Futbol/actions/runs/49043648607) passed **180 tests**. Source collector regression [run 49043648648](https://github.com/ufukblt/Futbol/actions/runs/49043648648) passed **31 tests**.
+
+- 1,752 fixtures.
+- 12,398 normalized observations.
+- 0 orphan observations.
+- 0 missing/invalid observation timestamps.
+- 165 source-quality groups.
+- Full temporary SQLite import: 12,398/12,398 observations, 661 results, 1,312 team-stat rows, 0 provenance skips, 0 unmapped leagues, integrity OK and clean foreign-key check.
+
+Current Open-Matchday ↔ ESPN window: 69 strict matches; 3 Open-Matchday fixtures dated 2026-12-27 are OUTSIDE_ESPN_EVENT_WINDOW because the ESPN event snapshot ends 2026-12-26. These are not team alias mismatches. The 1,680 remaining fixtures in the 1,752-row inventory are outside the current 14-day fixture horizon and NOT COMPARED.
