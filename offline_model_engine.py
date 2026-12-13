@@ -72,12 +72,17 @@ def load_pitchapi_history(path):
     payload=json.loads(Path(path).read_text(encoding="utf-8"))
     if payload.get("schema")!="pitchapi-match-team-xg-v1":
         raise ValueError("Unsupported provider-history schema")
-    rows=[]; skipped_score=0; skipped_xg=0
+    rows=[]; skipped_score=0; skipped_xg=0; skipped_hash=0; skipped_timestamp=0
     for m in payload.get("matches",[]):
         if m.get("xg_complete") is not True or num(m.get("home_xg")) is None or num(m.get("away_xg")) is None:
             skipped_xg+=1; continue
         if m.get("score_complete") is not True or num(m.get("home_goals")) is None or num(m.get("away_goals")) is None:
             skipped_score+=1; continue
+        hashes=(m.get("shot_payload_sha256"),m.get("match_payload_sha256"))
+        if not all(isinstance(h,str) and len(h)==64 and all(ch in "0123456789abcdef" for ch in h.lower()) for h in hashes):
+            skipped_hash+=1; continue
+        if parse_utc_timestamp(m.get("observed_at_utc")) is None:
+            skipped_timestamp+=1; continue
         home=str(m.get("home_team") or "").strip(); away=str(m.get("away_team") or "").strip()
         league=str(m.get("league") or "").strip()
         if not home or not away or not league: continue
@@ -97,7 +102,11 @@ def load_pitchapi_history(path):
     rows.sort(key=lambda x:(x["date"],x["league"],x["home"],x["away"]))
     return rows,{"provider":"pitchapi_only","rows_read":len(payload.get("matches",[])),
                  "usable_rows":len(rows),"skipped_missing_score":skipped_score,
-                 "skipped_missing_xg":skipped_xg,"xg_source":"pitchapi_shot_expected_goals",
+                 "skipped_missing_xg":skipped_xg,"skipped_invalid_hash":skipped_hash,
+                 "skipped_invalid_observed_at":skipped_timestamp,
+                 "source_window":payload.get("source_window"),
+                 "npxg_complete_rows":sum(1 for r in rows if r.get("npxg_complete") is True),
+                 "xg_source":"pitchapi_shot_expected_goals",
                  "normalized_history_file_sha256":hashlib.sha256(Path(path).read_bytes()).hexdigest()}
 
 
