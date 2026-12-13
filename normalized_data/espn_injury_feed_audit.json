@@ -1,6 +1,6 @@
 {
   "schema": "espn-team-injury-feed-audit-v1",
-  "retrieved_at_utc": "2026-12-13T20:48:37.823969Z",
+  "retrieved_at_utc": "2026-12-13T20:49:41.553328Z",
   "league_status": {
     "Premier League": {
       "teams_queried": 20,
@@ -387,9 +387,9 @@
           "top_level_keys": []
         },
         "17530": {
-          "status": "SCHEMA_UNKNOWN",
-          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-          "top_level_keys": []
+          "status": "FETCH_ERROR",
+          "error": "URLError: <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)>",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/17530/injuries"
         },
         "239": {
           "status": "SCHEMA_UNKNOWN",
