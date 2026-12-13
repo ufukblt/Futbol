@@ -2,6 +2,7 @@
 """SQLite migration runner, integrity verification, backup and restore helpers."""
 from __future__ import annotations
 import hashlib
+import hmac
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -96,13 +97,20 @@ def backup_database(source_path, backup_path):
     return {"path": str(target), "sha256": sha256_file(target), "integrity": "ok"}
 
 
-def restore_database(backup_path, destination_path):
+def restore_database(backup_path, destination_path, expected_sha256=None):
     backup = Path(backup_path).resolve()
     target = Path(destination_path).resolve()
     if backup == target:
         raise ValueError("restore destination must differ from backup")
     if not backup.exists():
         raise FileNotFoundError(backup)
+    if expected_sha256 is not None:
+        expected = str(expected_sha256).strip().lower()
+        if len(expected) != 64 or any(ch not in "0123456789abcdef" for ch in expected):
+            raise ValueError("expected_sha256 must be a 64-character hexadecimal digest")
+        actual = sha256_file(backup)
+        if not hmac.compare_digest(actual, expected):
+            raise sqlite3.DatabaseError("backup SHA-256 does not match expected digest")
     _integrity(backup)
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_name(target.name + ".restore-partial")

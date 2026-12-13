@@ -1,0 +1,40 @@
+{
+  "schema": "v26-workbook-parity-audit-v1",
+  "scope": "CANONICAL_WORKBOOK_TO_V26_AUDIT_WORKBOOK_ONLY",
+  "canonical_file_sha256": "20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2",
+  "v26_file_sha256": "8765fcb2dee8b04f91121a2cac872a0e731be8faf60c753ae76bec1e1ed1a170",
+  "canonical_rows": 303,
+  "v26_rows": 303,
+  "common_fixture_keys": 303,
+  "canonical_only_keys": 0,
+  "v26_only_keys": 0,
+  "duplicate_canonical_keys": 0,
+  "duplicate_v26_keys": 0,
+  "home_lambda": {"exact_matches": 303, "max_abs_difference": 0.0},
+  "away_lambda": {"exact_matches": 303, "max_abs_difference": 0.0},
+  "top_score": {"matches": 303, "total": 303},
+  "period_labels": {"matches": 303, "total": 303, "counts": {"Eğitim": 212, "Kontrol": 91}},
+  "one_x_two": {
+    "calibration": "p_i^(1/0.91) / sum_j(p_j^(1/0.91))",
+    "max_abs_difference_after_percent_rounding": 0.00004990246517072072,
+    "allowed_rounding_tolerance": 0.000051,
+    "max_probability_sum_error": 0.00010000000000021103
+  },
+  "checks": {
+    "same_row_count": true,
+    "same_fixture_keys": true,
+    "no_duplicate_keys": true,
+    "home_lambda_exact": true,
+    "away_lambda_exact": true,
+    "top_score_exact": true,
+    "period_labels_exact": true,
+    "calibrated_1x2_matches_after_two_decimal_percent_rounding": true,
+    "probability_sums_valid_after_rounding": true
+  },
+  "status": "PASS",
+  "limitations": [
+    "This is not parity evidence for GitHub offline_model_engine.py.",
+    "No live provider coverage, licensing or prospective locks are certified.",
+    "Both workbooks are opened read-only; no cells or formulas are modified."
+  ]
+}

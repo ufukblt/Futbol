@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from reconcile_fixtures import team_key, norm, snapshot_status, parse_espn_kickoff, kickoff_delta_minutes, fixture_date_in_espn_window
+from reconcile_fixtures import team_key, norm, snapshot_status, parse_espn_kickoff, kickoff_delta_minutes, fixture_date_in_espn_window, within_reconciliation_horizon
 
 class FixtureAliasTests(unittest.TestCase):
     def test_premier_league_abbreviations_are_explicit(self):
@@ -29,6 +29,11 @@ class FixtureAliasTests(unittest.TestCase):
 
     def test_naive_espn_kickoff_is_rejected(self):
         self.assertIsNone(parse_espn_kickoff("2026-12-20T15:00:00"))
+
+    def test_fixture_horizon_includes_day_21_but_excludes_day_22(self):
+        today=datetime(2026,12,13,tzinfo=timezone.utc).date()
+        self.assertTrue(within_reconciliation_horizon("2027-01-03",today))
+        self.assertFalse(within_reconciliation_horizon("2027-01-04",today))
 
     def test_fixture_after_latest_espn_date_is_not_compared(self):
         dates=[datetime(2026,12,13,tzinfo=timezone.utc).date(),

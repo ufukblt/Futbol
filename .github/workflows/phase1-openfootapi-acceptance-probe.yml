@@ -1,0 +1,59 @@
+name: Phase 1 — OpenFootAPI five-league acceptance probe
+on:
+  workflow_dispatch:
+    inputs:
+      sample_per_league:
+        description: "Completed matches sampled per league (1–3)"
+        required: true
+        default: "3"
+        type: choice
+        options: ["1", "2", "3"]
+permissions:
+  contents: read
+jobs:
+  openfootapi-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v64-phase1-remediation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe competition catalog, fixtures/results and match-level features
+        env:
+          OPENFOOTAPI_API_KEY: ${{ secrets.OPENFOOTAPI_API_KEY }}
+        run: |
+          python openfootapi_acceptance_probe.py \
+            --season "2026/27" \
+            --sample-per-league "${{ inputs.sample_per_league }}" \
+            --out /tmp/openfootapi_phase1_report.json
+      - name: Publish sanitized acceptance summary
+        if: always()
+        run: |
+          if [ -f /tmp/openfootapi_phase1_report.json ]; then
+            python - <<'PY'
+          import json, pathlib, os
+          p=pathlib.Path("/tmp/openfootapi_phase1_report.json")
+          r=json.loads(p.read_text())
+          lines=["## OpenFootAPI Phase 1 acceptance probe","",
+                 f"- Access mode: {r.get('access_mode')}",
+                 f"- Request count: {r.get('request_count')}",
+                 f"- Competition catalog HTTP: {r.get('competitions_endpoint',{}).get('http_status')}"]
+          for league,v in r.get("by_league",{}).items():
+              lines += [f"- **{league}**: competition_found={v.get('competition_found')}; fixtures_http={v.get('fixture_endpoint',{}).get('http_status')}; finished_matches_seen={v.get('finished_matches_seen')}; sampled={v.get('sampled_matches')}",
+                        f"  - xG: HTTP statuses={[x.get('http_status') for x in v.get('xg',[])]}; complete shot maps={sum(x.get('xg_complete') is True for x in v.get('xg',[]))}",
+                        f"  - Lineups: confirmed={sum(x.get('lineup_status')=='CONFIRMED' for x in v.get('lineups',[]))}; predicted={sum(x.get('lineup_status')=='PREDICTED' for x in v.get('lineups',[]))}",
+                        f"  - Events: HTTP statuses={[x.get('http_status') for x in v.get('events',[])]}",
+                        f"  - API generated timestamp: {sum(bool(x.get('generated_at_utc')) for x in v.get('xg',[]))}/{len(v.get('xg',[]))}; source-record timestamp: {sum(bool(x.get('source_record_timestamp_present')) for x in v.get('xg',[]))}/{len(v.get('xg',[]))}",
+                        f"  - Licence metadata status: {v.get('licence_status')}"]
+          lines += ["","Raw provider payloads are not uploaded. HTTP success alone does not establish licence clearance or pre-kickoff availability."]
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
+          PY
+          else
+            echo "OpenFootAPI probe report was not created; inspect the collector step."
+          fi
+      - name: Delete local sanitized report
+        if: always()
+        run: rm -f /tmp/openfootapi_phase1_report.json

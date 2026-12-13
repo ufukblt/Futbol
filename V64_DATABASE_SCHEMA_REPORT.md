@@ -180,3 +180,10 @@ This is the latest completed passing PR checkpoint at the time of this report. A
 - Temporary SQLite import: 1,752 fixtures; 12,398/12,398 observations; 661 match-result rows; 1,312 team-stat rows; zero provenance skips; zero unmapped leagues; integrity OK; no FK violations.
 - This supersedes the earlier 12,440-observation generated CI snapshot; the latest persisted-source run produced 12,398 rows. Both runs retained every emitted observation with no provenance skips.
 - UTC timestamp guards include migrations 005 and 008; relational/source integrity guards include migration 006; internal/provider identity separation is migration 007.
+
+
+## Restore digest verification — 2026-12-13
+
+- `restore_database` now accepts an optional `expected_sha256` and validates the backup bytes before opening/restoring them. Malformed digests and mismatched but otherwise valid SQLite files fail closed before a destination is created.
+- The backup/restore round-trip test now supplies the digest returned by `backup_database`; new tests cover digest mismatch and malformed digest rejection.
+- This strengthens the restore primitive but does not constitute an operational restore rehearsal. The expected digest still needs to be stored separately from the backup in a protected manifest/location. Persistent deployment and scheduled backup operations remain OPEN.

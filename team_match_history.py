@@ -168,3 +168,122 @@ def build_team_history_features(target_fixture, fixtures, observations, predicti
         "model_eligible": False,
         "policy": "Only completed prior matches captured by prediction cutoff are included; insufficient windows and missing values remain null. Open-Matchday license status prevents production model use without permission.",
     }
+
+
+def build_normalized_result_rows(fixtures, observations, alias_registry, prediction_cutoff_utc):
+    """Convert timestamped Open-Matchday score evidence into offline-engine rows.
+
+    Team identities must resolve through the explicit Open-Matchday alias registry.
+    xG remains NULL because this input path contains completed score observations only.
+    """
+    cutoff = parse_utc(prediction_cutoff_utc, "prediction_cutoff_utc")
+    aliases_root = alias_registry.get("aliases", {})
+    rows = []
+    unresolved_aliases = []
+    leagues = sorted({str(row.get("league") or "") for row in fixtures if row.get("league")})
+    for league in leagues:
+        source_aliases = aliases_root.get(league, {}).get("Open-Matchday", {})
+        for match in _score_history(fixtures, observations, cutoff, league):
+            home = match["home_team"]
+            away = match["away_team"]
+            home_key = source_aliases.get(home)
+            away_key = source_aliases.get(away)
+            if not home_key or not away_key:
+                unresolved_aliases.append({
+                    "league": league, "match_key": match["match_key"],
+                    "home": home, "away": away,
+                    "home_resolved": bool(home_key), "away_resolved": bool(away_key)
+                })
+                continue
+            rows.append({
+                "league": league,
+                "date": match["kickoff"].date(),
+                "kickoff_utc": match["kickoff"].isoformat().replace("+00:00", "Z"),
+                "home": home,
+                "away": away,
+                "home_key": home_key,
+                "away_key": away_key,
+                "hg": match["home_goals"],
+                "ag": match["away_goals"],
+                "hxg": None,
+                "axg": None,
+                "source": "open-matchday",
+                "source_capture_at_utc": match["captured_at"].isoformat().replace("+00:00", "Z"),
+                "source_snapshot_sha256": match["snapshot_sha256"],
+                "license_status": match["license_status"],
+                "match_key": match["match_key"],
+            })
+    rows.sort(key=lambda row: (row["date"], row["league"], row["home_key"], row["away_key"]))
+    return rows, unresolved_aliases
+
+
+def assess_league_result_freshness(fixtures, history_rows, prediction_cutoff_utc,
+                                   max_latest_result_age_hours=72,
+                                   overdue_grace_hours=6,
+                                   unresolved_lookback_hours=72):
+    """Fail closed when the league result feed is stale or recent past fixtures remain unresolved."""
+    from datetime import timedelta
+    cutoff = parse_utc(prediction_cutoff_utc, "prediction_cutoff_utc")
+    leagues = sorted({str(row.get("league") or "") for row in fixtures if row.get("league")})
+    result = {}
+    for league in leagues:
+        league_history = [row for row in history_rows if row.get("league") == league]
+        latest_dt = max((parse_utc(row["kickoff_utc"], "kickoff_utc")
+                          for row in league_history if row.get("kickoff_utc")), default=None)
+        latest_kickoff = latest_dt.date() if latest_dt else None
+        latest_age = ((cutoff - latest_dt).total_seconds() / 3600) if latest_dt else None
+        verified_keys = {str(row.get("match_key")) for row in league_history}
+        unresolved = []
+        for fixture in fixtures:
+            if fixture.get("league") != league:
+                continue
+            status = str(fixture.get("match_status") or "").upper()
+            if status in {"CANCELLED", "POSTPONED", "ABANDONED"}:
+                continue
+            try:
+                kickoff = parse_utc(fixture.get("kickoff_utc"), "kickoff_utc")
+            except ValueError:
+                unresolved.append({
+                    "match_key": fixture.get("match_key"),
+                    "kickoff_utc": fixture.get("kickoff_utc"),
+                    "home_team": fixture.get("home_team"),
+                    "away_team": fixture.get("away_team"),
+                    "age_hours": None,
+                    "status": status or "UNKNOWN",
+                    "reason": "INVALID_OR_TIMEZONE_NAIVE_KICKOFF",
+                })
+                continue
+            age_hours = (cutoff - kickoff).total_seconds() / 3600
+            if not (overdue_grace_hours < age_hours <= unresolved_lookback_hours):
+                continue
+            completed = _truthy(fixture.get("is_completed")) or status == "COMPLETED"
+            match_key = str(fixture.get("match_key") or "")
+            if completed and match_key in verified_keys:
+                continue
+            unresolved.append({
+                "match_key": fixture.get("match_key"),
+                "kickoff_utc": kickoff.isoformat().replace("+00:00", "Z"),
+                "home_team": fixture.get("home_team"),
+                "away_team": fixture.get("away_team"),
+                "age_hours": round(age_hours, 2),
+                "status": status or "UNKNOWN",
+                "reason": "COMPLETED_WITHOUT_VERIFIED_SCORE" if completed else "OVERDUE_UNRESOLVED_FIXTURE",
+            })
+        reasons = []
+        if latest_age is None:
+            reasons.append("NO_VERIFIED_RESULT_HISTORY")
+        elif latest_age > max_latest_result_age_hours:
+            reasons.append("LATEST_RESULT_STALE")
+        if unresolved:
+            reasons.append("OVERDUE_UNRESOLVED_FIXTURES")
+        result[league] = {
+            "status": "FRESH" if not reasons else "INELIGIBLE",
+            "eligible": not reasons,
+            "latest_result_date": latest_kickoff.isoformat() if latest_kickoff else None,
+            "latest_result_age_hours": round(latest_age, 2) if latest_age is not None else None,
+            "max_latest_result_age_hours": max_latest_result_age_hours,
+            "overdue_unresolved_fixture_count": len(unresolved),
+            "overdue_unresolved_fixtures": unresolved,
+            "reasons": reasons,
+        }
+    return result

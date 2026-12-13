@@ -19,6 +19,8 @@ on:
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
       - 'create_prospective_locks.py'
+      - 'team_match_history.py'
+      - 'audit_result_completeness.py'
       - 'audit_completed_forecasts.py'
       - '.github/workflows/daily-free-snapshot.yml'
   schedule:
@@ -68,6 +70,9 @@ jobs:
       - name: Build five-league source coverage and freshness report
         continue-on-error: true
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
+      - name: Audit per-league result completeness before prospective locks
+        continue-on-error: true
+        run: python audit_result_completeness.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --alias-registry team_alias_registry_v64.json --open-manifest data_snapshots/latest.json --out normalized_data/result_completeness_report.json
       - name: Audit completed matches against prior immutable locks
         continue-on-error: true
         run: python audit_completed_forecasts.py
@@ -75,7 +80,7 @@ jobs:
         continue-on-error: true
         run: |
           if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
-            python create_prospective_locks.py
+            python create_prospective_locks.py --normalized-fixtures normalized_data/normalized_fixtures.csv --normalized-observations normalized_data/normalized_observations.csv --alias-registry team_alias_registry_v64.json
           else
             echo "LOCKING_SKIPPED: canonical workbook is not present in repository data/. No forecasts were invented or locked."
           fi

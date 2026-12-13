@@ -1,9 +1,10 @@
-import tempfile,unittest,json
+import csv,tempfile,unittest,json
 from pathlib import Path
 from unittest.mock import patch
 from strikerapi_pit_game_crosswalk import build,read_targets
 
 class PITGameCrosswalkTests(unittest.TestCase):
+    # Keep csv imported explicitly: provider_results.csv is part of the public sanitized audit output.
     def test_selects_exact_home_and_away_league_history(self):
         games=[]
         for i in range(4):
@@ -31,6 +32,23 @@ class PITGameCrosswalkTests(unittest.TestCase):
             rows=(Path(d)/"out"/"pit_games.csv").read_text().splitlines()
             self.assertEqual(len(rows),9)
             self.assertTrue(all(",league," in ("," + line + ",") for line in rows[1:]))
+
+    def test_exports_sanitized_final_scores_with_provenance(self):
+        payload={"data":{"games":[{"game_id":"provider-1","status":"final","starts_at":"2026-12-10T12:00:00Z",
+            "home":{"name":"Home Club","team_id":"H","score":2},
+            "away":{"name":"Away Club","team_id":"A","score":1}}]}}
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"targets.csv"
+            p.write_text("date,league,home_team,away_team\n2026-12-12,Premier League,Home Club,Away Club\n",encoding="utf-8")
+            with patch("strikerapi_pit_game_crosswalk.post",return_value=(payload,200,{})):
+                result=build(read_targets(p),Path(d)/"out","test-key",last=4,max_credits=10)
+            self.assertEqual(result["provider_results_rows"],1)
+            with (Path(d)/"out"/"provider_results.csv").open(encoding="utf-8",newline="") as f:
+                rows=list(csv.DictReader(f))
+            self.assertEqual(rows[0]["home_goals"],"2")
+            self.assertEqual(rows[0]["away_goals"],"1")
+            self.assertEqual(len(rows[0]["source_response_sha256"]),64)
+            self.assertTrue(rows[0]["retrieved_at_utc"])
 
     def test_never_fuzzy_matches_team_names(self):
         games=[{"game_id":"1","status":"final","starts_at":"2026-12-01T12:00:00Z",

@@ -1,0 +1,183 @@
+name: Phase 1 — free live source coverage probe
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v64-phase1-remediation
+    paths:
+      - collect_xgmind_archive.py
+      - score_xgmind_priors.py
+      - offline_model_engine.py
+      - build_xgmind_bootstrap_priors.py
+      - score_xgmind_priors.py
+      - data/xgmind/**
+      - team_alias_registry_v64.json
+      - adapt_source_snapshots.py
+      - .github/workflows/phase1-free-live-source-probe.yml
+permissions:
+  contents: read
+jobs:
+  free-source-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect Open-Matchday snapshots and upstream build metadata
+        continue-on-error: true
+        run: python collect_free_data.py
+      - name: Collect ESPN scoreboard through the configured 21-day horizon
+        continue-on-error: true
+        run: python collect_espn_scoreboard.py
+      - name: Reconcile fresh fixtures against ESPN
+        if: always()
+        continue-on-error: true
+        run: python reconcile_fixtures.py
+      - name: Normalize source snapshots and build field coverage report
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f data_snapshots/latest.json ] && [ -f espn_snapshots/latest.json ] && [ -f reconciliation_reports/latest.json ]; then
+            python adapt_source_snapshots.py --root . --out /tmp/v64_free_probe
+            python build_source_quality_report.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --observations /tmp/v64_free_probe/normalized_observations.csv --expected /tmp/v64_free_probe/expected_source_field_matrix.csv --out /tmp/v64_free_probe/source_quality_report.json
+            python audit_result_completeness.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --observations /tmp/v64_free_probe/normalized_observations.csv --alias-registry team_alias_registry_v64.json --open-manifest data_snapshots/latest.json --out /tmp/v64_free_probe/result_completeness_report.json
+          else
+            echo "NORMALIZATION_SKIPPED: one or more source snapshots/reconciliation reports are missing."
+          fi
+      - name: Collect CC BY 4.0 lagged XG Mind archive and build point-in-time priors
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/v64_free_probe/normalized_fixtures.csv ]; then
+            python collect_xgmind_archive.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --out /tmp/v64_free_probe/xgmind
+          else
+            python collect_xgmind_archive.py --out /tmp/v64_free_probe/xgmind
+          fi
+      - name: Score current lagged XG Mind archive priors as xG-only drafts
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/v64_free_probe/xgmind/prior_features.csv ] && [ -f /tmp/v64_free_probe/xgmind/manifest.json ]; then
+            python score_xgmind_priors.py --priors /tmp/v64_free_probe/xgmind/prior_features.csv --source-manifest /tmp/v64_free_probe/xgmind/manifest.json --out /tmp/v64_free_probe/xgmind
+          else
+            echo "Current XG Mind archive priors unavailable; xG-only scoring skipped."
+          fi
+      - name: Build point-in-time xG priors from the preserved 2026-12-04 bootstrap
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/v64_free_probe/normalized_fixtures.csv ]; then
+            python build_xgmind_bootstrap_priors.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --out /tmp/v64_free_probe/xgmind_bootstrap
+          else
+            echo "Normalized fixtures unavailable; bootstrap prior build skipped."
+          fi
+      - name: Score eligible XG Mind priors as a separate xG-only draft
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/v64_free_probe/xgmind_bootstrap/prior_features.csv ]; then
+            python score_xgmind_priors.py --priors /tmp/v64_free_probe/xgmind_bootstrap/prior_features.csv --source-manifest data/xgmind/bootstrap_team_state_2026-12-04.manifest.json --out /tmp/v64_free_probe/xgmind_bootstrap
+          else
+            echo "Bootstrap priors unavailable; xG-only scoring skipped."
+          fi
+      - name: Publish sanitized source coverage summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib, collections, os
+          root=pathlib.Path('.')
+          lines=['## Phase 1 free live source probe','']
+          def load(path):
+              p=root/path
+              return json.loads(p.read_text(encoding='utf-8')) if p.exists() else None
+          primary=load('data_snapshots/latest.json')
+          if primary:
+              summary=primary.get('upstream_build_summary',{})
+              lines += [f"- Open-Matchday upstream build: {summary.get('freshness_status','UNKNOWN')}",
+                        f"- Upstream generated UTC: {summary.get('generated_at_utc')}",
+                        f"- Upstream build age hours: {summary.get('age_hours')}",
+                        f"- Upstream summary SHA-256: {summary.get('sha256')}"]
+              for rec in primary.get('records',[]):
+                  if rec.get('dataset')=='results':
+                      lines.append(f"- {rec.get('league')}: latest result {rec.get('upstream_latest_result_date')}; fetched rows {rec.get('rows',0)}")
+          else:
+              lines.append("- Open-Matchday: NOT_FETCHED")
+          espn=load('espn_snapshots/latest.json')
+          if espn:
+              by=collections.Counter(x.get('league') for x in espn.get('events',[]))
+              lines += [f"- ESPN window days including today: {espn.get('coverage',{}).get('date_window_days_including_today')}",
+                        f"- ESPN requests fetched: {espn.get('counts',{}).get('requests_fetched',0)}/{espn.get('counts',{}).get('requests_expected',0)}",
+                        f"- ESPN events by league: {json.dumps(dict(by),ensure_ascii=False)}"]
+          else:
+              lines.append("- ESPN: NOT_FETCHED")
+          rec=load('reconciliation_reports/latest.json')
+          if rec:
+              lines.append(f"- Fixture reconciliation freshness: Open-Matchday={rec.get('open_matchday_snapshot_status')} / ESPN={rec.get('espn_snapshot_status')}")
+              lines.append(f"- Reconciliation counts: {json.dumps(rec.get('counts',{}),ensure_ascii=False)}")
+              for league,counts in rec.get('counts_by_league',{}).items():
+                  lines.append(f"- {league}: {json.dumps(counts,ensure_ascii=False)}")
+          else:
+              lines.append("- Fixture reconciliation: NOT_RUN")
+          quality=load('/tmp/v64_free_probe/source_quality_report.json')
+          if quality:
+              lines.append(f"- Source quality report summary: {json.dumps(quality.get('league_summary',{}),ensure_ascii=False)}")
+          else:
+              lines.append("- Source quality report: NOT_RUN")
+          completeness=load('/tmp/v64_free_probe/result_completeness_report.json')
+          if completeness:
+              lines.append(f"- Result completeness overall: {completeness.get('overall_status')}")
+              lines.append(f"- Upstream content build: {json.dumps(completeness.get('upstream_build_summary',{}),ensure_ascii=False)}")
+              for league,status in completeness.get('by_league',{}).items():
+                  lines.append(f"- Result completeness {league}: {json.dumps({'status':status.get('status'),'latest_result_date':status.get('latest_result_date'),'latest_result_age_hours':status.get('latest_result_age_hours'),'overdue_unresolved_fixture_count':status.get('overdue_unresolved_fixture_count'),'reasons':status.get('reasons')},ensure_ascii=False)}")
+          else:
+              lines.append("- Result completeness audit: NOT_RUN")
+          xgmind=load('/tmp/v64_free_probe/xgmind/manifest.json')
+          if xgmind:
+              lines += [f"- XG Mind archive: {xgmind.get('five_league_rows',0)} five-league rows; {xgmind.get('valid_xg_rows',0)} complete xG pairs",
+                        f"- XG Mind latest match date / age: {xgmind.get('latest_match_date')} / {xgmind.get('latest_match_age_days')} days",
+                        f"- XG Mind archive lag policy: {xgmind.get('lag_policy_status')}; licence: {xgmind.get('license')}",
+                        f"- XG Mind prior-feature eligibility: {json.dumps(xgmind.get('prior_feature_eligibility_counts',{}),ensure_ascii=False)}"]
+              for league,counts in xgmind.get('by_league',{}).items():
+                  lines.append(f"- XG Mind {league}: {json.dumps(counts,ensure_ascii=False)}")
+          else:
+              lines.append("- XG Mind archive: NOT_FETCHED_OR_VALIDATION_FAILED")
+          live_xg_forecast=load('/tmp/v64_free_probe/xgmind/xg_forecast_manifest.json')
+          if live_xg_forecast:
+              lines += [f"- XG Mind live-archive xG-only draft forecasts: {live_xg_forecast.get('forecast_count')}",
+                        f"- XG Mind live-archive held rows: {live_xg_forecast.get('held_count')}; reasons: {json.dumps(live_xg_forecast.get('held_reasons',{}),ensure_ascii=False)}",
+                        f"- XG Mind live-archive forecast status: {live_xg_forecast.get('forecast_status')}"]
+          else:
+              lines.append("- XG Mind live-archive xG-only scoring: NOT_RUN_OR_VALIDATION_FAILED")
+          bootstrap=load('/tmp/v64_free_probe/xgmind_bootstrap/manifest.json')
+          if bootstrap:
+              lines += [f"- XG Mind 4 Dec bootstrap: {bootstrap.get('team_count')} teams; {bootstrap.get('fixture_count')} fixtures",
+                        f"- XG Mind bootstrap prior eligibility: {json.dumps(bootstrap.get('eligibility_counts',{}),ensure_ascii=False)}",
+                        f"- XG Mind bootstrap source snapshot: {bootstrap.get('source_snapshot_retrieved_utc')}"]
+          else:
+              lines.append("- XG Mind 4 Dec bootstrap priors: NOT_BUILT_OR_VALIDATION_FAILED")
+          xg_forecast=load('/tmp/v64_free_probe/xgmind_bootstrap/xg_forecast_manifest.json')
+          if xg_forecast:
+              lines += [f"- XG Mind xG-only draft forecasts: {xg_forecast.get('forecast_count')}",
+                        f"- XG Mind xG-only held rows: {xg_forecast.get('held_count')}; reasons: {json.dumps(xg_forecast.get('held_reasons',{}),ensure_ascii=False)}",
+                        f"- XG Mind forecast status: {xg_forecast.get('forecast_status')}"]
+          else:
+              lines.append("- XG Mind xG-only scoring: NOT_RUN_OR_VALIDATION_FAILED")
+          lines += ["","No production predictions, frozen locks, or existing model outputs were changed. The XG Mind xG-only outputs are draft/unlocked QA forecasts, not betting recommendations and not merged into Form, Harman50, or V26. No unfiltered raw source payloads are uploaded. Filtered CC BY 4.0 XG Mind match data, point-in-time features, and draft forecasts are retained as a 30-day audit artifact. This probe does not certify production readiness."]
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write("\n".join(lines)+"\n")
+          PY
+      - name: Retain normalized lagged xG features for audit (30 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xgmind-lagged-xg-${{ github.run_id }}
+          path: |
+            /tmp/v64_free_probe/xgmind/
+            /tmp/v64_free_probe/xgmind_bootstrap/
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Remove all probe snapshots and normalized data
+        if: always()
+        run: rm -rf data_snapshots espn_snapshots reconciliation_reports /tmp/v64_free_probe

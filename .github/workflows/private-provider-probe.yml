@@ -32,11 +32,13 @@ jobs:
             exit 0
           fi
           python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_probe
+          python pitchapi_coverage_report.py --manifest /tmp/pitchapi_probe/manifest.json --out /tmp/pitchapi_probe/coverage_report.json
           python - <<'PY'
           import json, pathlib, os
           p=pathlib.Path('/tmp/pitchapi_probe/manifest.json')
           m=json.loads(p.read_text())
           rows=m.get('records',[])
+          coverage=json.loads(pathlib.Path('/tmp/pitchapi_probe/coverage_report.json').read_text())
           summary={
             'matches_seen':m.get('matches_seen',0),
             'matches_skipped_unclassified_or_out_of_scope':m.get('matches_skipped_unclassified_or_out_of_scope',0),
@@ -45,7 +47,8 @@ jobs:
             'provider_error_codes':{},
             'errors_count':len(m.get('errors',[])),
             'stopped_on_rate_limit':m.get('stopped_on_rate_limit',False),
-            'raw_payloads_committed':False
+            'raw_payloads_committed':False,
+            'coverage_report':coverage
           }
           for r in rows:
             k=str(r.get('http_status','unknown'))

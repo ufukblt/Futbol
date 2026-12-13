@@ -5,13 +5,25 @@ This repository provides a keyless daily collection layer for the five major Eur
 ## Collects
 - 2026/27 fixtures, completed-results and goal-event CSVs for Premier League, La Liga, Bundesliga, Serie A and Ligue 1.
 - UTC retrieval timestamp, source URL, row count, columns, byte count and SHA-256 for each fetched file.
+- A separate XG Mind public archive collector (CC BY 4.0) for lagged historical team-match xG, with exact-alias point-in-time priors and a 45-day per-team age gate.
 - Immutable dated snapshot folders plus `data_snapshots/latest.json`. Goal-event files provide match date, teams, goal minute, running score (when supplied) and scorer (when supplied).
 
 ## Does not collect
-xG, confirmed lineups, injuries/suspensions, bookmaker odds or player availability. It does not estimate missing values or modify historical forecasts/results.
+Live/current-match xG, shot-level xG, confirmed lineups, injuries/suspensions, bookmaker odds or player availability. The XG Mind archive has a documented 30-day distribution lag; it is a historical prior source, not a current match feed. It does not estimate missing values or modify historical forecasts/results.
+
+## Lagged xG archive (V64)
+- Source: XG Mind public CSV archive, CC BY 4.0, with attribution to XG Mind.
+- Run: `python collect_xgmind_archive.py --out xgmind_snapshots`; optionally add `--fixtures normalized_data_v64/normalized_fixtures.csv` to build point-in-time team priors.
+- Immediate bootstrap: the preserved 2026-12-04 XG Mind snapshot contains last-10 xG-for/xG-against priors for all 96 current five-league teams in `data/xgmind/bootstrap_team_state_2026-12-04.csv`; provenance and SHA-256 are in the adjacent manifest. Build fixture priors with `python build_xgmind_bootstrap_priors.py --fixtures normalized_data_v64/normalized_fixtures.csv --out xgmind_bootstrap_priors`.
+- The collectors filter by league and country, store source SHA-256/retrieval timestamps, preserve missing xG, resolve only exact aliases already in the V64 registry, exclude fixtures already started at the actual input cutoff, and return HOLD if a source snapshot is unavailable at cutoff or the latest team xG observation is more than 45 days old.
+- The public archive documents a 30-day lag. It does not close current xG freshness for matches in that lag window.
+- The existing 529-match xGTables/Sportmonks values remain a separate legacy user archive. xGTables explicitly prohibits automated collection of its 2026/27 data; no refresh/scrape is performed. Provider xG values are never averaged.
+- Tests: `python -m unittest -v test_collect_xgmind_archive.py`.
+- XG-only draft scoring: `python score_xgmind_priors.py --priors xgmind_bootstrap_priors/prior_features.csv --source-manifest data/xgmind/bootstrap_team_state_2026-12-04.manifest.json --out xgmind_bootstrap_priors`. It emits a separate score distribution only for fixtures strictly after the current input cutoff; forecasts are draft/unlocked and are not blended with Form, Harman50 or V26.
+- The offline model engine accepts exactly one xG source at a time: `--xgmind-bootstrap` for the 4 Dec snapshot or `--xgmind-live-priors` plus `--xgmind-live-manifest` for the lagged archive. It rejects provider blending.
 
 ## Automation
-The separate source-collection workflow is scheduled every six hours (05:25, 11:25, 17:25 and 23:25 UTC). Its live success is not yet certified. The offline QA workflow runs independently on changes to the model code. No API key or secret is required.
+The separate source-collection workflow is scheduled every six hours (05:25, 11:25, 17:25 and 23:25 UTC). A feature-branch live probe succeeded on 13 Dec: 137 bootstrap xG-only forecasts and 61 lagged-archive xG-only forecasts passed point-in-time QA. Sustained scheduled reliability and refresh before the 45-day bootstrap gate expires still require monitoring. The offline QA workflow runs independently on model-code changes. No API key or secret is required.
 
 ## Source and restrictions
 Source: [open-matchday](https://github.com/oladeeayo/open-matchday), 2026/27 CSV files. Upstream states informational/non-commercial use with attribution; provider rights may also apply. Review upstream DISCLAIMER.md before wider reuse.

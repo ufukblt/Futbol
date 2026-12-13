@@ -58,3 +58,24 @@ Home/away xG and xGA remain source-specific. Penalty, non-penalty, open-play and
 - **XGMind live API:** live five-league coverage, exact endpoints, timestamp semantics, credit costs, quotas and storage/model/redistribution terms remain UNKNOWN until credentials, current provider terms and representative payloads are inspected.
 
 Sources: https://github.com/ddzyx/xgmind-football-xg-dataset ; https://doi.org/10.7910/DVN/IJ84J8 ; https://github.com/nlbair/openplay ; https://github.com/nlbair/openplay/releases ; https://pitchapi.dev/terms ; https://pitchapi.dev/docs ; https://pitchapi.dev/pricing ; https://github.com/fm-devlab/11footy-dataset
+
+
+## Superseding provider research — 2026-12-13
+
+The current provider comparison, updated PitchAPI terms (11 Dec 2026), OpenFootAPI Developer xG option, StrikerAPI point-in-time caveats, source-level license restrictions and live acceptance protocol are documented in `V64_DEEP_SOURCE_RESEARCH_2026-12-13.md`. In particular, StrikerAPI `xg_point_in_time` is not a source-record capture timestamp; no record-level revision history is retained. `get_team_stats` includes league and cup matches and is not a league-only substitute. No live API payloads were collected and xG remains NOT READY / HOLD.
+
+
+## End-to-end lagged archive integration — 2026-12-13
+
+The XG Mind public archive now has a verified, source-specific feature and scoring path in the Phase 1 branch.
+
+- Live workflow [49108382302](https://github.com/ufukblt/Futbol/actions/runs/49108382302) completed all xG collection, prior construction, xG-only scoring and artifact retention steps successfully.
+- Retained artifact [16674350061](https://github.com/ufukblt/Futbol/actions/runs/49108382302) was downloaded and inspected. It contains the filtered source matches, prior_features.csv, source manifest, xg_forecasts.csv and xG-only forecast manifest. Artifact SHA-256: 14bf27f31191fd42f8a1344dbdbe4da3383b5f416e42390d6af70cbf15990b1d; retention expires 2027-01-12.
+- Source snapshot retrieved 2026-12-13 12:16:41 UTC, source SHA-256 b0c9abe01b030210d79692356441880c5d985432d55ee6113ec9693751f121d0, CC BY 4.0, latest match date 2026-11-08 (35-day lag). All 6,719 five-league rows have paired home/away xG.
+- The collector produced 1,752 fixture-keyed prior rows; 61 passed the source-snapshot, exact-team, minimum-history and <=45-day team freshness gates. 43/43 fixtures within seven days were eligible; 61/68 within 14 days were eligible, with seven Premier League fixtures held. Eligible rows contain 9 or 10 prior matches per team.
+- The separate xG-only scorer produced 61 scoreline and 1X2 draft forecasts across the five leagues (PL 16, La Liga 15, Bundesliga 12, Serie A 15, Ligue 1 3). It uses same-snapshot league home/away xG baselines and a conservative input cutoff equal to the snapshot retrieval timestamp. Every row is labelled DRAFT_XG_ONLY_NOT_LOCKED; the manifest states model_ingestion_enabled=false.
+- The live feature CSV now preserves all heterogeneous row columns. A regression test covers the original sparse-row failure mode.
+- The offline engine can also consume the live prior artifact with --xgmind-live-priors and --xgmind-live-manifest. The route requires exact canonical fixture identity, source hash, league/kickoff/team identity, source snapshot <= declared cutoff < kickoff, consistent team age dates, >=2 prior matches and <=45-day team freshness. It refuses to combine live XG Mind, the 4 Dec XG Mind bootstrap or StrikerAPI.
+- CI: Offline Model QA [49108475510](https://github.com/ufukblt/Futbol/actions/runs/49108475510) 76 passed; full Phase 1 Python regression [49108479556](https://github.com/ufukblt/Futbol/actions/runs/49108479556) 289 passed, 1 skipped; source collector tests [49108479554](https://github.com/ufukblt/Futbol/actions/runs/49108479554) 32 passed.
+- This establishes the lagged archive xG-only research pipeline. It does not establish live/current-match xG, shot-level xG, complete freshness for the seven held fixtures, commercial/betting integration rights, prospective forecast performance or production readiness. No Form, Harman50 or V26 forecasts were changed.
+

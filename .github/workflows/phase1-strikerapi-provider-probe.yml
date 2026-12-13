@@ -1,0 +1,157 @@
+name: Phase 1 — private StrikerAPI live data probe
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Upcoming fixture window (7-21 days)"
+        required: true
+        default: "14"
+        type: string
+permissions:
+  contents: read
+jobs:
+  private-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Require private provider credential
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          if [ -z "$STRIKERAPI_API_KEY" ]; then
+            echo "STRIKERAPI_API_KEY is not configured. Add it under Settings > Secrets and variables > Actions. No provider request was made." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - name: Collect fresh fixture snapshots
+        run: |
+          python collect_free_data.py
+          python collect_espn_scoreboard.py
+          python reconcile_fixtures.py
+          python adapt_source_snapshots.py --root . --out /tmp/v64_probe_normalized
+      - name: Select one fresh, provenance-backed fixture per league
+        run: |
+          python prepare_phase1_probe_targets.py --fixtures /tmp/v64_probe_normalized/normalized_fixtures.csv --out /tmp/v64_probe_targets.csv --days "${{ inputs.days }}"
+      - name: Exact StrikerAPI schedule crosswalk
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python strikerapi_schedule_crosswalk.py --fixtures /tmp/v64_probe_targets.csv --out /tmp/strikerapi_probe/schedule --days "${{ inputs.days }}" --max-credits 2
+      - name: Exact league-stage historical xG and result crosswalk
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python strikerapi_pit_game_crosswalk.py --targets /tmp/v64_probe_targets.csv --out /tmp/strikerapi_probe/pit_crosswalk --last 3 --max-credits 10
+      - name: Verify StrikerAPI dataset freshness
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python fetch_strikerapi_data_status.py --out /tmp/strikerapi_probe/data_status.json
+      - name: Classify provider freshness gates
+        id: provider_status
+        run: |
+          python classify_strikerapi_data_status.py --input /tmp/strikerapi_probe/data_status.json --output "$GITHUB_OUTPUT"
+      - name: Collect point-in-time shot xG within a 300-credit hard cap
+        if: steps.provider_status.outputs.events_fresh == 'true'
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          if [ "$(wc -l < /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv)" -gt 1 ]; then
+            python strikerapi_pit_xg_collector.py --games /tmp/strikerapi_probe/pit_crosswalk/pit_games.csv --out /tmp/strikerapi_probe/pit_xg --max-credits 300
+          else
+            echo "PIT_XG_SKIPPED: no exact league-stage history IDs."
+          fi
+      - name: Collect timestamped odds and movement for exact matched fixtures
+        if: steps.provider_status.outputs.odds_fresh == 'true'
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          src=Path('/tmp/strikerapi_probe/schedule/striker_id_crosswalk.csv')
+          rows=list(csv.DictReader(src.open(encoding='utf-8-sig',newline='')))
+          matched=[r for r in rows if r.get('match_status')=='MATCHED_EXACT_HOME_AWAY_DATE' and r.get('striker_game_id')]
+          if not matched:
+              print('No exact schedule IDs were available; odds probe skipped without guessing IDs.')
+          else:
+              out=Path('/tmp/strikerapi_probe/odds_games.csv')
+              fields=['game_id','league','home_team','away_team','home_team_id','away_team_id']
+              with out.open('w',encoding='utf-8',newline='') as f:
+                  w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
+                  for r in matched:
+                      w.writerow({'game_id':r['striker_game_id'],'league':r['league'],
+                          'home_team':r['home_team'],'away_team':r['away_team'],
+                          'home_team_id':r.get('striker_home_team_id',''),
+                          'away_team_id':r.get('striker_away_team_id','')})
+          PY
+          if [ -s /tmp/strikerapi_probe/odds_games.csv ]; then
+            python strikerapi_collector.py --games /tmp/strikerapi_probe/odds_games.csv --out /tmp/strikerapi_probe/odds --max-credits 125 --include-movement
+          else
+            echo "ODDS_PROBE_SKIPPED: no exact provider fixture IDs; no guessed IDs were used."
+          fi
+      - name: Reconcile fresh StrikerAPI scores against Open-Matchday results
+        if: always()
+        run: |
+          if [ -s /tmp/strikerapi_probe/pit_crosswalk/provider_results.csv ] && [ -s /tmp/strikerapi_probe/data_status.json ]; then
+            python compare_strikerapi_results.py --provider-results /tmp/strikerapi_probe/pit_crosswalk/provider_results.csv --fixtures /tmp/v64_probe_normalized/normalized_fixtures.csv --observations /tmp/v64_probe_normalized/normalized_observations.csv --provider-status /tmp/strikerapi_probe/data_status.json --out /tmp/strikerapi_probe/results_audit.json
+          else
+            echo "SCORE_RECONCILIATION_SKIPPED: provider result or data-status evidence missing."
+          fi
+      - name: Publish sanitized coverage summary only
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib, collections, os
+          root=pathlib.Path('/tmp/strikerapi_probe')
+          lines=['## Phase 1 private StrikerAPI probe','']
+          status=root/'data_status.json'
+          if status.exists():
+              d=json.loads(status.read_text()).get('data',{})
+              ds={x.get('dataset'):x.get('status') for x in d.get('datasets',[]) if isinstance(x,dict)}
+              lines.append(f"- Provider dataset freshness: {json.dumps(ds,ensure_ascii=False)}")
+          else:
+              lines.append("- Provider dataset freshness: NOT_FETCHED")
+          pit=root/'pit_xg'/'summary.json'
+          if pit.exists():
+              d=json.loads(pit.read_text())
+              by_league=collections.Counter(x.get('league') for x in d.get('team_strength',[]))
+              lines += ["- PIT history sample: 3 prior matches per team; diagnostic coverage probe only, below the V63 five-match xG eligibility threshold.",
+                        f"- PIT xG matches collected: {d.get('matches_collected',0)}",
+                        f"- Venue-specific team-strength rows: {d.get('team_strength_rows',0)}",
+                        f"- Estimated PIT xG credits: {d.get('estimated_credits_used',0)}",
+                        f"- PIT xG errors: {len(d.get('errors',[]))}",
+                        f"- Team coverage by league: {json.dumps(dict(by_league),ensure_ascii=False)}"]
+          else:
+              lines.append("- PIT xG result: NOT_RUN / events dataset not fresh or history unavailable")
+          score=root/'results_audit.json'
+          if score.exists():
+              d=json.loads(score.read_text())
+              lines += [f"- Provider score cross-check: {d.get('status')}",
+                        f"- Open-Matchday completed rows: {d.get('open_matchday_completed_rows',0)}",
+                        f"- Provider result rows: {d.get('provider_result_rows',0)}",
+                        f"- Exact matched scores: {d.get('matched',0)}",
+                        f"- Score agreements: {d.get('score_agreements',0)}",
+                        f"- Score conflicts: {d.get('score_conflicts',0)}",
+                        f"- Unmatched / ambiguous / kickoff conflicts: {d.get('unmatched',0)} / {d.get('ambiguous',0)} / {d.get('kickoff_conflicts',0)}"]
+          else:
+              lines.append("- Provider score cross-check: NOT_RUN / unavailable")
+          odds=root/'odds'/'manifest.json'
+          if odds.exists():
+              d=json.loads(odds.read_text())
+              counts=collections.Counter(x.get('endpoint') for x in d.get('records',[]))
+              lines += [f"- Odds/movement successful calls: {json.dumps(dict(counts))}",
+                        f"- Odds/movement errors: {len(d.get('errors',[]))}",
+                        f"- Estimated odds/movement credits: {d.get('estimated_credits_used',0)}"]
+          else:
+              lines.append("- Odds result: NOT_RUN / odds dataset not fresh or no exact provider fixture IDs")
+          lines += ["","Raw provider payloads are not uploaded or committed. This probe does not certify full five-league coverage or production readiness."]
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+      - name: Remove all private provider payloads
+        if: always()
+        run: rm -rf /tmp/strikerapi_probe /tmp/v64_probe_normalized /tmp/v64_probe_targets.csv

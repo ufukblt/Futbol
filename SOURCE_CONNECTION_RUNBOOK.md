@@ -118,3 +118,15 @@ python offline_model_engine.py --workbook /private/canonical.xlsx --fixtures /pr
 The free StrikerAPI allowance is limited (documented as 500 credits/month); five league list calls consume 10 credits, and each shot-event match call consumes 10 credits. Actual costs and provider terms must be checked before each operational use. Never paste the key into chat or commit it. Never upload raw responses or derived per-team values to this public repository.
 
 The model's `--max-history-age-days` defaults to 14. A team without a strictly-prior match inside that window makes the fixture `STALE_TEAM_HISTORY`, not READY. This is a data-quality block, not a prediction failure. No forecast should be locked while team history is stale or required source fields are unverified.
+
+
+## Private PitchAPI coverage probe (sanitized output)
+
+A manual GitHub Actions workflow, `Private provider probe (no public raw-data storage)`, runs `pitchapi_collector.py` in an ephemeral runner and then produces `pitchapi_coverage_report.py` output. Raw JSON stays under `/tmp/pitchapi_probe` and is deleted; only aggregate counts and coverage rates are written to the Actions summary.
+
+1. Add `PITCHAPI_API_KEY` under repository Settings → Secrets and variables → Actions. Never paste the key into chat or a commit.
+2. Open Actions → `Private provider probe (no public raw-data storage)` → Run workflow.
+3. Use a 30–40 day UTC range ending before the target forecast cutoff, so the probe can inspect each team's recent completed league matches. The provider free tier advertises 15,000 requests/day; the collector fetches date plus match, shots, lineups, stats, events, players and advanced endpoints for each match.
+4. Review the per-league report for shot xG completeness, missing xG fields, confirmed vs predicted lineups, team IDs and whether teams have five complete xG matches in the sampled window.
+
+The probe is diagnostic only. PitchAPI's own product documentation says it is not a licensed betting-integration feed; third-party league rights remain separate. Do not promote the values to a betting-production feed or merge them with another provider's xG. A successful API response proves technical access, not the intended-use rights. Until the user-specific use is cleared, treat the output as private research only and keep xG/Harman50 disabled for production.

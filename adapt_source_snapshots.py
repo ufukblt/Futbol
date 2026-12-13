@@ -177,6 +177,10 @@ def build(root: Path, out: Path):
                 "primary_source":"open-matchday",
                 "primary_snapshot_sha256":fmeta.get("sha256",""),
                 "primary_retrieved_at_utc":fmeta.get("retrieved_at_utc",""),
+                "primary_source_content_updated_at_utc":fmeta.get("upstream_build_generated_at_utc",""),
+                "primary_source_content_sha256":fmeta.get("upstream_build_summary_sha256",""),
+                "primary_source_content_freshness_status":fmeta.get("upstream_build_freshness_status","UNKNOWN"),
+                "primary_upstream_latest_result_date":fmeta.get("upstream_latest_result_date",""),
                 "espn_event_id":rec.get("espn_event_id","") if rec else "",
                 "espn_kickoff_utc":rec.get("espn_kickoff_utc","") if rec else "",
                 "espn_match_status":rec_status.get("status") if rec_status else "NOT_IN_RECONCILIATION_WINDOW",
@@ -218,7 +222,11 @@ def build(root: Path, out: Path):
                         "event_at_utc":kickoff,"captured_at_utc":results_meta.get("retrieved_at_utc",""),"observed_at_utc":results_meta.get("retrieved_at_utc",""),
                         "license_status":primary_license_status,"data_status":"UNVERIFIED","validation_status":"UNVERIFIED_SOURCE_STAT",
                         "evidence_status":"COMPLETED_MATCH_STAT","source_event_id":"",
-                        "source_url":results_meta.get("url",""),"snapshot_sha256":results_meta.get("sha256","")})
+                        "source_url":results_meta.get("url",""),"snapshot_sha256":results_meta.get("sha256",""),
+                        "upstream_latest_result_date":results_meta.get("upstream_latest_result_date",""),
+                        "upstream_build_generated_at_utc":results_meta.get("upstream_build_generated_at_utc",""),
+                        "upstream_build_summary_sha256":results_meta.get("upstream_build_summary_sha256",""),
+                        "upstream_build_freshness_status":results_meta.get("upstream_build_freshness_status","UNKNOWN")})
 
     if not fixture_rows:
         raise ValueError("No fixtures adapted; verify latest manifests and snapshot files")
@@ -247,7 +255,7 @@ def build(root: Path, out: Path):
     observation_path=out/"normalized_observations.csv"
     expected_path=out/"expected_source_field_matrix.csv"
     write_csv(fixture_path,fixture_rows,list(fixture_rows[0]))
-    obs_fields=["match_key","canonical_match_id","source","field","value","source_record_id","internal_row_id","event_at_utc","captured_at_utc","license_status","data_status","validation_status","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256"]
+    obs_fields=["match_key","canonical_match_id","source","field","value","source_record_id","internal_row_id","event_at_utc","captured_at_utc","license_status","data_status","validation_status","observed_at_utc","evidence_status","source_event_id","source_url","snapshot_sha256","upstream_latest_result_date","upstream_build_generated_at_utc","upstream_build_summary_sha256","upstream_build_freshness_status"]
     write_csv(observation_path,observation_rows,obs_fields)
     write_csv(expected_path,expected,["league","source","field","scope_column"])
 
@@ -255,6 +263,7 @@ def build(root: Path, out: Path):
         "schema":"normalized-source-adapter-run-v1",
         "generated_at_utc":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
         "primary_snapshot_utc":data_manifest.get("created_at_utc"),
+        "primary_upstream_build_summary":data_manifest.get("upstream_build_summary", {}),
         "espn_snapshot_utc":espn_manifest.get("created_at_utc"),
         "reconciliation_utc":reconciliation.get("created_at_utc"),
         "fixture_count":len(fixture_rows),

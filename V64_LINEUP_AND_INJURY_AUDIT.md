@@ -30,3 +30,8 @@ Last-match minutes and last-five minutes use only matches with kickoff before ta
 
 ### Implementation status
 lineup_data_pipeline.py keeps confirmed/probable/substitute roles distinct and requires pre-kickoff publication and capture timestamps. injury_suspension_registry.py preserves explicit absence reasons and does not turn squad absence into injury. Real five-league lineup/injury payload coverage remains UNKNOWN until private probes are run.
+
+
+## Superseding lineup/availability research — 2026-12-13
+
+See `V64_DEEP_SOURCE_RESEARCH_2026-12-13.md`. StrikerAPI `get_lineups` is a 5-credit announced-team-sheet endpoint; `get_availability` is a 5-credit last-matchday-squad presence report where `absent` means missing from at least two recent squads, not an injury diagnosis. API-Football docs state lineups appear 20–40 minutes pre-match only where competition coverage supports them and its injuries endpoint updates about every four hours. Official club/league evidence remains the primary injury/suspension source. No live lineup or injury payload was collected; NOT READY / UNKNOWN remains.

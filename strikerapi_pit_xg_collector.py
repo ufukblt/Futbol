@@ -13,6 +13,7 @@ from pathlib import Path
 from strikerapi_collector import post, provider_league_slug, utc_now
 
 COST_PER_MATCH = 10
+MIN_PROVIDER_XG_GAMES = 5
 LEAGUES = {"Premier League","La Liga","Bundesliga","Serie A","Ligue 1"}
 REQUIRED = {"game_id","league","stage","kickoff_utc","home_team","away_team","home_team_id","away_team_id"}
 
@@ -66,7 +67,7 @@ def summarize_events(payload, home_id, away_id):
     return out,counts,missing,len(events)
 
 def collect(games,out,key,max_credits,delay=0.2):
-    if not 10<=max_credits<=125: raise ValueError("max_credits must be 10..125")
+    if not 10<=max_credits<=400: raise ValueError("max_credits must be 10..400; provider free-plan probe budget is capped at 400 credits per run")
     rows=read_games(games)
     root=Path(out); root.mkdir(parents=True,exist_ok=True)
     used=0; matches=[]; errors=[]; hashes=[]
@@ -110,7 +111,7 @@ def collect(games,out,key,max_credits,delay=0.2):
     strengths=[]
     for (league,team,team_id,venue),items in sorted(buckets.items()):
         items=sorted(items,key=lambda x:x[0])[-5:]
-        if len(items)<3: continue
+        if len(items)<MIN_PROVIDER_XG_GAMES: continue
         dig=hashlib.sha256("|".join(x[3] for x in items).encode()).hexdigest()
         strengths.append({"league":league,"team":team,"team_id":team_id,"venue":venue,
             "xg_for":round(sum(x[1] for x in items)/len(items),6),
@@ -126,14 +127,14 @@ def collect(games,out,key,max_credits,delay=0.2):
         "matches":matches,"team_strength":strengths,
         "limitations":["Only exact stage=league input rows are accepted.",
           "Only xg_point_in_time is used; current/revalued xG is ignored.",
-          "Team aggregates require at least three complete league-stage matches at the same venue.",
+          "Model-ready provider xG requires five complete league-stage matches at the same venue; shorter samples remain diagnostic only and are excluded from model_inputs.json.",
           "This collector does not discover fixtures; game IDs must come from an exact list_games(stage=league) result."]}
     (root/"summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     (root/"model_inputs.json").write_text(json.dumps({
         "schema":"strikerapi-team-strength-input-v1","created_at_utc":result["created_at_utc"],
         "source":"strikerapi_get_events_xg_point_in_time","competition_scope":"league_only",
         "team_strength":strengths,"matches":matches,
-        "note":"Venue-specific team aggregates from the last five exact league-stage matches using xg_point_in_time."
+        "minimum_games_per_team_venue":MIN_PROVIDER_XG_GAMES,"model_ready":bool(strengths),"note":"Only complete five-match venue-specific aggregates are model inputs; shorter diagnostic samples are excluded."
     },ensure_ascii=False,indent=2),encoding="utf-8")
     return result
 

@@ -13,9 +13,15 @@ class AdapterTests(unittest.TestCase):
                 "date,time,home,away\n2026-12-12,16:00,Team A,Team B\n2026-12-19,16:00,Team C,Team D\n",encoding="utf-8")
             (root/"data_snapshots"/"snap"/"results.csv").write_text(
                 "date,time,home,away,ft_home,ft_away,home_shots,home_target\n2026-12-01,18:00,Team E,Team F,1,0,10,4\n",encoding="utf-8")
-            dm={"source":"open-matchday","season":"2026/27","created_at_utc":"2026-12-11T00:00:00Z","records":[
-                {"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"abc","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"fixture-url"},
-                {"league":"Premier League","dataset":"results","status":"FETCHED","snapshot_dir":"snap","file":"results.csv","sha256":"def","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"result-url"}]}
+            dm={"source":"open-matchday","season":"2026/27","created_at_utc":"2026-12-11T00:00:00Z",
+                "upstream_build_summary":{"generated_at_utc":"2026-12-11T00:00:00Z","freshness_status":"FRESH","sha256":"e"*64},
+                "records":[
+                {"league":"Premier League","dataset":"fixtures","status":"FETCHED","snapshot_dir":"snap","file":"fixtures.csv","sha256":"abc","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"fixture-url",
+                 "upstream_build_generated_at_utc":"2026-12-11T00:00:00Z","upstream_build_summary_sha256":"e"*64,
+                 "upstream_build_freshness_status":"FRESH","upstream_latest_result_date":"2026-12-06"},
+                {"league":"Premier League","dataset":"results","status":"FETCHED","snapshot_dir":"snap","file":"results.csv","sha256":"def","retrieved_at_utc":"2026-12-11T00:00:00Z","url":"result-url",
+                 "upstream_build_generated_at_utc":"2026-12-11T00:00:00Z","upstream_build_summary_sha256":"e"*64,
+                 "upstream_build_freshness_status":"FRESH","upstream_latest_result_date":"2026-12-06"}]}
             em={"source":"ESPN public site scoreboard API","created_at_utc":"2026-12-11T00:01:00Z",
                 "records":[{"league":"Premier League","date":"20261212","status":"FETCHED",
                             "sha256":"c"*64,"url":"https://espn.test/scoreboard.json",
@@ -35,6 +41,9 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(by_home["Team A"]["espn_event_id"],"ESPN1")
             self.assertTrue(by_home["Team A"]["canonical_match_id"].startswith("match_"))
             self.assertEqual(by_home["Team A"]["season_id"],"2026/27")
+            self.assertEqual(by_home["Team A"]["primary_source_content_updated_at_utc"],"2026-12-11T00:00:00Z")
+            self.assertEqual(by_home["Team A"]["primary_source_content_sha256"],"e"*64)
+            self.assertEqual(by_home["Team A"]["primary_source_content_freshness_status"],"FRESH")
             self.assertTrue(by_home["Team A"]["home_team_id"].startswith("premier_league:"))
             self.assertEqual(by_home["Team A"]["is_completed"],"false")
             self.assertEqual(by_home["Team E"]["is_completed"],"true")
@@ -44,6 +53,9 @@ class AdapterTests(unittest.TestCase):
             self.assertFalse(any(x["field"]=="xg" for x in obs))
             self.assertTrue(any(x["field"]=="home_shots" and x["value"]=="10" for x in obs))
             self.assertTrue(any(x["field"]=="home_goals" and x["value"]=="1" for x in obs))
+            home_goal=next(x for x in obs if x["field"]=="home_goals")
+            self.assertEqual(home_goal["upstream_latest_result_date"],"2026-12-06")
+            self.assertEqual(home_goal["upstream_build_freshness_status"],"FRESH")
             espn_event = next(x for x in obs if x["source"]=="espn" and x["field"]=="espn_event_id")
             self.assertEqual(espn_event["snapshot_sha256"],"c"*64)
             self.assertEqual(espn_event["source_url"],"https://espn.test/scoreboard.json")
