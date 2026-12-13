@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Import OpenPlay's CC-BY-4.0 historical team-match xG as a separate provider stream."""
-import hashlib, json, os, pathlib, urllib.request
+"""Import OpenPlay CC-BY-4.0 historical match xG; never authenticate to upstream."""
+import hashlib, json, os, pathlib, re, urllib.request, urllib.error
 import pandas as pd
 
 TAG = "data-v0.1.0"
@@ -9,33 +9,47 @@ OUT = pathlib.Path("/tmp/openplay-import")
 OUT.mkdir(exist_ok=True)
 
 def get(url, accept="*/*"):
-    # Deliberately unauthenticated: GITHUB_TOKEN from ufukblt/Futbol is
-    # repository-scoped and must never be sent to nlbair/openplay.
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "Futbol-xG-ingestor",
-        "Accept": accept,
-    })
-    with urllib.request.urlopen(req, timeout=240) as response:
-        return response.read()
+    req = urllib.request.Request(url, headers={"User-Agent":"Futbol-xG-ingestor","Accept":accept})
+    try:
+        with urllib.request.urlopen(req, timeout=240) as response:
+            data = response.read()
+            if not data:
+                raise RuntimeError("EMPTY_RESPONSE")
+            return data
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP_{e.code}:{url}") from e
 
-# Resolve the public release metadata without the caller's repository token.
-api = f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}"
-release = json.loads(get(api, "application/vnd.github+json"))
-if release.get("tag_name") != TAG:
-    raise SystemExit("OPENPLAY_RELEASE_TAG_MISMATCH")
-assets = {a["name"]: a for a in release.get("assets", [])}
 required = ["checksums.json", "matches.parquet", "team_match_stats.parquet", "data_issues.csv"]
-missing = [name for name in required if name not in assets]
-if missing:
-    raise SystemExit("OPENPLAY_RELEASE_ASSETS_MISSING:" + ",".join(missing))
+# Discover exact asset links from the public release HTML first. This avoids
+# the upstream release API, which currently returns 404 to GitHub Actions.
+expanded = f"https://github.com/{REPO}/releases/expanded_assets/{TAG}"
+html = get(expanded, "text/html").decode("utf-8", "replace")
+links = {}
+for href in re.findall(r'''href=["']([^"']+)["']''', html):
+    clean = href.split("?", 1)[0]
+    if "/releases/download/" not in clean:
+        continue
+    name = clean.rsplit("/", 1)[-1]
+    if name:
+        links[name] = ("https://github.com" + clean) if clean.startswith("/") else clean
 
-# Use GitHub's asset API URL with octet-stream negotiation; this is the
-# documented binary-download route and avoids the HTML expanded-assets page.
+missing = [n for n in required if n not in links]
+if missing:
+    raise SystemExit("OPENPLAY_RELEASE_ASSETS_NOT_LISTED:" + ",".join(missing) +
+                     "; expanded_assets=" + expanded)
+
 for name in required:
-    asset = assets[name]
-    payload = get(asset["url"], "application/octet-stream")
-    if not payload:
-        raise SystemExit("EMPTY_RELEASE_ASSET:" + name)
+    url = links[name]
+    print("DOWNLOADING_ASSET:" + name, flush=True)
+    try:
+        payload = get(url, "application/octet-stream")
+    except Exception as first:
+        # Retry the documented browser download endpoint with the download
+        # query parameter; never pass an unrelated GitHub token upstream.
+        try:
+            payload = get(url + "?download=1", "application/octet-stream")
+        except Exception as second:
+            raise SystemExit("ASSET_DOWNLOAD_FAILED:" + name + ":" + str(second)) from first
     (OUT / name).write_bytes(payload)
 
 checks = json.loads((OUT / "checksums.json").read_text())
@@ -89,26 +103,25 @@ for (mid, comp, season), grp in joined.groupby(key, sort=False):
     })
 if not rows:
     raise SystemExit("NO_VALID_OPENPLAY_MATCH_ROWS")
-
 token = os.environ["OPENPLAY_OIDC_TOKEN"]
 endpoint = "https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/openplay-github-ingest"
-headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+headers = {"Authorization":"Bearer " + token, "Content-Type":"application/json"}
 sent = 0
 for start in range(0, len(rows), 500):
-    body = {"schema": "openplay-match-team-xg-v1", "release_tag": TAG,
-            "attribution": "openplay (Noah Bair)", "license": "CC-BY-4.0",
-            "matches": rows[start:start + 500]}
+    body = {"schema":"openplay-match-team-xg-v1","release_tag":TAG,
+            "attribution":"openplay (Noah Bair)","license":"CC-BY-4.0",
+            "matches":rows[start:start+500]}
     req = urllib.request.Request(endpoint, data=json.dumps(body).encode(),
                                  headers=headers, method="POST")
     with urllib.request.urlopen(req, timeout=120) as response:
         result = json.loads(response.read().decode())
         sent += result.get("upserted", 0)
-print(json.dumps({"status": "completed", "release": TAG, "matches_prepared": len(rows),
-                  "matches_upserted": sent,
-                  "competitions": sorted({x["competition_code"] for x in rows}),
-                  "seasons": sorted({x["season_code"] for x in rows}),
-                  "files_sha256": {n: checks[n]["sha256"] for n in
-                                   ["matches.parquet", "team_match_stats.parquet", "data_issues.csv"]},
-                  "license": "CC-BY-4.0", "attribution": "openplay (Noah Bair)"}))
+print(json.dumps({"status":"completed","release":TAG,"matches_prepared":len(rows),
+                  "matches_upserted":sent,
+                  "competitions":sorted({x["competition_code"] for x in rows}),
+                  "seasons":sorted({x["season_code"] for x in rows}),
+                  "files_sha256":{n:checks[n]["sha256"] for n in
+                                  ["matches.parquet","team_match_stats.parquet","data_issues.csv"]},
+                  "license":"CC-BY-4.0","attribution":"openplay (Noah Bair)"}))
 if sent != len(rows):
     raise SystemExit("UPSERT_COUNT_MISMATCH")
