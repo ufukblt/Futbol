@@ -264,7 +264,10 @@ def write_csv(path, rows, fields=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     if fields is None:
-        fields = list(rows[0]) if rows else []
+        # Rows can have different keys: ineligible fixtures intentionally omit
+        # numeric features. Preserve the union so later eligible rows are not
+        # silently truncated when the first row is ineligible.
+        fields = list(dict.fromkeys(key for row in rows for key in row))
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
