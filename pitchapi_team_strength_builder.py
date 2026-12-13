@@ -105,7 +105,7 @@ def build(normalized_path: Path, fixtures_path: Path):
                 "games": len(chosen), "observed_at_utc": latest_observed.isoformat().replace("+00:00", "Z"),
                 "source_snapshot_sha256": digest,
                 "source_match_ids": [m["match_id"] for _, _, m in chosen],
-                "source": "pitchapi_shot_expected_goals"
+                "source": "pitchapi_team_last5"
             })
             used.add(key)
     return {
