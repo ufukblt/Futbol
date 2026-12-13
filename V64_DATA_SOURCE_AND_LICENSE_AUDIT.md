@@ -13,7 +13,7 @@ Status date: 2026-12-13. This report preserves the distinction between source av
 | football-data.co.uk | Historical results/statistics/odds | Personal/academic use restrictions; no commercial/AI training use per published policy | Not automated production input |
 | Understat, FBref, FotMob, SofaScore, WhoScored, Transfermarkt | Potential stats/xG/lineup context | Automated extraction and model-use rights not verified | Scraping excluded |
 | StrikerAPI | Potential player/team/statistics feed | Account/private key and provider terms required; free quota is not an open license | Disabled until owner credentials and terms review |
-| PitchAPI | Potential xG/statistics | Intended-use restrictions need written clarification | Excluded from betting-oriented pipeline pending permission |
+| PitchAPI | Shot-level xG/xGOT, lineups, events and analytics | Terms updated 2026-12-11 allow commercial/internal/research and output redistribution; no provider field-of-use restriction. Underlying competition rights are not granted. | Private probe candidate; review underlying rights before downstream use |
 | Odds feeds | Timestamped market data | No fully verified free/open five-league source with suitable redistribution/model-use terms | Odds and EV remain UNKNOWN |
 
 No source is promoted based only on free access. Provider-specific terms and underlying data rights remain controlling. No restricted dataset is committed in raw form by this V64 work.
@@ -29,7 +29,7 @@ No source is promoted based only on free access. Provider-specific terms and und
 | 11footy | Five leagues; tracked shot xG and is_penalty; SQLite/CSV archive. | Rebuilt after rounds; release time does not prove record existed before a past forecast cutoff. No official API. | CC BY-NC 4.0. Non-commercial research only; not commercial production. |
 | OpenPlay | PL 4,556/4,560; La Liga 4,559/4,560; Serie A 4,549/4,561; Bundesliga 3,670/3,672; Ligue 1 4,229/4,236 event matches. Shot-level xG. | Static v0.1.0 preview, seasons 2014/15–2025/26; no 2026/27/live feed. | Data CC BY 4.0; credit openplay (Noah Bair). Historical research candidate; check upstream data rights. |
 | StrikerAPI | Top-five competitions advertised; actual endpoint coverage must be measured by league/season/fixture. | Odds hourly for next four days; other data daily around 06:00 Eastern. 500 free credits/month; 60 req/min, reduced to 10 req/min below 100 credits. | Own-model training/backtesting and derived commercial products allowed while account open. Raw feed/dataset and bulk odds redistribution prohibited. Private controlled probe candidate. |
-| PitchAPI | Broad coverage advertised; event-level five-league coverage unproven. | Keyed REST API; quota depends on plan. | Provider warns it is not a licensed betting integration feed. No betting production until written clearance. |
+| PitchAPI | 77 leagues advertised; five-league fixture-level coverage remains unproven. | Keyed REST API; Free: 15,000/day, 600/min, live snapshot 60/min; current and previous season. | Terms allow commercial/internal use and output redistribution without field-of-use restrictions; underlying competition rights are not granted. Private probe candidate; no blanket third-party rights assumed. |
 | API-Football | Fixtures, lineups, injuries, statistics and pre-match odds endpoints; actual field coverage varies. | Free 100 requests/day; available seasons limited. | Subscription API, not open data. Model training and commercial/storage rights require intended-use review. |
 | OddsRelay | Soccer odds and historical opening/closing; exact coverage per target league/bookmaker must be sampled. | History from 2026-10-17 UK & Ireland and 2026-11-16 in other listed regions; daily archive through prior UTC day. 14-day trial, 50,000 tokens. | Self-serve Starter/Pro are personal-use only. Any business use, including in-house, requires Enterprise. Not business-production eligible without Enterprise. |
 
@@ -37,7 +37,7 @@ No source is promoted based only on free access. Provider-specific terms and und
 Secrets must be configured only in GitHub Actions Secrets or private environment variables: STRIKERAPI_API_KEY, PITCHAPI_API_KEY, API_FOOTBALL_KEY, XGMIND_API_KEY, ODDSRELAY_KEY. Never print keys or request headers. Public Actions summaries may expose sanitized counts/status only. Raw payloads and restricted derived data must not be committed or uploaded as public artifacts.
 
 ### Phase 2 decision
-Provider inventory and initial rights screening are implemented. Live connections, real payloads, five-league coverage and private retention are not verified in this execution. No provider is promoted to production. Written clarification remains required for XGMind live API and PitchAPI betting-use rights.
+Provider inventory and initial rights screening are implemented. Live connections, real payloads, five-league coverage and private retention are not verified in this execution. No provider is promoted to production. Written clarification remains required for XGMind live API; underlying competition-data rights remain separate for PitchAPI.
 
 Sources: https://github.com/statsbomb/open-data ; https://github.com/ddzyx/xgmind-football-xg-dataset ; https://github.com/fm-devlab/11footy-dataset ; https://github.com/nlbair/openplay ; https://strikerapi.com/docs/timing-and-rights ; https://strikerapi.com/docs/usage-rights ; https://www.api-football.com/pricing ; https://www.api-football.com/terms ; https://oddsrelay.io/pricing ; https://oddsrelay.io/docs/guides/historical-odds ; https://oddsrelay.io/terms
 
@@ -47,10 +47,10 @@ Sources: https://github.com/statsbomb/open-data ; https://github.com/ddzyx/xgmin
 This addendum supersedes older summaries where they conflict.
 
 ### PitchAPI: separate API data-use terms from betting-feed status
-- Terms of Use last updated 29 Nov 2026 state that API outputs may be used for commercial products, internal tools, research, publishing and redistribution; PitchAPI itself states no field-of-use restriction.
-- Product documentation separately states PitchAPI is **not a licensed feed for broadcast or betting integration**. It is therefore a strong candidate for private internal research/model probing, but must not be presented or used as a licensed sportsbook/betting integration feed. Obtain written clarification if intended deployment constitutes betting integration.
+- Terms of Use last updated 11 Dec 2026 state that API outputs may be used for commercial products, internal tools, research, publishing and redistribution; PitchAPI itself states no field-of-use restriction.
+- The current official terms contain no provider-imposed field-of-use restriction. However, PitchAPI explicitly does not claim ownership of third-party competition data and grants no exclusive rights. This is not a substitute for clearance of underlying competition-data rights in a downstream product.
 - Official product docs advertise 77 competitions, all 44 endpoints on Free, 15,000 requests/day, 600 requests/minute and 60 requests/minute on live snapshot. Free covers current and previous seasons; Pro adds archive to 2021, streaming/webhooks; Data adds bulk exports. Five target league IDs and actual endpoint payload coverage still require live proof.
-- PitchAPI disclaims ownership over third-party competition data included in its responses; no exclusive league rights are granted.
+- PitchAPI disclaims ownership over third-party competition data included in its responses; no exclusive league rights are granted. The current terms are provider permission, not a third-party rights grant.
 - Sources: https://pitchapi.dev/terms ; https://pitchapi.dev/docs ; https://pitchapi.dev/football-data-api ; https://pitchapi.dev/pricing
 
 ### XGMind public archive update
