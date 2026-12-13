@@ -118,9 +118,11 @@ jobs:
           p=pathlib.Path('/tmp/pitchapi_live_probe/normalized_match_xg.json')
           d=json.loads(p.read_text())
           reasons=collections.Counter(x.get('reason') for x in d.get('rejections',[]))
+          diagnostic_samples=[{'match_id':x.get('match_id'),'reason':x.get('reason'),'payload_shape':x.get('payload_shape')} for x in d.get('rejections',[]) if x.get('reason')=='SHOT_SCHEMA_UNAVAILABLE'][:20]
           summary={'matches_normalized':d.get('matches_normalized'),
                    'matches_rejected':d.get('matches_rejected'),
                    'rejection_reasons':dict(reasons),
+                   'shot_schema_diagnostics':diagnostic_samples,
                    'private_output_only':True}
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Normalized match-level xG coverage\\n\\n\x60\x60\x60json\\n'+json.dumps(summary,indent=2)+'\\n\x60\x60\x60\\n')
@@ -225,6 +227,10 @@ jobs:
       - name: Create immutable pre-match PitchAPI locks
         run: |
           set -euo pipefail
+          if [ ! -s /tmp/pitchapi_live_probe/features/offline_forecasts_draft.json ] || [ ! -s /tmp/pitchapi_live_probe/features/upcoming_reconciled_fixtures.csv ] || [ ! -s /tmp/pitchapi_live_probe/features/pitchapi_team_strength_inputs.json ]; then
+            echo "FORECAST_LOCKS: SKIPPED — required private draft, fixture or team-feature artifact is missing; no lock was fabricated." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           python create_pitchapi_prospective_locks.py \
             --draft /tmp/pitchapi_live_probe/features/offline_forecasts_draft.json \
             --fixtures /tmp/pitchapi_live_probe/features/upcoming_reconciled_fixtures.csv \
@@ -246,6 +252,10 @@ jobs:
       - name: Store immutable locks in private Supabase
         run: |
           set -euo pipefail
+          if [ ! -s /tmp/pitchapi_live_probe/forecast_locks.json ]; then
+            echo "FORECAST_LOCK_STORAGE: SKIPPED — no lock artifact was produced." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           LOCK_COUNT="$(python -c 'import json; print(len(json.load(open("/tmp/pitchapi_live_probe/forecast_locks.json"))["locks"]))')"
           if [ "$LOCK_COUNT" -eq 0 ]; then
             echo "No eligible locks in the 48-hour window; nothing to store."
