@@ -181,7 +181,7 @@ Main's current ESPN snapshot is still a 15-date window (today + 14). The new no-
 - V26 303-row archive chronological replay: 303/303 fixture joins and target-venue eligibility; home lambda MAE 0.00005376, away lambda MAE 0.00004589; 1X2 probability MAEs 0.00002632 / 0.00002576 / 0.00002738; most-likely score agrees 303/303.
 - V27 120-match strict-date reference: 102 eligible / 18 excluded. Independent replay on 102 eligible rows: home/away lambda MAE 0.00003369 / 0.00002436; score NLL MAE 0.00002703; 1X2 log-loss/Brier MAE 0.00003910 / 0.00002612; most-likely score agrees 102/102.
 - V27 comparison uses raw 1X2 (T=1.0); V26 archive uses T=0.91. These settings were kept separate. Both references are historical replays, not prospective immutable locks.
-- Added NumPy/SciPy as explicit dependencies and included the V26 engine tests in CI. Latest completed code test checkpoint before the final report-only commit: 216 Python tests passed, 1 skipped; 31 source collector tests passed. Final documentation commit requires its own completed CI run.
+- Added NumPy/SciPy as explicit dependencies and included the V26 engine tests in CI. Latest verified V64 head `d137c459bdfb39db86cdee8f27d2d3ed7e6e1b1e`: 216 Python tests passed, 1 skipped ([run 49099770313](https://github.com/ufukblt/Futbol/actions/runs/49099770313)); 31 source collector tests passed ([run 49099770323](https://github.com/ufukblt/Futbol/actions/runs/49099770323)).
 - V26 candidate remains research-only; no production promotion, no merge, no Phase 2. Prospective locks remain 0 accepted.
 
 ## Live public-source baseline audit — 2026-12-13
