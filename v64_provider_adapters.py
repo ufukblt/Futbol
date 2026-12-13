@@ -34,7 +34,7 @@ class SnapshotStore:
         if not storage_allowed: raise ProviderError("Storage/retention permission not approved")
         collected_at=collected_at or utc_now()
         ev,ko,cap=parse_aware(event_time),parse_aware(kickoff_at),parse_aware(collected_at)
-        pre=bool(ev and ko and cap and ev<=ko and cap<=ko)
+        pre=bool(ev and ko and cap and ev<=cap and cap<ko)
         digest=hashlib.sha256(raw).hexdigest()
         src=re.sub(r"[^A-Za-z0-9_-]","_",source_id)
         rid=re.sub(r"[^A-Za-z0-9_.-]","_",source_record_id or "UNKNOWN").replace("..","_")
@@ -81,7 +81,7 @@ class ProviderAdapter:
         if not key: raise ProviderError(f"Credential unavailable: {self.key_env}")
         return self.client.request(self.base_url+path,method,{"Accept":"application/json",self.header:self.prefix+key},body)
 class StrikerAPIAdapter(ProviderAdapter):
-    def __init__(self,client=None): super().__init__("strikerapi","https://mcp.strikerapi.com/v1","STRIKERAPI_API_KEY","x-api-key","",client,interval=1.)
+    def __init__(self,client=None): super().__init__("strikerapi","https://mcp.strikerapi.com/v1","STRIKERAPI_API_KEY","x-api-key","",client,interval=6.)
     def call_tool(self,tool,params): return self.fetch("/"+tool,"POST",params)
 class PitchAPIAdapter(ProviderAdapter):
     def __init__(self,client=None): super().__init__("pitchapi","https://api.pitchapi.dev/v1","PITCHAPI_API_KEY","X-API-KEY","",client,interval=.1)
@@ -91,7 +91,7 @@ class XGMindLiveAdapter(ProviderAdapter):
     def __init__(self,base_url,client=None): super().__init__("xgmind_live_api",base_url,"XGMIND_API_KEY","Authorization","Bearer ",client,interval=1.)
 XGMindAdapter=XGMindLiveAdapter
 class OddsRelayAdapter(ProviderAdapter):
-    def __init__(self,client=None): super().__init__("oddsrelay","https://api.oddsrelay.io","ODDSRELAY_KEY","x-api-key","",client,interval=1.)
+    def __init__(self,client=None): super().__init__("oddsrelay","https://api.oddsrelay.io","ODDSRELAY_KEY","x-api-key","",client,interval=10.)
     def fetch(self,path,method="GET",body=None):
         key=os.environ.get(self.key_env)
         if not key: raise ProviderError(f"Credential unavailable: {self.key_env}")
