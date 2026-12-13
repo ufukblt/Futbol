@@ -155,6 +155,20 @@ class OfflineModelTests(unittest.TestCase):
         self.assertIn(("Premier League","chelsea","away"),data)
         self.assertNotIn(("La Liga","arsenal","home"),data)
 
+    def test_pitchapi_provider_schema_is_accepted_and_keeps_source_label(self):
+        now=datetime.now(timezone.utc)
+        payload={"schema":"pitchapi-team-strength-input-v1","competition_scope":"league_only",
+          "team_strength":[
+            {"league":"Premier League","team":"Arsenal","team_id":"t_ars","venue":"home","competition_scope":"league_only","xg_for":1.7,"xg_against":0.8,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"a"*64,"source":"pitchapi_team_last5"},
+            {"league":"Premier League","team":"Chelsea","team_id":"t_che","venue":"away","competition_scope":"league_only","xg_for":1.1,"xg_against":1.2,"games":5,"observed_at_utc":now.isoformat(),"source_snapshot_sha256":"b"*64,"source":"pitchapi_team_last5"}]}
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"inputs.json"; path.write_text(json.dumps(payload))
+            data=load_provider_team_strength(path)
+        self.assertEqual(data[("Premier League","arsenal","home")]["source"],"pitchapi_team_last5")
+        hist=[{"league":"Premier League","date":now.date()-timedelta(days=10),"home":"A","away":"B","hg":1,"ag":1,"hxg":1.0,"axg":1.0} for _ in range(5)]
+        p=predict_xg_provider(hist,"Premier League","Arsenal","Chelsea",data,now.isoformat(),(now+timedelta(days=1)).isoformat())
+        self.assertEqual(p["input_source"],"pitchapi_team_last5")
+
     def test_provider_xg_prediction_requires_exact_team_and_venue(self):
         now=datetime.now(timezone.utc)
         history=[{"league":"Premier League","date":now.date()-timedelta(days=10),"home":"A","away":"B","hg":1,"ag":1,"hxg":1.0,"axg":1.0} for _ in range(5)]
