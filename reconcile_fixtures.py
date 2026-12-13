@@ -55,6 +55,13 @@ def kickoff_delta_minutes(open_day,open_clock,espn_utc):
         return round((espn_utc-source_dt.astimezone(timezone.utc)).total_seconds()/60)
     except (TypeError,ValueError): return None
 
+def fixture_date_in_espn_window(open_date, espn_dates):
+    """Out-of-window dates are NOT COMPARED, never classified as team mismatches."""
+    if not espn_dates:
+        return False
+    day=parse_date(open_date)
+    return min(espn_dates) <= day <= max(espn_dates)
+
 def main():
     now=datetime.now(timezone.utc)
     op=json.loads(OPEN.read_text(encoding="utf-8"))
@@ -70,6 +77,9 @@ def main():
         if not h or not a or dt is None: continue
         espn_events.append({"league":e.get("league"),"id":e.get("event_id"),"home":h,"away":a,
                             "home_n":team_key(e.get("league"),h,"ESPN"),"away_n":team_key(e.get("league"),a,"ESPN"),"dt":dt})
+    espn_event_dates=[event["dt"].date() for event in espn_events]
+    espn_window_start=min(espn_event_dates).isoformat() if espn_event_dates else None
+    espn_window_end=max(espn_event_dates).isoformat() if espn_event_dates else None
     records=[]
     for rec in op.get("records",[]):
         if rec.get("dataset")!="fixtures" or rec.get("status")!="FETCHED": continue
@@ -86,6 +96,10 @@ def main():
                     records.append({**base,"status":"SOURCE_OPEN_MATCHDAY_"+open_status}); continue
                 if espn_status!="FRESH":
                     records.append({**base,"status":"SOURCE_ESPN_"+espn_status}); continue
+                if not fixture_date_in_espn_window(row.get("date",""),espn_event_dates):
+                    records.append({**base,"status":"OUTSIDE_ESPN_EVENT_WINDOW",
+                        "espn_window_start":espn_window_start,"espn_window_end":espn_window_end})
+                    continue
                 candidates=[e for e in espn_events if e["league"]==rec.get("league")
                     and e["home_n"]==team_key(rec.get("league"),h,"Open-Matchday") and e["away_n"]==team_key(rec.get("league"),a,"Open-Matchday")
                     and abs((e["dt"].date()-d).days)<=1]
@@ -114,7 +128,7 @@ def main():
         league_counts[row["status"]]=league_counts.get(row["status"],0)+1
     OUT.mkdir(exist_ok=True)
     stamp=now.strftime("%Y%m%dT%H%M%SZ")
-    unmatched_examples=[]
+    nonmatched_examples=[]
     for row in records:
         if row.get("status")=="MATCHED":
             continue
@@ -135,7 +149,7 @@ def main():
     unmatched_examples=unmatched_examples[:25]
     report={"schema":"fixture-reconciliation-v2","created_at_utc":now.isoformat(),
         "open_matchday_retrieved_at_utc":op.get("created_at_utc"),"espn_retrieved_at_utc":ep.get("created_at_utc"),
-        "open_matchday_snapshot_status":open_status,"espn_snapshot_status":espn_status,
+        "open_matchday_snapshot_status":open_status,"espn_snapshot_status":espn_status,\n        "espn_event_window_start":espn_window_start,"espn_event_window_end":espn_window_end,
         "max_snapshot_age_hours":MAX_SNAPSHOT_AGE_HOURS,"kickoff_tolerance_minutes":KICKOFF_TOLERANCE_MINUTES,
         "method":"Fresh source snapshots; explicit league-scoped aliases; direction-preserving identity; date candidate +/-1 day; MATCHED only when kickoff delta <=15 minutes.",
         "counts":counts,"counts_by_league":counts_by_league,"unmatched_examples":unmatched_examples,
