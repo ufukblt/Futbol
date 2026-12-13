@@ -42,3 +42,20 @@ Metrics are reported separately for xG, Form and Harman50: score-grid NLL, 1X2 l
 ## 5. Release boundary
 
 This work is a research evaluation/locking layer only. It does not close the live xG feed, source-rights, result-completeness, lineup/injury, odds, persistent archive, 100-lock, three-window or production release gates. The V64 production status remains HOLD.
+
+
+## Current xG source decision — 2026-12-13
+
+### PitchAPI
+- Free tier: 15,000 requests/day, all 77 competitions and all 44 endpoints, current and previous season; shot-level xG and xGOT.
+- Terms updated 11 Dec 2026 permit internal tools, research, commercial use and redistribution of returned data. However the product documentation explicitly states it is not a licensed feed for betting integration. The current XG Mind use is therefore restricted to a private research/coverage probe until written clarification is obtained; no betting-product integration or production promotion.
+- The published docs do not establish a point-in-time xG model calibration guarantee. A source snapshot timestamp alone does not prove the provider's xG model was trained without future-season outcomes. This remains a model-provenance gate.
+- The private collector and sanitized coverage report already exist. The private workflow is scheduled daily; it makes no requests if the PITCHAPI_API_KEY secret is absent, stores raw payloads only under the ephemeral runner directory, publishes sanitized coverage and deletes raw payloads.
+
+### StrikerAPI
+- Free plan: 500 credits/month. Exact shot-level xg_point_in_time is available through get_events / get_shot_map, at 10 credits per match-level event or shot-map request. This is suitable for point-in-time research, but the free quota cannot sustain all-match five-league collection.
+- get_team_stats costs 5 credits but its documented method includes league and cup stages; its xg is not the point-in-time shot field. It is not substituted into the league-only XGMind pipeline.
+- The provider updates events daily and overwrites corrected records without record-level revision history. We retain source snapshots and hashes where used.
+
+### Decision
+No provider is certified as a complete, timestamped, free, rights-cleared five-league xG feed for production betting integration. PitchAPI is the best broad-coverage research probe; StrikerAPI is the best point-in-time xG challenger but quota-limited. XGMind's lagged archive remains a separate historical source. No provider values are averaged or silently substituted.
