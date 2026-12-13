@@ -118,7 +118,7 @@ def is_target_league(match):
     }
     return name.casefold() in aliases[expected]
 
-def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None):
+def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None, status: str = "all"):
     if end < start:
         raise ValueError("--to must be on or after --from")
     out.mkdir(parents=True, exist_ok=True)
@@ -135,7 +135,7 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
     day = start
     while day <= end:
         stamp = utc_now()
-        payload, status, headers = request_json(f"/date/{day.isoformat()}?status=all", api_key)
+        payload, status, headers = request_json(f"/date/{day.isoformat()}?status={status}", api_key)
         manifest["records"].append(persist(out, f"date/{day.isoformat()}", payload, stamp, status, headers))
         data = payload.get("data") if isinstance(payload, dict) else None
         matches = data.get("matches") if isinstance(data, dict) else None
@@ -191,14 +191,14 @@ def main():
     parser.add_argument("--from", dest="start", required=True, help="UTC calendar date YYYY-MM-DD")
     parser.add_argument("--to", dest="end", required=True, help="UTC calendar date YYYY-MM-DD")
     parser.add_argument("--out", default="pitchapi_snapshots")
-    parser.add_argument("--delay", type=float, default=0.15)
+    parser.add_argument("--delay", type=float, default=0.15)\n    parser.add_argument("--status", choices=("all", "played", "upcoming"), default="all", help="Fixture status filter; use upcoming to avoid collecting already-played matches.")
     parser.add_argument("--endpoints", default="summary,shots", help="Comma-separated endpoints: summary,shots,lineups,stats,events,players,advanced")
     args = parser.parse_args()
     key = os.environ.get("PITCHAPI_API_KEY")
     if not key:
         parser.error("Set PITCHAPI_API_KEY as an environment variable or GitHub Actions secret; never pass it on the command line.")
     selected = tuple(x.strip() for x in args.endpoints.split(",") if x.strip())
-    collect(date.fromisoformat(args.start), date.fromisoformat(args.end), Path(args.out), key, args.delay, selected)
+    collect(date.fromisoformat(args.start), date.fromisoformat(args.end), Path(args.out), key, args.delay, selected, args.status)
 
 if __name__ == "__main__":
     main()
