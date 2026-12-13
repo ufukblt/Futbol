@@ -1,7 +1,9 @@
 name: OpenPlay historical xG import
 on:
-  # Manual only while the upstream repository and release assets return 404.
-  # This prevents routine repository commits from generating repeated failure emails.
+  # Temporary one-time verification of the release-HTML asset fallback.
+  push:
+    paths:
+      - '.github/workflows/.openplay-once-trigger'
   workflow_dispatch:
 permissions:
   contents: read
