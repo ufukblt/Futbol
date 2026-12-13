@@ -121,3 +121,21 @@ select 'pitchapi'::text as provider,league,team_id,team,venue,'league_only'::tex
 from aggregated;
 
 grant select on public.pitchapi_team_venue_strength_ready to service_role;
+
+-- Bootstrap the append-only history with the already verified first snapshot.
+-- This copies rows; it does not update or delete the legacy source table.
+insert into public.pitchapi_match_xg_snapshots (
+  provider,provider_match_id,league_id,league,match_date,kickoff_utc,match_status,
+  home_team_id,home_team,away_team_id,away_team,home_xg,away_xg,home_shots,away_shots,
+  shots_total,observed_at_utc,shot_payload_sha256,match_payload_sha256,xg_complete,
+  ingestion_run_id,created_at,home_npxg,away_npxg,home_penalty_xg,away_penalty_xg,
+  home_xgot,away_xgot,npxg_complete,xgot_complete,home_goals,away_goals,score_complete
+)
+select
+  provider,provider_match_id,league_id,league,match_date,kickoff_utc,match_status,
+  home_team_id,home_team,away_team_id,away_team,home_xg,away_xg,home_shots,away_shots,
+  shots_total,observed_at_utc,shot_payload_sha256,match_payload_sha256,xg_complete,
+  ingestion_run_id,created_at,home_npxg,away_npxg,home_penalty_xg,away_penalty_xg,
+  home_xgot,away_xgot,npxg_complete,xgot_complete,home_goals,away_goals,score_complete
+from public.pitchapi_match_xg
+on conflict (provider,provider_match_id,ingestion_run_id) do nothing;
