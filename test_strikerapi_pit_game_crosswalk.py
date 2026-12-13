@@ -4,6 +4,7 @@ from unittest.mock import patch
 from strikerapi_pit_game_crosswalk import build,read_targets
 
 class PITGameCrosswalkTests(unittest.TestCase):
+    # Keep csv imported explicitly: provider_results.csv is part of the public sanitized audit output.
     def test_selects_exact_home_and_away_league_history(self):
         games=[]
         for i in range(4):
