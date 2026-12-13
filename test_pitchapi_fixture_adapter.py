@@ -11,7 +11,10 @@ class PitchApiFixtureAdapterTests(unittest.TestCase):
           ("Bayer 04 Leverkusen","Bayer Leverkusen"),
           ("Internazionale","Inter"),
           ("Olympique de Marseille","Marseille"),
-          ("RC Deportivo","Deportivo A Coruña")
+          ("RC Deportivo","Deportivo A Coruña"),
+          ("1. FC Union Berlin","Union Berlin"),
+          ("Internazionale","Inter"),
+          ("Olympique de Marseille","Marseille")
         ]
         for left,right in pairs:
             self.assertEqual(adapter.team_key(left),adapter.team_key(right))
