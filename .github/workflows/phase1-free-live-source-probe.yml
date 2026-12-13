@@ -29,6 +29,7 @@ jobs:
           if [ -f data_snapshots/latest.json ] && [ -f espn_snapshots/latest.json ] && [ -f reconciliation_reports/latest.json ]; then
             python adapt_source_snapshots.py --root . --out /tmp/v64_free_probe
             python build_source_quality_report.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --observations /tmp/v64_free_probe/normalized_observations.csv --expected /tmp/v64_free_probe/expected_source_field_matrix.csv --out /tmp/v64_free_probe/source_quality_report.json
+            python audit_result_completeness.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --observations /tmp/v64_free_probe/normalized_observations.csv --alias-registry team_alias_registry_v64.json --out /tmp/v64_free_probe/result_completeness_report.json
           else
             echo "NORMALIZATION_SKIPPED: one or more source snapshots/reconciliation reports are missing."
           fi
@@ -75,6 +76,13 @@ jobs:
               lines.append(f"- Source quality report summary: {json.dumps(quality.get('league_summary',{}),ensure_ascii=False)}")
           else:
               lines.append("- Source quality report: NOT_RUN")
+          completeness=load('/tmp/v64_free_probe/result_completeness_report.json')
+          if completeness:
+              lines.append(f"- Result completeness overall: {completeness.get('overall_status')}")
+              for league,status in completeness.get('by_league',{}).items():
+                  lines.append(f"- Result completeness {league}: {json.dumps({'status':status.get('status'),'latest_result_date':status.get('latest_result_date'),'latest_result_age_hours':status.get('latest_result_age_hours'),'overdue_unresolved_fixture_count':status.get('overdue_unresolved_fixture_count'),'reasons':status.get('reasons')},ensure_ascii=False)}")
+          else:
+              lines.append("- Result completeness audit: NOT_RUN")
           lines += ["","No model predictions were generated or changed. No raw source payloads are uploaded as artifacts. This probe measures current coverage; it does not certify production licensing or model readiness."]
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
               f.write("\n".join(lines)+"\n")
