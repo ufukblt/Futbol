@@ -147,6 +147,79 @@ jobs:
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
                   f.write('\\n## Supabase private ingestion\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
           PY
-          rm -rf /tmp/pitchapi_live_probe
+
+      - name: Generate independent PitchAPI-only forecast drafts
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python offline_model_engine.py \
+            --provider-history /tmp/pitchapi_live_probe/normalized_match_xg.json \
+            --provider-team-strength /tmp/pitchapi_live_probe/features/pitchapi_team_strength_inputs.json \
+            --fixtures /tmp/pitchapi_live_probe/features/upcoming_reconciled_fixtures.csv
+          cp offline_outputs/offline_forecasts_draft.json /tmp/pitchapi_live_probe/features/offline_forecasts_draft.json
+          python - <<'PY'
+          import json, os
+          d=json.load(open('/tmp/pitchapi_live_probe/features/offline_forecasts_draft.json',encoding='utf-8'))
+          rows=d.get('forecasts',[])
+          summary={'history_source_type':'pitchapi_only',
+                   'draft_fixtures':len(rows),
+                   'ready':sum(x.get('data_status')=='READY' for x in rows),
+                   'pitchapi_xg_eligible':sum(x.get('provider_xg_status')=='ELIGIBLE' for x in rows),
+                   'form_ready':sum(isinstance(x.get('form'),dict) for x in rows),
+                   'pitchapi_xg_ready':sum(isinstance(x.get('xg'),dict) for x in rows),
+                   'harman50_ready':sum(isinstance(x.get('harman50'),dict) for x in rows)}
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('\\n## Independent PitchAPI-only model draft\\n\\n```json\\n'+json.dumps(summary,indent=2)+'\\n```\\n')
+          print(json.dumps(summary))
+          PY
+      - name: Create immutable pre-match PitchAPI locks
+        run: |
+          set -euo pipefail
+          python create_pitchapi_prospective_locks.py \
+            --draft /tmp/pitchapi_live_probe/features/offline_forecasts_draft.json \
+            --fixtures /tmp/pitchapi_live_probe/features/upcoming_reconciled_fixtures.csv \
+            --matches /tmp/pitchapi_live_probe/normalized_match_xg.json \
+            --features /tmp/pitchapi_live_probe/features/pitchapi_team_strength_inputs.json \
+            --reconciliation reconciliation_reports/latest.json \
+            --max-hours-to-kickoff 48 \
+            --out /tmp/pitchapi_live_probe/forecast_locks.json
+          python - <<'PY'
+          import json, os
+          d=json.load(open('/tmp/pitchapi_live_probe/forecast_locks.json',encoding='utf-8'))
+          summary={'created':d.get('created',0),'skipped':d.get('skipped',0),
+                   'max_hours_to_kickoff':d.get('max_hours_to_kickoff'),
+                   'lock_model':'pitchapi-free-form-xg-harman50-v1'}
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('\\n## Immutable pre-match locks\\n\\n```json\\n'+json.dumps(summary,indent=2)+'\\n```\\n')
+          print(json.dumps(summary))
+          PY
+      - name: Store immutable locks in private Supabase
+        run: |
+          set -euo pipefail
+          LOCK_COUNT="$(python -c 'import json; print(len(json.load(open("/tmp/pitchapi_live_probe/forecast_locks.json"))["locks"]))')"
+          if [ "$LOCK_COUNT" -eq 0 ]; then
+            echo "No eligible locks in the 48-hour window; nothing to store."
+            exit 0
+          fi
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-forecast-lock-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          export OIDC_TOKEN
+          python - <<'PY'
+          import json, os, urllib.request
+          payload=json.load(open('/tmp/pitchapi_live_probe/forecast_locks.json',encoding='utf-8'))
+          req=urllib.request.Request(
+              'https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/football-forecast-lock-ingest',
+              data=json.dumps(payload).encode('utf-8'),
+              headers={'Authorization':'Bearer '+os.environ['OIDC_TOKEN'],'Content-Type':'application/json'},
+              method='POST')
+          with urllib.request.urlopen(req,timeout=60) as response:
+              result=json.loads(response.read().decode('utf-8'))
+              print(json.dumps(result))
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                  f.write('\\n## Private append-only forecast lock storage\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
+          PY
+      - name: Remove temporary raw provider payloads
+        if: always()
+        run: rm -rf /tmp/pitchapi_live_probe offline_outputs
 
 # OIDC-secured PitchAPI to Supabase ingestion; no Supabase key stored in GitHub.
