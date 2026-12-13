@@ -275,3 +275,14 @@ Official documentation and terms were rechecked before implementation:
 - Added `test_openfootapi_acceptance_probe.py` and included it in the Phase 1 Python regression workflow. Five local unit tests passed for metadata extraction, timezone-aware source timestamps, missing shot-xG handling, confirmed-vs-predicted lineups, five-league coverage and sanitized match IDs.
 - Live provider verification remains OPEN: this environment has no configured OpenFootAPI key and could not reach the API host directly. No paid plan was purchased and no API payload is claimed as tested. The manual workflow is prepared for an authorized key; a free Starter key can verify catalog/fixtures, while xG/lineup endpoints require the Developer tier.
 - This is a Phase 1 source acceptance tool only. It does not promote OpenFootAPI, authorize Phase 2, create forecasts or alter Form/xG/Harman50/V26.
+
+
+## 14. OpenFootAPI source timestamp separation and CI verification — 2026-12-13
+
+- Hardened the acceptance probe to distinguish API response generation time from upstream source-record update/publication timestamps. The API docs describe response generation time and `meta.sources`, but do not specify a single fixed timestamp key; the probe checks common source timestamp variants and records them separately.
+- A response-level generated timestamp alone is not treated as proof that the underlying match record or shot map was freshly updated. Missing upstream source-record timestamps remain an explicit provenance gap.
+- Added a regression case proving an upstream `updatedAt` is retained separately from `generatedAt`; naive timestamps remain rejected.
+- Latest PR #5 head: `e73f3b7721426f1ab6af2fa4347c10396f573f5b`.
+- Python regression CI [run 49103844422](https://github.com/ufukblt/Futbol/actions/runs/49103844422): **244 tests passed, 1 skipped, 0 failures**.
+- Source collector CI [run 49103844418](https://github.com/ufukblt/Futbol/actions/runs/49103844418): **32 tests passed, 0 failures**.
+- The OpenFootAPI manual live workflow remains undispatched because no API key is configured. No private live response is claimed; no paid plan, merge, model promotion, prospective lock or Phase 2 activity occurred.
