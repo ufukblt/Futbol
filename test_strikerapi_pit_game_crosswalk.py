@@ -55,6 +55,20 @@ class PITGameCrosswalkTests(unittest.TestCase):
                 self.assertEqual(params["status"],"final")
                 self.assertEqual(params["limit"],100)
 
+    def test_successful_but_malformed_response_still_consumes_credit(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"targets.csv"
+            p.write_text(
+                "date,league,home_team,away_team\n"
+                "2026-12-12,Premier League,Arsenal,Chelsea\n",
+                encoding="utf-8"
+            )
+            with patch("strikerapi_pit_game_crosswalk.post",return_value=({"data":{}},200,{})) as mock:
+                result=build(read_targets(p),Path(d)/"out","test-key",last=4,max_credits=2)
+            self.assertEqual(result["estimated_credits_used"],2)
+            self.assertEqual(mock.call_count,1)
+            self.assertTrue(any(x["error"]=="CREDIT_BUDGET_EXHAUSTED" for x in result["errors"]))
+
     def test_never_fuzzy_matches_team_names(self):
         games=[{"game_id":"1","status":"final","starts_at":"2026-12-01T12:00:00Z",
             "home":{"name":"Manchester United","team_id":"1"},"away":{"name":"Chelsea","team_id":"2"}}]
