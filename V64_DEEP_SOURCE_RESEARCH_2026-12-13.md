@@ -211,3 +211,9 @@ An actual scheduled GitHub Actions run (49079193912) fetched public sources on t
 Therefore the public snapshot validates only the fixture/result and completed-match-statistics layer. It does not validate xG, future fixture coverage, team news or odds. The Premier League latest-result lag must block its current-form calculations until a newer result is observed. Full details are in `V64_LIVE_PUBLIC_SOURCE_BASELINE_2026-12-13.md`.
 
 Evidence: https://github.com/ufukblt/Futbol/actions/runs/49079193912
+
+## 11. PIT xG probe eligibility clarification — 2026-12-13
+
+The private StrikerAPI workflow's 300-credit shot-event budget intentionally samples three prior home/away venue matches per target team. This is useful for verifying event payload shape, exact IDs, point-in-time shot xG presence, hashes and source freshness. It is not a complete five-match xG history and must not be promoted into the V63 last-five feature. The collector and model loader now require five complete league-stage venue matches before producing/accepting provider team-strength inputs. Three- or four-match samples remain diagnostic only and yield no model-ready provider rows.
+
+For one target fixture in each of the five leagues, five previous home matches plus five previous away matches can require 50 distinct event calls (500 credits), plus five league-stage history calls (10 credits). Team overlap may reduce actual unique event calls, but that reduction must be measured from exact IDs rather than assumed. The free monthly allowance cannot guarantee this full five-match sample even before odds, lineup, availability or status calls. No partial sample is filled with zeros or relabelled as five matches.
