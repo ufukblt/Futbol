@@ -66,6 +66,10 @@ def extract_meta(payload):
     elif not isinstance(sources, list):
         sources = [{"unparsed_type": type(sources).__name__}]
     source_names, licenses, source_urls = [], [], []
+    source_timestamp_keys = {"updatedAt", "updated_at", "publishedAt", "published_at",
+                             "lastUpdatedAt", "last_updated_at", "dataUpdatedAt", "data_updated_at"}
+    source_timestamps = [value for value in recursive_values(sources, source_timestamp_keys)
+                         if parse_dt(value)]
     for source in sources:
         if isinstance(source, dict):
             name = source.get("name") or source.get("provider") or source.get("source") or source.get("id")
@@ -87,6 +91,8 @@ def extract_meta(payload):
         "source_names": sorted(set(source_names)),
         "source_licenses": sorted(set(licenses)),
         "source_urls": sorted(set(source_urls)),
+        "source_record_timestamps_utc": sorted(set(source_timestamps)),
+        "source_record_timestamp_present": bool(source_timestamps),
         "source_metadata_present": bool(sources),
     }
 
