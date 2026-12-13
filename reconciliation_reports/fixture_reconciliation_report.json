@@ -53,8 +53,8 @@
   "outside_espn_event_window": 3,
   "not_compared_full_inventory": 1680,
   "full_normalized_fixture_inventory": {
-    "PremierLeague": 380,
-    "LaLiga": 380,
+    "Premier League": 380,
+    "La Liga": 380,
     "Bundesliga": 306,
     "SerieA": 380,
     "Ligue1": 306,
