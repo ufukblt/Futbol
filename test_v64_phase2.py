@@ -6,7 +6,7 @@ from pathlib import Path
 from v64_provider_adapters import SnapshotStore,ProviderError,parse_aware,StrikerAPIAdapter,PitchAPIAdapter,JsonHttpClient
 from lineup_data_pipeline import normalize_lineup_record,player_minutes_summary
 from injury_suspension_registry import normalize_absence
-from odds_snapshot_pipeline import normalize_odds_row,normalize_oddsrelay_change,derive_observed_window,no_vig_1x2
+from odds_snapshot_pipeline import normalize_odds_row,normalize_oddsrelay_change,normalize_oddsrelay_closing_outcome,derive_observed_window,no_vig_1x2
 from source_quality_report import build_quality_report
 from xg_provider_adapters import normalize_pitchapi_shot
 K="2026-12-14T18:00:00Z"
@@ -272,6 +272,20 @@ class TestV64Phase2(unittest.TestCase):
   x=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"1","price":2.1},K,"2026-12-14T17:01:00Z","fixture-1")
   self.assertFalse(x["model_eligible"])
   self.assertEqual(x["history_status"],"GAP_STATUS_UNKNOWN")
+
+
+
+ def test_oddsrelay_day_open_is_not_market_inception(self):
+  x=normalize_oddsrelay_closing_outcome({"event_id":"evt-1","bookmaker":"Book A","market":"h2h","name":"1","open_at":"2026-12-14T00:00:00Z","open_price":2.4,"close_at":"2026-12-14T17:59:00Z","close_price":2.0},K,"2026-12-14T17:59:30Z","fixture-1")
+  self.assertEqual(x["provider_window_open_price"],2.4)
+  self.assertEqual(x["opening_semantics"],"FIRST_SEEN_IN_UTC_DAY_WINDOW")
+  self.assertNotIn("true_opening_price",x)
+ def test_oddsrelay_close_captured_after_kickoff_is_audit_only(self):
+  x=normalize_oddsrelay_closing_outcome({"event_id":"evt-1","bookmaker":"Book A","market":"h2h","name":"1","open_at":"2026-12-14T00:00:00Z","open_price":2.4,"close_at":"2026-12-14T17:59:00Z","close_price":2.0},K,"2026-12-14T18:10:00Z","fixture-1")
+  self.assertFalse(x["model_eligible"]);self.assertTrue(x["audit_only"])
+ def test_oddsrelay_close_captured_before_kickoff_can_be_eligible(self):
+  x=normalize_oddsrelay_closing_outcome({"event_id":"evt-1","bookmaker":"Book A","market":"h2h","name":"1","open_at":"2026-12-14T00:00:00Z","open_price":2.4,"close_at":"2026-12-14T17:59:00Z","close_price":2.0},K,"2026-12-14T17:59:30Z","fixture-1")
+  self.assertTrue(x["model_eligible"]);self.assertFalse(x["audit_only"])
 
 if __name__ == "__main__":
  unittest.main()
