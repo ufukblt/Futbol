@@ -168,8 +168,12 @@ async function ingestLineupBatch(body: Record<string, unknown>, url: string, hea
     body: JSON.stringify(linked)
   });
   if (!writeRes.ok) {
+    const detail = (await writeRes.text()).slice(0, 400);
     await fetch(url + "/rest/v1/pitchapi_ingestion_runs?id=eq." + runId, { method: "PATCH", headers,
-      body: JSON.stringify({ status: "failed", completed_at: new Date().toISOString(), metadata: { error: (await writeRes.text()).slice(0, 400) } }) });
+      body: JSON.stringify({ status: "failed", completed_at: new Date().toISOString(), metadata: {
+        schema: body.schema, source_type: "lineups", source_window: body.source_window,
+        submitted_lineups: rows.length, inserted_lineups: 0, error: detail
+      } }) });
     return response(502, { error: "LINEUP_SNAPSHOT_WRITE_FAILED" });
   }
   const inserted = await writeRes.json();
@@ -178,7 +182,15 @@ async function ingestLineupBatch(body: Record<string, unknown>, url: string, hea
     body: JSON.stringify({ status: "completed", completed_at: new Date().toISOString(), match_rows: insertedCount,
       metadata: { schema: body.schema, source_type: "lineups", source_window: body.source_window, submitted_lineups: rows.length,
         inserted_lineups: insertedCount, duplicate_lineups_ignored: rows.length - insertedCount } }) });
-  if (!done.ok) return response(502, { error: "LINEUP_INGESTION_RUN_FINALIZE_FAILED" });
+  if (!done.ok) {
+    const detail = (await done.text()).slice(0, 400);
+    await fetch(url + "/rest/v1/pitchapi_ingestion_runs?id=eq." + runId, { method: "PATCH", headers,
+      body: JSON.stringify({ status: "failed", completed_at: new Date().toISOString(), metadata: {
+        schema: body.schema, source_type: "lineups", source_window: body.source_window,
+        submitted_lineups: rows.length, inserted_lineups: insertedCount, error: detail
+      } }) });
+    return response(502, { error: "LINEUP_INGESTION_RUN_FINALIZE_FAILED" });
+  }
   return response(200, { status: "completed", ingestion_run_id: runId,
     lineups_submitted: rows.length, lineups_inserted: insertedCount,
     duplicate_lineups_ignored: rows.length - insertedCount });
