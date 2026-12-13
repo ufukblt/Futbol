@@ -126,6 +126,27 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path,
     fixtures=read_csv(normalized_fixtures_path)
     observations=read_csv(normalized_observations_path)
     alias_registry=read_json(alias_registry_path)
+
+    # The normalized CSVs must be traceable to the exact latest Open-Matchday manifest.
+    manifest_records=op.get("records",[])
+    fixture_hashes={str(r.get("sha256","")).lower() for r in manifest_records
+                    if r.get("dataset")=="fixtures" and r.get("sha256")}
+    result_hashes={str(r.get("sha256","")).lower() for r in manifest_records
+                   if r.get("dataset")=="results" and r.get("sha256")}
+    if not fixture_hashes or not result_hashes:
+        return {"status":"SKIPPED","reason":"OPEN_MATCHDAY_MANIFEST_MISSING_FIXTURE_OR_RESULT_HASHES","created":0,"skipped":0}
+    bad_fixture_hashes=[r.get("primary_snapshot_sha256") for r in fixtures
+                        if r.get("primary_source")=="open-matchday"
+                        and str(r.get("primary_snapshot_sha256","")).lower() not in fixture_hashes]
+    if bad_fixture_hashes:
+        return {"status":"SKIPPED","reason":"NORMALIZED_FIXTURE_SOURCE_HASH_MISMATCH","created":0,"skipped":0}
+    bad_result_hashes=[r.get("snapshot_sha256") for r in observations
+                       if r.get("source")=="open-matchday"
+                       and r.get("evidence_status")=="COMPLETED_MATCH_STAT"
+                       and str(r.get("snapshot_sha256","")).lower() not in result_hashes]
+    if bad_result_hashes:
+        return {"status":"SKIPPED","reason":"NORMALIZED_RESULT_SOURCE_HASH_MISMATCH","created":0,"skipped":0}
+
     history,unresolved_aliases=build_normalized_result_rows(
         fixtures,observations,alias_registry,now.isoformat()
     )
