@@ -37,7 +37,7 @@ No source is promoted based only on free access. Provider-specific terms and und
 Secrets must be configured only in GitHub Actions Secrets or private environment variables: STRIKERAPI_API_KEY, PITCHAPI_API_KEY, API_FOOTBALL_KEY, XGMIND_API_KEY, ODDSRELAY_KEY. Never print keys or request headers. Public Actions summaries may expose sanitized counts/status only. Raw payloads and restricted derived data must not be committed or uploaded as public artifacts.
 
 ### Phase 2 decision
-Provider inventory and initial rights screening are implemented. Live connections, real payloads, five-league coverage and private retention are not verified in this execution. No provider is promoted to production. Written clarification remains required for XGMind live API; underlying competition-data rights remain separate for PitchAPI.
+Provider inventory and initial rights screening are implemented. Live connections, real payloads, five-league coverage and private retention are not verified in this execution. No provider is promoted to production. Written clarification remains required for XGMind live API and PitchAPI betting/broadcast feed status; underlying competition-data rights remain separate for PitchAPI.
 
 Sources: https://github.com/statsbomb/open-data ; https://github.com/ddzyx/xgmind-football-xg-dataset ; https://github.com/fm-devlab/11footy-dataset ; https://github.com/nlbair/openplay ; https://strikerapi.com/docs/timing-and-rights ; https://strikerapi.com/docs/usage-rights ; https://www.api-football.com/pricing ; https://www.api-football.com/terms ; https://oddsrelay.io/pricing ; https://oddsrelay.io/docs/guides/historical-odds ; https://oddsrelay.io/terms
 
