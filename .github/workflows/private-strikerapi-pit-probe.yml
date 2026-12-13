@@ -29,7 +29,7 @@ jobs:
           fi
       - name: Preflight five-league events freshness and monthly credits
         id: preflight
-        if: steps.preflight.outputs.ready == 'true'
+        if: steps.key.outputs.configured == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: python strikerapi_pit_preflight.py --out /tmp/strikerapi_pit_preflight.json
