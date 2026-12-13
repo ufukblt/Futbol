@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: v64-phase1-remediation
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -46,8 +48,11 @@ jobs:
                         f"  - Events: HTTP statuses={[x.get('http_status') for x in v.get('events',[])]}",
                         f"  - Licence metadata status: {v.get('licence_status')}"]
           lines += ["","Raw provider payloads are not uploaded. HTTP success alone does not establish licence clearance or pre-kickoff availability."]
-          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f: f.write("\\n".join(lines)+"\\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
           PY
           else
             echo "OpenFootAPI probe report was not created; inspect the collector step."
           fi
+      - name: Delete local sanitized report
+        if: always()
+        run: rm -f /tmp/openfootapi_phase1_report.json
