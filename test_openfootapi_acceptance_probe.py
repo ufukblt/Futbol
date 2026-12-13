@@ -10,13 +10,15 @@ class OpenFootAPIAcceptanceTests(unittest.TestCase):
             "requestId": "req-1",
             "access": {"plan": "developer"},
             "sources": [{"name": "FotMob", "license": "provider-terms",
-                         "url": "https://example.test/source"}],
+                         "url": "https://example.test/source", "updatedAt": "2026-12-13T09:30:00Z"}],
         }}
         meta = probe.extract_meta(payload)
         self.assertEqual(meta["generated_at_utc"], "2026-12-13T10:00:00Z")
         self.assertEqual(meta["source_names"], ["FotMob"])
         self.assertEqual(meta["source_licenses"], ["provider-terms"])
         self.assertEqual(meta["access_plan"], "developer")
+        self.assertTrue(meta["source_record_timestamp_present"])
+        self.assertEqual(meta["source_record_timestamps_utc"], ["2026-12-13T09:30:00Z"])
 
     def test_naive_source_timestamp_is_not_accepted(self):
         payload = {"meta": {"generatedAt": "2026-12-13T10:00:00", "sources": []}}
