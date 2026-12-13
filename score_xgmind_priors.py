@@ -243,12 +243,14 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--max-xg-age-days", type=int, default=45)
     args = parser.parse_args()
+    source_manifest = json.loads(Path(args.source_manifest).read_text(encoding="utf-8"))
+    required_columns=(LIVE_REQUIRED_PRIORS if source_manifest.get("schema")=="xgmind-lagged-xg-snapshot-v1"
+                      else REQUIRED_PRIORS)
     with open(args.priors, encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
-        if not reader.fieldnames or not REQUIRED_PRIORS.issubset(set(reader.fieldnames)):
+        if not reader.fieldnames or not required_columns.issubset(set(reader.fieldnames)):
             raise ValueError("XG Mind prior-feature CSV schema is incomplete")
         prior_rows = list(reader)
-    source_manifest = json.loads(Path(args.source_manifest).read_text(encoding="utf-8"))
     if source_manifest.get("schema")=="xgmind-lagged-xg-snapshot-v1":
         forecasts,held=score_live_archive_rows(prior_rows,source_manifest,args.max_xg_age_days)
         source_name="XG Mind public CC BY 4.0 lagged archive"
