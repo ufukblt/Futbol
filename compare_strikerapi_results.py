@@ -43,7 +43,7 @@ def load_primary(fixtures_path,observations_path):
             "kickoff_utc":f.get("kickoff_utc"),"home_team":f.get("home_team"),
             "away_team":f.get("away_team"),"home_goals":hg,"away_goals":ag,
             "observed_at_utc":stamp.isoformat().replace("+00:00","Z") if stamp else None,
-            "snapshot_sha256":digest})
+            "snapshot_sha256":digest,"source_url_home":h.get("source_url"),"source_url_away":a.get("source_url")})
     return rows
 
 def load_status(path):
@@ -75,6 +75,7 @@ def compare(provider_path,fixtures_path,observations_path,status_path,now=None,
       "primary_snapshot_fresh":primary_age is not None and -0.1<=primary_age<=primary_max_age_hours,
       "provider_status_timestamp_valid":status_as_of is not None and -0.1<=(now-status_as_of).total_seconds()/3600<=1,
       "provider_results_have_sha":bool(provider) and all(len(str(x.get("source_response_sha256") or ""))==64 for x in provider),
+      "primary_provenance_complete":bool(primary) and all(len(str(x.get("snapshot_sha256") or ""))==64 and x.get("source_url_home") and x.get("source_url_away") for x in primary),
     }
     if not all(gates.values()):
         return {"schema":"provider-score-reconciliation-v1","status":"BLOCKED_SOURCE_FRESHNESS",
