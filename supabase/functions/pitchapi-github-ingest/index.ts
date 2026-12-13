@@ -35,6 +35,71 @@ function kickoff(date: unknown, time: unknown): string | null {
   return iso(date);
 }
 
+
+async function ingestShotBatch(body: Record<string, unknown>, url: string, headers: Record<string, string>) {
+  const runId = Number(body.ingestion_run_id);
+  const shots = body.shots;
+  if (!Number.isInteger(runId) || runId <= 0 || !Array.isArray(shots) || shots.length < 1 || shots.length > 1000) {
+    return response(400, { error: "INVALID_SHOT_BATCH" });
+  }
+  const runRes = await fetch(url + "/rest/v1/pitchapi_ingestion_runs?id=eq." + runId + "&select=id,status", { headers });
+  if (!runRes.ok) return response(502, { error: "INGESTION_RUN_LOOKUP_FAILED" });
+  const runs = await runRes.json();
+  if (!Array.isArray(runs) || runs.length !== 1 || runs[0].status !== "completed") {
+    return response(409, { error: "INGESTION_RUN_NOT_COMPLETED" });
+  }
+  const matchIds = [...new Set(shots.map((s: Record<string, unknown>) => String(s.match_id || "")))].filter(Boolean);
+  if (matchIds.length < 1 || matchIds.length > 500) return response(400, { error: "INVALID_SHOT_MATCH_SET" });
+  const query = new URLSearchParams({
+    select: "provider_match_id,home_team_id,away_team_id",
+    ingestion_run_id: "eq." + runId,
+    provider_match_id: "in.(" + matchIds.join(",") + ")"
+  });
+  const matchRes = await fetch(url + "/rest/v1/pitchapi_match_xg_snapshots?" + query.toString(), { headers });
+  if (!matchRes.ok) return response(502, { error: "SHOT_PARENT_MATCH_LOOKUP_FAILED" });
+  const parentRows = await matchRes.json();
+  const parentById = new Map((parentRows as Array<Record<string, unknown>>).map((m) => [String(m.provider_match_id), m]));
+  const rows = [];
+  for (const s of shots as Array<Record<string, unknown>>) {
+    const matchId = String(s.match_id || "");
+    const parent = parentById.get(matchId);
+    const teamId = String(s.team_id || "");
+    const observed = iso(s.observed_at_utc);
+    if (!parent || !teamId || (teamId !== String(parent.home_team_id) && teamId !== String(parent.away_team_id)) ||
+        typeof s.shot_key !== "string" || !s.shot_key || !Number.isInteger(s.period_index) || (s.period_index as number) < 0 ||
+        (s.minute !== null && s.minute !== undefined && (!Number.isInteger(s.minute) || (s.minute as number) < 0)) ||
+        !finiteNonNegative(s.expected_goals) || !isSha(s.shot_payload_sha256) || !observed) {
+      return response(422, { error: "SHOT_ROW_FAILED_VALIDATION", match_id: matchId });
+    }
+    const coord = (v: unknown) => v === null || v === undefined || (typeof v === "number" && Number.isFinite(v));
+    if (!coord(s.x) || !coord(s.y)) return response(422, { error: "SHOT_COORDINATE_INVALID", match_id: matchId });
+    rows.push({
+      provider: "pitchapi", provider_match_id: matchId, ingestion_run_id: runId,
+      shot_key: s.shot_key, period_index: s.period_index, period: typeof s.period === "string" ? s.period : null,
+      minute: s.minute === null || s.minute === undefined ? null : s.minute,
+      team_id: teamId, player_id: s.player_id === null || s.player_id === undefined ? null : String(s.player_id),
+      x: s.x === null || s.x === undefined ? null : s.x,
+      y: s.y === null || s.y === undefined ? null : s.y,
+      expected_goals: s.expected_goals,
+      situation: typeof s.situation === "string" ? s.situation : null,
+      result: typeof s.result === "string" ? s.result : null,
+      shot_payload_sha256: s.shot_payload_sha256, observed_at_utc: observed
+    });
+  }
+  const writeUrl = url + "/rest/v1/pitchapi_shot_xg_snapshots?on_conflict=provider,provider_match_id,ingestion_run_id,shot_key";
+  const writeRes = await fetch(writeUrl, {
+    method: "POST",
+    headers: { ...headers, prefer: "resolution=ignore-duplicates,return=representation" },
+    body: JSON.stringify(rows)
+  });
+  if (!writeRes.ok) return response(502, { error: "SHOT_XG_WRITE_FAILED", detail: (await writeRes.text()).slice(0, 400) });
+  const inserted = await writeRes.json();
+  const insertedCount = Array.isArray(inserted) ? inserted.length : 0;
+  return response(200, { status: "completed", ingestion_run_id: runId,
+    shots_submitted: rows.length, shots_inserted: insertedCount,
+    duplicate_shots_ignored: rows.length - insertedCount });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return response(405, { error: "POST_REQUIRED" });
   const auth = req.headers.get("authorization") || "";
@@ -49,6 +114,13 @@ Deno.serve(async (req: Request) => {
     const raw = await req.text();
     if (raw.length > 2_000_000) return response(413, { error: "PAYLOAD_TOO_LARGE" });
     const body = JSON.parse(raw);
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !serviceKey) return response(500, { error: "SUPABASE_SERVER_CREDENTIALS_UNAVAILABLE" });
+    const headers = { apikey: serviceKey, authorization: "Bearer " + serviceKey, "content-type": "application/json" };
+    if (body?.schema === "pitchapi-shot-xg-v1") {
+      return await ingestShotBatch(body, url, headers);
+    }
     if (body?.schema !== "pitchapi-match-team-xg-v1" || !Array.isArray(body.matches) || !Array.isArray(body.rejections)) {
       return response(400, { error: "INVALID_NORMALIZED_SCHEMA" });
     }
@@ -110,10 +182,6 @@ Deno.serve(async (req: Request) => {
     }
     if (rows.length === 0) return response(422, { error: "NO_ALLOWED_LEAGUE_MATCH_ROWS" });
 
-    const url = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!url || !serviceKey) return response(500, { error: "SUPABASE_SERVER_CREDENTIALS_UNAVAILABLE" });
-    const headers = { apikey: serviceKey, authorization: "Bearer " + serviceKey, "content-type": "application/json" };
     const runRes = await fetch(url + "/rest/v1/pitchapi_ingestion_runs", {
       method: "POST", headers: { ...headers, prefer: "return=representation" },
       body: JSON.stringify({ source: "pitchapi", started_at: iso(body.created_at_utc) || new Date().toISOString(),
