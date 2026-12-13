@@ -70,6 +70,9 @@ def normalize(snapshot: Path):
             rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_UNAVAILABLE"})
             continue
         totals = {home["id"]: 0.0, away["id"]: 0.0}
+        npxg_totals = {home["id"]: 0.0, away["id"]: 0.0}
+        penalty_totals = {home["id"]: 0.0, away["id"]: 0.0}
+        npxg_complete_by_team = {home["id"]: True, away["id"]: True}
         counts = {home["id"]: 0, away["id"]: 0}
         missing_xg = 0
         unknown_team = 0
@@ -95,6 +98,14 @@ def normalize(snapshot: Path):
                     missing_xg += 1
                 else:
                     totals[tid] += xg
+                    situation = shot.get("situation")
+                    if isinstance(situation, str) and situation.strip():
+                        if situation.strip().casefold() == "penalty":
+                            penalty_totals[tid] += xg
+                        else:
+                            npxg_totals[tid] += xg
+                    else:
+                        npxg_complete_by_team[tid] = False
         if total_shots == 0:
             rejects.append({"match_id": match_id, "reason": "NO_SHOTS_REPORTED"})
             continue
@@ -116,6 +127,11 @@ def normalize(snapshot: Path):
             "away_team_id": away["id"], "away_team": away.get("name"),
             "home_xg": round(totals[home["id"]], 6),
             "away_xg": round(totals[away["id"]], 6),
+            "home_npxg": round(npxg_totals[home["id"]], 6) if npxg_complete_by_team[home["id"]] else None,
+            "away_npxg": round(npxg_totals[away["id"]], 6) if npxg_complete_by_team[away["id"]] else None,
+            "home_penalty_xg": round(penalty_totals[home["id"]], 6) if npxg_complete_by_team[home["id"]] else None,
+            "away_penalty_xg": round(penalty_totals[away["id"]], 6) if npxg_complete_by_team[away["id"]] else None,
+            "npxg_complete": all(npxg_complete_by_team.values()),
             "home_shots": counts[home["id"]], "away_shots": counts[away["id"]],
             "shots_total": total_shots,
             "source": "pitchapi_shot_expected_goals",

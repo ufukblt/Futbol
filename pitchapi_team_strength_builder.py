@@ -93,16 +93,33 @@ def build(normalized_path: Path, fixtures_path: Path):
             hashes = sorted(h for _, _, m in chosen for h in (m["shot_payload_sha256"], m["match_payload_sha256"]))
             digest = hashlib.sha256("|".join(hashes).encode()).hexdigest()
             xf_values, xa_values = [], []
+            nxf_values, nxa_values, penalty_for_values, penalty_against_values = [], [], [], []
+            npxg_complete = True
             for _, _, m in chosen:
                 if venue == "home":
                     xf_values.append(float(m["home_xg"])); xa_values.append(float(m["away_xg"]))
+                    if m.get("npxg_complete") is True and m.get("home_npxg") is not None and m.get("away_npxg") is not None:
+                        nxf_values.append(float(m["home_npxg"])); nxa_values.append(float(m["away_npxg"]))
+                        penalty_for_values.append(float(m["home_penalty_xg"])); penalty_against_values.append(float(m["away_penalty_xg"]))
+                    else:
+                        npxg_complete = False
                 else:
                     xf_values.append(float(m["away_xg"])); xa_values.append(float(m["home_xg"]))
+                    if m.get("npxg_complete") is True and m.get("away_npxg") is not None and m.get("home_npxg") is not None:
+                        nxf_values.append(float(m["away_npxg"])); nxa_values.append(float(m["home_npxg"]))
+                        penalty_for_values.append(float(m["away_penalty_xg"])); penalty_against_values.append(float(m["home_penalty_xg"]))
+                    else:
+                        npxg_complete = False
             output.append({
                 "league": fx["league"].strip(), "team": team_name, "team_id": team_id,
                 "venue": venue, "competition_scope": "league_only",
                 "xg_for": round(sum(xf_values) / len(xf_values), 6),
                 "xg_against": round(sum(xa_values) / len(xa_values), 6),
+                "npxg_for": round(sum(nxf_values) / len(nxf_values), 6) if npxg_complete and len(nxf_values) == len(chosen) else None,
+                "npxg_against": round(sum(nxa_values) / len(nxa_values), 6) if npxg_complete and len(nxa_values) == len(chosen) else None,
+                "penalty_xg_for": round(sum(penalty_for_values) / len(penalty_for_values), 6) if npxg_complete and len(penalty_for_values) == len(chosen) else None,
+                "penalty_xg_against": round(sum(penalty_against_values) / len(penalty_against_values), 6) if npxg_complete and len(penalty_against_values) == len(chosen) else None,
+                "npxg_complete": bool(npxg_complete and len(nxf_values) == len(chosen)),
                 "games": len(chosen), "observed_at_utc": latest_observed.isoformat().replace("+00:00", "Z"),
                 "source_snapshot_sha256": digest,
                 "source_match_ids": [m["match_id"] for _, _, m in chosen],
@@ -127,7 +144,7 @@ def main():
     result = build(Path(args.matches), Path(args.fixtures))
     target = Path(args.out); target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"schema": result["schema"], "fixtures_read": result["fixtures_read"],
+    print(json.dumps({"schema": result["schema"], "fixtures_read": len(result["fixtures_read"]),
                       "team_strength_rows": len(result["team_strength"]),
                       "rejections": len(result["rejections"])}))
     if not result["team_strength"]:

@@ -15,8 +15,8 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
                 "away_team": {"id": "t_AWAY", "name": "Away FC"}}},
             "matches/m_ABC123/shots": {"data": {"periods": [
                 {"period": "FirstHalf", "shots": [
-                    {"team_id": "t_HOME", "expected_goals": shot_values[0]},
-                    {"team_id": "t_AWAY", "expected_goals": shot_values[1]}]}]}}
+                    {"team_id": "t_HOME", "expected_goals": shot_values[0], "situation": "RegularPlay"},
+                    {"team_id": "t_AWAY", "expected_goals": shot_values[1], "situation": "RegularPlay"}]}]}}
         }
         records = []
         for key, payload in payloads.items():
@@ -41,6 +41,28 @@ class PitchApiXgNormalizerTests(unittest.TestCase):
             self.assertAlmostEqual(row["home_xg"], 0.2)
             self.assertAlmostEqual(row["away_xg"], 0.3)
             self.assertTrue(row["xg_complete"])
+            self.assertTrue(row["npxg_complete"])
+            self.assertAlmostEqual(row["home_npxg"], 0.2)
+            self.assertAlmostEqual(row["away_npxg"], 0.3)
+            self.assertEqual(row["home_penalty_xg"], 0.0)
+
+    def test_penalty_xg_is_excluded_from_npxg(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_snapshot(root, (0.79, 0.3))
+            shot_path = root / "raw" / "matches__m_ABC123__shots.json"
+            shots = json.loads(shot_path.read_text())
+            shots["data"]["periods"][0]["shots"][0]["situation"] = "Penalty"
+            raw = json.dumps(shots, separators=(",", ":"), sort_keys=True).encode()
+            shot_path.write_bytes(raw)
+            manifest = json.loads((root / "manifest.json").read_text())
+            rec = next(x for x in manifest["records"] if x["source_key"].endswith("/shots"))
+            rec["sha256"] = hashlib.sha256(raw).hexdigest()
+            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            row = nx.normalize(root)["matches"][0]
+            self.assertAlmostEqual(row["home_xg"], 0.79)
+            self.assertAlmostEqual(row["home_npxg"], 0.0)
+            self.assertAlmostEqual(row["home_penalty_xg"], 0.79)
 
     def test_non_target_competition_with_same_display_name_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
