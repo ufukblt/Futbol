@@ -44,7 +44,7 @@ def lock_xgmind_forecasts(forecasts_path, forecast_manifest_path, reconciliation
         seen.add(fid)
         if row.get("forecast_status")!="DRAFT_XG_ONLY_NOT_LOCKED":
             skipped.append({"fixture_id":fid,"reason":"UNEXPECTED_FORECAST_STATUS"}); continue
-        if row.get("license")!="CC BY 4.0":
+        if (row.get("xg_license") or row.get("license"))!="CC BY 4.0":
             skipped.append({"fixture_id":fid,"reason":"XG_LICENSE_NOT_APPROVED"}); continue
         event_id=str(row.get("source_event_id") or "")
         if not event_id: skipped.append({"fixture_id":fid,"reason":"NO_EXACT_ESPN_EVENT_ID"}); continue
