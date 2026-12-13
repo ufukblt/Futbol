@@ -15,6 +15,15 @@ class ESPNInjuryTests(unittest.TestCase):
         self.assertEqual(teams["359"][0]["status"],"Out")
         self.assertEqual(teams["359"][0]["type"],"Hamstring")
 
+    def test_parses_espn_league_injury_groups_by_numeric_team_id(self):
+        payload={"injuries":[{"id":"359","displayName":"Arsenal","injuries":[
+            {"athlete":{"id":"10","displayName":"Player A"},"status":"Out",
+             "type":{"name":"Hamstring"}}
+        ]}]}
+        teams,status=parse_injury_groups(payload)
+        self.assertEqual(status,"PARSED")
+        self.assertEqual(teams["359"][0]["athlete_name"],"Player A")
+
     def test_parses_team_scoped_injury_array(self):
         payload={"team":{"id":"359"},"injuries":[
             {"athlete":{"id":"10","displayName":"Player A"},"status":"Out",
