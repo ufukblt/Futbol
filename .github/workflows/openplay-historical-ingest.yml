@@ -1,9 +1,6 @@
 name: OpenPlay historical xG import
 on:
-  # Temporary one-time verification of the release-HTML asset fallback.
-  push:
-    paths:
-      - '.github/workflows/.openplay-once-trigger'
+  # Manual only until the one-time release-HTML fallback is verified.
   workflow_dispatch:
 permissions:
   contents: read
