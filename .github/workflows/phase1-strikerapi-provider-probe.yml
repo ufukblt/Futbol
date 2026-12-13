@@ -53,21 +53,7 @@ jobs:
       - name: Classify provider freshness gates
         id: provider_status
         run: |
-          python - <<'PY'
-          import json, os, pathlib
-          p=pathlib.Path('/tmp/strikerapi_probe/data_status.json')
-          data=json.loads(p.read_text())['data']
-          by={x.get('dataset'):x for x in data.get('datasets',[]) if isinstance(x,dict)}
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              for key in ('games','plays','events','odds'):
-                  item=by.get(key,{})
-                  fresh=item.get('status')=='fresh'
-                  f.write(f"{key}_fresh={'true' if fresh else 'false'}\\n")
-                  print(f"{key}: {item.get('status','UNKNOWN')} last_updated={item.get('last_updated')}")
-              event_item=by.get('plays') or by.get('events') or {}
-              event_fresh=event_item.get('status')=='fresh'
-              f.write(f"events_fresh={'true' if event_fresh else 'false'}\\n")
-          PY
+          python classify_strikerapi_data_status.py --input /tmp/strikerapi_probe/data_status.json --output "$GITHUB_OUTPUT"
       - name: Collect point-in-time shot xG within a 300-credit hard cap
         if: steps.provider_status.outputs.events_fresh == 'true'
         env:
@@ -163,7 +149,7 @@ jobs:
               lines.append("- Odds result: NOT_RUN / odds dataset not fresh or no exact provider fixture IDs")
           lines += ["","Raw provider payloads are not uploaded or committed. This probe does not certify full five-league coverage or production readiness."]
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
-              f.write('\\n'.join(lines)+'\\n')
+              f.write("\n".join(lines) + "\n")
           PY
       - name: Remove all private provider payloads
         if: always()
