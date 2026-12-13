@@ -115,6 +115,10 @@ def normalize(snapshot: Path):
                             "unknown_team": unknown_team, "malformed": malformed})
             continue
         status = d.get("status")
+        home_goals_raw = number(d.get("score_home"))
+        away_goals_raw = number(d.get("score_away"))
+        score_complete = (home_goals_raw is not None and away_goals_raw is not None
+                          and home_goals_raw.is_integer() and away_goals_raw.is_integer())
         if status not in ("finished", "ended", "full_time"):
             rejects.append({"match_id": match_id, "reason": "MATCH_NOT_FINISHED", "status": status})
             continue
@@ -123,6 +127,9 @@ def normalize(snapshot: Path):
             "provider_league_name": league.get("name"),
             "date": d.get("date"), "time_utc": d.get("time_utc"),
             "status": status,
+            "home_goals": int(home_goals_raw) if score_complete else None,
+            "away_goals": int(away_goals_raw) if score_complete else None,
+            "score_complete": bool(score_complete),
             "home_team_id": home["id"], "home_team": home.get("name"),
             "away_team_id": away["id"], "away_team": away.get("name"),
             "home_xg": round(totals[home["id"]], 6),
