@@ -123,3 +123,15 @@ This workflow is prepared but has **not yet been run**. Its live output is still
 - Score reconciliation requires the latest actual result date for both home/away observations to be no older than the configured 72-hour window. A recently generated summary cannot make an old league result feed appear fresh.
 - Regression coverage includes a fresh build summary with a stale latest-result date; the comparison is blocked rather than counted as agreement or conflict.
 - The currently observed Open-Matchday summary was generated on 12 December 2026, but the five major leagues' latest-result dates differ (for example, Premier League 6 December versus several others 11 December). Summary freshness is not equivalent to all-league result freshness; this source remains informational/non-commercial and must pass per-league gates before any comparison.
+
+
+## Latest remediation checkpoint — 2026-12-13 10:16 UTC
+
+- Review found that ESPN collection had a 21-day horizon while fixture reconciliation still filtered Open-Matchday fixtures to 14 days. Reconciliation is now aligned to an inclusive 21-day horizon, with a regression test proving day 21 is included and day 22 excluded.
+- The same regression run exposed a missing independent freshness gate for the per-league `latest` result date. Added `primary_latest_result_date_fresh`; date-only upstream metadata is treated conservatively, requiring the date to fall within the safe calendar-day window for the configured 72-hour policy. This is separate from the check that the primary feed is not behind the provider.
+- Latest verified PR head: `367d2f449216ebcf5e960d48520466a30b634c0e`.
+- Python regression workflow [49097237854](https://github.com/ufukblt/Futbol/actions/runs/49097237854): **207 tests passed, 1 skipped, 0 failures**.
+- Source collector workflow [49097237865](https://github.com/ufukblt/Futbol/actions/runs/49097237865): completed successfully.
+- The prior failing regression run at `97bd65d` is superseded by the passing head above; its failure identified the missing date-only freshness gate and was not hidden.
+- The manual free-source live probe remains unrun; this environment has no GitHub Actions workflow-dispatch action. The workflow itself is present, but live coverage cannot be claimed until it is manually launched in GitHub Actions.
+- PR #5 remains Draft/HOLD. No merge, deployment, Phase 2, canonical workbook edit, forecast change or model-coefficient change.
