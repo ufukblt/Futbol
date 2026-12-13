@@ -142,5 +142,13 @@ class TestV64Phase2(unittest.TestCase):
   r=build_quality_report([{"league":"PL","fixture_id":"m"}],[{"league":"PL","source_id":"x","field":"xg","fixture_id":"m","source_record_id":"r","status":"VERIFIED_PRE_KICKOFF","value":0.4,"event_time":"2026-12-01T17:00:00Z","collected_at":"2026-12-14T17:00:00Z"}])
   self.assertEqual(r["groups"][0]["latest_collected_at"],"2026-12-14T17:00:00Z")
 
+
+
+ def test_confirmed_injury_requires_source_identity(self):
+  row={"status":"confirmed_injured","source_url":"https://club.example/injuries","published_at":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z"}
+  self.assertEqual(normalize_absence(row,K)["model_status"],"UNKNOWN")
+  row["source_id"]="club-official"
+  self.assertEqual(normalize_absence(row,K)["model_status"],"CONFIRMED_INJURED")
+
 if __name__ == "__main__":
  unittest.main()
