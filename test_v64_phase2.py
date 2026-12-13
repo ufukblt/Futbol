@@ -3,8 +3,9 @@ from pathlib import Path
 from v64_provider_adapters import SnapshotStore,ProviderError,parse_aware
 from lineup_data_pipeline import normalize_lineup_record,player_minutes_summary
 from injury_suspension_registry import normalize_absence
-from odds_snapshot_pipeline import normalize_odds_row,derive_observed_window,no_vig_1x2
+from odds_snapshot_pipeline import normalize_odds_row,normalize_oddsrelay_change,derive_observed_window,no_vig_1x2
 from source_quality_report import build_quality_report
+from xg_provider_adapters import normalize_pitchapi_shot
 K="2026-12-14T18:00:00Z"
 class TestV64Phase2(unittest.TestCase):
  def test_snapshot_hash_and_source_identity(self):
@@ -85,3 +86,20 @@ class TestV64Phase2(unittest.TestCase):
 
 if __name__ == "__main__":
  unittest.main()
+
+ def test_pitchapi_shot_mapper_preserves_penalty_and_missing_xgot(self):
+  x=normalize_pitchapi_shot({"id":"s_123abc","team_id":"t_home","player":{"id":"p_123abc"},"expected_goals":0.76,"situation":"Penalty"}, "match-1","PL","2026/27",K,"2026-12-13T18:30:00Z","2026-12-13T19:00:00Z")
+  self.assertEqual(x["source_record_id"],"s_123abc")
+  self.assertTrue(x["penalty_flag"])
+  self.assertEqual(x["penalty_xg"],0.76)
+  self.assertIsNone(x["npxg"])
+  self.assertIsNone(x["xgot"])
+  self.assertTrue(x["model_eligible"])
+ def test_oddsrelay_change_mapper_uses_provider_timestamp(self):
+  x=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"1","price":2.1},K,"2026-12-14T17:01:00Z","fixture-1")
+  self.assertTrue(x["model_eligible"])
+  self.assertEqual(x["provider_event_id"],"evt-1")
+  self.assertIsNone(x["source_record_id"])
+ def test_oddsrelay_exchange_without_bookmaker_price_is_not_decimal_odds(self):
+  x=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Exchange A","market":"h2h","outcome":"1","back_price":2.1,"lay_price":2.2},K,"2026-12-14T17:01:00Z","fixture-1")
+  self.assertFalse(x["model_eligible"])
