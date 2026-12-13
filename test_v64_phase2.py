@@ -1,4 +1,4 @@
-import hashlib,tempfile,unittest
+import hashlib,tempfile,unittest,json
 from email.message import Message
 from urllib.error import HTTPError
 from unittest.mock import patch
@@ -16,6 +16,10 @@ class TestV64Phase2(unittest.TestCase):
    s=SnapshotStore(d).save("strikerapi","e1",{"xg":.7},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True)
    self.assertEqual(s.source_record_id,"e1");self.assertTrue(s.pre_kickoff_verified)
    self.assertEqual(s.sha256,hashlib.sha256(Path(s.path).read_bytes()).hexdigest())
+   manifest=json.loads(Path(s.manifest_path).read_text())
+   self.assertEqual(manifest["source_record_id"],"e1")
+   self.assertEqual(manifest["sha256"],s.sha256)
+   self.assertTrue(manifest["pre_kickoff_verified"])
  def test_storage_permission_fail_closed(self):
   with tempfile.TemporaryDirectory() as d:
    with self.assertRaises(ProviderError):SnapshotStore(d).save("x","i",{},None,K,storage_allowed=False)
@@ -226,6 +230,16 @@ class TestV64Phase2(unittest.TestCase):
  def test_no_vig_refuses_mixed_providers(self):
   rows=[{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"1","decimal_odds":2,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"strikerapi","model_eligible":True,"market":"1x2","outcome":"X","decimal_odds":3,"observed_at":"2026-12-14T17:00:00Z"},{"fixture_id":"m","bookmaker":"A","source_id":"oddsrelay","model_eligible":True,"market":"1x2","outcome":"2","decimal_odds":4,"observed_at":"2026-12-14T17:00:00Z"}]
   self.assertIsNone(no_vig_1x2(rows))
+
+
+
+ def test_snapshot_manifest_preserves_unknown_chronology(self):
+  with tempfile.TemporaryDirectory() as d:
+   s=SnapshotStore(d).save("x",None,{"xg":None},None,K,"2026-12-14T17:01:00Z",True)
+   m=json.loads(Path(s.manifest_path).read_text())
+   self.assertEqual(m["status"],"UNKNOWN")
+   self.assertIsNone(m["source_record_id"])
+   self.assertIsNone(m["event_time"])
 
 if __name__ == "__main__":
  unittest.main()
