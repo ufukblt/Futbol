@@ -3,6 +3,7 @@ from __future__ import annotations
 import gzip,hashlib,json,os,random,re,time
 from dataclasses import dataclass
 from datetime import datetime,timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from threading import Lock
 from urllib.error import HTTPError,URLError
@@ -52,18 +53,26 @@ class JsonHttpClient:
         self.timeout=timeout; self.retries=max(0,retries); self.limiter=RateLimiter(interval); self.opener=opener or urlopen
     def request(self,url,method="GET",headers=None,body=None):
         data=json.dumps(body).encode() if body is not None else None
+        request_headers=dict(headers or {})
+        if data is not None: request_headers.setdefault("Content-Type","application/json")
         for attempt in range(self.retries+1):
             self.limiter.wait()
             try:
-                with self.opener(Request(url,data=data,headers=headers or {},method=method),timeout=self.timeout) as r:
+                with self.opener(Request(url,data=data,headers=request_headers,method=method),timeout=self.timeout) as r:
                     raw=r.read(); rh=dict(r.headers)
                     if str(rh.get("Content-Encoding","")).lower()=="gzip": raw=gzip.decompress(raw)
                     return json.loads(raw.decode("utf-8")),r.status,rh
             except HTTPError as e:
                 if e.code==429:
                     if attempt<self.retries:
-                        try: delay=float(e.headers.get("Retry-After",2**attempt))
-                        except (TypeError,ValueError): delay=2**attempt
+                        raw_retry=e.headers.get("Retry-After") if e.headers else None
+                        try: delay=float(raw_retry) if raw_retry is not None else 2**attempt
+                        except (TypeError,ValueError):
+                            try:
+                                retry_at=parsedate_to_datetime(raw_retry)
+                                if retry_at.tzinfo is None: retry_at=retry_at.replace(tzinfo=timezone.utc)
+                                delay=max(0,(retry_at-datetime.now(timezone.utc)).total_seconds())
+                            except (TypeError,ValueError,OverflowError): delay=2**attempt
                         time.sleep(min(max(delay,0),30)); continue
                     raise RateLimitError("HTTP 429") from e
                 if e.code>=500 and attempt<self.retries: time.sleep(min(2**attempt+random.random(),10)); continue
@@ -82,7 +91,10 @@ class ProviderAdapter:
         return self.client.request(self.base_url+path,method,{"Accept":"application/json",self.header:self.prefix+key},body)
 class StrikerAPIAdapter(ProviderAdapter):
     def __init__(self,client=None): super().__init__("strikerapi","https://mcp.strikerapi.com/v1","STRIKERAPI_API_KEY","x-api-key","",client,interval=6.)
-    def call_tool(self,tool,params): return self.fetch("/"+tool,"POST",params)
+    def call_tool(self,tool,params):
+        if not isinstance(tool,str) or not re.fullmatch(r"[a-z0-9_]+",tool):
+            raise ProviderError("Invalid StrikerAPI tool name")
+        return self.fetch("/"+tool,"POST",params)
 class PitchAPIAdapter(ProviderAdapter):
     def __init__(self,client=None): super().__init__("pitchapi","https://api.pitchapi.dev/v1","PITCHAPI_API_KEY","X-API-KEY","",client,interval=1.)
 class APIFootballAdapter(ProviderAdapter):
