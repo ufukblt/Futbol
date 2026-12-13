@@ -70,7 +70,7 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
                 w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
             result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
             self.assertEqual(result["status"],"BLOCKED_SOURCE_FRESHNESS")
-            self.assertFalse(result["freshness_gates"]["provider_snapshot_timestamps_complete"])
+            self.assertFalse(result["freshness_gates"]["provider_snapshot_recent"])
 
     def test_duplicate_exact_provider_candidates_are_ambiguous(self):
         with tempfile.TemporaryDirectory() as d:
