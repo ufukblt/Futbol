@@ -364,6 +364,7 @@ def main():
     report={"schema":"offline-form-xg-harman50-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
       "history_source_type":"pitchapi_only" if args.provider_history else "canonical_workbook",
       "source_history_file":Path(args.provider_history).name if args.provider_history else Path(args.workbook).name,
+      "workbook_xg_provenance":None if args.provider_history else "Sportmonks xGTables v1 CSV; rights unverified; legacy private-only track",
       "provider_history_audit":provider_history_audit,"historical_matches":len(rows),
       "chronology":"Only strictly earlier dates are used; same-day matches are excluded.",
       "backtest_validity":"NOT_POINT_IN_TIME_VERIFIED_FOR_PROVIDER_HISTORY" if args.provider_history else "RETROSPECTIVE_WORKBOOK_ONLY_NOT_A_PROSPECTIVE_LOCK_TEST",
