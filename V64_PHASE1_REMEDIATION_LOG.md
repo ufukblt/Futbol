@@ -332,3 +332,11 @@ Official API, xG coverage, quality and terms pages were inspected. This is a sep
 - One run consumes at most 11 calls (catalog + results and fixtures for each of five leagues), below the documented daily no-key allowance. A free key is optional and raises the allowance to 200/day after email confirmation; xG/statistics remain paid-plan fields.
 - The manual workflow no longer requires a secret to perform a fixture/results coverage probe. If a free or Personal key is added later as `FOOTBALL_CHARTS_API_KEY`, the same script automatically uses it and reports the access mode.
 - Added a regression test proving that no Authorization header is sent in no-key mode. This remains a public read-only probe; no raw payloads or model inputs are stored.
+
+
+## 19. No-key Football Charts acceptance probe CI — 2026-12-13
+
+- Exact tested head: `9b1db8245165bfdfbf3b12aeaccfb36070fa7a26`.
+- Python regression [run 49104551006](https://github.com/ufukblt/Futbol/actions/runs/49104551006): **248 passed, 1 skipped, 0 failures**.
+- Source collector [run 49104551025](https://github.com/ufukblt/Futbol/actions/runs/49104551025): **32 passed, 0 failures**.
+- Both CI workflows succeeded. The Football Charts live workflow is prepared to run without a secret using the provider's public no-key quota; no paid subscription or key is required for the fixture/results check. Its xG/statistics fields remain paywalled and unverified.
