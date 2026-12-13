@@ -251,5 +251,16 @@ class TestV64Phase2(unittest.TestCase):
    Path(s.path).write_bytes(b'{"xg":0.9}')
    self.assertFalse(store.verify(s))
 
+
+
+ def test_snapshot_manifest_permission_tampering_is_rejected(self):
+  with tempfile.TemporaryDirectory() as d:
+   store=SnapshotStore(d)
+   s=store.save("x","id",{"xg":0.4},"2026-12-14T17:00:00Z",K,"2026-12-14T17:01:00Z",True)
+   manifest=json.loads(Path(s.manifest_path).read_text())
+   manifest["storage_permission_approved"]=False
+   Path(s.manifest_path).write_text(json.dumps(manifest))
+   self.assertFalse(store.verify(s))
+
 if __name__ == "__main__":
  unittest.main()
