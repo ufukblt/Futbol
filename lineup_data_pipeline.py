@@ -5,11 +5,11 @@ def normalize_lineup_record(row,kickoff_at):
     published=row.get("published_at") or row.get("event_time"); captured=row.get("collected_at")
     pub,cap,ko=parse_aware(published),parse_aware(captured),parse_aware(kickoff_at)
     role=row.get("lineup_role") if row.get("lineup_role") in ROLES else "unknown"
-    valid=bool(pub and cap and ko and pub<=cap<ko)
+    valid=bool(pub and cap and ko and pub<=cap<ko and row.get("source_url") and row.get("source_id"))
     prob=row.get("play_probability")
     if isinstance(prob,bool) or not isinstance(prob,(int,float)) or not 0<=prob<=1 or not valid: prob=None
     status="VERIFIED_PRE_KICKOFF" if valid and role!="unknown" else "UNKNOWN"
-    return {**{k:row.get(k) for k in ("match_id","team_id","player_id","source_id","source_record_id")},
+    return {**{k:row.get(k) for k in ("match_id","team_id","player_id","source_id","source_record_id","source_url")},
             "lineup_role":role,"play_probability":prob,"published_at":published,"collected_at":captured,
             "kickoff_at":kickoff_at,"status":status,
             "model_eligible":bool(status=="VERIFIED_PRE_KICKOFF" and role in {"confirmed_starting_xi","probable_starting_xi"})}
