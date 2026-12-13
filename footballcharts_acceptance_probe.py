@@ -37,11 +37,13 @@ def parse_utc(value):
 
 
 def request_json(path, api_key, timeout=25):
-    req = Request(BASE + path, headers={
+    headers = {
         "Accept": "application/json",
-        "Authorization": "Bearer " + api_key,
         "User-Agent": "V64-Phase1-FootballCharts-Acceptance/1.0",
-    })
+    }
+    if api_key:
+        headers["Authorization"] = "Bearer " + api_key
+    req = Request(BASE + path, headers=headers)
     captured = utcnow()
     try:
         with urlopen(req, timeout=timeout) as response:
@@ -139,6 +141,7 @@ def run_probe(api_key, season="2026-2027", delay=0.15):
     report = {
         "schema": "footballcharts-phase1-acceptance-v1",
         "provider": "Football Charts",
+        "access_mode": "authenticated_key" if api_key else "no_key_public_25_per_day",
         "started_at_utc": utcnow(),
         "season": season,
         "raw_payloads_persisted": False,
@@ -204,9 +207,6 @@ def main():
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     key = os.environ.get("FOOTBALL_CHARTS_API_KEY", "").strip()
-    if not key:
-        print("BLOCKED: FOOTBALL_CHARTS_API_KEY is not configured", file=sys.stderr)
-        return 2
     report = run_probe(key, args.season)
     output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
