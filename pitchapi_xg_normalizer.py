@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Normalize private PitchAPI snapshots into auditable match-level team xG.
+
+The script emits values only to the caller-selected output path. Do not commit
+its output or raw provider payloads to a public repository.
+"""
+from __future__ import annotations
+import argparse, hashlib, json
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+def number(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        return None
+    return n if n >= 0 and n < float("inf") else None
+
+def read_payload(root: Path, record):
+    p = root / "raw" / (record["source_key"].replace("/", "__").replace(":", "_") + ".json")
+    if not p.is_file():
+        return None
+    raw = p.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != record.get("sha256"):
+        raise ValueError(f"SHA256 mismatch: {record.get('source_key')}")
+    return json.loads(raw.decode("utf-8"))
+
+def normalize(snapshot: Path):
+    manifest = json.loads((snapshot / "manifest.json").read_text(encoding="utf-8"))
+    records = {r.get("source_key"): r for r in manifest.get("records", [])}
+    output, rejects = [], []
+    for key, shot_record in records.items():
+        if not key.startswith("matches/") or not key.endswith("/shots"):
+            continue
+        match_id = key.split("/")[1]
+        summary_record = records.get(f"matches/{match_id}")
+        if not summary_record or shot_record.get("http_status") != 200 or summary_record.get("http_status") != 200:
+            rejects.append({"match_id": match_id, "reason": "MISSING_OR_NON_200_ENDPOINT"})
+            continue
+        summary = read_payload(snapshot, summary_record)
+        shots_payload = read_payload(snapshot, shot_record)
+        if not isinstance(summary, dict) or not isinstance(summary.get("data"), dict):
+            rejects.append({"match_id": match_id, "reason": "INVALID_MATCH_SUMMARY"})
+            continue
+        d = summary["data"]
+        home, away = d.get("home_team"), d.get("away_team")
+        if not isinstance(home, dict) or not isinstance(away, dict) or not home.get("id") or not away.get("id") or home["id"] == away["id"]:
+            rejects.append({"match_id": match_id, "reason": "TEAM_IDENTITY_UNRESOLVED"})
+            continue
+        league = d.get("league") if isinstance(d.get("league"), dict) else {}
+        periods = shots_payload.get("data", {}).get("periods") if isinstance(shots_payload, dict) else None
+        if not isinstance(periods, list):
+            rejects.append({"match_id": match_id, "reason": "SHOT_SCHEMA_UNAVAILABLE"})
+            continue
+        totals = {home["id"]: 0.0, away["id"]: 0.0}
+        counts = {home["id"]: 0, away["id"]: 0}
+        missing_xg = 0
+        unknown_team = 0
+        malformed = 0
+        total_shots = 0
+        for period in periods:
+            arr = period.get("shots") if isinstance(period, dict) else None
+            if not isinstance(arr, list):
+                malformed += 1
+                continue
+            for shot in arr:
+                if not isinstance(shot, dict):
+                    malformed += 1
+                    continue
+                total_shots += 1
+                tid = shot.get("team_id")
+                if tid not in totals:
+                    unknown_team += 1
+                    continue
+                counts[tid] += 1
+                xg = number(shot.get("expected_goals"))
+                if xg is None:
+                    missing_xg += 1
+                else:
+                    totals[tid] += xg
+        if unknown_team or malformed or missing_xg:
+            rejects.append({"match_id": match_id, "reason": "INCOMPLETE_SHOT_COVERAGE",
+                            "shots": total_shots, "missing_xg": missing_xg,
+                            "unknown_team": unknown_team, "malformed": malformed})
+            continue
+        status = d.get("status")
+        if status not in ("finished", "ended", "full_time"):
+            rejects.append({"match_id": match_id, "reason": "MATCH_NOT_FINISHED", "status": status})
+            continue
+        output.append({
+            "match_id": match_id, "league_id": league.get("id"), "league": league.get("name"),
+            "date": d.get("date"), "time_utc": d.get("time_utc"),
+            "status": status,
+            "home_team_id": home["id"], "home_team": home.get("name"),
+            "away_team_id": away["id"], "away_team": away.get("name"),
+            "home_xg": round(totals[home["id"]], 6),
+            "away_xg": round(totals[away["id"]], 6),
+            "home_shots": counts[home["id"]], "away_shots": counts[away["id"]],
+            "shots_total": total_shots,
+            "source": "pitchapi_shot_expected_goals",
+            "observed_at_utc": shot_record.get("retrieved_at_utc"),
+            "shot_payload_sha256": shot_record.get("sha256"),
+            "match_payload_sha256": summary_record.get("sha256"),
+            "xg_complete": True
+        })
+    output.sort(key=lambda x: (x.get("date") or "", x["match_id"]))
+    return {
+        "schema": "pitchapi-match-team-xg-v1",
+        "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "source_window": manifest.get("window"),
+        "matches_normalized": len(output),
+        "matches_rejected": len(rejects),
+        "matches": output,
+        "rejections": rejects
+    }
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--snapshot", required=True, help="Private collector output directory")
+    ap.add_argument("--out", required=True, help="Private normalized JSON output path")
+    args = ap.parse_args()
+    result = normalize(Path(args.snapshot))
+    target = Path(args.out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({k: result[k] for k in ("schema", "source_window", "matches_normalized", "matches_rejected")}))
+    if result["matches_normalized"] == 0:
+        raise SystemExit("No complete match-level xG records; model ingestion remains blocked.")
+
+if __name__ == "__main__":
+    main()
