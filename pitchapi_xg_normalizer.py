@@ -63,7 +63,7 @@ def payload_shape(payload):
 def normalize(snapshot: Path):
     manifest = json.loads((snapshot / "manifest.json").read_text(encoding="utf-8"))
     records = {r.get("source_key"): r for r in manifest.get("records", [])}
-    output, rejects = [], []
+    output, rejects, shot_rows = [], [], []
     for key, shot_record in records.items():
         if not key.startswith("matches/") or not key.endswith("/shots"):
             continue
@@ -112,12 +112,14 @@ def normalize(snapshot: Path):
         unknown_team = 0
         malformed = 0
         total_shots = 0
-        for period in periods:
+        match_shots = []
+        for period_index, period in enumerate(periods):
             arr = period.get("shots") if isinstance(period, dict) else None
             if not isinstance(arr, list):
                 malformed += 1
                 continue
-            for shot in arr:
+            period_name = period.get("period") if isinstance(period, dict) else None
+            for shot_index, shot in enumerate(arr):
                 if not isinstance(shot, dict):
                     malformed += 1
                     continue
@@ -140,6 +142,29 @@ def normalize(snapshot: Path):
                             npxg_totals[tid] += xg
                     else:
                         npxg_complete_by_team[tid] = False
+                    minute_value = shot.get("minute")
+                    try:
+                        minute_value = int(minute_value) if minute_value is not None else None
+                    except (TypeError, ValueError):
+                        minute_value = None
+                    shot_provider_id = shot.get("id") or shot.get("shot_id")
+                    shot_key = f"{period_index}:{shot_provider_id if shot_provider_id is not None else shot_index}"
+                    match_shots.append({
+                        "match_id": match_id,
+                        "shot_key": shot_key,
+                        "period_index": period_index,
+                        "period": str(period_name) if period_name is not None else None,
+                        "minute": minute_value,
+                        "team_id": str(tid),
+                        "player_id": str(shot.get("player_id")) if shot.get("player_id") is not None else None,
+                        "x": number(shot.get("x")),
+                        "y": number(shot.get("y")),
+                        "expected_goals": xg,
+                        "situation": str(situation) if situation is not None else None,
+                        "result": str(shot.get("result")) if shot.get("result") is not None else None,
+                        "shot_payload_sha256": shot_record.get("sha256"),
+                        "observed_at_utc": shot_record.get("retrieved_at_utc"),
+                    })
         if total_shots == 0:
             rejects.append({"match_id": match_id, "reason": "NO_SHOTS_REPORTED"})
             continue
@@ -181,7 +206,9 @@ def normalize(snapshot: Path):
             "match_payload_sha256": summary_record.get("sha256"),
             "xg_complete": True
         })
+        shot_rows.extend(match_shots)
     output.sort(key=lambda x: (x.get("date") or "", x["match_id"]))
+    shot_rows.sort(key=lambda x: (x["match_id"], x["period_index"], x["shot_key"]))
     return {
         "schema": "pitchapi-match-team-xg-v1",
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -189,6 +216,7 @@ def normalize(snapshot: Path):
         "matches_normalized": len(output),
         "matches_rejected": len(rejects),
         "matches": output,
+        "shots": shot_rows,
         "rejections": rejects
     }
 
