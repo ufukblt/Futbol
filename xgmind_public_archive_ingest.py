@@ -14,10 +14,21 @@ reader=csv.DictReader(io.StringIO(text))
 def valint(v):
     return int(v) if v not in (None,"") else None
 def valfloat(v):
-    return float(v) if v not in (None,"") else None
+    if v in (None,""): return None
+    n=float(v)
+    if not __import__("math").isfinite(n) or n < 0: raise ValueError(f"INVALID_XG_VALUE:{v}")
+    return n
 rows=[]
+seen_ids=set()
+duplicates=[]
 for r in reader:
     if r.get("league") not in ALLOWED: continue
+    match_id=str(r.get("match_id") or "").strip()
+    if not match_id: raise SystemExit("MISSING_CANONICAL_MATCH_ID")
+    if match_id in seen_ids:
+        duplicates.append(match_id)
+        continue
+    seen_ids.add(match_id)
     # Preserve nulls as null; never turn missing values into zero.
     rows.append({
       "match_id":r["match_id"],"match_date":r["match_date"],
@@ -34,9 +45,13 @@ for r in reader:
       "result":r.get("result") or None
     })
 if not rows: raise SystemExit("NO_BIG_FIVE_ROWS_FOUND")
+if duplicates: raise SystemExit(f"DUPLICATE_CANONICAL_MATCH_IDS:{len(duplicates)}")
+league_counts_all={l:sum(1 for x in rows if x["league"]==l) for l in sorted(ALLOWED)}
+if any(n==0 for n in league_counts_all.values()): raise SystemExit(f"BIG_FIVE_COVERAGE_GAP:{league_counts_all}")
 # Exclude rows without both xG values from the xG archive, but retain count in audit.
 eligible=[r for r in rows if r["xg_home"] is not None and r["xg_away"] is not None]
 if not eligible: raise SystemExit("NO_COMPLETE_XG_ROWS")
+if len(eligible)!=len(rows): raise SystemExit(f"UNEXPECTED_MISSING_XG_ROWS:{len(rows)-len(eligible)}")
 token=os.environ["XGMIND_OIDC_TOKEN"]
 endpoint="https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/xgmind-public-archive-ingest"
 headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
