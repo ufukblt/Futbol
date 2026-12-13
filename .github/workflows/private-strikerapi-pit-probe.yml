@@ -41,13 +41,14 @@ jobs:
           python reconcile_fixtures.py
           python adapt_source_snapshots.py --root . --out normalized_data
       - name: Select one exact ESPN-reconciled upcoming fixture per league
-        if: steps.key.outputs.configured == 'true'
+        if: steps.preflight.outputs.ready == 'true'
         run: |
           python prepare_pit_targets.py --fixtures normalized_data/normalized_fixtures.csv --out /tmp/pit_targets.csv --min-lead-hours 0.25
       - name: Build exact team-scoped venue history within 20 credits
-        if: steps.key.outputs.configured == 'true'
+        if: steps.preflight.outputs.ready == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+          PIT_EVENT_CREDITS: ${{ steps.preflight.outputs.event_credits }}
         run: |
           python strikerapi_pit_game_crosswalk.py --targets /tmp/pit_targets.csv --out /tmp/pit_crosswalk --last "${{ steps.preflight.outputs.last }}" --max-credits 20
           python - <<'PY'
@@ -75,7 +76,7 @@ jobs:
           print(f"Prepared {len(rows)} unique league-stage history matches across {report['unique_target_teams']} target clubs; event budget capped to remaining credits.")
           PY
       - name: Collect PIT shot xG within 400 additional credits
-        if: steps.key.outputs.configured == 'true'
+        if: steps.preflight.outputs.ready == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
         run: |
