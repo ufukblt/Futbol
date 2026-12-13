@@ -175,7 +175,7 @@ def build(root: Path, out: Path):
         "open-matchday":["fixture","home_goals","away_goals","home_shots","away_shots",
             "home_shots_on_target","away_shots_on_target","home_fouls","away_fouls",
             "home_corners","away_corners","home_yellow_cards","away_yellow_cards","home_red_cards","away_red_cards"],
-        "espn":["espn_event_id","espn_kickoff_utc"],
+        "espn":["espn_event_id","espn_kickoff_utc","confirmed_lineup"],
         "pitchapi":["xg","xga","shots","shots_on_target","big_chances","probable_lineup","confirmed_lineup"],
         "strikerapi":["odds","odds_movement","lineup","availability"],
         "manual":["injury","suspension","probable_lineup"],
@@ -212,7 +212,7 @@ def build(root: Path, out: Path):
         "outputs":{
             "fixtures":str(fixture_path),"observations":str(observation_path),"expected_matrix":str(expected_path)
         },
-        "policy":"No fuzzy joins; no inference; source IDs remain separate; ESPN match only from existing MATCHED reconciliation; xG/lineups/injuries/odds remain absent until source adapters provide verified records."
+        "policy":"No fuzzy joins; no inference; source IDs remain separate; ESPN match only from existing MATCHED reconciliation; xG/injuries/odds remain absent until source adapters provide verified records; confirmed lineups are added only by the strict ESPN pre-kickoff extractor."
     }
     (out/"adapter_manifest.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
     return summary
