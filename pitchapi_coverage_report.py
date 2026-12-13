@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Produce a sanitized, fixture-level PitchAPI coverage report from private raw snapshots."""
 import argparse
+import hashlib
 import json
 import math
 from collections import defaultdict
@@ -13,8 +14,12 @@ def read_payload(record):
     if not path.is_file():
         return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+        raw=path.read_bytes()
+        expected=str(record.get("sha256") or "").lower()
+        if expected and hashlib.sha256(raw).hexdigest()!=expected:
+            return None
+        return json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return None
 
 
