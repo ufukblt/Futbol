@@ -117,6 +117,20 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path,
     espn=read_json(espn_path)
     op=read_json(open_manifest_path)
 
+    # A fresh download can still contain stale upstream content. Require the
+    # upstream build timestamp and hash carried by the Open-Matchday collector.
+    upstream=op.get("upstream_build_summary") or {}
+    upstream_stamp=upstream.get("generated_at_utc")
+    upstream_sha=str(upstream.get("sha256","")).lower()
+    if not upstream_stamp or len(upstream_sha)!=64 or any(c not in "0123456789abcdef" for c in upstream_sha):
+        return {"status":"SKIPPED","reason":"MISSING_OR_INVALID_UPSTREAM_BUILD_PROVENANCE","created":0,"skipped":0}
+    upstream_age=(now-utc(upstream_stamp)).total_seconds()/3600
+    if upstream_age < -5/60 or upstream_age > 72 or upstream.get("freshness_status")!="FRESH":
+        return {"status":"SKIPPED","reason":"STALE_OR_FUTURE_UPSTREAM_BUILD","created":0,"skipped":0}
+    if any(str(r.get("upstream_build_summary_sha256","")).lower()!=upstream_sha
+           for r in op.get("records",[]) if r.get("dataset") in {"fixtures","results"}):
+        return {"status":"SKIPPED","reason":"UPSTREAM_BUILD_SUMMARY_HASH_MISMATCH","created":0,"skipped":0}
+
     # Source manifests must be timestamped, fresh and refer to the exact same captures.
     for label,stamp in (("ESPN",espn.get("created_at_utc")),
                         ("OPEN_MATCHDAY",op.get("created_at_utc")),
@@ -178,6 +192,15 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path,
         overdue_grace_hours=overdue_grace_hours,
         unresolved_lookback_hours=72,
     )
+    # Cross-check each normalized latest-result date against the upstream build summary.
+    for league,status in league_freshness.items():
+        result_record=next((r for r in manifest_records
+                            if r.get("dataset")=="results" and r.get("league")==league),None)
+        expected_latest=result_record.get("upstream_latest_result_date") if result_record else None
+        if not result_record or expected_latest != status.get("latest_result_date"):
+            status["eligible"]=False
+            status["status"]="INELIGIBLE"
+            status.setdefault("reasons",[]).append("UPSTREAM_LATEST_RESULT_DATE_MISMATCH")
     aliases=alias_registry.get("aliases",{})
     events={str(e.get("event_id")):e for e in espn.get("events",[]) if e.get("event_id")}
     created=[]
