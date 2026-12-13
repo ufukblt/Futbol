@@ -1,15 +1,7 @@
 name: PitchAPI verified xG ingestion
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/pitchapi-live-verification.yml"
-      - "offline_model_engine.py"
-      - "pitchapi_fixture_adapter.py"
-      - "pitchapi_team_strength_builder.py"
-      - "pitchapi_xg_normalizer.py"
-      - "create_pitchapi_prospective_locks.py"
-      - "forecast_locker.py"
+  # Full 60-day provider collection is scheduled/manual only. Code pushes run
+  # mocked regression tests and must not trigger duplicate paid-quota API pulls.
   workflow_dispatch:
   schedule:
     - cron: '15 3 * * *'
