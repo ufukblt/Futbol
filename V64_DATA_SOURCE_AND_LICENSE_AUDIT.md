@@ -68,3 +68,8 @@ This addendum supersedes older summaries where they conflict.
 - OddsRelay Terms effective 27 Oct 2026 define Starter/Pro as personal use; any Business, including internal use, requires Enterprise. Historical archive starts 17 Oct 2026 UK & Ireland and 16 Nov 2026 in other listed regions, appended overnight through prior UTC day.
 - StrikerAPI permits storage, own-model training/backtesting and commercial derived products while account remains open; raw feed/dataset and raw/bulk odds redistribution are prohibited. It provides no record-level revision history and no SLA.
 - Sources: https://oddsrelay.io/terms ; https://oddsrelay.io/docs/guides/historical-odds ; https://strikerapi.com/docs/usage-rights ; https://strikerapi.com/docs/timing-and-rights
+
+
+### Phase 2 coverage-report semantics
+
+The Phase 2 quality report counts only populated, in-scope values toward coverage; numeric zero and boolean false remain valid observed values, while NULL/empty values do not. It reports overall verified coverage separately from verified-pre-kickoff coverage and uses collection time (not event time) for freshness. Observations for fixture IDs outside the supplied league denominator cannot inflate coverage. An unknown denominator remains null rather than zero.
