@@ -45,6 +45,7 @@ jobs:
             echo "RESULT: SECRET_MISSING — PITCHAPI_API_KEY is not configured." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          # One-time post-reset verification uses the same bounded daily window.
           # Daily schedule stays inside the free-tier quota. A historical backfill is
           # explicit/manual and must provide both dates, avoiding repeated 60-day pulls.
           if [ -n "${PITCHAPI_FROM_DATE:-}" ] || [ -n "${PITCHAPI_TO_DATE:-}" ]; then
