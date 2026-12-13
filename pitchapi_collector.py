@@ -121,6 +121,8 @@ def is_target_league(match):
 def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None, fixture_status: str = "all"):
     if end < start:
         raise ValueError("--to must be on or after --from")
+    if fixture_status not in {"all", "played", "upcoming"}:
+        raise ValueError("--status must be all, played, or upcoming")
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"schema": "pitchapi-raw-snapshot-v1", "created_at_utc": utc_now(),
                 "window": {"from": start.isoformat(), "to": end.isoformat()},
