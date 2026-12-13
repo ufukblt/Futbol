@@ -26,11 +26,34 @@ class PITGameCrosswalkTests(unittest.TestCase):
             selected=(Path(d)/"out"/"pit_games.csv").read_text()
             self.assertNotIn("same-day",selected)
             self.assertNotIn("future",selected)
-            self.assertEqual(result["estimated_credits_used"],2)
-            self.assertEqual(mock.call_count,1)
+            self.assertEqual(result["estimated_credits_used"],4)
+            self.assertEqual(mock.call_count,2)
+            self.assertEqual({call.args[1]["team"] for call in mock.call_args_list}, {"Home Club", "Away Club"})
             rows=(Path(d)/"out"/"pit_games.csv").read_text().splitlines()
             self.assertEqual(len(rows),9)
             self.assertTrue(all(",league," in ("," + line + ",") for line in rows[1:]))
+
+    def test_team_queries_are_scoped_and_budgeted_per_unique_club(self):
+        payload={"data":{"games":[]}}
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"targets.csv"
+            p.write_text(
+                "date,league,home_team,away_team\\n"
+                "2026-12-12,Premier League,Arsenal,Chelsea\\n"
+                "2026-12-13,Premier League,Arsenal,Liverpool\\n",
+                encoding="utf-8"
+            )
+            with patch("strikerapi_pit_game_crosswalk.post",return_value=(payload,200,{})) as mock:
+                result=build(read_targets(p),Path(d)/"out","test-key",last=4,max_credits=6)
+            self.assertEqual(result["unique_target_teams"],3)
+            self.assertEqual(result["team_schedule_queries"],3)
+            self.assertEqual(result["estimated_credits_used"],6)
+            self.assertEqual(mock.call_count,3)
+            for call in mock.call_args_list:
+                params=call.args[1]
+                self.assertEqual(params["stage"],"league")
+                self.assertEqual(params["status"],"final")
+                self.assertEqual(params["limit"],100)
 
     def test_never_fuzzy_matches_team_names(self):
         games=[{"game_id":"1","status":"final","starts_at":"2026-12-01T12:00:00Z",
