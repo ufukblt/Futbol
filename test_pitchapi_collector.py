@@ -20,7 +20,7 @@ class PitchAPICollectorTests(unittest.TestCase):
     @patch("pitchapi_collector.urlopen")
     def test_collect_persists_raw_payloads_and_manifest(self, mocked):
         responses = [
-            FakeResponse({"data": {"matches": [{"id": "m_123456", "league": "Premier League", "home_team": {"id": "t_home", "name": "Arsenal"}, "away_team": {"id": "t_away", "name": "Chelsea"}, "kickoff_utc": "2026-12-12T15:00:00Z", "stage": "league"}]}}),
+            FakeResponse({"data": {"matches": [{"id": "m_123456", "league": "Premier League", "home_team": {"id": "t_home", "name": "Arsenal"}, "away_team": {"id": "t_away", "name": "Chelsea"}, "kickoff_utc": "2026-12-12T15:00:00Z", "stage": "league", "status": "FT"}]}}),
             FakeResponse({"data": {"id": "m_123456"}}),
             FakeResponse({"data": {"shots": []}}),
             FakeResponse({"data": {"home": {"confirmed": False, "lineup_type": "predicted"}}}),
@@ -37,6 +37,7 @@ class PitchAPICollectorTests(unittest.TestCase):
             self.assertEqual(manifest["match_index"][0]["home_team_id"], "t_home")
             self.assertEqual(manifest["match_index"][0]["away_team_id"], "t_away")
             self.assertEqual(manifest["match_index"][0]["league"], "Premier League")
+            self.assertTrue(manifest["match_index"][0]["completed"])
             self.assertTrue((Path(tmp) / "manifest.json").exists())
             lineup_record = next(x for x in manifest["records"] if x["source_key"].endswith("/lineups"))
             saved = json.loads(Path(lineup_record["path"]).read_text())
