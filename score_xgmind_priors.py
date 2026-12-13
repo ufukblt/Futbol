@@ -122,6 +122,97 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
     return forecasts, held
 
 
+
+LIVE_REQUIRED_PRIORS = {
+    "fixture_id","kickoff_utc","league","xg_source","snapshot_retrieved_utc","source_sha256","eligibility",
+    "home_prior_xg_for_avg10","home_prior_xg_against_avg10","away_prior_xg_for_avg10","away_prior_xg_against_avg10",
+    "home_prior_valid_matches","away_prior_valid_matches","home_latest_xg_match_date","away_latest_xg_match_date",
+    "home_xg_age_days","away_xg_age_days",
+}
+
+
+def score_live_archive_rows(prior_rows, source_manifest, max_xg_age_days=45, min_prior_matches=9):
+    """Score the current CC BY 4.0 archive's fixture-keyed priors as xG-only drafts."""
+    if (source_manifest.get("schema")!="xgmind-lagged-xg-snapshot-v1"
+            or source_manifest.get("source")!="xgmind_public_archive"):
+        raise ValueError("unsupported XG Mind live-archive manifest")
+    if source_manifest.get("license")!="CC BY 4.0" or source_manifest.get("lag_policy_status")!="EXPECTED_30_DAY_LAG":
+        raise ValueError("XG Mind live-archive licence or lag-policy gate failed")
+    digest=str(source_manifest.get("source_sha256",""))
+    if len(digest)!=64 or any(ch not in "0123456789abcdef" for ch in digest.lower()):
+        raise ValueError("XG Mind live-archive source SHA-256 is invalid")
+    retrieved=parse_utc(source_manifest["retrieved_at_utc"])
+    if len(prior_rows)!=int(source_manifest.get("fixture_count",-1)):
+        raise ValueError("XG Mind live-archive fixture row count mismatch")
+    eligible_count=sum(r.get("eligibility")=="ELIGIBLE_LAGGED_XG" for r in prior_rows)
+    if eligible_count!=int(source_manifest.get("prior_feature_numeric_rows",-1)):
+        raise ValueError("XG Mind live-archive eligible row count mismatch")
+
+    forecasts,held= [],Counter()
+    seen=set()
+    for row in prior_rows:
+        if row.get("eligibility")!="ELIGIBLE_LAGGED_XG":
+            held[row.get("eligibility","MISSING_STATUS")]+=1
+            continue
+        missing=LIVE_REQUIRED_PRIORS-set(row)
+        if missing:
+            raise ValueError("live prior-feature schema missing: "+",".join(sorted(missing)))
+        fixture_id=row["fixture_id"]
+        if not fixture_id or fixture_id in seen:
+            raise ValueError("live XG prior fixture IDs must be unique and nonblank")
+        seen.add(fixture_id)
+        if row.get("xg_source")!="xgmind_public_archive" or row.get("source_sha256")!=digest:
+            raise ValueError("live XG prior source provenance mismatch")
+        snapshot=parse_utc(row["snapshot_retrieved_utc"])
+        kickoff=parse_utc(row["kickoff_utc"])
+        if snapshot!=retrieved or snapshot>=kickoff:
+            held["SNAPSHOT_NOT_PRE_KICKOFF"]+=1
+            continue
+        baseline=source_manifest.get("by_league",{}).get(row["league"])
+        if not baseline:
+            held["MISSING_LEAGUE_BASELINE"]+=1
+            continue
+        home_age,away_age=int(row["home_xg_age_days"]),int(row["away_xg_age_days"])
+        home_last=date.fromisoformat(row["home_latest_xg_match_date"])
+        away_last=date.fromisoformat(row["away_latest_xg_match_date"])
+        if (home_age<0 or away_age<0 or home_age>max_xg_age_days or away_age>max_xg_age_days
+                or home_last>=kickoff.date() or away_last>=kickoff.date()
+                or (kickoff.date()-home_last).days!=home_age
+                or (kickoff.date()-away_last).days!=away_age):
+            held["STALE_OR_NON_PRIOR_XG"]+=1
+            continue
+        home_n,away_n=int(row["home_prior_valid_matches"]),int(row["away_prior_valid_matches"])
+        if home_n<min_prior_matches or away_n<min_prior_matches:
+            held["INSUFFICIENT_XG_HISTORY"]+=1
+            continue
+        home_for=as_float(row,"home_prior_xg_for_avg10")
+        home_against=as_float(row,"home_prior_xg_against_avg10")
+        away_for=as_float(row,"away_prior_xg_for_avg10")
+        away_against=as_float(row,"away_prior_xg_against_avg10")
+        base_home=float(baseline["avg_xg_home"]); base_away=float(baseline["avg_xg_away"])
+        if not all(math.isfinite(x) and x>0 for x in (base_home,base_away)):
+            held["INVALID_LEAGUE_BASELINE"]+=1
+            continue
+        lh=min(4.0,max(0.15,home_for*away_against/base_home))
+        la=min(4.0,max(0.15,away_for*home_against/base_away))
+        prediction=summarize(lh,la)
+        forecasts.append({
+            "fixture_id":fixture_id,"league":row["league"],
+            "home_team_id":row.get("home_team_id",""),"away_team_id":row.get("away_team_id",""),
+            "kickoff_utc":row["kickoff_utc"],"input_cutoff_utc":retrieved.isoformat().replace("+00:00","Z"),
+            "lambda_home":prediction["lambda_home"],"lambda_away":prediction["lambda_away"],
+            "p_home":prediction["p_home"],"p_draw":prediction["p_draw"],"p_away":prediction["p_away"],
+            "score":prediction["score"],"score_probability":prediction["score_probability"],
+            "top3":json.dumps(prediction["top3"],ensure_ascii=False,separators=(",",":")),
+            "home_xg_age_days":home_age,"away_xg_age_days":away_age,
+            "home_prior_valid_matches":home_n,"away_prior_valid_matches":away_n,
+            "home_latest_xg_match_date":home_last.isoformat(),"away_latest_xg_match_date":away_last.isoformat(),
+            "xg_source":"xgmind_public_archive_last10","source_snapshot_retrieved_utc":retrieved.isoformat().replace("+00:00","Z"),
+            "source_sha256":digest,"license":"CC BY 4.0","forecast_status":"DRAFT_XG_ONLY_NOT_LOCKED",
+        })
+    return forecasts,held
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--priors", required=True)
@@ -135,7 +226,14 @@ def main():
             raise ValueError("XG Mind prior-feature CSV schema is incomplete")
         prior_rows = list(reader)
     source_manifest = json.loads(Path(args.source_manifest).read_text(encoding="utf-8"))
-    forecasts, held = score_rows(prior_rows, source_manifest, args.max_xg_age_days)
+    if source_manifest.get("schema")=="xgmind-lagged-xg-snapshot-v1":
+        forecasts,held=score_live_archive_rows(prior_rows,source_manifest,args.max_xg_age_days)
+        source_name="XG Mind public CC BY 4.0 lagged archive"
+        source_kind="xgmind_public_archive_last10"
+    else:
+        forecasts,held=score_rows(prior_rows,source_manifest,args.max_xg_age_days)
+        source_name="XG Mind CC BY 4.0 bootstrap"
+        source_kind="xgmind_bootstrap_last10"
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     fields = list(forecasts[0]) if forecasts else [
@@ -151,7 +249,7 @@ def main():
         "forecast_count": len(forecasts), "held_count": sum(held.values()),
         "held_reasons": dict(held), "max_xg_age_days": args.max_xg_age_days,
         "forecast_status": "DRAFT_XG_ONLY_NOT_LOCKED",
-        "source": "XG Mind CC BY 4.0",
+        "source": source_name,"xg_source":source_kind,
         "model_ingestion_enabled": False,
     }
     (out / "xg_forecast_manifest.json").write_text(
