@@ -1,0 +1,184 @@
+# V64 — Derinlemesine Veri Kaynağı Araştırması
+
+**Araştırma tarihi:** 2026-12-13  
+**Kapsam:** Premier League, La Liga, Bundesliga, Serie A, Ligue 1  
+**Karar:** Kaynak envanteri güncellendi; canlı payload doğrulaması ve sağlayıcı kabulü hâlâ OPEN. Bu rapor hiçbir kaynağı üretime terfi ettirmez.
+
+## 1. Yönetici özeti
+
+Beş büyük lig için ücretsiz, tam kapsamlı, gerçek zamanlı, zaman damgalı ve bahis odaklı model kullanım hakları net tek bir sağlayıcı doğrulanamadı. En sağlıklı mimari, fikstür/sonuç, xG, kadro, sakatlık-ceza, oran ve maç istatistiklerini ayrı kaynak sınıflarında tutmak; her gözlemin kaynak ve zaman kanıtını saklamak; kaynaklar arası anlaşmazlıkları ortalamak yerine incelemeye almaktır.
+
+En güçlü teknik aday StrikerAPI'nin league-stage crosswalk + shot-event PIT xG hattıdır; ancak 500 ücretsiz kredi/ay tüm beş lig ve tüm maçlar için yeterli değildir. OpenFootAPI Developer planı top-five xG/shot maps ve confirmed lineups sunan ücretli bir challenger olarak dikkat çekiyor; fakat her maçta xG bulunacağı garanti değil ve upstream kaynak lisansları yanıt bazında geçerli. PitchAPI'nin 11 Aralık 2026 tarihli koşulları API çıktılarının kullanımına geniş izin verse de ürün dokümanı bunun bahis entegrasyonu için lisanslı feed olmadığını açıkça belirtiyor; bu nedenle bahis iş akışına bağlanması yazılı açıklama olmadan onaylanamaz.
+
+## 2. Kaynak bazında araştırma ve karar
+
+### Fikstür ve sonuç
+
+| Kaynak | Kapsam / teknik durum | Haklar ve sınırlamalar | V64 kararı |
+|---|---|---|---|
+| OpenFootball football.json | Beş büyük lig fikstür ve sonuç JSON'u; basit ve kolay çapraz kontrol | Veri deposu CC0 1.0 beyan ediyor. Günlük otomatik build, upstream Football.TXT'nin günlük güncellendiği anlamına gelmiyor. V64'te 2026/27 dosyalarının son içerik commit'i 22 Eylül 2026 idi. | Lisans açısından en temiz bağımsız kontrol; güncel içerik commit'i 72 saatten eskiyse sonuç doğrulamasında kullanılamaz. |
+| Open-Matchday | Fikstür, sonuç ve bazı maç istatistikleri; günlük CSV | Bilgilendirme ve non-commercial kullanım; satma, alt lisanslama veya ticari feed sunma yasak. Alttaki ESPN, FotMob, football-data.co.uk vb. kaynakların hakları ayrıca geçerli. | Mevcut araştırma fikstür katmanında tutulabilir; ticari/üretim veri feed'i değil. |
+| ESPN public endpoints | Fikstür, sonuç, event/summary ve bazı istatistikler; mevcut çapraz kontrol | İncelenen kamuya açık dokümanlarda genel bir açık veri lisansı veya yeniden kullanım izni doğrulanmadı. | Operasyonel çapraz kontrol; haklar netleşmeden kalıcı/dağıtılabilir veri kaynağı sayılmaz. |
+| StrikerAPI list_games | Fikstür/sonuç; league ve knockout stage ayrımı, UTC kickoff ve provider game ID | 2 kredi/çağrı; model kullanımı ve saklama şartları StrikerAPI hesabı açıkken izinli. | Gerçek API ID ve lig-stage crosswalk için güçlü aday; gerçek beş-lig payload testi gerekli. |
+| API-Football | Fikstür/sonuç, 100 istek/gün ücretsiz; sezon ve müsabaka kapsamı sınırlı olabilir | Sağlayıcı doğrudan yeniden satışı yasaklıyor; üçüncü taraf lig verileri için ticari hakları kendisinin vermediğini, betting platform/TV/fantasy kullanımlarında ek hak gerekebileceğini belirtiyor. | İkinci API challenger; lisans ve gerçek sezon/lig coverage incelemesi olmadan üretime alınmaz. |
+
+OpenFootball deposu CC0 beyanı ve günlük build açıklaması yapıyor; fakat README, upstream Football.TXT girdilerinin otomatik günlük güncellenmediğini de açıkça söylüyor. V64'teki gerçek 2026/27 içerik commit'i 22 Eylül 2026 olduğundan, güncel dosya URL'sinden yeniden indirilmiş olması onu güncel sonuç kaynağı yapmaz.
+
+### xG ve şut verisi
+
+| Kaynak | xG türü ve kapsam | Lisans / zamanlama | V64 kararı |
+|---|---|---|---|
+| StrikerAPI get_events | Şut bazlı xG, xg_point_in_time, şut konumu, penalty flag; ayrıca kart, korner, faul ve diğer olaylar. get_events 10 kredi/maç. | xg_point_in_time önceki sezonlarla eğitilmiş modelle değerlenir; normal xg sezon içi yeniden değerlenebilir. Event/box-score verisi günlük güncellenir ve maç sonrası yaklaşık 1,5 gün yeniden çekilebilir. Kayıt bazında revision history yok. | Güncel beş lig PIT xG için ilk teknik aday. Gerçek snapshot'ı kickoff öncesinde kendimiz yakalamalıyız; xg_point_in_time tek başına tarihsel kayıt yakalama zamanını kanıtlamaz. |
+| OpenFootAPI | Developer planında top-five xG ve shot maps; kaynak shot map varsa per-shot xG ve takım toplamı. Eksik maçta 404 feature_not_available dönebilir. | Developer 14 USD/ay ve 250.000 istek/ay. Her yanıt source/license metadata taşır; kaynak lisansı ayrı ayrı geçerli. İç model eğitimi ve saklama OpenFootAPI koşullarında izinli, ancak upstream lisansı bu izni daraltabilir. SLA yok. | Ücretli, güçlü ikinci challenger; maç bazlı coverage ve source/license metadata ölçülmeden xG ana kaynağı yapılmaz. |
+| PitchAPI | 77 müsabaka; şut bazlı xG/xGOT, koordinatlar, olaylar ve kadro. Free: 15.000 istek/gün, güncel sezon + önceki sezon. | 11 Aralık 2026 koşulları API çıktısı için geniş ticari/iç kullanım ve türev eser izni veriyor; ancak API dokümanı bunun bahis entegrasyonu için lisanslı feed olmadığını söylüyor ve üçüncü taraf lig haklarını sağlayıcıya ait saymıyor. | Teknik olarak en kuvvetli ücretsiz xG adayı; bahis modelinde kullanım amacı için yazılı açıklama alınana kadar HOLD. |
+| XGMind public archive | 25.494 maçta maç bazlı home/away xG; şut bazlı xG/npxG alanı doğrulanmadı. | CC BY 4.0; açık arşiv 30 gün gecikmeli. Son listelenen otomatik senkron 9 Aralık 2026. | Geçmiş model araştırması ve bağımsız benchmark; canlı maç önü xG kaynağı değil. |
+| OpenPlay v0.1.0 | 26.536 maç, 41,6 milyon event, 669.404 xG'li şut; 2014/15–2025/26. Beş ligde event coverage yaklaşık %99,74–%99,98. | CC BY 4.0, atıf: “openplay (Noah Bair)”. Statik geçmiş veri; 2026/27 canlı sezonu yok. Upstream veri hakları ayrıca gözden geçirilmeli. | Tarihsel shot/xG araştırması için en güçlü açık challenger. |
+| 11footy | Beş büyük lig; event, shot xG, lineups, takım/oyuncu istatistikleri; sezon sonrasında/round sonrası yeniden kurulur. | CC BY-NC 4.0; non-commercial only. Build timestamp, her maç kaydının geçmiş kickoff anında mevcut olduğunu kanıtlamaz. | Non-commercial tarihsel karşılaştırma; ticari kullanım için dışarıda. |
+| StatsBomb Open Data | Seçilmiş turnuva ve sezonlarda event, lineup ve shot verisi; tüm beş ligin her sezonu değil. | Araştırma/analiz amacı ve yayınlarda StatsBomb atfı/logo koşulu. Genel ticari yeniden kullanım veya tüm ligleri kapsayan canlı feed izni değil. | Seçilmiş sezonlarda metodoloji ve xG model araştırması. |
+
+StrikerAPI'nin kritik teknik ayrıntıları:
+- get_events, her maç için 10 kredi; shot event içinde xg, xg_point_in_time, penalty ve konum alanları bulunuyor.
+- list_games 2 kredi; stage=league ile normal lig maçları, stage=knockout ile eleme/kupa ayrılabiliyor. Kupa/Avrupa maçları lig formuna karıştırılmamalı.
+- get_team_stats 5 kredi; dokümana göre sezon ortalamaları league ve cup aşamalarını birlikte içerebilir. Bu endpoint, league-only son beş maç xG geçmişinin yerine kullanılamaz.
+- get_lineups 5 kredi; açıklanan ilk 11 ve yedekleri verir. Tahmin edilen kadro ile onaylanmış takım kağıdı ayrı tutulmalı.
+- get_availability 5 kredi; 'absent' son iki veya daha fazla maç günü kadrosunda görülmemeyi anlatır. Bu sakatlık teşhisi değildir; sakat, cezalı, hasta, teknik tercih veya başka sebep olabilir.
+- 500 ücretsiz kredi/ay: bir hedef maç için iki takımın beşer önceki maçının tamamı farklıysa 10 maç × 10 kredi = 100 kredi. Beş ligde birer hedef maç için 50 event çağrısı = 500 kredi; beş league schedule sorgusu için 10 kredi daha gerekir. Toplam 510 kredi, ücretsiz kotayı aşar. Dört geçmiş maç/takım kullanılırsa yaklaşık 410 krediye sığabilir ama V63'ün beş maçlık xG tamlık koşulunu karşılamaz. Odds, lineup ve availability çağrıları buna dahil değildir.
+
+Önemli zaman kuralı: StrikerAPI'nin xg_point_in_time alanı xG modelinin sezon içi gelecek verisiyle yeniden eğitilmesini önlemeye yöneliktir; ancak provider'ın geçmiş shot kaydını bizim tarihsel tahmin cutoff'umuzdan önce hangi anda yayınladığını tek başına kanıtlamaz. Geçmiş backtestte gerçek point-in-time kanıtı için V64'ün kendi pre-kickoff snapshot'ı, yakalama zamanı ve SHA-256 kaydı gerekir. Kayıt bazlı revizyon geçmişi bulunmadığından, sonradan indirilen güncel cevap eski tahmin anının aynısı kabul edilemez.
+
+### Kadro, sakatlık ve ceza
+
+| Kaynak | Ne sağlar | Kritik sınırlama | Karar |
+|---|---|---|---|
+| Kulüp ve liglerin resmî duyuruları | Basın toplantısı, sakatlık açıklaması, ceza kararı, maç günü kadrosu ve resmî ilk 11 | Tek bir merkezi, standart beş-lig sakatlık API'si değil; her kayıt için yayın zamanı ve kaynak URL'si gerekir. | Sakatlık/ceza için birincil kanıt. |
+| StrikerAPI get_lineups | Açıklanan ilk 11, yedekler ve değişiklikler; 5 kredi | Genellikle maç öncesi takım kağıdı kulüpçe açıklandıktan sonra; tarihsel lineup, gelecekteki tahmin kadrosu değildir. | Onaylanmış ilk 11 için aday. |
+| StrikerAPI get_availability | Son maç günü kadroları, ilk 11/oynama dakikası, eksik kalınan maç sayısı ve kart bilgileri; 5 kredi | 'Absent' nedeni açıklamaz; sakatlık olarak etiketlenemez. | Yalnızca squad-presence sinyali; injury feed değil. |
+| API-Football | Injuries endpoint: injured/suspended gibi nedenler; yaklaşık 4 saatte bir güncelleme. Lineups: kapsanan müsabakalarda yaklaşık 20–40 dakika önce, aksi durumda maç sonrası gelebilir. | Coverage müsabaka bazında değişir; sezon kısıtlı; lig hakları ve betting use için ek izinler söz konusu olabilir. | Çapraz kontrol adayı; her lig için coverage flag ve pre-match timestamp zorunlu. |
+| 11footy / OpenPlay | Tarihsel kadro ve oyuncu dakikaları | Canlı sakatlık kanıtı değil; 11footy non-commercial. | Yük/rotasyon geçmişi için tarihsel araştırma. |
+
+Bir oyuncunun kadroda bulunmaması sakatlık değildir. V64 kayıt sözlüğü CONFIRMED_INJURED, CONFIRMED_SUSPENDED, DOUBTFUL, ILLNESS_REPORTED, RETURNED_TO_TRAINING, ABSENT_REASON_UNKNOWN ve PROBABLE_LINEUP/CONFIRMED_STARTING_XI durumlarını ayrı tutmalıdır. Her kayıt source_url, published_at_utc, captured_at_utc ve valid_for_kickoff_utc taşımadan model girdisi olamaz.
+
+### Oran ve piyasa verisi
+
+| Kaynak | Piyasa geçmişi | Kullanım hakkı / kısıt | V64 kararı |
+|---|---|---|---|
+| StrikerAPI | get_odds: maç 5 / gün 10 kredi; get_line_at_time 5; get_line_movement 10. Doküman üst liglerde maç başına 14–22 bookmaker snapshot'ı, çoğunlukla kickoff'tan 1–2 hafta önce ile yaklaşık 10 dakika önce arasında olduğunu söylüyor. | Kendi model/backtest ve türetilmiş ürün kullanımına hesap açıkken izin veriliyor; ham/bulk odds feed dağıtımı yasak. 'final' satırında captured_at null ise gerçek yakalama zamanı bilinmiyor ve strict PIT özelliği olarak kabul edilmemeli. | Özel, düşük hacimli odds araştırması için ilk aday; snapshot timestamp null olan kayıtlar pre-match feature setinden çıkarılır. |
+| OddsRelay | Açılış/kapanış, fiyat hareketleri, bookmaker ve exchange geçmişi; archive 17 Ekim 2026 UK/IE ve 16 Kasım 2026 diğer listelenen bölgelerden başlıyor. | Kişisel kullanım self-serve; her türlü Business ve şirket içi kullanım için Enterprise Order gerekir. | Yalnızca kesin kişisel kullanım ise deneme/araştırma; iş kullanımı varsa Enterprise olmadan dışarıda. |
+| API-Football | Pre-match odds endpoint; bookmaker/market coverage fixture bazında değişebilir. | 100 istek/gün ücretsiz; terms, üçüncü taraf veri haklarının sağlayıcı tarafından verilmediğini ve betting platform entegrasyonunda ek lisans gerekebileceğini söylüyor. | İkinci odds snapshot challenger; true open/close geçmişi kanıtlanmadan opening/closing denmez. |
+| Football Charts | Personal plan xG ve kapanış 1X2/O-U/BTTS market ortalamaları sunuyor; 25 istek/gün anahtarsız ücretsiz, kişisel araştırma planı ücretli. | Kişisel kullanım/araştırma; market average, her bookmaker için ham açılış-kapanış serisi değildir. | Yalnızca bağımsız kapanış-piyasa benchmark'ı. |
+| OpenFootAPI | Odds endpoint model-derived fair odds ve implied probabilities; gerçek bookmaker fiyatı olarak tanımlanmıyor. | Developer plan ücretli; kaynak metadata ve upstream rights geçerli. | Bookmaker odds kaynağı değil; ayrı fair-odds challenger. |
+
+Odds kabul kuralları: bookmaker, market, selection, line, decimal_odds, published_at, captured_at, timezone, fixture ID ve source snapshot hash zorunlu. Aynı bookmaker/market/timestamp için tam 1-X-2 yoksa no-vig 1X2 hesaplanmaz. Tek snapshot opening/closing hareketi değildir. Kickoff'ta veya sonrasında yakalanmış oran pre-match modele girmez. StrikerAPI'nin 'opening' tanımı elde tuttuğu ilk capture'dır; bookmaker'ın ilk kez fiyat açtığı an olmak zorunda değildir.
+
+### Korner, kart, şut ve hakem
+
+- StrikerAPI get_events shots/cards/set_pieces/fouls/corners verisini tek maç event listesinde sunuyor; 10 kredi/maç. Event type ve takım tarafı doğrulanmalı; bir maçta eksik event listesi sıfır korner veya sıfır kart olarak yorumlanamaz.
+- API-Football fixture statistics listesinde shots, corner kicks, fouls, offsides, possession, yellow/red cards bulunuyor. İstatistik coverage ve fixture response'u lig/maç bazında kontrol edilmeli.
+- OpenPlay tarihsel event/shot datası CC BY 4.0 ve beş ligde yüksek event coverage sağlıyor; güncel 2026/27 feed'i değil.
+- 11footy maç istatistiklerinde league report ve feed katmanlarını ayırıyor; rapor katmanı ligler için kullanılabilir, ancak CC BY-NC 4.0 kısıtı var.
+- Hakem ataması için bu araştırmada beş ligde güncel, lisansı net ve makine tarafından çekilebilir tek bir kaynak doğrulanmadı. Resmî lig maç merkezi/atama duyuruları kaynak bazında izlenmeli; atama yoksa referee UNKNOWN kalmalı.
+
+## 3. Kaynak kullanım hakları — önemli düzeltmeler
+
+1. PitchAPI koşulları 11 Aralık 2026 tarihinde güncellenmiş ve API çıktısının ticari/iç kullanımına geniş izin veriyor. Bununla birlikte aynı ürünün API dokümanı 'betting integration için licensed feed değil' diyor ve üçüncü taraf lig haklarını sağlamadığını belirtiyor. Eski V64 notundaki 'yazılı izin olmadan hiçbir ticari kullanım' ifadesi fazla geneldi; yeni karar alan bazlıdır: özel araştırma için teknik probe düşünülebilir, betting integration/dağıtım için yazılı açıklama gerekir.
+2. OpenFootAPI koşulları iç istatistik araştırması, model eğitimi, değerlendirme ve saklamaya izin veriyor; ancak her yanıttaki meta.sources ve meta.license ile upstream kaynak lisanslarının ayrıca taşınmasını şart koşuyor. API'nin kendi koşulları upstream lisansı genişletemez.
+3. API-Football free planının 100 istek/gün ve çok sayıda endpoint içermesi, lig/organizasyon haklarını vermez. Terms üçüncü taraf lig haklarının kullanıcı tarafından doğrulanması gerektiğini ve betting platform entegrasyonunda ek izin gerekebileceğini açıkça belirtiyor.
+4. OddsRelay self-serve ücretli planları kişisel kullanım içindir. Business için, şirketin kendi iç araştırma/model kullanımı dahi Enterprise Order gerektirir. Kullanım sınıfı netleşmeden ücretli plan alınmamalı.
+5. Open-Matchday non-commercial derleme; upstream sağlayıcı hakları ayrıca geçerli. OpenFootball CC0 veri deposu; OpenPlay CC BY 4.0; 11footy CC BY-NC 4.0. Bu lisanslar birbirinin yerine geçmez.
+
+## 4. V64 için önerilen kaynak mimarisi
+
+### A. Fikstür ve sonuç
+- Birincil operasyonel fixture crosswalk: mevcut Open-Matchday + ESPN karşılaştırması, ancak non-commercial ve hakları sınırlı olarak etiketli.
+- Bağımsız açık lisans doğrulaması: OpenFootball CC0; ancak içerik commit yaşı 72 saati aşıyorsa skor doğrulamasında STALE.
+- StrikerAPI list_games: private provider crosswalk ve stage/team ID teyidi; gerçek payload testinden sonra eklenir.
+- Hiçbir kaynak tek başına sonucu overwrite etmez; anlaşmazlık ayrı gözlem olarak saklanır.
+
+### B. xG
+- Tarihsel açık araştırma: OpenPlay (CC BY 4.0) + XGMind (CC BY 4.0), ayrı provider namespace ve ayrı model kolu. 11footy yalnızca non-commercial audit ortamında.
+- Güncel beş-lig PIT shot xG: StrikerAPI get_events + exact list_games(stage=league) crosswalk; gerçek capture time ve SHA-256 ile özel depoda.
+- OpenFootAPI Developer, bütçe onaylanırsa ikinci xG/lineup challenger. Her maç için meta.sources, license, xG completeness ve 404 coverage raporlanır.
+- PitchAPI, betting workflow için yazılı intended-use açıklaması gelene kadar ana modele bağlanmaz.
+- Farklı sağlayıcıların xG değerleri tek ortalamada birleştirilmez; her sağlayıcı ayrı xG arm olarak test edilir.
+
+### C. Kadro ve eksikler
+- Onaylanmış XI: resmî kulüp/lig duyurusu ve StrikerAPI get_lineups çapraz kontrolü; API-Football coverage flag ikinci kontrol.
+- Muhtemel XI: ayrı PROBABLE etiketi; confirmed XI ile karıştırılmaz.
+- Sakatlık/ceza: resmî kulüp/lig/disciplinary kaydı birincil; API-Football injuries yardımcı sinyal. StrikerAPI availability sadece squad-presence; injury teşhisi değildir.
+
+### D. Oran
+- İlk teknik aday StrikerAPI: pre-match snapshot history ve odds; null capture time veya kickoff sonrası yakalanan kayıtlar strict PIT için elenir.
+- OddsRelay ancak kullanım kişisel ise self-serve araştırma; iş/ürün kullanımı Enterprise yazılı sözleşme olmadan yok.
+- API-Football odds yalnızca ayrı challenger; true opening/closing serisi ve bookmaker coverage ayrıca kanıtlanır.
+- Odds yoksa EV ve market hareketi UNKNOWN kalır; olasılık üretmek için bookmaker odds kullanılmaz.
+
+### E. Korner/kart/şut/hakem
+- StrikerAPI events ve API-Football fixture statistics current challenger; OpenPlay historical benchmark.
+- Hakem için resmi atama kanıtı yoksa UNKNOWN; takım/lig ortalamasından hakem adı veya kart profili türetilmez.
+
+## 5. Canlı provider test protokolü — sonraki kaynak aşaması
+
+Her sağlayıcı için gerçek API key, gerçek cevap ve her beş ligde ayrı test olmadan coverage PASS verilmeyecek.
+
+1. **Kimlik:** lig/season/stage, provider fixture ID, home/away team ID, kickoff UTC ve exact crosswalk. Fuzzy eşleştirme yok.
+2. **Zaman:** source event/publication time, provider captured_at, V64 first_seen_at, retrieval time ve source changelog. Null captured_at strict historical PIT değildir.
+3. **xG:** her maç için shots count, shot xG sum, xg_point_in_time coverage, penalty flag coverage, home/away totals, missingness ve duplicate event IDs.
+4. **Kadro:** probable/confirmed role, lineup publication time, captured time, bench and formation; confirmed XI yalnızca resmi team sheet kanıtıyla.
+5. **Eksikler:** injury/suspension reason, official URL, publication and capture time. Absent squad member is not injury.
+6. **Odds:** bookmaker × market × selection × line × timestamp; opening/closing yalnızca provider history bunu açıkça sunuyorsa.
+7. **İstatistik:** shots, shots on target, corners, cards, fouls için null vs zero ayrımı ve provider method/layer kaydı.
+8. **Haklar:** provider terms version/date, upstream source/license, storage duration, model training, derived outputs, raw data retention and redistribution permission.
+9. **Kararlılık:** en az üç ayrı toplama penceresinde her lig için coverage/freshness tekrar ölçülür; tek başarılı cevap üretim kabulü değildir.
+10. **Gizlilik:** key yalnızca özel GitHub Actions Secret/private env; raw payload public repo/artifact'a çıkmaz. Yalnızca onaylanmış aggregate coverage raporu paylaşılır.
+
+## 6. Açık engeller
+
+- Gerçek API anahtarları bu araştırma sırasında kullanılmadı; hiçbir sağlayıcıya canlı çağrı yapıldığı iddia edilmiyor.
+- StrikerAPI free quota, tüm hedef maçların beşer önceki xG maçlarını, kadro ve odds verilerini aynı ayda kapsamaya yetmiyor.
+- OpenFootAPI xG/lineup için Developer plan gerekir; her maçta shot map bulunacağı garanti değil.
+- PitchAPI betting-integration sınırı ve upstream league rights netleştirilmeden betting model pipeline'ına alınamaz.
+- API-Football third-party competition rights ve betting use izni net değil.
+- OddsRelay business/internal-business kullanımı Enterprise gerektiriyor.
+- Beş ligde güncel ve lisansı açık injury feed, tüm maçlarda xG, eksiksiz bookmaker opening/closing ve hakem atamalarını tek başına sağlayan ücretsiz kaynak bulunamadı.
+- OpenFootball current-season content stale; Open-Matchday non-commercial; ESPN license unresolved.
+
+## 7. Kaynaklar — resmî doküman ve lisans sayfaları
+
+- PitchAPI terms (11 Dec 2026): https://pitchapi.dev/terms
+- PitchAPI football API / 77 competitions / shot xG / betting-feed limitation: https://pitchapi.dev/football-data-api
+- PitchAPI API reference: https://pitchapi.dev/docs
+- StrikerAPI timing and rights: https://strikerapi.com/docs/timing-and-rights
+- StrikerAPI usage rights: https://strikerapi.com/docs/usage-rights
+- StrikerAPI get_events: https://strikerapi.com/docs/get-events
+- StrikerAPI get_lineups: https://strikerapi.com/docs/get-lineups
+- StrikerAPI get_availability: https://strikerapi.com/docs/get-availability
+- StrikerAPI get_team_stats: https://strikerapi.com/docs/get-team-stats
+- StrikerAPI list_games: https://strikerapi.com/docs/list-games
+- StrikerAPI get_odds: https://strikerapi.com/docs/get-odds
+- StrikerAPI get_line_at_time: https://strikerapi.com/docs/get-line-at-time
+- StrikerAPI get_line_movement: https://strikerapi.com/docs/get-line-movement
+- OpenFootAPI docs: https://openfootapi.com/docs
+- OpenFootAPI terms: https://openfootapi.com/terms
+- OpenFootAPI pricing: https://openfootapi.com/pricing
+- API-Football pricing: https://www.api-football.com/pricing
+- API-Football terms: https://www.api-football.com/terms
+- API-Football docs: https://www.api-football.com/documentation_v3
+- OddsRelay terms: https://oddsrelay.io/terms
+- OddsRelay historical odds docs: https://oddsrelay.io/docs/guides/historical-odds
+- OpenFootball README: https://github.com/openfootball/football.json
+- OpenFootball CC0: https://github.com/openfootball/football.json/blob/master/LICENSE.md
+- OpenFootball commit history: https://github.com/openfootball/football.json/commits
+- Open-Matchday license and attribution: https://github.com/oladeeayo/open-matchday
+- OpenPlay repository: https://github.com/nlbair/openplay
+- OpenPlay v0.1.0 release: https://github.com/nlbair/openplay/releases
+- XGMind public archive: https://github.com/ddzyx/xgmind-football-xg-dataset
+- 11footy dataset and CC BY-NC 4.0 terms: https://github.com/fm-devlab/11footy-dataset
+- StatsBomb Open Data: https://github.com/hudl/open-data
+
+## 8. Nihai karar
+
+**Kaynak araştırması: dokümantasyon ve lisans incelemesi tamamlandı; canlı veri doğrulaması tamamlanmadı.**
+
+Bir sonraki işlem sırası: (1) mevcut Open-Matchday/ESPN/OpenFootball kaynağının güncel dosya bazlı freshness doğrulaması, (2) StrikerAPI için tek ve bütçesi önceden hesaplanmış beş-lig örnek probe, (3) API anahtarı olmadan denenebilen OpenFootAPI public/demo katmanının sadece fixture/metadata kontrolü, (4) ücretli plan veya yeni abonelik gerektiren hiçbir işlem için kullanıcı adına satın alma yapılmadan teknik coverage/rights raporu. Ancak bunlardan sonra model parity, SQLite production ops ve walk-forward aşamalarına dönülecek.
+
+**Faz 2, model promotion, ana dal merge ve tarihsel arşiv değişikliği yoktur.**
