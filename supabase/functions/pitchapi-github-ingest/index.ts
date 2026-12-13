@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
       rejectionReasons[reason] = (rejectionReasons[reason] || 0) + 1;
     }
     const rejectionDiagnostics = (body.rejections as Array<Record<string, unknown>>)
-      .filter((item) => item.reason === "SHOT_SCHEMA_UNAVAILABLE")
+      .filter((item) => ["SHOT_SCHEMA_UNAVAILABLE", "SHOT_DATA_UNAVAILABLE", "SHOT_SCHEMA_INVALID"].includes(String(item.reason)))
       .slice(0, 20)
       .map((item) => ({
         match_id: typeof item.match_id === "string" ? item.match_id : null,
@@ -126,7 +126,7 @@ Deno.serve(async (req: Request) => {
     if (!runId) return response(502, { error: "INGESTION_RUN_ID_MISSING" });
 
     const linkedRows = rows.map((r: Record<string, unknown>) => ({ ...r, ingestion_run_id: runId }));
-    const writeRes = await fetch(url + "/rest/v1/pitchapi_match_xg?on_conflict=provider,provider_match_id", {
+    const writeRes = await fetch(url + "/rest/v1/pitchapi_match_xg_snapshots?on_conflict=provider,provider_match_id,ingestion_run_id", {
       method: "POST", headers: { ...headers, prefer: "resolution=ignore-duplicates,return=representation" },
       body: JSON.stringify(linkedRows)
     });
