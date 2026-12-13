@@ -99,6 +99,8 @@ def build(targets, out, key, last=4, max_credits=100, from_date=None, to_date=No
             params["to"] = to_date
         try:
             payload, status, headers = post("list_games", params, key)
+            # A successful HTTP response consumes credits even if its JSON schema is invalid.
+            credits_used += COST_PER_TEAM
             data = payload.get("data", payload) if isinstance(payload, dict) else {}
             games = data.get("games") if isinstance(data, dict) else None
             if not isinstance(games, list):
@@ -111,7 +113,6 @@ def build(targets, out, key, last=4, max_credits=100, from_date=None, to_date=No
                 "http_status": status, "games_returned": len(games),
                 "sha256": digest,
             })
-            credits_used += COST_PER_TEAM
         except (RuntimeError, ValueError) as exc:
             errors.append({"league": league, "team": team_name, "error": str(exc)})
 
