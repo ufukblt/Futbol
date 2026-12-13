@@ -1,4 +1,4 @@
-import json, tempfile, unittest
+import hashlib, json, tempfile, unittest
 from pathlib import Path
 
 from pitchapi_coverage_report import build_coverage_report
@@ -21,7 +21,7 @@ class PitchAPICoverageReportTests(unittest.TestCase):
             for endpoint,payload in payloads.items():
                 path=root/f"{endpoint}.json"
                 path.write_text(json.dumps(payload),encoding="utf-8")
-                records.append({"source_key":f"matches/m_123/{endpoint}","path":str(path),"http_status":200})
+                records.append({"source_key":f"matches/m_123/{endpoint}","path":str(path),"http_status":200,"sha256":hashlib.sha256(path.read_bytes()).hexdigest()})
             manifest={
                 "matches_seen":1,"match_index":[{
                     "match_id":"m_123","league":"Premier League",
@@ -54,7 +54,7 @@ class PitchAPICoverageReportTests(unittest.TestCase):
             manifest={"matches_seen":1,"match_index":[{
                 "match_id":"m_456","league":"La Liga","kickoff_utc":"2026-12-12T15:00:00Z",
                 "completed":True,"home_team_id":"home","away_team_id":"away"
-            }],"records":[{"source_key":"matches/m_456/shots","path":str(path),"http_status":200}],
+            }],"records":[{"source_key":"matches/m_456/shots","path":str(path),"http_status":200,"sha256":hashlib.sha256(path.read_bytes()).hexdigest()}],
                 "errors":[],"data_shape_errors":[]}
             mp=root/"manifest.json";mp.write_text(json.dumps(manifest),encoding="utf-8")
             report=build_coverage_report(mp,"2026-12-13T10:00:00Z")
