@@ -285,3 +285,78 @@ Official documentation, coverage explorer, pricing and terms were reviewed on 20
 Decision: **TECHNICAL CHALLENGER / LIVE PAYLOAD AND RIGHTS AUDIT OPEN.** Free Starter may be used to test fixture/result coverage. Developer is a possible second xG/lineup challenger only after per-match source/licence metadata, 2026/27 sample coverage and intended-use rights are reviewed. No purchase or provider promotion has occurred.
 
 Official references: https://openfootapi.com/docs ; https://openfootapi.com/coverage ; https://openfootapi.com/pricing ; https://openfootapi.com/terms .
+
+
+## 15. Free-source re-audit — 2026-12-13 (no paid tiers)
+
+This pass explicitly excludes paid Developer plans, trials, and any provider whose free plan does not cover the intended feature. Provider marketing claims are not accepted as coverage evidence; only real payloads and rights checks can promote a source.
+
+### 15.1 11footy dataset — NOT YET DOWNLOADABLE / HOLD
+
+- Repository: https://github.com/fm-devlab/11footy-dataset
+- The README advertises 115,000 matches, five top leagues, shots with xG, lineups, match events, team/player statistics, referee records and absence/suspension tables. Its declared data licence is CC BY-NC 4.0, non-commercial only.
+- The repository's only public commit is dated 2026-11-10. CHANGELOG.md still says Unreleased and describes the first public release as forthcoming. .gitignore excludes the database and CSV data assets because they are intended to ship as release assets, not git files. The current repo tree contains schema/docs/checksum declarations, not the promised database/CSV payloads.
+- Therefore the advertised data has not passed a download, checksum, row-count, current-season or fixture-level coverage test. Do not ingest it and do not count it as an available source yet.
+- Even after release, CC BY-NC 4.0 is not an unrestricted commercial-use licence. Keep it out of any commercial product absent separate permission.
+
+Decision: RESEARCH CANDIDATE ONLY / NOT AVAILABLE FOR INGESTION.
+
+### 15.2 openplay — STRONG HISTORICAL xG/EVENT CANDIDATE / RIGHTS HOLD
+
+- Repository: https://github.com/nlbair/openplay ; release data-v0.1.0 is marked preview and dated 2026-11-03.
+- Published coverage: Premier League 4,556/4,560 matches (99.91%); La Liga 4,559/4,560 (99.98%); Serie A 4,549/4,561 (99.74%); Bundesliga 3,670/3,672 (99.95%); Ligue 1 4,229/4,236 (99.83%). The snapshot covers 2014/15–2025/26, not 2026/27.
+- Release claims 26,536 matches with event data, 41.6 million events and 669,404 shots with xG. It includes match, event, lineup, player-match, team-match and shot tables plus explicit known-gap/data-issue files. The release states CC BY 4.0 and attribution openplay (Noah Bair).
+- xG is the maintainer's own shot model, not an upstream provider xG field. This is useful as an independent historical model benchmark, not as a live current-season feed.
+- The repository README does not identify the original event-data provider. A secondary source audit reports match URLs in the data point to WhoScored pages; WhoScored's upstream data rights are not addressed in the openplay README. The uploader's CC BY declaration alone is not sufficient evidence that all upstream rights are cleared for our intended use.
+- Before ingestion, inspect the release's licence and metadata, verify checksums and sample rows, and obtain/confirm the upstream rights basis. If rights remain unclear, use only as a research lead and do not promote to model inputs.
+
+Decision: HISTORICAL COVERAGE IS PROMISING / UPSTREAM RIGHTS AND PAYLOAD QA OPEN.
+
+### 15.3 XG Mind public archive — HISTORICAL MATCH-LEVEL xG CANDIDATE
+
+- Repository: https://github.com/ddzyx/xgmind-football-xg-dataset ; DOI: https://doi.org/10.7910/DVN/IJ84J8
+- The actual GitHub CSV was read and parsed: 25,595 rows, from 2023-01-18 through 2026-11-13. The five target leagues account for 7,601 rows: Premier League 1,438; La Liga 1,469; Bundesliga 1,221; Serie A 2,275; Ligue 1 1,198.
+- For the five target leagues, latest observed match date in the file is 2026-11-08. This is a historical archive with a stated 30-day lag cutoff, not a source for current upcoming fixtures or the latest matchweeks.
+- Fields include anonymised match ID, date, league/team names, score, team-level xg_home/xg_away, shots, shots on target, corners and possession. It does not provide shot-level xG, lineups, injuries, odds or referee assignments. Match IDs are anonymised, so cross-source joins must use carefully verified league/date/team mapping and remain unresolved when ambiguous.
+- The repository advertises CC BY 4.0; Harvard Dataverse catalogue metadata also lists CC BY 4.0. However the GitHub archive reports 25,595 xG rows while the Dataverse catalogue description reports an earlier 4,000-fixture / 3,811-xG release. Version/snapshot identity and upstream source methodology must be reconciled before use.
+- This can help retrospective xG benchmarking after row-level reconciliation. It cannot close the current xG freshness blocker.
+
+Decision: HISTORICAL CROSS-CHECK CANDIDATE / VERSION, PROVENANCE AND MATCH-JOIN QA OPEN.
+
+### 15.4 open-matchday — CURRENT FREE RESULTS/STATISTICS CANDIDATE
+
+- Repository: https://github.com/oladeeayo/open-matchday
+- The five current-season result CSVs were fetched from GitHub and parsed. Current 2026/27 rows observed: Premier League 140 (latest result 2026-12-06); La Liga 151 (latest 2026-12-07); Bundesliga 109 (latest 2026-12-11); Serie A 141 (latest 2026-12-11); Ligue 1 118 (latest 2026-12-11).
+- The repository documents daily rebuilds, results, fixtures, half-time scores, goal minutes and match stats including shots, fouls, cards and corners. Its README says detailed stats are present on about 19% of result rows; corner splits are reported for the top-10 leagues. It explicitly has no xG, lineups, injuries, odds or play-by-play.
+- Its own terms describe informational/non-commercial use and say upstream provider rights remain with the providers. Its source set includes ESPN, OpenLigaDB, fixturedownload, football-data.co.uk, FotMob and Soccerway. Source attribution is available per row, but upstream terms must still be honoured; do not treat the compilation's terms as overriding upstream restrictions.
+- This is useful as a free current fixture/result cross-check, with field-level missingness preserved. Do not infer stats for blank fields.
+
+Decision: CURRENT FIXTURE/RESULT CROSS-CHECK CANDIDATE / UPSTREAM RIGHTS AND ROW-LEVEL QA OPEN.
+
+### 15.5 OpenFootball football.json — PUBLIC-DOMAIN FIXTURE/RESULT BACKUP
+
+- Repository: https://github.com/openfootball/football.json ; licence file declares CC0 1.0.
+- It covers the five target leagues with fixtures and results in JSON and no API key. The project says its generated JSON is auto-refreshed daily, but its upstream Football.TXT league sources are not themselves automatically refreshed daily.
+- It contains no xG, match statistics, lineups, injuries or odds. Use only as an independent fixture/result cross-check after checking actual current-season rows and source freshness.
+
+Decision: CC0 RESULTS BACKUP / FRESHNESS CHECK REQUIRED.
+
+### 15.6 Other free-tier candidates and exclusions
+
+- football-data.co.uk provides free historical results, match stats and opening/closing odds, but its own data page restricts use to private individuals and explicitly excludes commercial/data-training products using automated bots, scrapers or AI. Do not feed it into the automated V64 model pipeline.
+- StatsBomb Open Data is free for selected research use and includes events/lineups for selected competition-seasons. It is not full five-league coverage. Its terms request source attribution and use of the StatsBomb logo when publishing analysis. Keep as a limited research benchmark only.
+- API-Football's official Free plan is USD 0 with 100 requests/day and lists fixtures, lineups, injuries, odds and statistics. Per-league/season feature coverage varies and the provider says coverage=true does not guarantee complete match-level availability. Third-party dataset QA reports its expected_goals field behaves as a shots-zone formula rather than a shot-level xG model. Do not accept it as the V64 xG source; it may only be considered for a small free-key coverage probe of other fields.
+- football-data.org Free covers the five target top flights within its 12-competition list, but its free tier provides delayed scores, fixtures and tables, not xG or advanced match statistics. It may serve as a low-priority result cross-check only.
+- PitchAPI advertises a EUR 0 plan with a free key, 15,000 requests/day, shot-level xG, lineups and events for 77 competitions. However its own terms page says it is not a licensed feed for betting integration. Because V64 is used for betting-oriented predictions, exclude it from model ingestion. Its event-feed provenance is also not sufficiently identified in the reviewed public documentation.
+
+### 15.7 Source architecture decision
+
+1. Current fixtures/results: retain the existing Open-Matchday + ESPN reconciliation path; evaluate OpenFootball CC0 as an independent result cross-check.
+2. Historical xG: test XG Mind's 30-day-lag archive for row-level historical benchmarking, not current locks.
+3. Historical event/shot xG: keep openplay as a candidate pending upstream rights clarification and payload checksum/QA.
+4. Do not accept 11footy until its actual release assets exist and pass verification.
+5. No free source found in this pass closes current five-league xG, lineups, injury, bookmaker odds and referee coverage simultaneously.
+6. No paid tier, developer plan, paid trial, or source with a stated prohibition on betting integration is approved.
+7. Missing fields remain NULL/UNVERIFIED. No source is promoted into model inputs on documentation claims alone.
+
+Research references: https://github.com/fm-devlab/11footy-dataset ; https://github.com/nlbair/openplay ; https://github.com/ddzyx/xgmind-football-xg-dataset ; https://github.com/oladeeayo/open-matchday ; https://github.com/openfootball/football.json ; https://www.football-data.co.uk/data ; https://github.com/hudl/open-data ; https://www.api-football.com/pricing ; https://www.football-data.org/pricing ; https://pitchapi.dev/terms .
