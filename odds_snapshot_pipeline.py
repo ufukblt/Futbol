@@ -47,8 +47,8 @@ def summarize_odds(rows):
     return {"markets":[{"fixture_id":k[0],"bookmaker":k[1],"market":k[2],"outcome":k[3],**derive_observed_window(v)} for k,v in sorted(groups.items(),key=lambda x:str(x[0]))],
             "rows_seen":len(rows),"eligible_pre_kickoff_rows":sum(bool(r.get("model_eligible")) for r in rows)}
 
-def normalize_oddsrelay_change(row,kickoff_at,collected_at,fixture_id=None,home_team=None,away_team=None):
-    """Map OddsRelay change rows; preserve provider IDs and canonicalize only explicit 1X2 labels."""
+def normalize_oddsrelay_change(row,kickoff_at,collected_at,fixture_id=None,home_team=None,away_team=None,history_gaps=None):
+    """Map one OddsRelay change row; explicit gap-free metadata is required for model use."""
     raw_outcome=str(row.get("outcome") or "").strip()
     outcome=raw_outcome
     if raw_outcome.casefold() in {"draw","tie"}: outcome="X"
@@ -61,5 +61,14 @@ def normalize_oddsrelay_change(row,kickoff_at,collected_at,fixture_id=None,home_
             "outcome":outcome,"decimal_odds":row.get("price"),
             "observed_at":row.get("timestamp"),"event_time":row.get("last_update") or row.get("timestamp"),
             "collected_at":collected_at}
+    out=normalize_odds_row(mapped,kickoff_at)
+    if not isinstance(history_gaps,(list,tuple)):
+        out["model_eligible"]=False;out["status"]="UNKNOWN";out["history_status"]="GAP_STATUS_UNKNOWN"
+        out["history_gap_count"]=None
+    elif history_gaps:
+        out["model_eligible"]=False;out["status"]="UNKNOWN";out["history_status"]="GAPS_PRESENT"
+        out["history_gap_count"]=len(history_gaps)
+    else:
+        out["history_status"]="GAP_FREE";out["history_gap_count"]=0
     # Exchange rows use back_price/lay_price, not bookmaker decimal price; keep them out of 1X2 no-vig.
-    return normalize_odds_row(mapped,kickoff_at)
+    return out
