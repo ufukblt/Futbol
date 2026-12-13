@@ -42,6 +42,8 @@ def validate_lock(lock):
         raise ValueError("NOT_A_GENUINE_PREMATCH_LOCK")
     if cutoff > created:
         raise ValueError("INPUT_CUTOFF_AFTER_FORECAST_CREATION")
+    if not str(lock.get("model_version", "")).startswith("xgmind"):
+        raise ValueError("NOT_XGMIND_MODEL_VERSION")
     xg = (lock.get("predictions") or {}).get("xg")
     if not isinstance(xg, dict):
         raise ValueError("XG_TRACK_UNAVAILABLE")
@@ -98,7 +100,8 @@ def score_one(lock, audit, xg):
         "top3_hit": int(actual_score in top3_scores), "result_logloss": logloss,
         "result_brier": brier, "home_goal_abs_error": abs(lh-hg),
         "away_goal_abs_error": abs(la-ag), "result_source": result_source,
-        "model_version": lock.get("model_version")
+        "model_version": lock.get("model_version"),
+        "xg_freshness_status": (lock.get("data_quality") or {}).get("xg_freshness_status", "UNKNOWN")
     }
 
 def mean(values):
@@ -176,11 +179,13 @@ def evaluate(lock_root=LOCKS, audit_root=AUDITS, out_root=OUT, iterations=10000)
     overall = summarize(rows)
     by_league = {league: summarize([r for r in rows if r["league"] == league])
                  for league in sorted({r["league"] for r in rows if r["league"]})}
+    by_freshness = {label: summarize([r for r in rows if r["xg_freshness_status"] == label])
+                    for label in sorted({r["xg_freshness_status"] for r in rows})}
     report = {
         "schema": "xgmind-independent-scorecard-v1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "policy": "Only integrity-verified immutable pre-kickoff locks with matching post-kickoff result audits are scored. No draft forecasts, late locks, missing results, or modified records are included.",
-        "model_track": "predictions.xg only", "overall": overall, "by_league": by_league,
+        "model_track": "predictions.xg only", "overall": overall, "by_league": by_league, "by_freshness": by_freshness,
         "uncertainty": cluster_bootstrap(rows, iterations=iterations),
         "excluded_count": len(excluded),
         "excluded_reasons": dict(sorted(Counter(x["reason"] for x in excluded).items())),
