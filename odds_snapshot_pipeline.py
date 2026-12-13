@@ -45,12 +45,18 @@ def summarize_odds(rows):
     return {"markets":[{"fixture_id":k[0],"bookmaker":k[1],"market":k[2],"outcome":k[3],**derive_observed_window(v)} for k,v in sorted(groups.items(),key=lambda x:str(x[0]))],
             "rows_seen":len(rows),"eligible_pre_kickoff_rows":sum(bool(r.get("model_eligible")) for r in rows)}
 
-def normalize_oddsrelay_change(row,kickoff_at,collected_at,fixture_id=None):
-    """Map OddsRelay's documented change row; do not fabricate provider record IDs."""
+def normalize_oddsrelay_change(row,kickoff_at,collected_at,fixture_id=None,home_team=None,away_team=None):
+    """Map OddsRelay change rows; preserve provider IDs and canonicalize only explicit 1X2 labels."""
+    raw_outcome=str(row.get("outcome") or "").strip()
+    outcome=raw_outcome
+    if raw_outcome.casefold() in {"draw","tie"}: outcome="X"
+    elif raw_outcome=="1" or raw_outcome.upper()=="X" or raw_outcome=="2": outcome=raw_outcome.upper()
+    elif home_team and raw_outcome.casefold()==str(home_team).casefold(): outcome="1"
+    elif away_team and raw_outcome.casefold()==str(away_team).casefold(): outcome="2"
     mapped={"fixture_id":fixture_id,"provider_event_id":row.get("event_id"),
             "source_id":"oddsrelay","source_record_id":row.get("source_record_id"),
             "bookmaker":row.get("bookmaker"),"market":row.get("market"),
-            "outcome":row.get("outcome"),"decimal_odds":row.get("price"),
+            "outcome":outcome,"decimal_odds":row.get("price"),
             "observed_at":row.get("timestamp"),"event_time":row.get("timestamp"),
             "collected_at":collected_at}
     # Exchange rows use back_price/lay_price, not bookmaker decimal price; keep them out of 1X2 no-vig.
