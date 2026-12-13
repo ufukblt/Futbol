@@ -1,4 +1,7 @@
-import unittest, tempfile, json
+import unittest, tempfile, json, csv, sys
+from openpyxl import Workbook
+from unittest.mock import patch
+import offline_model_engine
 from pathlib import Path
 from datetime import date, datetime, timezone, timedelta
 from offline_model_engine import poisson, score_distribution, summarize, outcome, means, predict, load_provider_team_strength, predict_xg_provider, team_history_freshness
@@ -38,6 +41,52 @@ class OfflineModelTests(unittest.TestCase):
             "2026-12-13T12:00:00Z","2026-12-14T18:00:00Z"
         )
         self.assertIsNone(result)
+
+    def test_offline_engine_routes_xg_model_to_xgmind_without_provider_blending(self):
+        root=Path(__file__).parent
+        with tempfile.TemporaryDirectory() as td:
+            temp=Path(td)
+            workbook=temp/"synthetic.xlsx"
+            wb=Workbook()
+            ws=wb.active
+            ws.title="Mac_Duzeyi"
+            ws.append(["Lig","Tarih","Ev Sahibi","Deplasman","Ev Gol","Dep Gol","Ev xG","Dep xG"])
+            matches=[
+                ("2026-12-09","Arsenal","Chelsea",2,0,1.7,0.4),
+                ("2026-12-10","Chelsea","Arsenal",0,1,0.6,1.2),
+                ("2026-12-11","Arsenal","Liverpool",2,1,1.8,0.9),
+                ("2026-12-09","Aston Villa","Tottenham Hotspur",1,0,1.3,0.7),
+                ("2026-12-10","Tottenham Hotspur","Aston Villa",1,2,1.0,1.5),
+                ("2026-12-11","Aston Villa","Newcastle",2,1,1.6,0.8),
+            ]
+            for row in matches:
+                ws.append(["Premier League",row[0],*row[1:]])
+            alias=wb.create_sheet("Takim_Adi_Denetimi")
+            alias.append(["Lig","Kaynak takım adı","Standart eşleşme anahtarı"])
+            for name,key in [("Arsenal","arsenal"),("Chelsea","chelsea"),("Liverpool","liverpool"),
+                             ("Aston Villa","astonvilla"),("Tottenham Hotspur","tottenhamhotspur"),
+                             ("Newcastle","newcastle")]:
+                alias.append(["Premier League",name,key])
+            wb.save(workbook)
+            fixtures=temp/"fixtures.csv"
+            with fixtures.open("w",encoding="utf-8",newline="") as handle:
+                writer=csv.DictWriter(handle,fieldnames=["date","league","home","away","input_cutoff_utc","kickoff_utc"])
+                writer.writeheader()
+                writer.writerow({"date":"2026-12-14","league":"Premier League","home":"Arsenal","away":"Aston Villa",
+                                 "input_cutoff_utc":"2026-12-13T13:00:00Z","kickoff_utc":"2026-12-14T18:00:00Z"})
+            out=temp/"offline_outputs"
+            argv=["offline_model_engine.py","--workbook",str(workbook),"--fixtures",str(fixtures),
+                  "--xgmind-bootstrap",str(root/"data/xgmind/bootstrap_team_state_2026-12-04.csv"),
+                  "--xgmind-manifest",str(root/"data/xgmind/bootstrap_team_state_2026-12-04.manifest.json"),
+                  "--xgmind-aliases",str(root/"team_alias_registry_v64.json")]
+            with patch.object(offline_model_engine,"OUT",out), patch.object(sys,"argv",argv):
+                offline_model_engine.main()
+            forecast=json.loads((out/"offline_forecasts_draft.json").read_text(encoding="utf-8"))["forecasts"][0]
+            self.assertEqual(forecast["xg_source"],"xgmind_bootstrap_last10")
+            self.assertEqual(forecast["provider_xg_status"],"ELIGIBLE_XGMIND_BOOTSTRAP")
+            self.assertIsNotNone(forecast["xg"].get("score"))
+            self.assertIsNotNone(forecast["xg"].get("p_home"))
+            self.assertIsNotNone(forecast["harman50"])
 
     def test_poisson_mass_grid_normalized(self):
         d=score_distribution(1.4,1.1)
