@@ -100,6 +100,87 @@ async function ingestShotBatch(body: Record<string, unknown>, url: string, heade
     duplicate_shots_ignored: rows.length - insertedCount });
 }
 
+
+async function ingestLineupBatch(body: Record<string, unknown>, url: string, headers: Record<string, string>) {
+  const lineups = body.lineups;
+  if (!Array.isArray(lineups) || lineups.length < 1 || lineups.length > 200) {
+    return response(400, { error: "INVALID_LINEUP_BATCH" });
+  }
+  const rows = [];
+  for (const x of lineups as Array<Record<string, unknown>>) {
+    const leagueId = String(x.league_id || "");
+    const expectedLeague = ALLOWED_COMPETITIONS.get(leagueId);
+    const homeConfirmed = x.home_confirmed;
+    const awayConfirmed = x.away_confirmed;
+    const expectedStatus = homeConfirmed === true && awayConfirmed === true ? "CONFIRMED_BOTH" :
+      homeConfirmed === false && awayConfirmed === false ? "PREDICTED_BOTH" : "MIXED";
+    const kickoff = iso(x.kickoff_utc);
+    const observed = iso(x.observed_at_utc);
+    const validXI = (v: unknown) => Array.isArray(v) && v.length === 11 &&
+      v.every((p) => p && typeof p === "object" && typeof (p as Record<string, unknown>).player_id === "string") &&
+      new Set(v.map((p) => String((p as Record<string, unknown>).player_id))).size === 11;
+    if (!expectedLeague || x.league !== expectedLeague || typeof x.match_id !== "string" ||
+        typeof x.home_team_id !== "string" || typeof x.away_team_id !== "string" || x.home_team_id === x.away_team_id ||
+        typeof x.home_team !== "string" || typeof x.away_team !== "string" ||
+        typeof homeConfirmed !== "boolean" || typeof awayConfirmed !== "boolean" ||
+        x.lineup_status !== expectedStatus || !kickoff || !observed || new Date(kickoff) <= new Date(observed) ||
+        !validXI(x.home_starters) || !validXI(x.away_starters) ||
+        !isSha(x.lineup_payload_sha256) || !isSha(x.match_payload_sha256) ||
+        typeof x.source_url !== "string" || !x.source_url.startsWith("https://api.pitchapi.dev/v1/matches/")) {
+      return response(422, { error: "LINEUP_ROW_FAILED_VALIDATION", match_id: String(x.match_id || "") });
+    }
+    rows.push({
+      provider: "pitchapi", provider_match_id: x.match_id, league_id: leagueId, league: expectedLeague,
+      kickoff_utc: kickoff, observed_at_utc: observed,
+      home_team_id: x.home_team_id, home_team: x.home_team,
+      away_team_id: x.away_team_id, away_team: x.away_team,
+      lineup_status: expectedStatus, home_confirmed: homeConfirmed, away_confirmed: awayConfirmed,
+      home_formation: typeof x.home_formation === "string" ? x.home_formation : null,
+      away_formation: typeof x.away_formation === "string" ? x.away_formation : null,
+      home_lineup_type: typeof x.home_lineup_type === "string" ? x.home_lineup_type : null,
+      away_lineup_type: typeof x.away_lineup_type === "string" ? x.away_lineup_type : null,
+      home_coach: typeof x.home_coach === "string" ? x.home_coach : null,
+      away_coach: typeof x.away_coach === "string" ? x.away_coach : null,
+      home_starters: x.home_starters, away_starters: x.away_starters,
+      home_bench: Array.isArray(x.home_bench) ? x.home_bench : [],
+      away_bench: Array.isArray(x.away_bench) ? x.away_bench : [],
+      lineup_payload_sha256: x.lineup_payload_sha256, match_payload_sha256: x.match_payload_sha256,
+      source_url: x.source_url
+    });
+  }
+  const runRes = await fetch(url + "/rest/v1/pitchapi_ingestion_runs", {
+    method: "POST", headers: { ...headers, prefer: "return=representation" },
+    body: JSON.stringify({ source: "pitchapi_lineups", started_at: iso(body.created_at_utc) || new Date().toISOString(),
+      completed_at: null, status: "started", match_rows: 0, team_strength_rows: 0,
+      rejected_rows: Array.isArray(body.rejections) ? body.rejections.length : 0,
+      metadata: { schema: body.schema, source_window: body.source_window, submitted_lineups: rows.length } })
+  });
+  if (!runRes.ok) return response(502, { error: "LINEUP_INGESTION_RUN_CREATE_FAILED" });
+  const runRows = await runRes.json();
+  const runId = runRows?.[0]?.id;
+  if (!runId) return response(502, { error: "LINEUP_INGESTION_RUN_ID_MISSING" });
+  const linked = rows.map((r: Record<string, unknown>) => ({ ...r, ingestion_run_id: runId }));
+  const writeRes = await fetch(url + "/rest/v1/pitchapi_lineup_snapshots?on_conflict=provider,provider_match_id,observed_at_utc,lineup_payload_sha256", {
+    method: "POST", headers: { ...headers, prefer: "resolution=ignore-duplicates,return=representation" },
+    body: JSON.stringify(linked)
+  });
+  if (!writeRes.ok) {
+    await fetch(url + "/rest/v1/pitchapi_ingestion_runs?id=eq." + runId, { method: "PATCH", headers,
+      body: JSON.stringify({ status: "failed", completed_at: new Date().toISOString(), metadata: { error: (await writeRes.text()).slice(0, 400) } }) });
+    return response(502, { error: "LINEUP_SNAPSHOT_WRITE_FAILED" });
+  }
+  const inserted = await writeRes.json();
+  const insertedCount = Array.isArray(inserted) ? inserted.length : 0;
+  const done = await fetch(url + "/rest/v1/pitchapi_ingestion_runs?id=eq." + runId, { method: "PATCH", headers,
+    body: JSON.stringify({ status: "completed", completed_at: new Date().toISOString(), match_rows: insertedCount,
+      metadata: { schema: body.schema, source_window: body.source_window, submitted_lineups: rows.length,
+        inserted_lineups: insertedCount, duplicate_lineups_ignored: rows.length - insertedCount } }) });
+  if (!done.ok) return response(502, { error: "LINEUP_INGESTION_RUN_FINALIZE_FAILED" });
+  return response(200, { status: "completed", ingestion_run_id: runId,
+    lineups_submitted: rows.length, lineups_inserted: insertedCount,
+    duplicate_lineups_ignored: rows.length - insertedCount });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return response(405, { error: "POST_REQUIRED" });
   const auth = req.headers.get("authorization") || "";
@@ -120,6 +201,9 @@ Deno.serve(async (req: Request) => {
     const headers = { apikey: serviceKey, authorization: "Bearer " + serviceKey, "content-type": "application/json" };
     if (body?.schema === "pitchapi-shot-xg-v1") {
       return await ingestShotBatch(body, url, headers);
+    }
+    if (body?.schema === "pitchapi-pre-match-lineup-v1") {
+      return await ingestLineupBatch(body, url, headers);
     }
     if (body?.schema !== "pitchapi-match-team-xg-v1" || !Array.isArray(body.matches) || !Array.isArray(body.rejections)) {
       return response(400, { error: "INVALID_NORMALIZED_SCHEMA" });
