@@ -1,4 +1,4 @@
-import csv, json, tempfile, unittest
+import csv, hashlib, json, tempfile, unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from create_pitchapi_prospective_locks import create_locks
@@ -10,9 +10,12 @@ def prediction(score="1-0"):
 class PitchApiProspectiveLockTests(unittest.TestCase):
     def setup_files(self,root,kickoff="2026-12-14T10:00:00Z"):
         matches=root/"matches.json"; matches.write_text(json.dumps({"schema":"pitchapi-match-team-xg-v1","matches":[]}))
+        matches_hash=hashlib.sha256(matches.read_bytes()).hexdigest()
         features=root/"features.json"; features.write_text(json.dumps({"schema":"pitchapi-team-strength-input-v1","team_strength":[
-            {"league":"Premier League","team_id":"h1","venue":"home","source_snapshot_sha256":"a"*64,"npxg_complete":True},
-            {"league":"Premier League","team_id":"a1","venue":"away","source_snapshot_sha256":"b"*64,"npxg_complete":True}]}))
+            {"league":"Premier League","team_id":"h1","venue":"home","source_snapshot_sha256":"a"*64,"npxg_complete":True,
+             "games":5,"observed_at_utc":"2026-12-13T11:58:00Z","source_match_ids":["m1","m2","m3","m4","m5"]},
+            {"league":"Premier League","team_id":"a1","venue":"away","source_snapshot_sha256":"b"*64,"npxg_complete":True,
+             "games":5,"observed_at_utc":"2026-12-13T11:58:00Z","source_match_ids":["m6","m7","m8","m9","m10"]}]} ))
         rec=root/"rec.json"; rec.write_text(json.dumps({"records":[]}))
         fixtures=root/"fixtures.csv"
         with fixtures.open("w",newline="",encoding="utf-8") as f:
@@ -23,7 +26,10 @@ class PitchApiProspectiveLockTests(unittest.TestCase):
         draft=root/"draft.json"; draft.write_text(json.dumps({"schema":"draft-not-locked","forecasts":[{
             "league":"Premier League","date":"2026-12-14","home":"Arsenal","away":"Chelsea",
             "form":prediction(),"xg":prediction(),"harman50":prediction(),"data_status":"READY",
-            "provider_xg_status":"ELIGIBLE","xg_source":"pitchapi_team_last5","history_freshness":{"fresh":True}}]}))
+            "provider_xg_status":"ELIGIBLE","xg_source":"pitchapi_team_last5","history_freshness":{"fresh":True},
+            "asof_filter":{"status":"ASOF_FILTERED"},
+            "history_provenance":{"normalized_history_file_sha256":matches_hash,"league_history_source_hash_manifest_sha256":"d"*64},
+            "xg":{**prediction(),"input_source":"pitchapi_team_last5","source_snapshot_ids":["a"*64,"b"*64]}}]} ))
         return draft,fixtures,matches,features,rec
 
     def test_locks_only_ready_pitchapi_tracks_before_kickoff(self):
