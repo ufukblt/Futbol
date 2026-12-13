@@ -103,7 +103,7 @@ class TestV64Phase2(unittest.TestCase):
   self.assertIsNone(x["xgot"])
   self.assertTrue(x["model_eligible"])
  def test_oddsrelay_change_mapper_uses_provider_timestamp(self):
-  x=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"1","price":2.1},K,"2026-12-14T17:01:00Z","fixture-1")
+  x=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"1","price":2.1},K,"2026-12-14T17:01:00Z","fixture-1",history_gaps=[])
   self.assertTrue(x["model_eligible"])
   self.assertEqual(x["provider_event_id"],"evt-1")
   self.assertIsNone(x["source_record_id"])
@@ -261,6 +261,17 @@ class TestV64Phase2(unittest.TestCase):
    manifest["storage_permission_approved"]=False
    Path(s.manifest_path).write_text(json.dumps(manifest))
    self.assertFalse(store.verify(s))
+
+
+
+ def test_oddsrelay_history_with_gaps_is_not_model_eligible(self):
+  x=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"1","price":2.1},K,"2026-12-14T17:01:00Z","fixture-1",history_gaps=[{"timestamp":"2026-12-14T16:30:00Z","why":"source interruption"}])
+  self.assertFalse(x["model_eligible"])
+  self.assertEqual(x["history_status"],"GAPS_PRESENT")
+ def test_oddsrelay_history_without_gap_metadata_is_unknown(self):
+  x=normalize_oddsrelay_change({"event_id":"evt-1","timestamp":"2026-12-14T17:00:00Z","bookmaker":"Book A","market":"h2h","outcome":"1","price":2.1},K,"2026-12-14T17:01:00Z","fixture-1")
+  self.assertFalse(x["model_eligible"])
+  self.assertEqual(x["history_status"],"GAP_STATUS_UNKNOWN")
 
 if __name__ == "__main__":
  unittest.main()
