@@ -1,0 +1,87 @@
+name: Collect OpenPlay historical xG data
+
+on:
+  push:
+    paths:
+      - ".github/workflows/openplay-historical-collect.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect-openplay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Download OpenPlay release and checksum manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p openplay_data
+          base="https://github.com/nlbair/openplay/releases/download/data-v0.1.0"
+          curl --fail --location --retry 3 "$base/checksums.json" -o openplay_data/checksums.json
+          files=(
+            "matches.parquet"
+            "shots.parquet"
+            "team_match_stats.parquet"
+            "teams.parquet"
+            "competitions.parquet"
+            "coverage.csv"
+            "known_gaps.csv"
+            "data_issues.csv"
+          )
+          for file in "${files[@]}"; do
+            echo "Downloading $file"
+            curl --fail --location --retry 3 "$base/$file" -o "openplay_data/$file"
+          done
+      - name: Verify release checksums and record provenance
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("openplay_data")
+          checksums = json.loads((root / "checksums.json").read_text())
+          files = [
+              "matches.parquet", "shots.parquet", "team_match_stats.parquet",
+              "teams.parquet", "competitions.parquet", "coverage.csv",
+              "known_gaps.csv", "data_issues.csv"
+          ]
+          manifest = {
+              "source": "OpenPlay",
+              "release": "data-v0.1.0",
+              "license": "CC-BY-4.0",
+              "required_attribution": "openplay (Noah Bair)",
+              "downloaded_at_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+              "files": []
+          }
+          for name in files:
+              item = checksums.get(name)
+              if not item or not item.get("sha256"):
+                  raise SystemExit(f"Missing published checksum for {name}")
+              digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
+              if digest != item["sha256"]:
+                  raise SystemExit(f"SHA256 mismatch: {name}")
+              manifest["files"].append({
+                  "name": name, "sha256": digest,
+                  "bytes": (root / name).stat().st_size
+              })
+          (root / "COLLECTION_MANIFEST.json").write_text(
+              json.dumps(manifest, indent=2), encoding="utf-8"
+          )
+          (root / "ATTRIBUTION.txt").write_text(
+              "Data: OpenPlay data-v0.1.0. License: CC BY 4.0. "
+              "Required attribution: openplay (Noah Bair). "
+              "This is a historical snapshot through 2025/26, not a live feed.\\n",
+              encoding="utf-8"
+          )
+          print(json.dumps(manifest, indent=2))
+          PY
+      - name: Upload private workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openplay-historical-xg-data-v0.1.0
+          path: openplay_data/
+          if-no-files-found: error
+          retention-days: 14
