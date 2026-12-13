@@ -40,9 +40,22 @@ class SnapshotStore:
         src=re.sub(r"[^A-Za-z0-9_-]","_",source_id)
         rid=re.sub(r"[^A-Za-z0-9_.-]","_",source_record_id or "UNKNOWN").replace("..","_")
         folder=self.root/src/(cap.date().isoformat() if cap else "unknown-date")
-        folder.mkdir(parents=True,exist_ok=True); path=folder/f"{rid}-{digest[:12]}.bin"; path.write_bytes(raw)
+        folder.mkdir(parents=True,exist_ok=True); path=folder/f"{rid}-{digest[:12]}.bin"
+        manifest_path=path.with_suffix(".manifest.json")
+        manifest={"schema":"v64-provider-snapshot-manifest-v1","source_id":source_id,
+                  "source_record_id":source_record_id,"event_time":event_time,
+                  "collected_at":collected_at,"kickoff_at":kickoff_at,"sha256":digest,
+                  "payload_path":str(path),"pre_kickoff_verified":pre,
+                  "status":"VERIFIED_PRE_KICKOFF" if pre else "UNKNOWN",
+                  "storage_permission_approved":True}
+        try:
+            path.write_bytes(raw)
+            manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,sort_keys=True,indent=2),encoding="utf-8")
+        except Exception:
+            path.unlink(missing_ok=True); manifest_path.unlink(missing_ok=True)
+            raise
         return Snapshot(source_id,source_record_id,event_time,collected_at,kickoff_at,digest,str(path),pre,
-                        "VERIFIED_PRE_KICKOFF" if pre else "UNKNOWN")
+                        "VERIFIED_PRE_KICKOFF" if pre else "UNKNOWN",str(manifest_path))
     def save(self,source_id,source_record_id,payload,event_time,kickoff_at,collected_at=None,storage_allowed=False):
         raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":"),default=str).encode()
         return self._write(source_id,source_record_id,raw,event_time,kickoff_at,collected_at,storage_allowed)
