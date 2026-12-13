@@ -150,5 +150,14 @@ class TestV64Phase2(unittest.TestCase):
   row["source_id"]="club-official"
   self.assertEqual(normalize_absence(row,K)["model_status"],"CONFIRMED_INJURED")
 
+
+
+ def test_lineup_event_time_is_not_a_publication_timestamp(self):
+  x=normalize_lineup_record({"event_time":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z","lineup_role":"confirmed_starting_xi","source_id":"club","source_url":"https://club.example"},K)
+  self.assertEqual(x["status"],"UNKNOWN")
+ def test_injury_event_time_is_not_a_publication_timestamp(self):
+  x=normalize_absence({"status":"confirmed_injured","event_time":"2026-12-14T16:00:00Z","collected_at":"2026-12-14T16:01:00Z","source_id":"club","source_url":"https://club.example"},K)
+  self.assertEqual(x["model_status"],"UNKNOWN")
+
 if __name__ == "__main__":
  unittest.main()
