@@ -60,6 +60,18 @@ class StrikerAPIResultReconciliationTests(unittest.TestCase):
             self.assertEqual(result["unmatched"],1)
             self.assertEqual(result["matched"],0)
 
+    def test_old_provider_query_is_not_hidden_by_a_fresh_query(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths=self.setup_inputs(d,duplicate=True)
+            provider=paths[0]
+            rows=list(csv.DictReader(provider.open(encoding="utf-8")))
+            rows[0]["retrieved_at_utc"]="2026-12-10T23:30:00Z"
+            with provider.open("w",newline="",encoding="utf-8") as f:
+                w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+            result=compare(*paths,now=datetime(2026,12,13,tzinfo=timezone.utc))
+            self.assertEqual(result["status"],"BLOCKED_SOURCE_FRESHNESS")
+            self.assertFalse(result["freshness_gates"]["provider_snapshot_timestamps_complete"])
+
     def test_duplicate_exact_provider_candidates_are_ambiguous(self):
         with tempfile.TemporaryDirectory() as d:
             paths=self.setup_inputs(d,duplicate=True)
