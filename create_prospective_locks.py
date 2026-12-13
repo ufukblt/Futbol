@@ -17,7 +17,10 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 def utc(value):
-    return datetime.fromisoformat(value.replace("Z","+00:00")).astimezone(timezone.utc)
+    parsed=datetime.fromisoformat(value.replace("Z","+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("timestamp must include timezone")
+    return parsed.astimezone(timezone.utc)
 
 def load_alias_map(workbook):
     from openpyxl import load_workbook
@@ -38,11 +41,13 @@ def load_alias_map(workbook):
     finally:
         wb.close()
 
-def merge_recent_open_matchday_results(rows, workbook, open_manifest_path, root=ROOT):
+def merge_recent_open_matchday_results(rows, workbook, open_manifest_path, root=ROOT, as_of_utc=None):
     """Add only completed score rows from the timestamped Open-Matchday snapshot to Form history.
     xG fields remain null. Conflicting duplicate scores are excluded rather than guessed.
     """
     op=read_json(open_manifest_path)
+    as_of_utc=as_of_utc or datetime.now(timezone.utc)
+    if as_of_utc.tzinfo is None: raise ValueError("as_of_utc must be timezone-aware")
     aliases=load_alias_map(workbook)
     by_key={}
     for row in rows:
@@ -60,6 +65,7 @@ def merge_recent_open_matchday_results(rows, workbook, open_manifest_path, root=
             for raw in csv.DictReader(f):
                 try:
                     match_date=datetime.fromisoformat(str(raw.get("date",""))[:10]).date()
+                    if match_date>as_of_utc.astimezone(timezone.utc).date(): continue
                     hg=float(raw.get("ft_home")); ag=float(raw.get("ft_away"))
                     if not hg.is_integer() or not ag.is_integer() or hg<0 or ag<0: continue
                     home=str(raw.get("home") or "").strip(); away=str(raw.get("away") or "").strip()
@@ -96,10 +102,15 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
     rec=read_json(reconciliation_path); espn=read_json(espn_path); op=read_json(open_manifest_path)
     # Stale snapshots are not eligible for a prospective lock.
     for label,stamp in (("ESPN",espn.get("created_at_utc")),("OPEN_MATCHDAY",op.get("created_at_utc"))):
-        if not stamp or (now-utc(stamp)).total_seconds()>12*3600:
+        if not stamp:
+            return {"status":"SKIPPED","reason":f"MISSING_{label}_SNAPSHOT_TIMESTAMP","created":0,"skipped":0}
+        age_seconds=(now-utc(stamp)).total_seconds()
+        if age_seconds<0:
+            return {"status":"SKIPPED","reason":f"FUTURE_{label}_SNAPSHOT_TIMESTAMP","created":0,"skipped":0}
+        if age_seconds>12*3600:
             return {"status":"SKIPPED","reason":f"STALE_{label}_SNAPSHOT","created":0,"skipped":0}
     rows=load_matches(workbook)
-    rows,history_merge=merge_recent_open_matchday_results(rows,workbook,open_manifest_path,root=root)
+    rows,history_merge=merge_recent_open_matchday_results(rows,workbook,open_manifest_path,root=root,as_of_utc=now)
     alias=load_alias_map(workbook)
     for r in rows:
         alias.setdefault((r["league"],r["home"]),r.get("home_key",normalize_name(r["home"])))
