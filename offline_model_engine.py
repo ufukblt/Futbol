@@ -3,7 +3,7 @@
 Does not call live APIs, modify the source workbook, or retrofit frozen forecasts.
 """
 from __future__ import annotations
-import argparse, csv, json, math
+import argparse, csv, hashlib, json, math
 from collections import defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -97,7 +97,8 @@ def load_pitchapi_history(path):
     rows.sort(key=lambda x:(x["date"],x["league"],x["home"],x["away"]))
     return rows,{"provider":"pitchapi_only","rows_read":len(payload.get("matches",[])),
                  "usable_rows":len(rows),"skipped_missing_score":skipped_score,
-                 "skipped_missing_xg":skipped_xg,"xg_source":"pitchapi_shot_expected_goals"}
+                 "skipped_missing_xg":skipped_xg,"xg_source":"pitchapi_shot_expected_goals",
+                 "normalized_history_file_sha256":hashlib.sha256(Path(path).read_bytes()).hexdigest()}
 
 
 def parse_utc_timestamp(value):
@@ -143,11 +144,16 @@ def history_provenance(history,league,home,away):
             key=row.get("provider_match_id") or (row.get("date"),row.get("home"),row.get("away"))
             chosen[str(key)]=row
     rows=list(chosen.values())
+    league_rows=[r for r in history if r.get("league")==league]
+    league_hashes=sorted({h for row in league_rows for h in (row.get("source_snapshot_sha256"),row.get("match_snapshot_sha256"))
+                          if isinstance(h,str) and len(h)==64 and all(ch in "0123456789abcdef" for ch in h.lower())})
+    league_manifest=hashlib.sha256("|".join(league_hashes).encode()).hexdigest() if league_hashes else None
     hashes=sorted({h for row in rows for h in (row.get("source_snapshot_sha256"),row.get("match_snapshot_sha256"))
                    if isinstance(h,str) and len(h)==64 and all(ch in "0123456789abcdef" for ch in h.lower())})
     observed=[parse_utc_timestamp(row.get("observed_at_utc")) for row in rows]
     observed=[x for x in observed if x is not None]
-    return {"history_matches_used":len(rows),
+    return {"history_matches_used":len(rows),"league_history_match_count":len(league_rows),
+      "league_history_source_hash_manifest_sha256":league_manifest,
       "provider_match_ids":sorted(str(r.get("provider_match_id")) for r in rows if r.get("provider_match_id")),
       "source_snapshot_sha256s":hashes,
       "latest_observed_at_utc":max(observed).isoformat() if observed else None}
@@ -391,6 +397,8 @@ def main():
                 ph=summarize((pf["lambda_home"]+px["lambda_home"])/2,(pf["lambda_away"]+px["lambda_away"])/2) if pf and px else None
                 data_status=("STALE_TEAM_HISTORY" if not freshness["fresh"] else ("READY" if pf and px else ("FORM_ONLY" if pf else "PARTIAL_OR_INSUFFICIENT_HISTORY")))
                 provenance=history_provenance(hist,q["league"],hk,ak) if args.provider_history else {"status":"SOURCE_HASHES_NOT_AVAILABLE_IN_WORKBOOK"}
+                if args.provider_history:
+                    provenance["normalized_history_file_sha256"]=provider_history_audit.get("normalized_history_file_sha256")
                 if args.provider_history:
                     provider_xg_status="PITCHAPI_HISTORY_ASOF_ELIGIBLE" if px else "PITCHAPI_HISTORY_ASOF_BLOCKED_OR_INSUFFICIENT"
                 elif provider_supplied:
