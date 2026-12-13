@@ -122,7 +122,8 @@ def create_xgmind_locks(workbook_path=DEFAULT_WORKBOOK,reconciliation_path=DEFAU
                 "score_probability":parse_num(row["score_probability"]),
                 "top3":top3
             }
-            pred_created=cutoff
+            # Use the actual lock execution time; never backdate to source cutoff.
+            lock_created=now.astimezone(timezone.utc)
             lock_id="xgmind-"+str(match["espn_event_id"])
             payload={
                 "forecast_id":lock_id,"created_at_utc":lock_created.isoformat(),
