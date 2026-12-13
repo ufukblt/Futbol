@@ -1,5 +1,9 @@
+import hashlib
+import json
+import tempfile
 import unittest
-from extract_espn_lineups import extract_lineup
+from pathlib import Path
+from extract_espn_lineups import extract_lineup, load_verified_summary
 
 def make_side(side):
     return {
@@ -55,6 +59,32 @@ class ESPNLineupExtractionTests(unittest.TestCase):
         value, reason = extract_lineup(summary, self.fixture, make_record())
         self.assertIsNone(value)
         self.assertEqual(reason, "INVALID_STARTER_IDENTITY")
+
+    def test_verified_summary_requires_matching_sha256_and_byte_count(self):
+        payload = json.dumps(make_summary(), separators=(",", ":"), sort_keys=True).encode("utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "summary.json"
+            path.write_bytes(payload)
+            record = {"sha256": hashlib.sha256(payload).hexdigest(), "bytes": len(payload)}
+            parsed, status = load_verified_summary(path, record)
+            self.assertEqual(status, "VERIFIED")
+            self.assertEqual(parsed["header"]["competitions"][0]["status"]["type"]["state"], "pre")
+
+    def test_verified_summary_rejects_hash_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "summary.json"
+            path.write_text("{}", encoding="utf-8")
+            parsed, status = load_verified_summary(path, {"sha256": "0" * 64, "bytes": 2})
+            self.assertIsNone(parsed)
+            self.assertEqual(status, "SUMMARY_SHA256_MISMATCH")
+
+    def test_verified_summary_rejects_missing_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "summary.json"
+            path.write_text("{}", encoding="utf-8")
+            parsed, status = load_verified_summary(path, {})
+            self.assertIsNone(parsed)
+            self.assertEqual(status, "SUMMARY_HASH_MISSING_OR_INVALID")
 
 if __name__ == "__main__":
     unittest.main()
