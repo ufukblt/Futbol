@@ -2,8 +2,6 @@
 
 **Assessment time:** 2026-12-13 10:56:36 UTC (13:56:36 Türkiye)  
 **Source evidence:** main-branch snapshot captured 2026-12-13 06:56:35 UTC; this is not a live run of the V64 remediation branch.
-
-<span></span>
 ## 1. Current fixture inventory
 
 - Normalized inventory: 1,752 season fixtures, 11,090 observations.
