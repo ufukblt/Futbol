@@ -55,6 +55,12 @@ def kickoff_delta_minutes(open_day,open_clock,espn_utc):
         return round((espn_utc-source_dt.astimezone(timezone.utc)).total_seconds()/60)
     except (TypeError,ValueError): return None
 
+def within_reconciliation_horizon(open_date, today, horizon_days=21):
+    """Include fixtures from today through the configured inclusive horizon."""
+    day=parse_date(open_date)
+    return today <= day <= today + timedelta(days=horizon_days)
+
+
 def fixture_date_in_espn_window(open_date, espn_dates):
     """Out-of-window dates are NOT COMPARED, never classified as team mismatches."""
     if not espn_dates:
@@ -90,7 +96,7 @@ def main():
                 try: d=parse_date(row.get("date",""))
                 except (TypeError,ValueError): continue
                 # Keep the reconciliation horizon aligned with the ESPN collector (today + 21 days).
-                if not (now.date() <= d <= (now+timedelta(days=21)).date()): continue
+                if not within_reconciliation_horizon(row.get("date", ""), now.date()): continue
                 h=row.get("home",""); a=row.get("away","")
                 base={"league":rec.get("league"),"open_date":row.get("date"),"open_time":row.get("time"),"open_home":h,"open_away":a}
                 if open_status!="FRESH":
