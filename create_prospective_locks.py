@@ -48,7 +48,7 @@ def merge_recent_open_matchday_results(rows, workbook, open_manifest_path, root=
     op=read_json(open_manifest_path)
     as_of_utc=as_of_utc or datetime.now(timezone.utc)
     if as_of_utc.tzinfo is None: raise ValueError("as_of_utc must be timezone-aware")
-    aliases=load_alias_map(workbook)
+    aliases=None
     by_key={}
     for row in rows:
         key=(row["league"],row["date"],row.get("home_key",normalize_name(row["home"])),row.get("away_key",normalize_name(row["away"])))
@@ -60,6 +60,8 @@ def merge_recent_open_matchday_results(rows, workbook, open_manifest_path, root=
         source_file=Path(root)/"data_snapshots"/rec.get("snapshot_dir","")/rec.get("file","")
         if not source_file.exists():
             continue
+        if aliases is None:
+            aliases=load_alias_map(workbook)
         files_read+=1
         with source_file.open(encoding="utf-8-sig",newline="") as f:
             for raw in csv.DictReader(f):
@@ -71,7 +73,7 @@ def merge_recent_open_matchday_results(rows, workbook, open_manifest_path, root=
                     home=str(raw.get("home") or "").strip(); away=str(raw.get("away") or "").strip()
                     league=str(rec.get("league") or "")
                     if not home or not away or league not in {"Premier League","La Liga","Bundesliga","Serie A","Ligue 1"}: continue
-                    hk=aliases.get((league,home)); ak=aliases.get((league,away))
+                    hk=aliases.get((league,home)) if aliases is not None else None; ak=aliases.get((league,away)) if aliases is not None else None
                     if not hk or not ak:
                         continue
                     key=(league,match_date,hk,ak)
