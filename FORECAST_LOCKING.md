@@ -37,3 +37,10 @@ A recent snapshot retrieval time alone does not certify result completeness. Any
 
 
 The Open-Matchday manifest must also contain `upstream_build_summary` captured from the provider's `build_summary.json`. The runner checks the upstream `generated_at_utc`, `freshness_status` and SHA-256; each fixture/result record must carry the same build-summary hash. For every league, the normalized latest completed-result date must match the upstream build summary's `upstream_latest_result_date`. A new download timestamp does not override an old upstream build or missing result rows.
+
+
+## XGMind xG-only research locks
+
+`score_xgmind_priors.py` outputs remain `DRAFT_XG_ONLY_NOT_LOCKED`. To create a genuine research lock, run `lock_xgmind_forecasts.py` only while the forecast is still pre-kickoff and the exact ESPN event is reconciled. The locker requires the scorer's `forecast_created_at_utc`, source snapshot timestamps and hashes, fixture-source hash, CC BY 4.0 attribution, and exact league/home/away/kickoff agreement. It writes a separate lock with Form and Harman50 set to null; it does not enable model ingestion. `forecast_created_at_utc` must be at or after `input_cutoff_utc` and no later than lock time.
+
+After the event is completed, `audit_completed_forecasts.py` writes a separate ESPN result audit. Run `evaluate_locked_forecasts.py` against the lock and audit directories to calculate xG, Form and Harman50 metrics independently. Draft rows, late locks, hash failures, unmatched event IDs and missing result provenance are excluded. Do not convert an old draft into a lock after kickoff.

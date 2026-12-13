@@ -144,3 +144,8 @@ The PIT xG history crosswalk now excludes same-day and future matches relative t
 
 ## V63 prospective lock readiness gates
 See [SOURCE_INTEGRATION_STATUS_V63.md](SOURCE_INTEGRATION_STATUS_V63.md). The V63 branch adds strict source-snapshot identity/freshness checks, at least 10 strictly-prior matches per team, a 14-day team-history freshness gate, and complete xG across each team's last five matches before the corresponding model arm can lock. Form, xG and Harman50 remain separate; unavailable arms remain null. This is a research-only branch and does not change the canonical workbook or production release status.
+
+
+## V65 — Independent xG-only evaluation
+
+See [V65_XG_ONLY_EVALUATION.md](V65_XG_ONLY_EVALUATION.md) for the immutable pre-kickoff XGMind research-lock path, independent post-match scoring, source-rights boundary and current evidence status.

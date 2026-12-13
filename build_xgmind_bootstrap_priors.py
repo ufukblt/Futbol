@@ -204,6 +204,9 @@ def build_priors(fixtures, teams, manifest, max_xg_age_days=45, input_cutoff_utc
             "xg_source_sha256": manifest["source_raw_sha256"],
             "xg_license": manifest["license"],
             "input_cutoff_utc": input_cutoff.isoformat().replace("+00:00", "Z"),
+            "source_event_id": fixture.get("espn_event_id", ""),
+            "fixture_source_sha256": fixture.get("primary_snapshot_sha256", ""),
+            "fixture_source_retrieved_at_utc": fixture.get("primary_retrieved_at_utc", ""),
         }
         if input_cutoff >= kickoff:
             output.append({**base, "eligibility": "INPUT_CUTOFF_NOT_PRE_KICKOFF"})

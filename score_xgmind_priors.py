@@ -7,7 +7,7 @@ import csv
 import json
 import math
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from collect_xgmind_archive import parse_utc
@@ -138,6 +138,10 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
         prediction = summarize(lambda_home, lambda_away)
         forecasts.append({
             "fixture_id": row["fixture_id"], "league": row["league"],
+            "source_event_id": row.get("source_event_id", ""),
+            "fixture_source_sha256": row.get("fixture_source_sha256", ""),
+            "fixture_source_retrieved_at_utc": row.get("fixture_source_retrieved_at_utc", ""),
+            "forecast_created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "home_team_id": row.get("home_team_id", ""),
             "away_team_id": row.get("away_team_id", ""),
             "home_team": row.get("home_team", ""), "away_team": row.get("away_team", ""),
@@ -148,6 +152,8 @@ def score_rows(prior_rows, source_manifest, max_xg_age_days=45):
             "score_probability": prediction["score_probability"],
             "top3": json.dumps(prediction["top3"], ensure_ascii=False, separators=(",", ":")),
             "home_xg_age_days": home_age, "away_xg_age_days": away_age,
+            "home_prior_valid_matches": int(row["home_prior_valid_matches"]),
+            "away_prior_valid_matches": int(row["away_prior_valid_matches"]),
             "home_latest_xg_match_date": home_last.isoformat(),
             "away_latest_xg_match_date": away_last.isoformat(),
             "xg_source": "xgmind_bootstrap_last10" if status == "ELIGIBLE_BOOTSTRAP_XG" else "xgmind_public_archive_last10",
@@ -237,6 +243,10 @@ def score_live_archive_rows(prior_rows, source_manifest, max_xg_age_days=45, min
         prediction=summarize(lh,la)
         forecasts.append({
             "fixture_id":fixture_id,"league":row["league"],
+            "source_event_id":row.get("source_event_id",""),
+            "fixture_source_sha256":row.get("fixture_source_sha256",""),
+            "fixture_source_retrieved_at_utc":row.get("fixture_source_retrieved_at_utc",""),
+            "forecast_created_at_utc":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
             "home_team_id":row.get("home_team_id",""),"away_team_id":row.get("away_team_id",""),
             "kickoff_utc":row["kickoff_utc"],"input_cutoff_utc":retrieved.isoformat().replace("+00:00","Z"),
             "lambda_home":prediction["lambda_home"],"lambda_away":prediction["lambda_away"],

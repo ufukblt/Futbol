@@ -1,5 +1,7 @@
 name: Private provider probe (no public raw-data storage)
 on:
+  schedule:
+    - cron: "0 7 * * *"
   workflow_dispatch:
     inputs:
       from_date:
@@ -31,6 +33,9 @@ jobs:
             echo "PITCHAPI_API_KEY secret is not configured; no provider request was made." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          FROM_DATE="${FROM_DATE:-$(date -u -d '45 days ago' +%F)}"
+          TO_DATE="${TO_DATE:-$(date -u +%F)}"
+          echo "Private PitchAPI research probe window: $FROM_DATE to $TO_DATE" >> "$GITHUB_STEP_SUMMARY"
           python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_probe
           python pitchapi_coverage_report.py --manifest /tmp/pitchapi_probe/manifest.json --out /tmp/pitchapi_probe/coverage_report.json
           python - <<'PY'

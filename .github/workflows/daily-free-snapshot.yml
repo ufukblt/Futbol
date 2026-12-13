@@ -18,6 +18,11 @@ on:
       - 'build_source_quality_report.py'
       - 'offline_model_engine.py'
       - 'forecast_locker.py'
+      - 'lock_xgmind_forecasts.py'
+      - 'evaluate_locked_forecasts.py'
+      - 'score_xgmind_priors.py'
+      - 'build_xgmind_bootstrap_priors.py'
+      - 'data/xgmind/**'
       - 'create_prospective_locks.py'
       - 'team_match_history.py'
       - 'audit_result_completeness.py'
@@ -73,7 +78,31 @@ jobs:
       - name: Audit per-league result completeness before prospective locks
         continue-on-error: true
         run: python audit_result_completeness.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --alias-registry team_alias_registry_v64.json --open-manifest data_snapshots/latest.json --out normalized_data/result_completeness_report.json
-      - name: Audit completed matches against prior immutable locks
+      - name: Build point-in-time XGMind bootstrap priors
+        continue-on-error: true
+        run: |
+          if [ -f normalized_data/normalized_fixtures.csv ]; then
+            python build_xgmind_bootstrap_priors.py --fixtures normalized_data/normalized_fixtures.csv --out /tmp/xgmind_bootstrap
+          else
+            echo "XGMIND_PRIORS_SKIPPED: normalized fixtures unavailable."
+          fi
+      - name: Score isolated XGMind xG-only forecasts
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/xgmind_bootstrap/prior_features.csv ]; then
+            python score_xgmind_priors.py --priors /tmp/xgmind_bootstrap/prior_features.csv --source-manifest data/xgmind/bootstrap_team_state_2026-12-04.manifest.json --out /tmp/xgmind_bootstrap
+          else
+            echo "XGMIND_SCORING_SKIPPED: bootstrap priors unavailable."
+          fi
+      - name: Lock exact pre-kickoff XGMind forecasts as a separate research arm
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/xgmind_bootstrap/xg_forecasts.csv ] && [ -f /tmp/xgmind_bootstrap/xg_forecast_manifest.json ] && [ -f reconciliation_reports/latest.json ] && [ -f espn_snapshots/latest.json ]; then
+            python lock_xgmind_forecasts.py --forecasts /tmp/xgmind_bootstrap/xg_forecasts.csv --forecast-manifest /tmp/xgmind_bootstrap/xg_forecast_manifest.json --reconciliation reconciliation_reports/latest.json --espn espn_snapshots/latest.json --lock-root forecast_locks
+          else
+            echo "XGMIND_LOCKING_SKIPPED: forecasts or exact fresh ESPN reconciliation unavailable."
+          fi
+      - name: Audit completed matches against immutable locks
         continue-on-error: true
         run: python audit_completed_forecasts.py
       - name: Create pre-kickoff locks when canonical workbook is installed
@@ -84,13 +113,18 @@ jobs:
           else
             echo "LOCKING_SKIPPED: canonical workbook is not present in repository data/. No forecasts were invented or locked."
           fi
+      - name: Evaluate completed xG-only locks independently
+        continue-on-error: true
+        run: |
+          mkdir -p audits
+          python evaluate_locked_forecasts.py --locks forecast_locks --audits post_match_audits --out audits/xg_only_evaluation_latest.json
       - name: Commit immutable source snapshots and forecast audits
 
         run: |
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
-          mkdir -p forecast_locks post_match_audits
-          git add data_snapshots espn_snapshots espn_summary_snapshots openfootball_snapshots reconciliation_reports normalized_data forecast_locks post_match_audits
+          mkdir -p forecast_locks post_match_audits audits
+          git add data_snapshots espn_snapshots espn_summary_snapshots openfootball_snapshots reconciliation_reports normalized_data forecast_locks post_match_audits audits/xg_only_evaluation_latest.json
           git commit -m "data: daily five-league source snapshots $(date -u +%F)" || exit 0
           for attempt in 1 2 3 4 5; do
             git fetch origin main

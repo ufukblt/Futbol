@@ -7,6 +7,12 @@ on:
     paths:
       - collect_xgmind_archive.py
       - score_xgmind_priors.py
+      - lock_xgmind_forecasts.py
+      - evaluate_locked_forecasts.py
+      - forecast_locker.py
+      - test_lock_xgmind_forecasts.py
+      - test_evaluate_locked_forecasts.py
+      - audit_completed_forecasts.py
       - offline_model_engine.py
       - build_xgmind_bootstrap_priors.py
       - score_xgmind_priors.py
@@ -15,7 +21,7 @@ on:
       - adapt_source_snapshots.py
       - .github/workflows/phase1-free-live-source-probe.yml
 permissions:
-  contents: read
+  contents: write
 jobs:
   free-source-probe:
     runs-on: ubuntu-latest
@@ -82,6 +88,46 @@ jobs:
           else
             echo "Bootstrap priors unavailable; xG-only scoring skipped."
           fi
+      - name: Lock eligible XGMind bootstrap forecasts before kickoff (research-only)
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f /tmp/v64_free_probe/xgmind_bootstrap/xg_forecasts.csv ] && [ -f /tmp/v64_free_probe/xgmind_bootstrap/xg_forecast_manifest.json ] && [ -f reconciliation_reports/latest.json ] && [ -f espn_snapshots/latest.json ]; then
+            python lock_xgmind_forecasts.py --forecasts /tmp/v64_free_probe/xgmind_bootstrap/xg_forecasts.csv --forecast-manifest /tmp/v64_free_probe/xgmind_bootstrap/xg_forecast_manifest.json --reconciliation reconciliation_reports/latest.json --espn espn_snapshots/latest.json --lock-root forecast_locks
+          else
+            echo "XGMIND_LOCKING_SKIPPED: forecasts or fresh exact ESPN reconciliation are unavailable."
+          fi
+      - name: Audit completed ESPN outcomes against immutable locks
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f espn_snapshots/latest.json ]; then
+            python audit_completed_forecasts.py
+          else
+            echo "POST_MATCH_AUDIT_SKIPPED: ESPN snapshot unavailable."
+          fi
+      - name: Score completed immutable xG-only forecasts independently
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p audits
+          python evaluate_locked_forecasts.py --locks forecast_locks --audits post_match_audits --out audits/xg_only_evaluation_latest.json
+      - name: Publish xG-only evaluation status
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib, os
+          p=pathlib.Path('audits/xg_only_evaluation_latest.json')
+          report=json.loads(p.read_text()) if p.exists() else {'status':'NOT_RUN'}
+          lines=['## XGMind independent result evaluation','',
+            f"- Evaluation status: {report.get('status')}",
+            f"- Eligible xG locks: {report.get('counts',{}).get('eligible_xg_forecasts',0)}",
+            f"- Waiting for results: {report.get('counts',{}).get('awaiting_result_audit',0)}"]
+          for model,metrics in report.get('models',{}).items():
+            lines.append(f"- {model}: {json.dumps(metrics,ensure_ascii=False)}")
+          lines.append(f"- Paired comparisons: {json.dumps(report.get('paired_date_cluster_comparisons',{}),ensure_ascii=False)}")
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f: f.write('\n'.join(lines)+'\n')
+          PY
       - name: Publish sanitized source coverage summary
         if: always()
         run: |
@@ -176,8 +222,25 @@ jobs:
           path: |
             /tmp/v64_free_probe/xgmind/
             /tmp/v64_free_probe/xgmind_bootstrap/
+            forecast_locks/
+            post_match_audits/
+            audits/xg_only_evaluation_latest.json
           if-no-files-found: ignore
           retention-days: 30
+      - name: Persist immutable XGMind locks and evaluation ledger
+        if: always()
+        run: |
+          mkdir -p forecast_locks post_match_audits audits
+          git config user.name 'xgmind-research-bot'
+          git config user.email 'xgmind-research-bot@users.noreply.github.com'
+          find forecast_locks post_match_audits -type f -print0 | xargs -0 -r git add
+          if [ -f audits/xg_only_evaluation_latest.json ]; then git add audits/xg_only_evaluation_latest.json; fi
+          if git diff --cached --quiet; then
+            echo 'No new immutable locks or evaluation changes to persist.'
+          else
+            git commit -m 'research: persist XGMind pre-match locks and result audits'
+            git push origin HEAD
+          fi
       - name: Remove all probe snapshots and normalized data
         if: always()
         run: rm -rf data_snapshots espn_snapshots reconciliation_reports /tmp/v64_free_probe
