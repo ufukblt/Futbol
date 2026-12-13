@@ -60,6 +60,7 @@ jobs:
             TO_DATE="$(date -u +%F)"
           fi
           python pitchapi_collector.py --from "$FROM_DATE" --to "$TO_DATE" --out /tmp/pitchapi_live_probe --endpoints summary,shots --delay 0.15
+          python pitchapi_manifest_integrity.py --snapshot /tmp/pitchapi_live_probe
           python - <<'PY'
           import json, pathlib, collections, os
           root=pathlib.Path('/tmp/pitchapi_live_probe')
