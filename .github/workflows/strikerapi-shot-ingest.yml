@@ -1,0 +1,50 @@
+name: StrikerAPI shot-level xG import
+on:
+  workflow_dispatch:
+    inputs:
+      league:
+        description: "League to import"
+        required: true
+        type: choice
+        options:
+          - epl
+          - laliga
+          - seriea
+          - bundesliga
+          - ligue1
+        default: epl
+      season:
+        description: "Season start year (2025 = 2025/26)"
+        required: true
+        type: string
+        default: "2025"
+      max_teams:
+        description: "Teams to import (20 = full league season; 1 = small test)"
+        required: true
+        type: string
+        default: "20"
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Mint short-lived Supabase OIDC token
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('supabase-strikerapi-shot-ingest');
+            core.exportVariable('STRIKERAPI_OIDC_TOKEN', token);
+      - name: Fetch, checksum and import isolated shot-level xG
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+          STRIKERAPI_LEAGUE: ${{ inputs.league }}
+          STRIKERAPI_SEASON: ${{ inputs.season }}
+          STRIKERAPI_MAX_TEAMS: ${{ inputs.max_teams }}
+        run: python strikerapi_shot_ingest.py
