@@ -2,7 +2,7 @@
 from v64_provider_adapters import parse_aware
 ROLES={"confirmed_starting_xi","probable_starting_xi","substitute","squad_member","unknown"}
 def normalize_lineup_record(row,kickoff_at):
-    published=row.get("published_at") or row.get("event_time"); captured=row.get("collected_at")
+    published=row.get("published_at"); captured=row.get("collected_at")
     pub,cap,ko=parse_aware(published),parse_aware(captured),parse_aware(kickoff_at)
     role=row.get("lineup_role") if row.get("lineup_role") in ROLES else "unknown"
     valid=bool(pub and cap and ko and pub<=cap<ko and row.get("source_url") and row.get("source_id"))
