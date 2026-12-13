@@ -1,4 +1,4 @@
-import tempfile,unittest,json
+import csv,tempfile,unittest,json
 from pathlib import Path
 from unittest.mock import patch
 from strikerapi_pit_game_crosswalk import build,read_targets
