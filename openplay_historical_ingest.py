@@ -20,36 +20,17 @@ def get(url, accept="*/*"):
         raise RuntimeError(f"HTTP_{e.code}:{url}") from e
 
 required = ["checksums.json", "matches.parquet", "team_match_stats.parquet", "data_issues.csv"]
-# Discover exact asset links from the public release HTML first. This avoids
-# the upstream release API, which currently returns 404 to GitHub Actions.
-expanded = f"https://github.com/{REPO}/releases/expanded_assets/{TAG}"
-html = get(expanded, "text/html").decode("utf-8", "replace")
-links = {}
-for href in re.findall(r'''href=["']([^"']+)["']''', html):
-    clean = href.split("?", 1)[0]
-    if "/releases/download/" not in clean:
-        continue
-    name = clean.rsplit("/", 1)[-1]
-    if name:
-        links[name] = ("https://github.com" + clean) if clean.startswith("/") else clean
-
-missing = [n for n in required if n not in links]
-if missing:
-    raise SystemExit("OPENPLAY_RELEASE_ASSETS_NOT_LISTED:" + ",".join(missing) +
-                     "; expanded_assets=" + expanded)
-
+# Match the official openplay-py no-token download path. The release API and
+# expanded_assets HTML both returned HTTP 404 from GitHub Actions; direct
+# release asset URLs are the package's documented fallback.
+asset_base = f"https://github.com/{REPO}/releases/download/{TAG}"
 for name in required:
-    url = links[name]
+    url = f"{asset_base}/{name}"
     print("DOWNLOADING_ASSET:" + name, flush=True)
     try:
         payload = get(url, "application/octet-stream")
-    except Exception as first:
-        # Retry the documented browser download endpoint with the download
-        # query parameter; never pass an unrelated GitHub token upstream.
-        try:
-            payload = get(url + "?download=1", "application/octet-stream")
-        except Exception as second:
-            raise SystemExit("ASSET_DOWNLOAD_FAILED:" + name + ":" + str(second)) from first
+    except Exception as exc:
+        raise SystemExit("ASSET_DOWNLOAD_FAILED:" + name + ":" + str(exc)) from exc
     (OUT / name).write_bytes(payload)
 
 checks = json.loads((OUT / "checksums.json").read_text())
