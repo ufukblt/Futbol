@@ -29,7 +29,7 @@ jobs:
           if [ -f data_snapshots/latest.json ] && [ -f espn_snapshots/latest.json ] && [ -f reconciliation_reports/latest.json ]; then
             python adapt_source_snapshots.py --root . --out /tmp/v64_free_probe
             python build_source_quality_report.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --observations /tmp/v64_free_probe/normalized_observations.csv --expected /tmp/v64_free_probe/expected_source_field_matrix.csv --out /tmp/v64_free_probe/source_quality_report.json
-            python audit_result_completeness.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --observations /tmp/v64_free_probe/normalized_observations.csv --alias-registry team_alias_registry_v64.json --out /tmp/v64_free_probe/result_completeness_report.json
+            python audit_result_completeness.py --fixtures /tmp/v64_free_probe/normalized_fixtures.csv --observations /tmp/v64_free_probe/normalized_observations.csv --alias-registry team_alias_registry_v64.json --open-manifest data_snapshots/latest.json --out /tmp/v64_free_probe/result_completeness_report.json
           else
             echo "NORMALIZATION_SKIPPED: one or more source snapshots/reconciliation reports are missing."
           fi
