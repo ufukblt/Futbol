@@ -17,7 +17,7 @@ def player_minutes_summary(rows,before_kickoff):
     cutoff=parse_aware(before_kickoff); eligible=[]
     for r in rows:
         d=parse_aware(r.get("kickoff_at")); m=r.get("minutes")
-        if cutoff and d and d<cutoff and isinstance(m,(int,float)) and m>=0: eligible.append((d,m))
+        if cutoff and d and d<cutoff and not isinstance(m,bool) and isinstance(m,(int,float)) and m>=0: eligible.append((d,m))
     eligible.sort(reverse=True)
     if not eligible:return {"last_match_minutes":None,"last5_minutes":None,"matches_available":0,"status":"UNKNOWN"}
     return {"last_match_minutes":eligible[0][1],"last5_minutes":sum(x[1] for x in eligible[:5]) if len(eligible)>=5 else None,
