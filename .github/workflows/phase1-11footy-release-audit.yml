@@ -35,6 +35,7 @@ jobs:
             echo "No aggregate report changes."
           else
             git commit -m "Record 11footy five-league source audit"
+            git pull --rebase origin main
             git push
           fi
       - name: Publish sanitized aggregate report only
