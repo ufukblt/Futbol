@@ -128,6 +128,40 @@ jobs:
           PY
           python pitchapi_xg_normalizer.py --snapshot /tmp/pitchapi_live_probe --out /tmp/pitchapi_live_probe/normalized_match_xg.json
       # Team alias crosswalk v3 verified against live provider team IDs on 2026-12-13.
+      - name: Request GitHub OIDC token for private PitchAPI history read
+        run: |
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-pitchapi-history")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          echo "::add-mask::$OIDC_TOKEN"
+          echo "SUPABASE_PITCHAPI_HISTORY_TOKEN=$OIDC_TOKEN" >> "$GITHUB_ENV"
+          echo "SUPABASE_PITCHAPI_HISTORY_URL=https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/pitchapi-history-read" >> "$GITHUB_ENV"
+
+      - name: Fetch private historical xG and merge the current collector window
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pitchapi_live_probe
+          FROM_DATE="$(date -u -d '180 days ago' +%F)"
+          TO_DATE="$(date -u +%F)"
+          curl --fail --silent --show-error --retry 2 \
+            -X POST "$SUPABASE_PITCHAPI_HISTORY_URL" \
+            -H "Authorization: Bearer $SUPABASE_PITCHAPI_HISTORY_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data "{\"schema\":\"pitchapi-history-read-v1\",\"from_date\":\"$FROM_DATE\",\"to_date\":\"$TO_DATE\"}" \
+            -o /tmp/pitchapi_live_probe/history.json
+          python - <<'PY'
+          import json, os
+          d=json.load(open('/tmp/pitchapi_live_probe/history.json',encoding='utf-8'))
+          summary={'history_matches':d.get('matches_normalized'),'source_window':d.get('source_window')}
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('\\n## Private PitchAPI historical history read\\n\\n'+json.dumps(summary,indent=2)+'\\n')
+          print(json.dumps(summary))
+          PY
+          python merge_pitchapi_history.py \
+            --current /tmp/pitchapi_live_probe/normalized_match_xg.json \
+            --history /tmp/pitchapi_live_probe/history.json \
+            --out /tmp/pitchapi_live_probe/normalized_match_xg_history.json
+
       - name: Collect fresh free fixture sources for pre-match lock reconciliation
         continue-on-error: true
         run: |
