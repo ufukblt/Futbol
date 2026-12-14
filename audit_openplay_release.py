@@ -30,10 +30,58 @@ try:
  if (OUT/'coverage.csv').exists():
   d=pd.read_csv(OUT/'coverage.csv')
   report['openplay']['coverage']={'rows':len(d),'columns':list(d.columns)}
+ tables={}
  for name in ['matches.parquet','shots.parquet','team_match_stats.parquet']:
   p=OUT/name
   if p.exists():
-   d=pd.read_parquet(p); report['openplay'].setdefault('tables',{})[name]={'rows':len(d),'columns':list(d.columns)}
+   d=pd.read_parquet(p)
+   tables[name]=d
+   report['openplay'].setdefault('tables',{})[name]={'rows':len(d),'columns':list(d.columns)}
+ target={'eng':'Premier League','esp':'La Liga','ita':'Serie A','ger':'Bundesliga','fra':'Ligue 1'}
+ if 'matches.parquet' in tables and 'shots.parquet' in tables and 'team_match_stats.parquet' in tables:
+  m=tables['matches.parquet']; sh=tables['shots.parquet']; tm=tables['team_match_stats.parquet']
+  cov=pd.read_csv(OUT/'coverage.csv') if (OUT/'coverage.csv').exists() else pd.DataFrame()
+  gaps=pd.read_csv(OUT/'known_gaps.csv') if (OUT/'known_gaps.csv').exists() else pd.DataFrame()
+  issues=pd.read_csv(OUT/'data_issues.csv') if (OUT/'data_issues.csv').exists() else pd.DataFrame()
+  leagues={}
+  for code,label in target.items():
+   lm=m[m.comp==code]; ls=sh[sh.comp==code]; lt=tm[tm.comp==code]
+   lc=cov[cov.comp==code] if 'comp' in cov else pd.DataFrame()
+   lg=gaps[gaps.comp==code] if 'comp' in gaps else pd.DataFrame()
+   li=issues[issues.comp==code] if 'comp' in issues else pd.DataFrame()
+   leagues[label]={
+    'matches':int(len(lm)),
+    'unique_match_ids':int(lm.match_id.nunique()) if 'match_id' in lm else None,
+    'duplicate_comp_season_match_ids':int(lm.duplicated(['comp','season','match_id']).sum()) if {'comp','season','match_id'}.issubset(lm.columns) else None,
+    'seasons':sorted(str(v) for v in lm.season.dropna().unique()) if 'season' in lm else [],
+    'shots':int(len(ls)),
+    'shots_with_xg':int(ls.xg.notna().sum()) if 'xg' in ls else None,
+    'shots_missing_xg':int(ls.xg.isna().sum()) if 'xg' in ls else None,
+    'penalty_shots':int(ls.penalty.fillna(False).astype(bool).sum()) if 'penalty' in ls else None,
+    'shootout_shots':int(ls.is_shootout.fillna(False).astype(bool).sum()) if 'is_shootout' in ls else None,
+    'team_match_rows':int(len(lt)),
+    'team_xg_nonnull':int(lt.xg.notna().sum()) if 'xg' in lt else None,
+    'team_xga_nonnull':int(lt.xg_against.notna().sum()) if 'xg_against' in lt else None,
+    'team_npxg_nonnull':int(lt.npxg.notna().sum()) if 'npxg' in lt else None,
+    'team_npxga_nonnull':int(lt.npxg_against.notna().sum()) if 'npxg_against' in lt else None,
+    'coverage_rows':int(len(lc)),
+    'known_gap_rows':int(len(lg)),
+    'known_issue_rows':int(len(li))
+   }
+  report['openplay']['five_league_aggregate']=leagues
+  report['openplay']['five_league_totals']={
+   'matches':int(sum(v['matches'] for v in leagues.values())),
+   'shots':int(sum(v['shots'] for v in leagues.values())),
+   'team_match_rows':int(sum(v['team_match_rows'] for v in leagues.values())),
+   'known_gap_rows':int(sum(v['known_gap_rows'] for v in leagues.values())),
+   'known_issue_rows':int(sum(v['known_issue_rows'] for v in leagues.values()))
+  }
+  report['openplay']['validation']={
+   'unique_match_ids_within_comp_season':all(v['duplicate_comp_season_match_ids']==0 for v in leagues.values()),
+   'shot_xg_field_present':'xg' in sh.columns,
+   'team_xga_field_present':'xg_against' in tm.columns,
+   'raw_rows_committed':False
+  }
 except Exception as e:
  report['openplay']['status']='BLOCKED'; report['openplay']['error']=str(e)[:1000]
 class Links(HTMLParser):
