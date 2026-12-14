@@ -2,6 +2,7 @@ name: Daily five-league free snapshot
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'collect_free_data.py'
       - 'collect_espn_scoreboard.py'
