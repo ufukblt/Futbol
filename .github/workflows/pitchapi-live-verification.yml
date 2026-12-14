@@ -19,7 +19,7 @@ on:
   schedule:
     - cron: '25 6 * * *'
 permissions:
-  contents: read
+  contents: write
   id-token: write
 concurrency:
   group: pitchapi-free-xg-ingestion
@@ -153,6 +153,7 @@ jobs:
           import json, os
           d=json.load(open('/tmp/pitchapi_live_probe/history.json',encoding='utf-8'))
           summary={'history_matches':d.get('matches_normalized'),'source_window':d.get('source_window')}
+          json.dump(summary,open('/tmp/pitchapi_live_probe/history_fetch_summary.json','w'),indent=2)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Private PitchAPI historical history read\\n\\n'+json.dumps(summary,indent=2)+'\\n')
           print(json.dumps(summary))
@@ -179,6 +180,7 @@ jobs:
                    'matched':sum(x.get('status')=='MATCHED' for x in rows),
                    'unmatched':sum(x.get('status')!='MATCHED' for x in rows),
                    'upcoming_matched':sum(x.get('status')=='MATCHED' and x.get('espn_kickoff_utc') for x in rows)}
+          json.dump(summary,open('/tmp/pitchapi_live_probe/fixture_reconciliation_summary.json','w'),indent=2)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\n## Fresh pre-match fixture reconciliation\n\n'+json.dumps(summary,indent=2)+'\n')
           print(json.dumps(summary))
@@ -303,6 +305,7 @@ jobs:
                    'form_ready':sum(isinstance(x.get('form'),dict) for x in rows),
                    'pitchapi_xg_ready':sum(isinstance(x.get('xg'),dict) for x in rows),
                    'harman50_ready':sum(isinstance(x.get('harman50'),dict) for x in rows)}
+          json.dump(summary,open('/tmp/pitchapi_live_probe/model_draft_summary.json','w'),indent=2)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Independent PitchAPI-only model draft\\n\\n```json\\n'+json.dumps(summary,indent=2)+'\\n```\\n')
           print(json.dumps(summary))
@@ -325,9 +328,13 @@ jobs:
           python - <<'PY'
           import json, os
           d=json.load(open('/tmp/pitchapi_live_probe/forecast_locks.json',encoding='utf-8'))
+          from collections import Counter
+          skip_reasons=dict(Counter(x.get('reason','UNKNOWN') for x in d.get('skipped_records',[])))
           summary={'created':d.get('created',0),'skipped':d.get('skipped',0),
+                   'skip_reasons':skip_reasons,
                    'max_hours_to_kickoff':d.get('max_hours_to_kickoff'),
                    'lock_model':'pitchapi-free-form-xg-harman50-v1'}
+          json.dump(summary,open('/tmp/pitchapi_live_probe/lock_creation_summary.json','w'),indent=2)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Immutable pre-match locks\\n\\n```json\\n'+json.dumps(summary,indent=2)+'\\n```\\n')
           print(json.dumps(summary))
@@ -357,6 +364,7 @@ jobs:
               method='POST')
           with urllib.request.urlopen(req,timeout=60) as response:
               result=json.loads(response.read().decode('utf-8'))
+              json.dump(result,open('/tmp/pitchapi_live_probe/lock_ingest_result.json','w'),indent=2)
               print(json.dumps(result))
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
                   f.write('\\n## Private append-only forecast lock storage\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
@@ -377,10 +385,58 @@ jobs:
               method='POST')
           with urllib.request.urlopen(req,timeout=60) as response:
               result=json.loads(response.read().decode('utf-8'))
+              json.dump(result,open('/tmp/pitchapi_live_probe/forecast_audit_result.json','w'),indent=2)
               print(json.dumps(result))
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
                   f.write('\\n## Append-only post-match audit\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
           PY
+      - name: Persist sanitized aggregate pipeline status
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          root=Path('/tmp/pitchapi_live_probe')
+          def read(path):
+              try: return json.loads(Path(path).read_text(encoding='utf-8'))
+              except Exception: return None
+          def compact(obj):
+              if not isinstance(obj,dict): return None
+              return {k:v for k,v in obj.items() if isinstance(v,(int,float,bool)) or k=='status'}
+          merged=read(root/'normalized_match_xg_history.json') or {}
+          feature=read(root/'features/feature_build_summary.json') or {}
+          summary={
+            'schema':'pitchapi-private-pipeline-summary-v1',
+            'run_id':os.environ.get('GITHUB_RUN_ID'),
+            'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),
+            'created_at_utc':datetime.now(timezone.utc).isoformat(),
+            'history_merge':merged.get('merge_summary'),
+            'history_fetch':read(root/'history_fetch_summary.json'),
+            'fixture_reconciliation':read(root/'fixture_reconciliation_summary.json'),
+            'feature_build':{k:v for k,v in feature.items() if k!='output_file'} if feature else None,
+            'model_draft':read(root/'model_draft_summary.json'),
+            'lock_creation':read(root/'lock_creation_summary.json'),
+            'lock_storage':compact(read(root/'lock_ingest_result.json')),
+            'post_match_audit':compact(read(root/'forecast_audit_result.json')),
+            'raw_payloads_persisted':False,
+            'forecast_values_persisted_in_public_repo':False
+          }
+          Path('reports/pitchapi_live_pipeline_summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False)+'\\n',encoding='utf-8')
+          print(json.dumps({k:v for k,v in summary.items() if k not in ('created_at_utc',)},ensure_ascii=False))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/pitchapi_live_pipeline_summary.json
+          if git diff --cached --quiet; then
+            echo "No aggregate pipeline summary changes."
+          else
+            git commit -m "Add sanitized PitchAPI pipeline status"
+            git push
+          fi
+
       - name: Remove temporary raw provider payloads
         if: always()
         run: rm -rf /tmp/pitchapi_live_probe offline_outputs data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data
