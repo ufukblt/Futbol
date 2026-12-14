@@ -158,7 +158,7 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"schema": "pitchapi-raw-snapshot-v1", "created_at_utc": utc_now(),
                 "window": {"from": start.isoformat(), "to": end.isoformat()},
-                "records": [], "matches_seen": 0, "matches_skipped_unclassified_or_out_of_scope": 0, "league_counts": {}, "data_shape_errors": [], "errors": []}
+                "records": [], "matches_seen": 0, "matches_skipped_unclassified_or_out_of_scope": 0, "league_counts": {name: 0 for name in TARGET_LEAGUES_BY_ID.values()}, "data_shape_errors": [], "errors": []}
     selected = tuple(endpoints or ("summary", "shots", "lineups", "stats", "events", "players", "advanced"))
     endpoint_map = {"summary": "", "shots": "/shots", "lineups": "/lineups", "stats": "/stats", "events": "/events", "players": "/players", "advanced": "/advanced"}
     unknown = sorted(set(selected) - set(endpoint_map))
