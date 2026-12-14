@@ -1,0 +1,62 @@
+name: BSD isolated provider verification
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 6,12,18,23 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bsd-isolated-provider-verification
+  cancel-in-progress: false
+
+jobs:
+  bsd-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check BSD credential availability
+        id: credential
+        env:
+          BSD_API_KEY: \${{ secrets.BSD_API_KEY }}
+        run: |
+          if [ -n "\${BSD_API_KEY:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run BSD collector regression tests
+        run: python -m unittest -v test_bsd_collector.py
+      - name: Probe BSD API without publishing raw responses
+        if: steps.credential.outputs.available == 'true'
+        env:
+          BSD_API_KEY: \${{ secrets.BSD_API_KEY }}
+        run: |
+          set -euo pipefail
+          python bsd_collector.py --from "$(date -u +%F)" --to "$(date -u -d '+7 days' +%F)" --out "$RUNNER_TEMP/bsd_probe" --max-events 40
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path(os.environ['RUNNER_TEMP']) / 'bsd_probe' / 'sanitized_summary.json'
+          summary = json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('\n## BSD isolated provider probe\n')
+              f.write('Raw provider payloads remain runner-local and are deleted after the job.\n\n')
+              f.write(json.dumps(summary, ensure_ascii=False, indent=2) + '\n')
+          PY
+      - name: Report credential hold
+        if: steps.credential.outputs.available != 'true'
+        run: echo "BSD_PROBE_HOLD: BSD_API_KEY is not available to this workflow. Unit tests completed; live API probe skipped." >> "$GITHUB_STEP_SUMMARY"
+      - name: Delete raw BSD payloads
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/bsd_probe"
