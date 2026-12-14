@@ -36,6 +36,8 @@ The existing full PIT probe can consume up to 425 credits (5 freshness + 20 sche
 
 The workflow still requires a manual GitHub Actions dispatch and the existing `STRIKERAPI_API_KEY` repository secret. This GitHub connection exposes read operations but no workflow-dispatch action, so this audit does not claim that the workflow was executed. No API key or secret was read or printed.
 
+Important PIT distinction: StrikerAPI documents `xg_point_in_time` as a model fitted only on earlier league seasons, so it avoids fitting a season's shots with that season's own goals or later seasons. It does **not** provide historical record-revision snapshots: event/box-score rows refresh daily, are refetched for roughly 1.5 days after full time, and the prior version/revision ID is not retained. Therefore the field is acceptable for a live upcoming-fixture feature only when the actual API response is captured before that fixture's cutoff; it is not sufficient by itself to reconstruct what the API knew at an arbitrary historical forecast date. Keep response observation timestamps and SHA-256 hashes, and never backfill historical forecast locks from today's response.
+
 ## 6. Phase 1 decision
 - 11footy binary/schema/checksum: PASS.
 - 11footy freshness for current-season use: FAIL.
