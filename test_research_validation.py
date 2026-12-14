@@ -87,8 +87,8 @@ class ResearchValidationTests(unittest.TestCase):
         chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=4)
         self.assertTrue(feasible)
         self.assertEqual(len(chunks),3)
-        self.assertTrue(all(sum(r["league"]==lg and r["date"] in {str(d) for d in chunk[lg]} for r in form)>=4 for chunk in chunks for lg in leagues))
-        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_CONTIGUOUS_BALANCED")
+        self.assertTrue(all(sum(r["league"]==lg and (r["date"],r["league"],r["home"],r["away"]) in set(chunk[lg]) for r in form)>=4 for chunk in chunks for lg in leagues))
+        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_MATCH_CONTIGUOUS_BALANCED")
 
     def test_chronological_windows_fallback_does_not_weaken_gate(self):
         leagues=["A","B"]
@@ -113,6 +113,22 @@ class ResearchValidationTests(unittest.TestCase):
         for chunk in chunks:
             for league in leagues:
                 self.assertGreaterEqual(sum(r["league"]==league and r["date"] in {str(d) for d in chunk[league]} for r in form),2)
+
+    def test_chronological_windows_can_split_same_day_when_required(self):
+        leagues=["A"]
+        form=[]
+        # 61 matches over only two dates: date-level partitioning cannot create 3 windows.
+        for i in range(30):
+            form.append({"date":"2026-01-01","league":"A","home":f"H{i:02d}","away":f"V{i:02d}"})
+        for i in range(31):
+            form.append({"date":"2026-01-02","league":"A","home":f"H{i+30:02d}","away":f"V{i+30:02d}"})
+        chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=20)
+        self.assertTrue(feasible)
+        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_MATCH_CONTIGUOUS_BALANCED")
+        self.assertEqual([len(chunk["A"]) for chunk in chunks],[20,20,21])
+        assigned=[key for chunk in chunks for key in chunk["A"]]
+        self.assertEqual(len(assigned),len(set(assigned)))
+        self.assertEqual(set(assigned),{(r["date"],r["league"],r["home"],r["away"]) for r in form})
 
 if __name__=="__main__":
     unittest.main()
