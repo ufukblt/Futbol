@@ -55,8 +55,13 @@ Deno.serve(async (req: Request) => {
       headers: { apikey: serviceKey, authorization: "Bearer " + serviceKey },
     });
 
-    if (stored.status === 404) return json(404, { error: "PRIVATE_MODEL_NOT_UPLOADED" });
-    if (!stored.ok) return json(502, { error: "PRIVATE_MODEL_STORAGE_READ_FAILED", status: stored.status });
+    if (!stored.ok) {
+      const storageError = await stored.text();
+      const missingObject = stored.status === 404 ||
+        (stored.status === 400 && /NoSuchKey|not_found|Object not found/i.test(storageError));
+      if (missingObject) return json(404, { error: "PRIVATE_MODEL_NOT_UPLOADED" });
+      return json(502, { error: "PRIVATE_MODEL_STORAGE_READ_FAILED", status: stored.status });
+    }
 
     const bytes = await stored.arrayBuffer();
     const digest = await crypto.subtle.digest("SHA-256", bytes);
