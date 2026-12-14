@@ -1,0 +1,37 @@
+name: Phase 1 independent historical results reconciliation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "phase1_historical_results_reconcile.py"
+      - ".github/workflows/phase1-historical-results-reconcile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-historical-results-reconcile
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download, hash and reconcile independent result archives
+        run: python phase1_historical_results_reconcile.py
+      - name: Upload private run evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-historical-results-reconciliation
+          path: reconciliation_output/
+          if-no-files-found: error
+          retention-days: 14
