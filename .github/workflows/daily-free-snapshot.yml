@@ -10,6 +10,12 @@ permissions:
   contents: write
   id-token: write
 jobs:
+  push_noop:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark non-scheduled push as an intentional no-op
+        run: echo "PUSH_NOOP: daily snapshot collection runs only on schedule or manual dispatch; no data pipeline was started."
   snapshot:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
