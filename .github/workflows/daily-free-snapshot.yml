@@ -89,7 +89,8 @@ jobs:
           PY
       - name: Explain BSD probe hold when API key is not configured
         if: steps.bsd_key_check.outputs.available != 'true'
-        run: echo "BSD_PROBE_HOLD: add BSD_API_KEY as a GitHub Actions secret to run the isolated live five-league provider probe. No key is stored in the repository."
+        run: |
+          echo "BSD_PROBE_HOLD: add BSD_API_KEY as a GitHub Actions secret to run the isolated live five-league provider probe. No key is stored in the repository."
       - name: Build five-league source coverage and freshness report
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
       - name: Audit completed matches against prior immutable locks
