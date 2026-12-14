@@ -160,7 +160,12 @@ def main():
     result=create_locks(a.draft,a.fixtures,a.matches,a.features,a.reconciliation,
                         max_hours_to_kickoff=a.max_hours_to_kickoff,lock_root=a.lock_root)
     Path(a.out).write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    skip_reasons={}
+    for item in result.get("skipped_records",[]):
+        reason=item.get("reason","UNKNOWN")
+        skip_reasons[reason]=skip_reasons.get(reason,0)+1
     print(json.dumps({"created":result["created"],"skipped":result["skipped"],
+                      "skip_reasons":skip_reasons,
                       "max_hours_to_kickoff":result["max_hours_to_kickoff"]}))
 
 if __name__=="__main__": main()
