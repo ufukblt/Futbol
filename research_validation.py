@@ -81,7 +81,7 @@ def chronological_windows(details, expected_leagues, minimum=20):
         return [dates[:i],dates[i:j],dates[j:]], True, {
           "strategy":"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED",
           "minimum_per_league":minimum,
-          "boundary_dates":[dates[i-1].isoformat(),dates[i].isoformat(),dates[j-1].isoformat(),dates[j].isoformat()],
+          "boundary_dates":[str(dates[i-1]),str(dates[i]),str(dates[j-1]),str(dates[j])],
           "window_match_counts":[total_prefix[i],total_prefix[j]-total_prefix[i],total-total_prefix[j]]
         }
     chunks=[]
