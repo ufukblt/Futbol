@@ -42,9 +42,9 @@ This is a platform-level comparison, not proof of independent upstream xG models
 
 ## 3. PitchAPI predicted lineups — actual snapshot verification
 Private Supabase table public.pitchapi_lineup_snapshots:
-- 16 predicted-XI snapshots.
-- Premier League: 4; La Liga: 4; Serie A: 8.
+- 16 snapshot rows, but only 4 distinct fixtures: Premier League 1, La Liga 1, Serie A 2.
 - Bundesliga: 0; Ligue 1: 0.
+- Each fixture was polled 4 times within about 6 minutes; each has one distinct payload hash and one distinct home/away XI. Count 4 fixtures, not 16 independent lineup predictions.
 - All 16 have lineup_status=PREDICTED_BOTH and home_lineup_type/away_lineup_type=predicted.
 - All 16 are pre-kickoff snapshots.
 - Each of the 16 has exactly 11 home starters and 11 away starters.
