@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parent
 OPEN=ROOT/"data_snapshots"/"latest.json"
 ESPN=ROOT/"espn_snapshots"/"latest.json"
 OUT=ROOT/"reconciliation_reports"
+DAYS_AHEAD=30
 
 def norm(s):
     s=unicodedata.normalize("NFKD",str(s or ""))
@@ -72,7 +73,7 @@ def main():
             for row in csv.DictReader(f):
                 try: d=parse_date(row.get("date",""))
                 except Exception: continue
-                if not (now.date() <= d <= (now+timedelta(days=14)).date()): continue
+                if not (now.date() <= d <= (now+timedelta(days=DAYS_AHEAD)).date()): continue
                 h=row.get("home",""); a=row.get("away","")
                 candidates=[e for e in espn_events if e["league"]==rec.get("league") and e["home_n"]==team_key(rec.get("league"),h) and e["away_n"]==team_key(rec.get("league"),a)
                             and abs((e["dt"].date()-d).days)<=1]
