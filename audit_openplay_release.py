@@ -127,5 +127,18 @@ try:
  if not csv_ok: report['football_charts']['status']='PAGE_ONLY_CSV_LINK_NOT_RESOLVED'
 except Exception as e:
  report['football_charts']['status']='BLOCKED'; report['football_charts']['error']=str(e)[:1000]
+md=['# OpenPlay and provider aggregate audit','',f"Retrieved UTC: {report['retrieved_at_utc']}",'','## OpenPlay status',report['openplay'].get('status','UNKNOWN'),'']
+for league,row in report['openplay'].get('five_league_aggregate',{}).items():
+ md.append(f"- {league}: {row['matches']} matches; {row['shots']} shots; {row['shots_with_xg']} shots with xG; {row['team_match_rows']} team-match rows; xGA rows {row['team_xga_nonnull']}; known gaps {row['known_gap_rows']}; issues {row['known_issue_rows']}.")
+md += ['', '## Verified files']
+for item in report['openplay'].get('files',[]):
+ md.append(f"- {item['name']}: {item['bytes']} bytes; SHA-256 {item['sha256']}.")
+md += ['', '## Rights and timing caveats',
+       '- OpenPlay release attribution: OpenPlay (Noah Bair), CC BY 4.0.',
+       '- Upstream WhoScored provenance/right chain remains unresolved.',
+       '- Historical events and xG are post-match and cannot be used for same-fixture pre-kickoff features.',
+       '- Raw files are not committed; only aggregate report and hashes are retained.',
+       '', '## Football Charts status', report['football_charts'].get('status',report['football_charts'].get('page_status','UNKNOWN'))]
+(OUT/'provider_audit_summary.md').write_text('\\n'.join(md)+'\\n')
 (OUT/'provider_audit_summary.json').write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str))
 print(json.dumps(report,ensure_ascii=False,indent=2))
