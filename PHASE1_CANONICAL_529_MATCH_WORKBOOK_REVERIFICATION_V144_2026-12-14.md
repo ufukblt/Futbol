@@ -44,3 +44,8 @@ Never overwrite the 529 original xG columns. Add independent side-by-side provid
 
 ## Status
 Canonical workbook file and hash verified. Structural QA passes. Independent second-provider comparison is still blocked because OpenPlay release assets and Footiqo full dataset have not been downloaded/received, and StrikerAPI has no connected API key/live response. No data values, coefficients or archived predictions changed.
+
+## Season-overlap correction
+The 529-match canonical workbook covers 2026/27 fixtures dated 2026-08-15 through 2026-11-21. OpenPlay v0.1.0 ends at 2025/26 and Footiqo's advertised free Big Five file is 2025/26. Therefore neither can directly match the 529 current-season fixtures by season. Their correct role is historical benchmarking / earlier-season model research, not a same-match 529-row parity test.
+
+For direct current-season comparison, prioritize PitchAPI (existing 2026/27 private ingestion) and a future StrikerAPI authenticated response. XGMind current mirror may overlap some dates, but its rights/provenance and pre-kickoff gates remain unresolved. Do not claim an OpenPlay-vs-529 match parity test is possible with the current release.
