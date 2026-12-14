@@ -25,7 +25,7 @@ jobs:
               print("BLOCKED: STRIKERAPI_API_KEY is not configured. No provider calls were made.")
               with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
                   f.write("## StrikerAPI smoke test\n\n**BLOCKED:** secret missing; zero API calls.\n")
-              sys.exit(0)
+              sys.exit(1)
 
           BASE="https://mcp.strikerapi.com/v1/"
           LEAGUES={"Premier League":"soccer","La Liga":"laliga","Bundesliga":"bundesliga","Serie A":"seriea","Ligue 1":"ligue1"}
