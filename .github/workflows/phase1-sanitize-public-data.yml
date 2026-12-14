@@ -1,0 +1,36 @@
+name: Phase 1 remove raw provider exports from public branch
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase1-sanitize-public-data.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase1-public-data-sanitization
+  cancel-in-progress: false
+
+jobs:
+  remove-current-branch-copies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Remove raw provider exports from current public branch
+        run: |
+          set -euo pipefail
+          git config user.name 'futbol-data-bot'
+          git config user.email 'futbol-data-bot@users.noreply.github.com'
+          git rm -r --ignore-unmatch data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard
+          if git diff --cached --quiet; then
+            echo "No tracked raw export paths remain."
+            exit 0
+          fi
+          git commit -m "security: remove raw provider exports from public branch"
+          git push origin HEAD:main
