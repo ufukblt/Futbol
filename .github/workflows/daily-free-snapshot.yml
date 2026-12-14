@@ -36,7 +36,7 @@ jobs:
         run: |
           echo "TRIGGER_GUARD: data collection is controlled by the snapshot job event condition."
   snapshot:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
