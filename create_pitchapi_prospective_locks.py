@@ -22,6 +22,8 @@ def valid_sha(value):
 
 def create_locks(draft_path,fixtures_path,matches_path,features_path,reconciliation_path,
                  now=None,max_hours_to_kickoff=48,lock_root=None):
+    if max_hours_to_kickoff > 48:
+        raise ValueError("max_hours_to_kickoff cannot exceed the private lock-ingest limit of 48 hours")
     now=now or datetime.now(timezone.utc)
     if now.tzinfo is None: raise ValueError("now must be timezone-aware")
     now=now.astimezone(timezone.utc)
