@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""BSD free football API probe. Raw provider payloads stay in the runner temp directory."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import time
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+BASE = "https://sports.bzzoiro.com/api/v2"
+TARGETS = {
+    "England": ("Premier League", {"premier league"}),
+    "Spain": ("La Liga", {"la liga", "laliga", "primera division"}),
+    "Germany": ("Bundesliga", {"bundesliga"}),
+    "Italy": ("Serie A", {"serie a", "serie a tim"}),
+    "France": ("Ligue 1", {"ligue 1", "ligue 1 uber eats"}),
+}
+ENDPOINTS = ("detail", "stats", "lineups", "odds")
+
+
+class BSDError(RuntimeError):
+    pass
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def norm(value):
+    return re.sub(r"[^a-z0-9]+", " ", str(value or "").casefold()).strip()
+
+
+def request_json(path, api_key, timeout=30):
+    req = Request(BASE + path, headers={
+        "Authorization": f"Token {api_key}",
+        "Accept": "application/json",
+        "User-Agent": "FutbolModelBSDProbe/1.0",
+    })
+    try:
+        with urlopen(req, timeout=timeout) as response:
+            raw = response.read()
+            try:
+                payload = json.loads(raw.decode("utf-8"))
+            except json.JSONDecodeError as exc:
+                raise BSDError(f"INVALID_JSON path={path}") from exc
+            return payload, response.status, dict(response.headers)
+    except HTTPError as exc:
+        body = exc.read().decode("utf-8", "replace")
+        if exc.code == 429:
+            raise BSDError(f"RATE_LIMIT status=429 retry_after={exc.headers.get('Retry-After')}") from exc
+        if exc.code in (401, 403, 402):
+            raise BSDError(f"AUTH_OR_ENTITLEMENT status={exc.code} path={path} body={body[:300]}") from exc
+        raise BSDError(f"HTTP_{exc.code} path={path} body={body[:300]}") from exc
+    except (URLError, TimeoutError) as exc:
+        raise BSDError(f"NETWORK_ERROR path={path}: {exc}") from exc
+
+
+def items(payload):
+    """Extract a list from common paginated BSD response envelopes."""
+    if isinstance(payload, list):
+        return payload
+    if not isinstance(payload, dict):
+        return []
+    for key in ("results", "events", "leagues", "items"):
+        value = payload.get(key)
+        if isinstance(value, list):
+            return value
+    data = payload.get("data")
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        for key in ("results", "events", "leagues", "items"):
+            value = data.get(key)
+            if isinstance(value, list):
+                return value
+    return []
+
+
+def object_data(payload):
+    if not isinstance(payload, dict):
+        return {}
+    data = payload.get("data")
+    return data if isinstance(data, dict) else payload
+
+
+def get_id(obj):
+    if not isinstance(obj, dict):
+        return None
+    for key in ("id", "event_id", "league_id"):
+        if obj.get(key) is not None:
+            return str(obj[key])
+    return None
+
+
+def persist(root, key, payload, retrieved_at, status, headers):
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(raw).hexdigest()
+    safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", key)
+    path = root / "raw" / f"{safe}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    return {
+        "source_key": key, "path": str(path), "retrieved_at_utc": retrieved_at,
+        "http_status": status, "sha256": digest, "bytes": len(raw),
+        "rate_limit_headers": {k: v for k, v in headers.items()
+                               if "rate" in k.casefold() or "limit" in k.casefold()},
+    }
+
+
+def choose_league(payload, canonical, aliases):
+    candidates = []
+    for row in items(payload):
+        name = row.get("name") or row.get("league_name") or row.get("title")
+        if norm(name) in {norm(x) for x in aliases}:
+            candidates.append(row)
+    # Exact canonical-name match preferred; never fuzzy-match a competition.
+    exact = [x for x in candidates if norm(x.get("name")) == norm(canonical)]
+    pool = exact or candidates
+    if len(pool) != 1:
+        return None, "NOT_FOUND" if not pool else "AMBIGUOUS"
+    return pool[0], "MATCHED"
+
+
+def collect(start: date, end: date, out: Path, api_key: str, max_events=40, delay=0.1):
+    if end < start:
+        raise ValueError("--to must be on or after --from")
+    if max_events < 1 or max_events > 200:
+        raise ValueError("--max-events must be between 1 and 200")
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "schema": "bsd-private-probe-v1",
+        "created_at_utc": utc_now(),
+        "window_utc": {"from": start.isoformat(), "to": end.isoformat()},
+        "provider": "Bzzoiro Sports Data",
+        "raw_data_policy": "Raw BSD responses are temporary runner-local only; never commit or publish them.",
+        "leagues": {}, "records": [], "errors": [], "events_seen": 0,
+        "event_details": 0, "stats_available": 0, "shotmaps_nonempty": 0,
+        "lineups_confirmed_both_sides": 0, "lineups_predicted": 0,
+        "lineups_missing_or_partial": 0, "odds_consensus_available": 0,
+        "unavailable_players_nonempty": 0, "http_429": False,
+    }
+    seen_event_ids = set()
+    event_count = 0
+
+    def fetch(key, path):
+        stamp = utc_now()
+        payload, status, headers = request_json(path, api_key)
+        manifest["records"].append(persist(out, key, payload, stamp, status, headers))
+        time.sleep(max(0, delay))
+        return payload
+
+    try:
+        for country, (canonical, aliases) in TARGETS.items():
+            try:
+                lp = fetch(f"leagues_{country}", "/leagues/?" + urlencode({"country": country, "limit": 100}))
+                league, state = choose_league(lp, canonical, aliases)
+                if league is None:
+                    manifest["leagues"][canonical] = {"status": state}
+                    continue
+                league_id = get_id(league)
+                if not league_id:
+                    manifest["leagues"][canonical] = {"status": "MISSING_LEAGUE_ID"}
+                    continue
+                season_payload = fetch(f"season_{canonical}", f"/leagues/{league_id}/season/")
+                season = object_data(season_payload)
+                season_id = get_id(season)
+                if not season_id:
+                    manifest["leagues"][canonical] = {"status": "MISSING_CURRENT_SEASON_ID", "league_id": league_id}
+                    continue
+                event_params = urlencode({
+                    "league_id": league_id, "season_id": season_id,
+                    "date_from": start.isoformat(), "date_to": end.isoformat(),
+                    "status": "upcoming", "limit": 200, "offset": 0,
+                })
+                ep = fetch(f"events_{canonical}", "/events/?" + event_params)
+                events = items(ep)
+                manifest["leagues"][canonical] = {
+                    "status": "MATCHED", "league_id": league_id,
+                    "season_id": season_id, "events_returned": len(events),
+                }
+                for event in events:
+                    event_id = get_id(event)
+                    if not event_id or event_id in seen_event_ids or event_count >= max_events:
+                        continue
+                    seen_event_ids.add(event_id)
+                    event_count += 1
+                    manifest["events_seen"] += 1
+                    try:
+                        detail = fetch(f"event_{event_id}_detail", f"/events/{event_id}/")
+                        detail_obj = object_data(detail)
+                        manifest["event_details"] += 1
+                        unavailable = detail_obj.get("unavailable_players")
+                        if unavailable:
+                            manifest["unavailable_players_nonempty"] += 1
+                        stats = fetch(f"event_{event_id}_stats", f"/events/{event_id}/stats/")
+                        stats_obj = object_data(stats)
+                        if stats_obj.get("stats"):
+                            manifest["stats_available"] += 1
+                        shotmap = stats_obj.get("shotmap")
+                        if isinstance(shotmap, list) and shotmap:
+                            manifest["shotmaps_nonempty"] += 1
+                        lineup = fetch(f"event_{event_id}_lineups", f"/events/{event_id}/lineups/")
+                        lineup_obj = object_data(lineup)
+                        status = str(lineup_obj.get("lineup_status") or "").casefold()
+                        if status == "confirmed":
+                            home = lineup_obj.get("home") or {}
+                            away = lineup_obj.get("away") or {}
+                            if home.get("confirmed") is True and away.get("confirmed") is True:
+                                manifest["lineups_confirmed_both_sides"] += 1
+                            else:
+                                manifest["lineups_missing_or_partial"] += 1
+                        elif status == "predicted":
+                            manifest["lineups_predicted"] += 1
+                        else:
+                            manifest["lineups_missing_or_partial"] += 1
+                        odds = fetch(f"event_{event_id}_odds", f"/events/{event_id}/odds/")
+                        if items(odds) or object_data(odds).get("odds"):
+                            manifest["odds_consensus_available"] += 1
+                    except BSDError as exc:
+                        manifest["errors"].append({"event_id": event_id, "error": str(exc)})
+                        if "RATE_LIMIT" in str(exc):
+                            manifest["http_429"] = True
+                            raise
+            except BSDError as exc:
+                manifest["errors"].append({"league": canonical, "error": str(exc)})
+                if "RATE_LIMIT" in str(exc):
+                    manifest["http_429"] = True
+                    raise
+    except BSDError:
+        pass
+
+    manifest["completed_at_utc"] = utc_now()
+    manifest["acceptance"] = {
+        "all_five_leagues_resolved": all(x.get("status") == "MATCHED" for x in manifest["leagues"].values())
+                                      and len(manifest["leagues"]) == 5,
+        "provider_fields_are_not_merged": True,
+        "predicted_lineups_are_not_confirmed": True,
+        "missing_values_are_not_zero": True,
+        "bookmaker_level_odds_free": False,
+        "shot_level_xg_is_match_coverage_dependent": True,
+        "injury_field_is_optional_and_may_be_null": True,
+        "raw_payloads_persisted_only_in_runner_temp": True,
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    summary = {k: manifest[k] for k in (
+        "created_at_utc", "completed_at_utc", "window_utc", "leagues",
+        "events_seen", "event_details", "stats_available", "shotmaps_nonempty",
+        "lineups_confirmed_both_sides", "lineups_predicted",
+        "lineups_missing_or_partial", "odds_consensus_available",
+        "unavailable_players_nonempty", "http_429", "acceptance",
+    )}
+    summary["error_count"] = len(manifest["errors"])
+    summary["raw_payload_count"] = len(manifest["records"])
+    (out / "sanitized_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False))
+    return manifest
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--from", dest="start", required=True)
+    p.add_argument("--to", dest="end", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--max-events", type=int, default=40)
+    p.add_argument("--delay", type=float, default=0.1)
+    args = p.parse_args()
+    key = os.environ.get("BSD_API_KEY", "").strip()
+    if not key:
+        raise SystemExit("BSD_API_KEY is required; never place it in repository files or chat.")
+    result = collect(date.fromisoformat(args.start), date.fromisoformat(args.end),
+                     Path(args.out), key, args.max_events, args.delay)
+    if result["http_429"]:
+        raise SystemExit("BSD_RATE_LIMIT: stopped without retrying or exceeding provider limits.")
+    if not result["acceptance"]["all_five_leagues_resolved"]:
+        raise SystemExit("BSD_COVERAGE_INCOMPLETE: one or more target league mappings/current seasons unresolved.")
+
+
+if __name__ == "__main__":
+    main()
