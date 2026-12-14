@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parent
 OPEN=ROOT/"data_snapshots"/"latest.json"
 ESPN=ROOT/"espn_snapshots"/"latest.json"
 OUT=ROOT/"reconciliation_reports"
-DAYS_AHEAD=60
+DAYS_AHEAD=60  # aligned with the 60-day ESPN scoreboard collection horizon
 
 def norm(s):
     s=unicodedata.normalize("NFKD",str(s or ""))
