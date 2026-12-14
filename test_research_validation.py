@@ -88,7 +88,7 @@ class ResearchValidationTests(unittest.TestCase):
         self.assertTrue(feasible)
         self.assertEqual(len(chunks),3)
         self.assertTrue(all(sum(r["league"]==lg and r["date"] in {str(d) for d in chunk[lg]} for r in form)>=4 for chunk in chunks for lg in leagues))
-        self.assertEqual(info["strategy"],"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED")
+        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_CONTIGUOUS_BALANCED")
 
     def test_chronological_windows_fallback_does_not_weaken_gate(self):
         leagues=["A","B"]
