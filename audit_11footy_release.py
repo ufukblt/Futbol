@@ -59,8 +59,27 @@ def audit_db(path):
  sheets=one(db,"select count(*) from match_team_sheets")
  absences=one(db,"select count(*) from player_absences")
  absence_cols=[x[1] for x in db.execute("pragma table_info(player_absences)")]
- result={"format_version":meta,"tables":sorted(tables),"matches":total_matches,"match_date_min":min_kickoff,"match_date_max":max_kickoff,
-  "seasons":season_rows,"matches_by_status":[{"status":st,"matches":n} for st,n in db.execute("select status,count(*) from matches group by status order by status")],
+ as_of=datetime.now(timezone.utc).isoformat()
+ future_xg_matches=[]
+ for row in db.execute("""
+  select m.match_id,m.kickoff_utc,m.local_date,m.status,ht.name,at.name,
+         count(sh.shot_id),sum(case when sh.xg is not null then 1 else 0 end),
+         sum(case when sh.xg is not null and sh.team_id=m.home_team_id then sh.xg else 0 end),
+         sum(case when sh.xg is not null and sh.team_id=m.away_team_id then sh.xg else 0 end)
+  from matches m
+  join shots sh on sh.match_id=m.match_id and sh.xg is not null
+  left join teams ht on ht.team_id=m.home_team_id
+  left join teams at on at.team_id=m.away_team_id
+  where m.kickoff_utc > ?
+  group by m.match_id,m.kickoff_utc,m.local_date,m.status,ht.name,at.name
+  order by m.kickoff_utc
+ """,(as_of,)):
+  future_xg_matches.append({"match_id":row[0],"kickoff_utc":row[1],"local_date":row[2],"status":row[3],
+   "home_team":row[4],"away_team":row[5],"shot_rows":row[6],"xg_shot_rows":row[7],
+   "home_xg":row[8],"away_xg":row[9]})
+ result={"as_of_utc":as_of,"format_version":meta,"tables":sorted(tables),"matches":total_matches,"match_date_min":min_kickoff,"match_date_max":max_kickoff,
+  "seasons":season_rows,"future_xg_match_count":len(future_xg_matches),"future_xg_matches":future_xg_matches[:30],
+  "matches_by_status":[{"status":st,"matches":n} for st,n in db.execute("select status,count(*) from matches group by status order by status")],
   "latest_match_with_shots_utc":one(db,"select max(m.kickoff_utc) from matches m join (select distinct match_id from shots) sh on sh.match_id=m.match_id"),
   "latest_match_with_xg_utc":one(db,"select max(m.kickoff_utc) from matches m join (select distinct match_id from shots where xg is not null) sh on sh.match_id=m.match_id"),
   "shots":total_shots,"shots_with_xg":xg_shots,"shots_missing_xg":xg_null,
