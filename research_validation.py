@@ -83,7 +83,7 @@ def chronological_windows(details, expected_leagues, minimum=20):
     if candidates:
         s,_,i,j=min(candidates,key=lambda x:(x[0],x[1]))
         return [dates[s:i],dates[i:j],dates[j:]], True, {
-          "strategy":"COMMON_PERIOD_WARMUP_EXCLUDED_LEAGUE_MINIMUM_BALANCED",
+          "strategy":"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED" if s == 0 else "COMMON_PERIOD_WARMUP_EXCLUDED_LEAGUE_MINIMUM_BALANCED",
           "minimum_per_league":minimum,
           "warmup_excluded_dates":[str(dates[0]),str(dates[s-1])] if s else [],
           "warmup_excluded_match_count":total_prefix[s],
