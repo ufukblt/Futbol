@@ -8,6 +8,8 @@ const EXPECTED_REF = "refs/heads/main";
 const EXPECTED_WORKFLOW = "ufukblt/Futbol/.github/workflows/daily-free-snapshot.yml@refs/heads/main";
 const BUCKET = "private-model-vault";
 const OBJECT = "canonical/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx";
+const EXPECTED_BYTES = 827342;
+const EXPECTED_SHA256 = "20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2";
 
 function json(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
@@ -57,18 +59,19 @@ Deno.serve(async (req: Request) => {
     if (!stored.ok) return json(502, { error: "PRIVATE_MODEL_STORAGE_READ_FAILED", status: stored.status });
 
     const bytes = await stored.arrayBuffer();
-    if (bytes.byteLength < 100_000 || bytes.byteLength > 10_485_760) {
-      return json(422, { error: "PRIVATE_MODEL_SIZE_OUT_OF_RANGE", bytes: bytes.byteLength });
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const actualSha = hex(digest);
+    if (bytes.byteLength !== EXPECTED_BYTES || actualSha !== EXPECTED_SHA256) {
+      return json(409, { error: "PRIVATE_MODEL_HASH_MISMATCH", bytes: bytes.byteLength, sha256: actualSha });
     }
 
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
     return new Response(bytes, {
       status: 200,
       headers: {
         "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "content-disposition": 'attachment; filename="canonical_model.xlsx"',
         "cache-control": "no-store, private",
-        "x-model-sha256": hex(digest),
+        "x-model-sha256": actualSha,
         "x-model-bytes": String(bytes.byteLength),
       },
     });
