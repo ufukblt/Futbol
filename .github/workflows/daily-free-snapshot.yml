@@ -39,6 +39,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check whether BSD API secret is configured
+        id: bsd_key_check
+        env:
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
+        run: |
+          if [ -n "${BSD_API_KEY:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Test isolated BSD collector
         run: python -m unittest -v test_bsd_collector.py
       - name: Collect Open-Matchday CSV snapshot
@@ -56,7 +66,7 @@ jobs:
       - name: Collect explicit ESPN league injury reports (unknown stays unknown)
         run: python collect_espn_injuries.py --root .
       - name: Probe BSD free five-league data (isolated source; raw payloads runner-local only)
-        if: env.BSD_API_KEY != ''
+        if: steps.bsd_key_check.outputs.available == 'true'
         env:
           BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
         run: |
@@ -73,7 +83,7 @@ jobs:
               f.write('```json\n' + json.dumps(summary, ensure_ascii=False, indent=2) + '\n```\n')
           PY
       - name: Explain BSD probe hold when API key is not configured
-        if: env.BSD_API_KEY == ''
+        if: steps.bsd_key_check.outputs.available != 'true'
         run: echo "BSD_PROBE_HOLD: add BSD_API_KEY as a GitHub Actions secret to run the isolated live five-league provider probe. No key is stored in the repository."
       - name: Build five-league source coverage and freshness report
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
