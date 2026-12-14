@@ -1,5 +1,6 @@
 {
   "created": 0,
   "skipped": 0,
-  "reason": "NO_LOCKS"
+  "created_forecast_ids": [],
+  "skipped_records": []
 }

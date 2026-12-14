@@ -1,0 +1,76 @@
+{
+  "forecast_id": "ita-1-401874777",
+  "created_at_utc": "2026-12-14T18:49:51.873992+00:00",
+  "kickoff_utc": "2026-12-20T19:45:00+00:00",
+  "input_cutoff_utc": "2026-12-14T18:49:51.873992+00:00",
+  "league": "Serie A",
+  "home": "Atalanta",
+  "away": "Napoli",
+  "source_event_id": "401874777",
+  "model_version": "form-v1-last5-chronological-freshness-guard",
+  "source_snapshot_ids": [
+    "canonical_workbook:20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2",
+    "open-matchday:2026-12-14T18:49:31.415608+00:00:319a01e5cb6a729f614ffbae5f25171aa35e9358bfa69efae6c4760481ac1a42",
+    "espn:2026-12-14T18:49:33.088509+00:00:29922bc7728470ce499832a91df2c72dcd4a690418e69f2234525e24e6096c75",
+    "fixture_reconciliation:89cc7ec61984ceff1cf911a9e44c74ebb97f1ad9bf01e78e55460c46b3624ac3"
+  ],
+  "predictions": {
+    "form": {
+      "lambda_home": 0.8512,
+      "lambda_away": 0.5725,
+      "p_home": 0.396292,
+      "p_draw": 0.373271,
+      "p_away": 0.230437,
+      "score": "0-0",
+      "score_probability": 0.240816,
+      "top3": [
+        {
+          "score": "0-0",
+          "p": 0.240816
+        },
+        {
+          "score": "1-0",
+          "p": 0.204976
+        },
+        {
+          "score": "0-1",
+          "p": 0.137879
+        }
+      ]
+    },
+    "xg": null,
+    "harman50": null
+  },
+  "data_quality": {
+    "fixture_identity": "MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
+    "historical_xg": "NOT_USED_SOURCE_AND_POINT_IN_TIME_CLEARANCE_REQUIRED",
+    "form_history_source": "CANONICAL_WORKBOOK_PLUS_OPEN_MATCHDAY_COMPLETED_RESULTS",
+    "form_history_merge": {
+      "result_files_read": 5,
+      "recent_completed_rows_added": 160,
+      "conflicting_duplicate_rows": []
+    },
+    "team_history_freshness": {
+      "fresh": true,
+      "max_age_days": 14,
+      "home": {
+        "last_match_date": "2026-12-06",
+        "age_days": 8
+      },
+      "away": {
+        "last_match_date": "2026-12-05",
+        "age_days": 9
+      }
+    },
+    "form_history_max_age_days": 14,
+    "confirmed_lineups": "NOT_AVAILABLE",
+    "injuries_suspensions": "NOT_AVAILABLE",
+    "bookmaker_odds": "NOT_AVAILABLE",
+    "referee_cards": "NOT_AVAILABLE",
+    "same_day_history": "EXCLUDED",
+    "model_scope": "FORM_ONLY_UNTIL_XG_SOURCE_IS_POINT_IN_TIME_AND_RIGHTS_CLEARED",
+    "same_day_history_excluded": true
+  },
+  "locked_at_utc": "2026-12-14T18:49:51.873992+00:00",
+  "record_sha256": "3dfdbbf68d49beb05532a49bd96ad8bdc5438f8c84f631ec22af75b26c7affb8"
+}
