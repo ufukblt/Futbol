@@ -60,7 +60,12 @@ try:
    with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=60) as r: data=r.read(); ctype=r.headers.get('Content-Type','')
    if b',' in data[:1000] and (b'season' in data[:1000].lower() or 'csv' in ctype.lower()):
     p=OUT/'football_charts_xg_coverage.csv'; p.write_bytes(data); d=pd.read_csv(p)
-    targets={'premier league':['premier league'],'laliga':['laliga','la liga'],'bundesliga':['bundesliga'],'serie a':['serie a'],'ligue 1':['ligue 1']}\n    league_col=next((x for x in d.columns if x.lower()=='league'),None)\n    season_col=next((x for x in d.columns if x.lower()=='season'),None)\n    selected=[]\n    if league_col and season_col:\n     for label,aliases in targets.items():\n      mask=d[league_col].astype(str).str.casefold().apply(lambda z:any(a in z for a in aliases))\n      selected.extend(d.loc[mask].to_dict('records'))\n    report['football_charts'].update({'status':'CSV_DOWNLOADED','csv_url':u,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'rows':len(d),'columns':list(d.columns),'five_league_season_rows':selected,'sample':d.head(5).where(pd.notna(d.head(5)),None).to_dict('records')}); csv_ok=True; break
+    targets={'premier league':['premier league'],'laliga':['laliga','la liga'],'bundesliga':['bundesliga'],'serie a':['serie a'],'ligue 1':['ligue 1']}
+    league_col=next((x for x in d.columns if x.lower()=='league'),None)\n    season_col=next((x for x in d.columns if x.lower()=='season'),None)
+    selected=[]
+    if league_col and season_col:\n     for label,aliases in targets.items():
+      mask=d[league_col].astype(str).str.casefold().apply(lambda z:any(a in z for a in aliases))
+      selected.extend(d.loc[mask].to_dict('records'))\n    report['football_charts'].update({'status':'CSV_DOWNLOADED','csv_url':u,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'rows':len(d),'columns':list(d.columns),'five_league_season_rows':selected,'sample':d.head(5).where(pd.notna(d.head(5)),None).to_dict('records')}); csv_ok=True; break
   except Exception as e: report['football_charts'].setdefault('candidate_errors',[]).append({'url':u,'error':str(e)[:300]})
  if not csv_ok: report['football_charts']['status']='PAGE_ONLY_CSV_LINK_NOT_RESOLVED'
 except Exception as e:
