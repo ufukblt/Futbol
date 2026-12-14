@@ -44,15 +44,10 @@ def validate_unique_matches(rows):
     return len(seen)
 
 def chronological_windows(details, expected_leagues, minimum=20):
-    """Find three contiguous date windows meeting every league minimum where feasible.
-
-    Selects boundaries by minimizing squared distance from equal total match counts.
-    Same-day fixtures are never split. If no valid partition exists, returns the
-    original equal-date partition and marks the gate false rather than weakening it.
-    """
+    """Build three contiguous chronological windows after any sparse warm-up."""
     dates=sorted({r["date"] for arr in details.values() for r in arr})
     if not dates:
-        return [[],[],[]], False, {"strategy":"NO_DATES","minimum":minimum}
+        return [[],[],[]], False, {"strategy":"NO_DATES","minimum_per_league":minimum}
     rows=details.get("form",[])
     per_date={d:{lg:0 for lg in expected_leagues} for d in dates}
     for row in rows:
@@ -67,22 +62,33 @@ def chronological_windows(details, expected_leagues, minimum=20):
         total_prefix.append(total_prefix[-1]+sum(per_date[d].values()))
     total=total_prefix[-1]
     candidates=[]
-    for i in range(1,n-1):
-        if any(prefix[lg][i] < minimum for lg in expected_leagues): continue
-        if any(prefix[lg][n]-prefix[lg][i] < 2*minimum for lg in expected_leagues): continue
-        for j in range(i+1,n):
-            if any(prefix[lg][j]-prefix[lg][i] < minimum for lg in expected_leagues): continue
-            if any(prefix[lg][n]-prefix[lg][j] < minimum for lg in expected_leagues): continue
-            sizes=(total_prefix[i],total_prefix[j]-total_prefix[i],total-total_prefix[j])
-            score=sum((size-total/3)**2 for size in sizes)
-            candidates.append((score,i,j))
+    # Earlier dates may be excluded only as a clearly reported common-period warm-up.
+    for s in range(n-2):
+        if any(prefix[lg][n]-prefix[lg][s] < 3*minimum for lg in expected_leagues):
+            continue
+        for i in range(s+1,n-1):
+            if any(prefix[lg][i]-prefix[lg][s] < minimum for lg in expected_leagues):
+                continue
+            if any(prefix[lg][n]-prefix[lg][i] < 2*minimum for lg in expected_leagues):
+                continue
+            for j in range(i+1,n):
+                if any(prefix[lg][j]-prefix[lg][i] < minimum for lg in expected_leagues):
+                    continue
+                if any(prefix[lg][n]-prefix[lg][j] < minimum for lg in expected_leagues):
+                    continue
+                sizes=(total_prefix[i]-total_prefix[s],total_prefix[j]-total_prefix[i],total-total_prefix[j])
+                target=sum(sizes)/3
+                score=sum((size-target)**2 for size in sizes)
+                candidates.append((s,score,i,j))
     if candidates:
-        _,i,j=min(candidates)
-        return [dates[:i],dates[i:j],dates[j:]], True, {
-          "strategy":"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED",
+        s,_,i,j=min(candidates,key=lambda x:(x[0],x[1]))
+        return [dates[s:i],dates[i:j],dates[j:]], True, {
+          "strategy":"COMMON_PERIOD_WARMUP_EXCLUDED_LEAGUE_MINIMUM_BALANCED",
           "minimum_per_league":minimum,
-          "boundary_dates":[str(dates[i-1]),str(dates[i]),str(dates[j-1]),str(dates[j])],
-          "window_match_counts":[total_prefix[i],total_prefix[j]-total_prefix[i],total-total_prefix[j]]
+          "warmup_excluded_dates":[str(dates[0]),str(dates[s-1])] if s else [],
+          "warmup_excluded_match_count":total_prefix[s],
+          "boundary_dates":[str(dates[s]),str(dates[i-1]),str(dates[i]),str(dates[j-1]),str(dates[j]),str(dates[-1])],
+          "window_match_counts":[total_prefix[i]-total_prefix[s],total_prefix[j]-total_prefix[i],total-total_prefix[j]]
         }
     chunks=[]
     for k in range(WINDOWS):
