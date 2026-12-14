@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/pitchapi-live-verification.yml'
   # One-time push execution is guarded by a commit-message marker; regular runs remain scheduled/manual.
-# V149 controlled verification: bounded daily window, private Supabase only, no raw public artifacts.
+# V155 controlled verification: bounded daily window, private Supabase only, no raw public artifacts.
   workflow_dispatch:
     inputs:
       from_date:
