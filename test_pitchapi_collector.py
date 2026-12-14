@@ -78,6 +78,27 @@ class PitchAPICollectorTests(unittest.TestCase):
             self.assertEqual(len(saved["errors"]), 1)
             self.assertIn("status=429", saved["errors"][0]["error"])
 
+    @patch("pitchapi_collector.urlopen")
+    def test_lineup_window_skips_distant_fixture_but_keeps_summary(self, mocked):
+        mocked.side_effect = [
+            FakeResponse({"data":{"matches":[{"id":"m_far","league":{"id":"l_4WFCIZ","name":"Premier League"}}]}}),
+            FakeResponse({"data":{"id":"m_far","date":"2099-01-01","time_utc":"12:00:00"}}),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = pc.collect(date(2026,12,14), date(2026,12,14), Path(tmp), "test-key",
+                delay=0, endpoints=("summary","lineups"), fixture_status="upcoming", lineup_max_hours=48)
+        urls=[call.args[0].full_url for call in mocked.call_args_list]
+        self.assertEqual(len(urls),2)
+        self.assertTrue(urls[1].endswith("/matches/m_far"))
+        self.assertEqual(manifest["lineups_skipped_outside_window"],1)
+        self.assertFalse(any(x["source_key"].endswith("/lineups") for x in manifest["records"]))
+
+    def test_lineup_window_fails_closed_without_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "requires the summary"):
+                pc.collect(date(2026,12,14), date(2026,12,14), Path(tmp), "test-key",
+                    delay=0, endpoints=("lineups",), fixture_status="upcoming", lineup_max_hours=48)
+
     def test_invalid_fixture_status_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "--status"):
