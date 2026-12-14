@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parent
 OPEN=ROOT/"data_snapshots"/"latest.json"
 ESPN=ROOT/"espn_snapshots"/"latest.json"
 OUT=ROOT/"reconciliation_reports"
-DAYS_AHEAD=30
+DAYS_AHEAD=60
 
 def norm(s):
     s=unicodedata.normalize("NFKD",str(s or ""))
