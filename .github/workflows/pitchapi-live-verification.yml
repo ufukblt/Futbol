@@ -323,7 +323,7 @@ jobs:
             --matches /tmp/pitchapi_live_probe/normalized_match_xg_history.json \
             --features /tmp/pitchapi_live_probe/features/pitchapi_team_strength_inputs.json \
             --reconciliation reconciliation_reports/latest.json \
-            --max-hours-to-kickoff 48 \
+            --max-hours-to-kickoff 168 \
             --out /tmp/pitchapi_live_probe/forecast_locks.json
           python - <<'PY'
           import json, os
