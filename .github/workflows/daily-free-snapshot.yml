@@ -30,6 +30,7 @@ permissions:
 jobs:
   trigger_guard:
     runs-on: ubuntu-latest
+    timeout-minutes: 1
     steps:
       - name: Confirm trigger routing
         run: echo "TRIGGER_GUARD: data collection is controlled by the snapshot job event condition."
