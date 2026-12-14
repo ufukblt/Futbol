@@ -1,4 +1,5 @@
 name: Phase 1 - Download and verify 11footy five leagues
+# V124.1: trigger a first executable run after workflow registration.
 
 on:
   push:
