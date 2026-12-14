@@ -20,6 +20,13 @@ URLS = {
     "xgmind": "https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/main/data/european_football_xg_matches.csv",
 }
 WFD_EXPECTED_SHA256 = "cdaa881c3e5816bc729d7e0f2050644899f4092f007099f55aa418ec11eaddb8"
+ADMINISTRATIVE_AWARD_OVERRIDES = {
+    ("Bundesliga", "2024-12-14", "unionberlin", "vflbochum"): {
+        "played_score": [1, 1], "awarded_score": [0, 2],
+        "evidence": "https://www.bundesliga.com/en/bundesliga/matchday/2024-2025/14/1-fc-union-berlin-vs-vfl-bochum-1848/chunk-GM5XRSZV.js",
+        "note": "Match ended 1-1 on the pitch; DFB later awarded 0-2 to Bochum. Preserve both result semantics."
+    }
+}
 TARGETS = {
     ("England", "Premier League"): "Premier League",
     ("Spain", "La Liga"): "La Liga",
@@ -34,7 +41,7 @@ ALIASES = {
     "atletico de madrid": "atletico madrid", "athletic bilbao": "athletic club",
     "fc barcelona": "barcelona", "real betis": "real betis",
     "bayern munchen": "bayern munich", "fc bayern munchen": "bayern munich",
-    "bayer 04 leverkusen": "bayer leverkusen", "1 fc koln": "fc cologne", "fc koln": "1 fc koln",
+    "bayer 04 leverkusen": "bayer leverkusen", "1 fc koln": "cologne", "fc koln": "cologne", "fc cologne": "cologne", "fc koln": "1 fc koln",
     "milan": "ac milan", "roma": "as roma",
     "losc lille": "lille", "olympique lyonnais": "lyon",
     "olympique de marseille": "marseille", "ogc nice": "nice",
@@ -150,12 +157,22 @@ def main():
                     "reference_date":q["date"].isoformat(),"home":x["home"],"away":x["away"],
                     "xgmind_score":x["score"],"reference_score":q["score"],
                     "score_match":x["score"] == q["score"]}
+            override = ADMINISTRATIVE_AWARD_OVERRIDES.get((league, x["date"].isoformat(), x["home"], x["away"]))
+            if override and x["score"] == override["played_score"] and q["score"] == override["awarded_score"]:
+                item["disagreement_class"] = "ADMINISTRATIVE_AWARD"
+                item["administrative_note"] = override["note"]
+                item["evidence_url"] = override["evidence"]
+            elif not item["score_match"]:
+                item["disagreement_class"] = "UNEXPLAINED_SCORE_MISMATCH"
             matched.append(item)
             if not item["score_match"]: score_disagree.append(item)
         league_reports[league] = {
             "xgmind_rows":len(xs),"football_charts_reference_rows":len(ref),
             "unique_team_date_matches":len(matched),"score_agreements":sum(x["score_match"] for x in matched),
-            "score_disagreements":score_disagree,"unmatched_xgmind_rows":len(unmatched),
+            "score_disagreements":score_disagree,
+            "administrative_award_differences":sum(1 for v in score_disagree if v.get("disagreement_class")=="ADMINISTRATIVE_AWARD"),
+            "unexplained_score_disagreements":sum(1 for v in score_disagree if v.get("disagreement_class")!="ADMINISTRATIVE_AWARD"),
+            "unmatched_xgmind_rows":len(unmatched),
             "ambiguous_xgmind_rows":ambiguous,"unmatched_reference_rows":max(0,len(ref)-len(used_ref)),
             "sample_unmatched_xgmind":unmatched[:25],
         }
