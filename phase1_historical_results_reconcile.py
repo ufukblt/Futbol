@@ -102,7 +102,7 @@ def main():
     xgm_by_league = defaultdict(list)
     for r in xgm:
         league = r.get("league")
-        if league not in set(TARGETS.values()): continue
+        if league not in set(TARGETS.values()) or r.get("country") != TARGET_COUNTRY.get(league): continue
         d = parse_day(r.get("match_date"))
         if not d: continue
         xgm_by_league[league].append({
