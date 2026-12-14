@@ -16,7 +16,7 @@ Release: `11footy-2026-11-10`, published 2026-11-11; all five databases report `
 | Bundesliga | 7,964 | 149,742 | 97,509 | 306 | 81 | 70 |
 | Serie A | 9,661 | 186,972 | 121,160 | 380 | 110 | 93 |
 | Ligue 1 | 9,419 | 164,548 | 104,535 | 306 | 90 legitimate played matches with shots; one additional future-scheduled fixture is anomalous | 75 legitimate played matches with xG; one future-scheduled fixture is anomalous |
-| **Total** | **46,804** | **852,647** | **552,827** | **1,752** | **500 played matches with shot rows plus one future anomaly** | **425 legitimate played matches with xG plus one future anomaly** |
+| **Total** | **46,804** | **852,647** | **552,827** | **1,752** | **500 played matches with shot rows plus one future anomaly** | **430 legitimate played matches with xG plus one future anomaly** |
 
 All five files passed the publisher-digest check. The verified digests are:
 - Premier League: `a74e735c01a0f6da9b871ade0031573e212ba7f8be0698b29d240921aea0485f`
