@@ -135,6 +135,30 @@ jobs:
           Path("work/output/coverage-summary.json").write_text(json.dumps(summary,indent=2))
           if not rows:
               raise SystemExit("No target league-season rows found")
+          # Expected first-division club counts; Ligue 1 changed from 20 to 18 in 2023/24.
+          expected = {
+              ("ENG-PL","2022/23"):20, ("ENG-PL","2023/24"):20, ("ENG-PL","2024/25"):20, ("ENG-PL","2025/26"):20, ("ENG-PL","2026/27"):20,
+              ("ESP-LL","2022/23"):20, ("ESP-LL","2023/24"):20, ("ESP-LL","2024/25"):20, ("ESP-LL","2025/26"):20, ("ESP-LL","2026/27"):20,
+              ("DEU-BL","2022/23"):18, ("DEU-BL","2023/24"):18, ("DEU-BL","2024/25"):18, ("DEU-BL","2025/26"):18, ("DEU-BL","2026/27"):18,
+              ("ITA-SA","2022/23"):20, ("ITA-SA","2023/24"):20, ("ITA-SA","2024/25"):20, ("ITA-SA","2025/26"):20, ("ITA-SA","2026/27"):20,
+              ("FRA-L1","2022/23"):20, ("FRA-L1","2023/24"):18, ("FRA-L1","2024/25"):18, ("FRA-L1","2025/26"):18, ("FRA-L1","2026/27"):18,
+          }
+          observed={(x["competition"],x["season"]):x["club_season_rows"] for x in summary}
+          missing=sorted(set(expected)-set(observed))
+          mismatches={f"{k[0]} {k[1]}": {"expected":v,"observed":observed.get(k)} for k,v in expected.items() if observed.get(k)!=v}
+          if missing or mismatches:
+              Path("work/output/coverage-summary.json").write_text(json.dumps({
+                  "status":"REVIEW_REQUIRED",
+                  "missing_competition_seasons":[list(x) for x in missing],
+                  "club_count_mismatches":mismatches,
+                  "observed":summary
+              },indent=2))
+              raise SystemExit("League-season coverage/count check failed; inspect coverage-summary.json")
+          Path("work/output/coverage-summary.json").write_text(json.dumps({
+              "status":"STRUCTURAL_COUNTS_PASS_NOT_OFFICIALLY_VERIFIED",
+              "expected_club_counts":{f"{k[0]} {k[1]}":v for k,v in expected.items()},
+              "observed":summary
+          },indent=2))
           print(json.dumps(summary,indent=2))
           PY
 
