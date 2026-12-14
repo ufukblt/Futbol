@@ -97,5 +97,23 @@ class ResearchValidationTests(unittest.TestCase):
         self.assertFalse(feasible)
         self.assertEqual(info["strategy"],"EQUAL_DATE_FALLBACK_NO_FEASIBLE_PARTITION")
 
+    def test_chronological_windows_excludes_sparse_warmup_explicitly(self):
+        leagues=["A","B"]
+        form=[]
+        # Sparse opening date: only league A has one match.
+        form.append({"date":"2026-01-01","league":"A","home":"H0","away":"V0"})
+        # Common active period has 6 matches per league, enough for 3 x 2.
+        for league in leagues:
+            for i in range(2,8):
+                form.append({"date":f"2026-01-{i:02d}","league":league,"home":f"{league}H{i}","away":f"{league}V{i}"})
+        chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=2)
+        self.assertTrue(feasible)
+        self.assertEqual(info["strategy"],"COMMON_PERIOD_WARMUP_EXCLUDED_LEAGUE_MINIMUM_BALANCED")
+        self.assertEqual(info["warmup_excluded_match_count"],1)
+        self.assertEqual(len(chunks),3)
+        for chunk in chunks:
+            for league in leagues:
+                self.assertGreaterEqual(sum(r["league"]==league and r["date"] in {str(d) for d in chunk} for r in form),2)
+
 if __name__=="__main__":
     unittest.main()
