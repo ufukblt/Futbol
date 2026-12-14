@@ -1,4 +1,5 @@
 name: PitchAPI verified xG ingestion
+# One-time controlled verification: use this commit marker to run the bounded daily window.
 on:
   push:
     paths:
