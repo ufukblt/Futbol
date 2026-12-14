@@ -10,7 +10,7 @@ Canonical workbook: `2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.x
 - The locally materialized file hash matches the previously recorded canonical hash exactly.
 
 ## Workbook structural check
-- Worksheet count: 78
+- Worksheet count: 74
 - Canonical match sheet: `Mac_Duzeyi`
 - Header row plus data rows: 530
 - Match records: 529
@@ -28,3 +28,11 @@ This verifies the exact Library workbook bytes and canonical match-sheet structu
 
 ## Next gate
 Upload this exact file to the existing private Supabase Storage bucket `private-model-vault` using the Supabase Dashboard. Then rerun the daily pipeline and verify the response header `x-model-sha256` equals the hash above. Only after that can the runner build new genuine pre-kickoff locks from the canonical workbook.
+
+## Separate header-fixed QA copy (not canonical)
+- Library file: `2026_27_Futbol_Model_Merkezi_v11_HEADER_FIXED_QA_COPY.xlsx`
+- Bytes: 828,583; SHA-256: `18352679d84cce4bca0099cae629bf4728031263cf07c7c717cc07fc008ac0f3`.
+- It contains 75 sheets, including an added `QA_Denetim_Notu` sheet.
+- Its `Mac_Duzeyi` sheet is byte-value identical at the cell-value level to the canonical workbook: 530 rows including header (529 match rows), with the same 529/529 paired xG and 529/529 paired scores.
+- The QA note states that only `Zaman_Duyarli_Tahminler` H1:L1 headers were reordered/corrected, with no data, coefficient, prediction, score or formula values changed; it also reports 303/303 standard and 303/303 120-game 1X2 Poisson checks.
+- The QA file explicitly labels itself a non-canonical copy. Keep the original 827,342-byte workbook as the canonical runner input unless a formal version promotion is separately audited and recorded.
