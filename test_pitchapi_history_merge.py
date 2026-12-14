@@ -50,6 +50,10 @@ class PitchAPIHistoryMergeTests(unittest.TestCase):
         self.assertEqual(result["matches_normalized"], 1)
         self.assertEqual(result["matches"][0]["shot_payload_sha256"], "c" * 64)
         self.assertEqual(result["merge_summary"]["payload_hash_conflict_match_ids"], 1)
+        conflict = result["merge_summary"]["payload_hash_conflicts"][0]
+        self.assertEqual(conflict["match_id"], "m1")
+        self.assertEqual(conflict["selected_shot_payload_sha256"], "c" * 64)
+        self.assertEqual(len(conflict["versions"]), 2)
 
     def test_future_observation_is_rejected(self):
         future = row(observed=datetime.now(timezone.utc) + timedelta(hours=1))
