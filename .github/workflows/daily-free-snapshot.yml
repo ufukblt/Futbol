@@ -167,3 +167,4 @@ jobs:
       - name: Remove private model from runner temporary storage
         if: always()
         run: rm -f "$RUNNER_TEMP/canonical_model.xlsx" "$RUNNER_TEMP/canonical_model.headers"
+# Manual retrigger: no-op comment to request a fresh workflow run.
