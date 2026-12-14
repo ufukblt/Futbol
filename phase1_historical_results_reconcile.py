@@ -40,6 +40,20 @@ ALIASES = {
     "olympique de marseille": "marseille", "ogc nice": "nice",
     "rc lens": "lens", "stade rennais fc": "stade rennais",
     "stade brestois 29": "brest", "rc strasbourg alsace": "strasbourg",
+    "manchester utd": "manchester united", "nottingham": "nottingham forest",
+    "sheffield utd": "sheffield united", "newcastle": "newcastle united",
+    "ipswich": "ipswich town", "leeds": "leeds united", "tottenham": "tottenham hotspur",
+    "brighton": "brighton hove albion", "west ham": "west ham united",
+    "ath bilbao": "athletic club", "atl madrid": "atletico madrid",
+    "atl. madrid": "atletico madrid", "betis": "real betis",
+    "clermont foot": "clermont", "psg": "paris saint germain",
+    "st etienne": "saint etienne", "verona": "hellas verona",
+    "b monchengladbach": "borussia monchengladbach", "bayern munich": "bayern munchen",
+    "augsburg": "fc augsburg", "bochum": "vfl bochum", "darmstadt": "sv darmstadt 98",
+    "dortmund": "borussia dortmund", "freiburg": "sc freiburg",
+    "heidenheim": "1 fc heidenheim", "hoffenheim": "1899 hoffenheim",
+    "mainz": "fsv mainz 05", "stuttgart": "vfb stuttgart",
+    "st pauli": "fc st pauli", "wolfsburg": "vfl wolfsburg",
 }
 def sha256(b: bytes) -> str: return hashlib.sha256(b).hexdigest()
 def fetch(name: str, url: str) -> bytes:
@@ -55,7 +69,13 @@ def team(s) -> str:
     raw = normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
     raw = re.sub(r"[^a-z0-9 ]+", " ", raw)
     raw = " ".join(raw.split())
-    return norm(ALIASES.get(raw, raw))
+    raw = ALIASES.get(raw, raw)
+    tokens = raw.split()
+    if tokens and tokens[0] == "afc":
+        tokens = tokens[1:]
+    while tokens and tokens[-1] in {"fc", "afc", "cf", "sc"}:
+        tokens = tokens[:-1]
+    return norm(" ".join(tokens))
 def parse_day(s):
     if not s: return None
     try: return date.fromisoformat(str(s)[:10])
