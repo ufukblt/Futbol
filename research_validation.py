@@ -44,94 +44,46 @@ def validate_unique_matches(rows):
     return len(seen)
 
 def chronological_windows(details, expected_leagues, minimum=20):
-    """Build three contiguous chronological windows after any sparse warm-up."""
-    dates=sorted({r["date"] for arr in details.values() for r in arr})
-    if not dates:
-        return [[],[],[]], False, {"strategy":"NO_DATES","minimum_per_league":minimum}
+    """Build three contiguous chronological windows independently per league."""
     rows=details.get("form",[])
-    per_date={d:{lg:0 for lg in expected_leagues} for d in dates}
-    for row in rows:
-        if row["date"] in per_date and row["league"] in per_date[row["date"]]:
-            per_date[row["date"]][row["league"]]+=1
-    n=len(dates)
-    prefix={lg:[0] for lg in expected_leagues}
-    total_prefix=[0]
-    for d in dates:
-        for lg in expected_leagues:
-            prefix[lg].append(prefix[lg][-1]+per_date[d][lg])
-        total_prefix.append(total_prefix[-1]+sum(per_date[d].values()))
-    total=total_prefix[-1]
-    candidates=[]
-    # Earlier dates may be excluded only as a clearly reported common-period warm-up.
-    for s in range(n-2):
-        if any(prefix[lg][n]-prefix[lg][s] < 3*minimum for lg in expected_leagues):
-            continue
-        for i in range(s+1,n-1):
-            if any(prefix[lg][i]-prefix[lg][s] < minimum for lg in expected_leagues):
-                continue
-            if any(prefix[lg][n]-prefix[lg][i] < 2*minimum for lg in expected_leagues):
-                continue
-            for j in range(i+1,n):
-                if any(prefix[lg][j]-prefix[lg][i] < minimum for lg in expected_leagues):
-                    continue
-                if any(prefix[lg][n]-prefix[lg][j] < minimum for lg in expected_leagues):
-                    continue
-                sizes=(total_prefix[i]-total_prefix[s],total_prefix[j]-total_prefix[i],total-total_prefix[j])
-                target=sum(sizes)/3
-                score=sum((size-target)**2 for size in sizes)
-                candidates.append((s,score,i,j))
-    if candidates:
-        s,_,i,j=min(candidates,key=lambda x:(x[0],x[1]))
-        return [dates[s:i],dates[i:j],dates[j:]], True, {
-          "strategy":"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED" if s == 0 else "COMMON_PERIOD_WARMUP_EXCLUDED_LEAGUE_MINIMUM_BALANCED",
-          "minimum_per_league":minimum,
-          "warmup_excluded_dates":[str(dates[0]),str(dates[s-1])] if s else [],
-          "warmup_excluded_match_count":total_prefix[s],
-          "boundary_dates":[str(dates[s]),str(dates[i-1]),str(dates[i]),str(dates[j-1]),str(dates[j]),str(dates[-1])],
-          "window_match_counts":[total_prefix[i]-total_prefix[s],total_prefix[j]-total_prefix[i],total-total_prefix[j]]
-        }
-    # Explain infeasibility without weakening the gate.
-    best_floor=-1
-    best_bounds=None
-    for s in range(n-2):
-        for i in range(s+1,n-1):
-            for j in range(i+1,n):
-                floor=min(min(prefix[lg][i]-prefix[lg][s] for lg in expected_leagues),
-                          min(prefix[lg][j]-prefix[lg][i] for lg in expected_leagues),
-                          min(prefix[lg][n]-prefix[lg][j] for lg in expected_leagues))
-                if floor>best_floor:
-                    best_floor=floor
-                    best_bounds=(s,i,j)
-    league_diagnostics={}
+    if not rows:
+        return [{lg:[] for lg in expected_leagues} for _ in range(WINDOWS)], False, {"strategy":"NO_DATES","minimum_per_league":minimum}
+    by_league={}
+    diagnostics={}
     for lg in expected_leagues:
-        league_dates=[d for d in dates if per_date[d][lg]]
-        league_diagnostics[lg]={
-            "total_matches":prefix[lg][n],
-            "first_match_date":str(league_dates[0]) if league_dates else None,
-            "last_match_date":str(league_dates[-1]) if league_dates else None,
-            "required_total_for_three_windows":3*minimum,
-            "total_deficit":max(0,3*minimum-prefix[lg][n])
-        }
-    best_ranges=None
-    if best_bounds:
-        s,i,j=best_bounds
-        best_ranges=[
-            [str(dates[s]),str(dates[i-1])],
-            [str(dates[i]),str(dates[j-1])],
-            [str(dates[j]),str(dates[-1])]
-        ]
-    chunks=[]
-    for k in range(WINDOWS):
-        lo=(n*k)//WINDOWS
-        hi=(n*(k+1))//WINDOWS
-        chunks.append(dates[lo:hi])
-    return chunks, False, {
-        "strategy":"EQUAL_DATE_FALLBACK_NO_FEASIBLE_PARTITION",
-        "minimum_per_league":minimum,
-        "best_achievable_minimum_per_league_window":best_floor,
-        "best_contiguous_ranges":best_ranges,
-        "league_sample_diagnostics":league_diagnostics
-    }
+        league_rows=sorted((r for r in rows if r["league"]==lg),key=lambda r:(r["date"],r["home"],r["away"]))
+        dates=sorted({r["date"] for r in league_rows})
+        n=len(dates)
+        prefix=[0]
+        per_date={d:0 for d in dates}
+        for r in league_rows:
+            per_date[r["date"]]+=1
+        for d in dates:
+            prefix.append(prefix[-1]+per_date[d])
+        candidates=[]
+        for i in range(1,n-1):
+            if prefix[i] < minimum or prefix[n]-prefix[i] < 2*minimum:
+                continue
+            for j in range(i+1,n):
+                if prefix[j]-prefix[i] < minimum or prefix[n]-prefix[j] < minimum:
+                    continue
+                sizes=(prefix[i],prefix[j]-prefix[i],prefix[n]-prefix[j])
+                target=sum(sizes)/3
+                candidates.append((sum((x-target)**2 for x in sizes),i,j))
+        if candidates:
+            _,i,j=min(candidates,key=lambda x:x[0])
+            by_league[lg]=[dates[:i],dates[i:j],dates[j:]]
+            diagnostics[lg]={"total_matches":prefix[n],"window_match_counts":[prefix[i],prefix[j]-prefix[i],prefix[n]-prefix[j]],
+                "ranges":[[str(dates[0]),str(dates[i-1])],[str(dates[i]),str(dates[j-1])],[str(dates[j]),str(dates[-1])]]}
+        else:
+            by_league[lg]=[[],[],[]]
+            diagnostics[lg]={"total_matches":prefix[n],"required_total":3*minimum,
+                "total_deficit":max(0,3*minimum-prefix[n]),"first_match_date":str(dates[0]) if dates else None,
+                "last_match_date":str(dates[-1]) if dates else None}
+    feasible=all(all(diagnostics[lg].get("window_match_counts",[0,0,0])[k]>=minimum for k in range(WINDOWS)) for lg in expected_leagues)
+    chunks=[{lg:by_league[lg][k] for lg in expected_leagues} for k in range(WINDOWS)]
+    return chunks,feasible,{"strategy":"LEAGUE_SPECIFIC_CONTIGUOUS_BALANCED" if feasible else "LEAGUE_SPECIFIC_INSUFFICIENT_SAMPLE",
+        "minimum_per_league":minimum,"league_diagnostics":diagnostics}
 
 def bootstrap_delta(a,b,key="log_loss",iterations=BOOTSTRAPS,seed=SEED):
     if isinstance(iterations,bool) or not isinstance(iterations,int) or iterations<100:
@@ -200,10 +152,12 @@ def main():
     expected_leagues=["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]
     chunks,partition_feasible,partition_info=chronological_windows(details,expected_leagues,args.min_league_window)
     windows=[]
-    for i,dates in enumerate(chunks,1):
-        ds={str(x) for x in dates}
-        by_model={m:[r for r in arr if r["date"] in ds] for m,arr in details.items()}
-        windows.append({"window":i,"start":min(ds) if ds else None,"end":max(ds) if ds else None,
+    for i,league_dates in enumerate(chunks,1):
+        by_model={m:[r for r in arr if r["date"] in {str(d) for d in league_dates.get(r["league"],[])}]
+                  for m,arr in details.items()}
+        all_dates=[str(d) for dates in league_dates.values() for d in dates]
+        windows.append({"window":i,"start":min(all_dates) if all_dates else None,"end":max(all_dates) if all_dates else None,
+          "league_ranges":{lg:[str(ds[0]),str(ds[-1])] if ds else None for lg,ds in league_dates.items()},
           "models":{m:metric_block(a) for m,a in by_model.items()},
           "by_league":{lg:{m:metric_block([r for r in a if r["league"]==lg]) for m,a in by_model.items()} for lg in expected_leagues},
           "league_window_minimums_met":all(len([r for r in by_model["form"] if r["league"]==lg])>=args.min_league_window for lg in expected_leagues)})
