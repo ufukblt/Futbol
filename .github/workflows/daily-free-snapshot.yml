@@ -11,6 +11,7 @@ permissions:
   id-token: write
 jobs:
   snapshot:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
