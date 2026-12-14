@@ -17,6 +17,7 @@ name: Daily five-league free snapshot
       - "create_prospective_locks.py"
       - "lock_xgmind_drafts.py"
       - "evaluate_xgmind_scorecard.py"
+      - "research_validation.py"
       - "test_bsd_collector.py"
   workflow_dispatch:
   schedule:
