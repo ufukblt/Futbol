@@ -118,7 +118,31 @@ def is_target_league(match):
     }
     return name.casefold() in aliases[expected]
 
-def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None, fixture_status: str = "all"):
+def parse_kickoff_utc(summary_payload):
+    """Return a verified UTC kickoff from a match-summary payload, or None."""
+    data = summary_payload.get("data") if isinstance(summary_payload, dict) else None
+    if not isinstance(data, dict):
+        return None
+    day, clock = data.get("date"), data.get("time_utc")
+    if isinstance(clock, str):
+        try:
+            parsed = datetime.fromisoformat(clock.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                if not isinstance(day, str):
+                    return None
+                parsed = datetime.fromisoformat(f"{day}T{clock}+00:00")
+            return parsed.astimezone(timezone.utc)
+        except ValueError:
+            return None
+    if isinstance(day, str):
+        try:
+            parsed = datetime.fromisoformat(day.replace("Z", "+00:00"))
+            return parsed.astimezone(timezone.utc) if parsed.tzinfo else None
+        except ValueError:
+            return None
+    return None
+
+def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15, endpoints=None, fixture_status: str = "all", lineup_max_hours: float | None = None):
     if end < start:
         raise ValueError("--to must be on or after --from")
     if fixture_status not in {"all", "played", "upcoming"}:
@@ -133,6 +157,14 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
     if unknown or not selected:
         raise ValueError(f"Unsupported or empty endpoint selection: {unknown}")
     suffixes = tuple(endpoint_map[name] for name in selected)
+    if lineup_max_hours is not None:
+        if lineup_max_hours <= 0:
+            raise ValueError("--lineup-max-hours must be positive")
+        if "/lineups" in suffixes and "" not in suffixes:
+            raise ValueError("A lineup time window requires the summary endpoint to verify kickoff")
+    manifest["lineup_window"] = {"max_hours_before_kickoff": lineup_max_hours} if lineup_max_hours is not None else None
+    manifest["lineups_skipped_outside_window"] = 0
+    manifest["lineups_skipped_unverified_kickoff"] = 0
     seen = set()
     day = start
     while day <= end:
@@ -179,12 +211,27 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
             manifest["matches_seen"] += 1
             league_name = TARGET_LEAGUES_BY_ID[match_league_id(match)]
             manifest["league_counts"][league_name] = manifest["league_counts"].get(league_name, 0) + 1
+            summary_payload = None
             for suffix in suffixes:
+                if suffix == "/lineups" and lineup_max_hours is not None:
+                    kickoff_at = parse_kickoff_utc(summary_payload) if summary_payload is not None else None
+                    now = datetime.now(timezone.utc)
+                    if kickoff_at is None:
+                        manifest["lineups_skipped_unverified_kickoff"] += 1
+                        manifest["errors"].append({"source_key": f"matches/{match_id}/lineups", "retrieved_at_utc": utc_now(),
+                                                   "error": "LINEUP_SKIPPED_KICKOFF_UNVERIFIED"})
+                        continue
+                    hours = (kickoff_at - now).total_seconds() / 3600
+                    if hours <= 0 or hours > lineup_max_hours:
+                        manifest["lineups_skipped_outside_window"] += 1
+                        continue
                 stamp = utc_now()
                 endpoint = f"/matches/{quote(str(match_id), safe='')}{suffix}"
                 try:
                     detail, code, hdr = request_json(endpoint, api_key)
                     manifest["records"].append(persist(out, endpoint.lstrip("/"), detail, stamp, code, hdr))
+                    if suffix == "":
+                        summary_payload = detail
                 except PitchAPIError as exc:
                     manifest["errors"].append({"source_key": endpoint, "retrieved_at_utc": stamp, "error": str(exc)})
                     if "status=429" in str(exc):
@@ -213,12 +260,14 @@ def main():
     parser.add_argument("--delay", type=float, default=0.15)
     parser.add_argument("--status", choices=("all", "played", "upcoming"), default="all", help="Fixture status filter; use upcoming to avoid collecting already-played matches.")
     parser.add_argument("--endpoints", default="summary,shots", help="Comma-separated endpoints: summary,shots,lineups,stats,events,players,advanced")
+    parser.add_argument("--lineup-max-hours", type=float, default=None,
+                        help="Only request lineups when verified summary kickoff is within this many hours; requires summary.")
     args = parser.parse_args()
     key = os.environ.get("PITCHAPI_API_KEY")
     if not key:
         parser.error("Set PITCHAPI_API_KEY as an environment variable or GitHub Actions secret; never pass it on the command line.")
     selected = tuple(x.strip() for x in args.endpoints.split(",") if x.strip())
-    collect(date.fromisoformat(args.start), date.fromisoformat(args.end), Path(args.out), key, args.delay, selected, args.status)
+    collect(date.fromisoformat(args.start), date.fromisoformat(args.end), Path(args.out), key, args.delay, selected, args.status, args.lineup_max_hours)
 
 if __name__ == "__main__":
     main()
