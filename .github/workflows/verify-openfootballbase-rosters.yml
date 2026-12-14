@@ -116,8 +116,8 @@ jobs:
               return "["+",".join("'"+str(p).replace("'","''")+"'" for p in files)+"]"
           cc=sql_list(membership_files)
           cs=sql_list(club_season_files)
-          filter_sql="""competition IN ('ENG-PL','ESP-LL','DEU-BL','ITA-SA','FRA-L1')
-              AND season IN ('2022/23','2023/24','2024/25','2025/26','2026/27')"""
+          filter_sql="""cc.competition IN ('ENG-PL','ESP-LL','DEU-BL','ITA-SA','FRA-L1')
+              AND cc.season IN ('2022/23','2023/24','2024/25','2025/26','2026/27')"""
           # competition_club is the explicit competition-season participation relation.
           # club_season fields are supplementary squad-page provenance, not proof of the league-table page.
           con.execute(f"""
@@ -171,6 +171,7 @@ jobs:
           if not rows:
               raise SystemExit("No target competition-season membership rows found")
           print(json.dumps(summary,indent=2))
+          PY
       - name: Add source attribution and provenance
         shell: bash
         run: |
