@@ -97,7 +97,7 @@ class ResearchValidationTests(unittest.TestCase):
         self.assertFalse(feasible)
         self.assertEqual(info["strategy"],"EQUAL_DATE_FALLBACK_NO_FEASIBLE_PARTITION")
 
-    def test_chronological_windows_excludes_sparse_warmup_explicitly(self):
+    def test_chronological_windows_keeps_sparse_date_when_minimums_still_hold(self):
         leagues=["A","B"]
         form=[]
         # Sparse opening date: only league A has one match.
@@ -108,8 +108,8 @@ class ResearchValidationTests(unittest.TestCase):
                 form.append({"date":f"2026-01-{i:02d}","league":league,"home":f"{league}H{i}","away":f"{league}V{i}"})
         chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=2)
         self.assertTrue(feasible)
-        self.assertEqual(info["strategy"],"COMMON_PERIOD_WARMUP_EXCLUDED_LEAGUE_MINIMUM_BALANCED")
-        self.assertEqual(info["warmup_excluded_match_count"],1)
+        self.assertEqual(info["strategy"],"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED")
+        self.assertEqual(info["warmup_excluded_match_count"],0)
         self.assertEqual(len(chunks),3)
         for chunk in chunks:
             for league in leagues:
