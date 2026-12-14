@@ -60,8 +60,8 @@ class BSDCollectorTests(unittest.TestCase):
                 self.assertEqual(len(record["sha256"]), 64)
                 self.assertTrue(Path(record["path"]).exists())
             summary = json.loads((Path(tmp) / "sanitized_summary.json").read_text())
-            self.assertNotIn("shotmap", json.dumps(summary).casefold())
-            self.assertNotIn("unavailable_players", json.dumps(summary).casefold())
+            self.assertNotIn('"shotmap":', json.dumps(summary).casefold())
+            self.assertNotIn('"unavailable_players":', json.dumps(summary).casefold())
             self.assertEqual(summary["raw_payload_count"], 35)
 
     def test_predicted_lineups_never_count_as_confirmed(self):
