@@ -3,6 +3,7 @@ from datetime import date
 from pathlib import Path
 from openpyxl import Workbook
 from create_prospective_locks import merge_recent_open_matchday_results, history_before_fixture
+from offline_model_engine import team_history_freshness
 from datetime import datetime, timezone
 
 class RecentFormHistoryTests(unittest.TestCase):
@@ -42,6 +43,17 @@ class RecentFormHistoryTests(unittest.TestCase):
             recent=next(x for x in merged if x["home"]=="Man Utd")
             self.assertEqual(recent["hg"],2); self.assertIsNone(recent["hxg"])
             self.assertEqual(stats["recent_completed_rows_added"],1)
+
+    def test_freshness_is_measured_at_information_cutoff_not_future_kickoff(self):
+        rows=[{"league":"Premier League","date":date(2026,12,9),"home":"Arsenal","away":"Chelsea",
+               "home_key":"arsenal","away_key":"chelsea"}]
+        as_of=date(2026,12,14)
+        future_kickoff=date(2027,1,3)
+        at_cutoff=team_history_freshness(rows,"Premier League","arsenal","chelsea",as_of,14)
+        at_future_kickoff=team_history_freshness(rows,"Premier League","arsenal","chelsea",future_kickoff,14)
+        self.assertTrue(at_cutoff["fresh"])
+        self.assertFalse(at_future_kickoff["fresh"])
+        self.assertEqual(at_cutoff["home"]["age_days"],5)
 
     def test_same_day_history_is_excluded(self):
         rows=[{"date":date(2026,12,12)},{"date":date(2026,12,13)}]
