@@ -1,0 +1,35 @@
+name: OpenPlay historical archive retrieval and checksum audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'audit_openplay_release.py'
+      - '.github/workflows/openplay-release-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install OpenPlay reader
+        run: python -m pip install --upgrade pip openplay
+      - name: Download official release files through publisher's supported reader and verify SHA-256
+        env:
+          OPENPLAY_CACHE_DIR: ${{ runner.temp }}/openplay-cache
+          AUDIT_OUT: ${{ runner.temp }}/openplay-audit
+        run: |
+          set -euo pipefail
+          python audit_openplay_release.py
+      - name: Publish sanitized audit report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: openplay-release-audit
+          path: ${{ runner.temp }}/openplay-audit/openplay_audit_summary.json
+          if-no-files-found: error
+          retention-days: 14
