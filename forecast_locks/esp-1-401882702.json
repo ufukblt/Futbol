@@ -1,0 +1,76 @@
+{
+  "forecast_id": "esp-1-401882702",
+  "created_at_utc": "2026-12-14T19:24:56.326957+00:00",
+  "kickoff_utc": "2027-02-07T20:00:00+00:00",
+  "input_cutoff_utc": "2026-12-14T19:24:56.326957+00:00",
+  "league": "La Liga",
+  "home": "Elche CF",
+  "away": "Levante UD",
+  "source_event_id": "401882702",
+  "model_version": "form-v1-last5-chronological-freshness-guard",
+  "source_snapshot_ids": [
+    "canonical_workbook:20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2",
+    "open-matchday:2026-12-14T19:24:05.148345+00:00:cc2946c1f2401c033e4455d88683e4889cf6437c054d39d38b0a2fa0eeec5853",
+    "espn:2026-12-14T19:24:05.843854+00:00:31499b4efd754fc207118ea67a514e7a9ee96752f4db0f24066810593054f36a",
+    "fixture_reconciliation:c7e54692f35b46c08013318bff29be9d878bd2807f4f0a6c93724be3162ccb0a"
+  ],
+  "predictions": {
+    "form": {
+      "lambda_home": 0.6734,
+      "lambda_away": 1.3216,
+      "p_home": 0.190139,
+      "p_draw": 0.286816,
+      "p_away": 0.523045,
+      "score": "0-1",
+      "score_probability": 0.179755,
+      "top3": [
+        {
+          "score": "0-1",
+          "p": 0.179755
+        },
+        {
+          "score": "0-0",
+          "p": 0.136018
+        },
+        {
+          "score": "1-1",
+          "p": 0.121049
+        }
+      ]
+    },
+    "xg": null,
+    "harman50": null
+  },
+  "data_quality": {
+    "fixture_identity": "MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
+    "historical_xg": "NOT_USED_SOURCE_AND_POINT_IN_TIME_CLEARANCE_REQUIRED",
+    "form_history_source": "CANONICAL_WORKBOOK_PLUS_OPEN_MATCHDAY_COMPLETED_RESULTS",
+    "form_history_merge": {
+      "result_files_read": 5,
+      "recent_completed_rows_added": 160,
+      "conflicting_duplicate_rows": []
+    },
+    "team_history_freshness": {
+      "fresh": true,
+      "max_age_days": 14,
+      "home": {
+        "last_match_date": "2026-12-11",
+        "age_days": 3
+      },
+      "away": {
+        "last_match_date": "2026-12-12",
+        "age_days": 2
+      }
+    },
+    "form_history_max_age_days": 14,
+    "confirmed_lineups": "NOT_AVAILABLE",
+    "injuries_suspensions": "NOT_AVAILABLE",
+    "bookmaker_odds": "NOT_AVAILABLE",
+    "referee_cards": "NOT_AVAILABLE",
+    "same_day_history": "EXCLUDED",
+    "model_scope": "FORM_ONLY_UNTIL_XG_SOURCE_IS_POINT_IN_TIME_AND_RIGHTS_CLEARED",
+    "same_day_history_excluded": true
+  },
+  "locked_at_utc": "2026-12-14T19:24:56.326957+00:00",
+  "record_sha256": "020e2227ee24d2fdb8bf4bb6af7e1229600a755a01dbae9bd769a147cf96ea19"
+}

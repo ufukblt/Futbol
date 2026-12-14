@@ -1,8 +1,1353 @@
 {
   "status": "OK",
-  "created": 0,
-  "skipped": 158,
-  "created_records": [],
+  "created": 192,
+  "skipped": 166,
+  "created_records": [
+    {
+      "forecast_id": "eng-1-401878724",
+      "event_id": "401878724",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879167",
+      "event_id": "401879167",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878723",
+      "event_id": "401878723",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879166",
+      "event_id": "401879166",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878722",
+      "event_id": "401878722",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878721",
+      "event_id": "401878721",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878725",
+      "event_id": "401878725",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878726",
+      "event_id": "401878726",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879165",
+      "event_id": "401879165",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879168",
+      "event_id": "401879168",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878719",
+      "event_id": "401878719",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879161",
+      "event_id": "401879161",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878720",
+      "event_id": "401878720",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879164",
+      "event_id": "401879164",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879163",
+      "event_id": "401879163",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879162",
+      "event_id": "401879162",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878717",
+      "event_id": "401878717",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879159",
+      "event_id": "401879159",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878718",
+      "event_id": "401878718",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879160",
+      "event_id": "401879160",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879155",
+      "event_id": "401879155",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878716",
+      "event_id": "401878716",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878713",
+      "event_id": "401878713",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878714",
+      "event_id": "401878714",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879158",
+      "event_id": "401879158",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879157",
+      "event_id": "401879157",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879156",
+      "event_id": "401879156",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879153",
+      "event_id": "401879153",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879154",
+      "event_id": "401879154",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878715",
+      "event_id": "401878715",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878712",
+      "event_id": "401878712",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878711",
+      "event_id": "401878711",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879152",
+      "event_id": "401879152",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879151",
+      "event_id": "401879151",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879150",
+      "event_id": "401879150",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879149",
+      "event_id": "401879149",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878710",
+      "event_id": "401878710",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879148",
+      "event_id": "401879148",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879147",
+      "event_id": "401879147",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878709",
+      "event_id": "401878709",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879146",
+      "event_id": "401879146",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879145",
+      "event_id": "401879145",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878708",
+      "event_id": "401878708",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878707",
+      "event_id": "401878707",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879144",
+      "event_id": "401879144",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879143",
+      "event_id": "401879143",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401878706",
+      "event_id": "401878706",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879142",
+      "event_id": "401879142",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879141",
+      "event_id": "401879141",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "eng-1-401879140",
+      "event_id": "401879140",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882736",
+      "event_id": "401882736",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882734",
+      "event_id": "401882734",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882733",
+      "event_id": "401882733",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882732",
+      "event_id": "401882732",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882731",
+      "event_id": "401882731",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882730",
+      "event_id": "401882730",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882729",
+      "event_id": "401882729",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882728",
+      "event_id": "401882728",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882735",
+      "event_id": "401882735",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882727",
+      "event_id": "401882727",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882725",
+      "event_id": "401882725",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882726",
+      "event_id": "401882726",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882723",
+      "event_id": "401882723",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882721",
+      "event_id": "401882721",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882720",
+      "event_id": "401882720",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882724",
+      "event_id": "401882724",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882722",
+      "event_id": "401882722",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882719",
+      "event_id": "401882719",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882718",
+      "event_id": "401882718",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882717",
+      "event_id": "401882717",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882716",
+      "event_id": "401882716",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882710",
+      "event_id": "401882710",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882714",
+      "event_id": "401882714",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882713",
+      "event_id": "401882713",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882712",
+      "event_id": "401882712",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882711",
+      "event_id": "401882711",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882709",
+      "event_id": "401882709",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882715",
+      "event_id": "401882715",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882708",
+      "event_id": "401882708",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882707",
+      "event_id": "401882707",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882705",
+      "event_id": "401882705",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882706",
+      "event_id": "401882706",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882702",
+      "event_id": "401882702",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882699",
+      "event_id": "401882699",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882703",
+      "event_id": "401882703",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882701",
+      "event_id": "401882701",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882704",
+      "event_id": "401882704",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882697",
+      "event_id": "401882697",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884675",
+      "event_id": "401884675",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884672",
+      "event_id": "401884672",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884673",
+      "event_id": "401884673",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884668",
+      "event_id": "401884668",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884667",
+      "event_id": "401884667",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884665",
+      "event_id": "401884665",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884671",
+      "event_id": "401884671",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884669",
+      "event_id": "401884669",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884666",
+      "event_id": "401884666",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884670",
+      "event_id": "401884670",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884658",
+      "event_id": "401884658",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884660",
+      "event_id": "401884660",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884657",
+      "event_id": "401884657",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884656",
+      "event_id": "401884656",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884664",
+      "event_id": "401884664",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884659",
+      "event_id": "401884659",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884661",
+      "event_id": "401884661",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884662",
+      "event_id": "401884662",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884663",
+      "event_id": "401884663",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884648",
+      "event_id": "401884648",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884649",
+      "event_id": "401884649",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884650",
+      "event_id": "401884650",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884654",
+      "event_id": "401884654",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884651",
+      "event_id": "401884651",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884655",
+      "event_id": "401884655",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884653",
+      "event_id": "401884653",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884652",
+      "event_id": "401884652",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884647",
+      "event_id": "401884647",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884644",
+      "event_id": "401884644",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884642",
+      "event_id": "401884642",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884643",
+      "event_id": "401884643",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884646",
+      "event_id": "401884646",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884639",
+      "event_id": "401884639",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884641",
+      "event_id": "401884641",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884638",
+      "event_id": "401884638",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884640",
+      "event_id": "401884640",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ger-1-401884645",
+      "event_id": "401884645",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875030",
+      "event_id": "401875030",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874846",
+      "event_id": "401874846",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875059",
+      "event_id": "401875059",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874796",
+      "event_id": "401874796",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875048",
+      "event_id": "401875048",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875010",
+      "event_id": "401875010",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875092",
+      "event_id": "401875092",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875129",
+      "event_id": "401875129",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874818",
+      "event_id": "401874818",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875132",
+      "event_id": "401875132",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875024",
+      "event_id": "401875024",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874804",
+      "event_id": "401874804",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875022",
+      "event_id": "401875022",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875061",
+      "event_id": "401875061",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875135",
+      "event_id": "401875135",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874856",
+      "event_id": "401874856",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875012",
+      "event_id": "401875012",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874790",
+      "event_id": "401874790",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874863",
+      "event_id": "401874863",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874824",
+      "event_id": "401874824",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875109",
+      "event_id": "401875109",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875121",
+      "event_id": "401875121",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875058",
+      "event_id": "401875058",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874809",
+      "event_id": "401874809",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875078",
+      "event_id": "401875078",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875043",
+      "event_id": "401875043",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875074",
+      "event_id": "401875074",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874806",
+      "event_id": "401874806",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874867",
+      "event_id": "401874867",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875102",
+      "event_id": "401875102",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875054",
+      "event_id": "401875054",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874871",
+      "event_id": "401874871",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875037",
+      "event_id": "401875037",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875136",
+      "event_id": "401875136",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874812",
+      "event_id": "401874812",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875069",
+      "event_id": "401875069",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875140",
+      "event_id": "401875140",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875091",
+      "event_id": "401875091",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875025",
+      "event_id": "401875025",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874876",
+      "event_id": "401874876",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876355",
+      "event_id": "401876355",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876358",
+      "event_id": "401876358",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876353",
+      "event_id": "401876353",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876350",
+      "event_id": "401876350",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876351",
+      "event_id": "401876351",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876352",
+      "event_id": "401876352",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876354",
+      "event_id": "401876354",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876346",
+      "event_id": "401876346",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876348",
+      "event_id": "401876348",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876344",
+      "event_id": "401876344",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876347",
+      "event_id": "401876347",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876342",
+      "event_id": "401876342",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876349",
+      "event_id": "401876349",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876345",
+      "event_id": "401876345",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876339",
+      "event_id": "401876339",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876335",
+      "event_id": "401876335",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876340",
+      "event_id": "401876340",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876338",
+      "event_id": "401876338",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876334",
+      "event_id": "401876334",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876332",
+      "event_id": "401876332",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876333",
+      "event_id": "401876333",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876331",
+      "event_id": "401876331",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876328",
+      "event_id": "401876328",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876330",
+      "event_id": "401876330",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876327",
+      "event_id": "401876327",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876329",
+      "event_id": "401876329",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876325",
+      "event_id": "401876325",
+      "models": [
+        "form"
+      ]
+    }
+  ],
   "skipped_records": [
     {
       "event_id": "401879205",
@@ -659,6 +2004,134 @@
     {
       "event_id": "401876359",
       "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401876357",
+      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
+      "history_freshness": {
+        "fresh": false,
+        "max_age_days": 14,
+        "home": {
+          "last_match_date": "2026-12-11",
+          "age_days": 3
+        },
+        "away": {
+          "last_match_date": null,
+          "age_days": null
+        }
+      }
+    },
+    {
+      "event_id": "401876356",
+      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
+      "history_freshness": {
+        "fresh": false,
+        "max_age_days": 14,
+        "home": {
+          "last_match_date": "2026-11-29",
+          "age_days": 15
+        },
+        "away": {
+          "last_match_date": "2026-12-13",
+          "age_days": 1
+        }
+      }
+    },
+    {
+      "event_id": "401876341",
+      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
+      "history_freshness": {
+        "fresh": false,
+        "max_age_days": 14,
+        "home": {
+          "last_match_date": null,
+          "age_days": null
+        },
+        "away": {
+          "last_match_date": "2026-12-05",
+          "age_days": 9
+        }
+      }
+    },
+    {
+      "event_id": "401876343",
+      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
+      "history_freshness": {
+        "fresh": false,
+        "max_age_days": 14,
+        "home": {
+          "last_match_date": "2026-12-12",
+          "age_days": 2
+        },
+        "away": {
+          "last_match_date": "2026-11-29",
+          "age_days": 15
+        }
+      }
+    },
+    {
+      "event_id": "401876336",
+      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
+      "history_freshness": {
+        "fresh": false,
+        "max_age_days": 14,
+        "home": {
+          "last_match_date": "2026-12-06",
+          "age_days": 8
+        },
+        "away": {
+          "last_match_date": null,
+          "age_days": null
+        }
+      }
+    },
+    {
+      "event_id": "401876337",
+      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
+      "history_freshness": {
+        "fresh": false,
+        "max_age_days": 14,
+        "home": {
+          "last_match_date": "2026-11-29",
+          "age_days": 15
+        },
+        "away": {
+          "last_match_date": "2026-12-13",
+          "age_days": 1
+        }
+      }
+    },
+    {
+      "event_id": "401876324",
+      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
+      "history_freshness": {
+        "fresh": false,
+        "max_age_days": 14,
+        "home": {
+          "last_match_date": null,
+          "age_days": null
+        },
+        "away": {
+          "last_match_date": "2026-12-13",
+          "age_days": 1
+        }
+      }
+    },
+    {
+      "event_id": "401876326",
+      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
+      "history_freshness": {
+        "fresh": false,
+        "max_age_days": 14,
+        "home": {
+          "last_match_date": "2026-12-06",
+          "age_days": 8
+        },
+        "away": {
+          "last_match_date": "2026-11-29",
+          "age_days": 15
+        }
+      }
     }
   ],
   "history_merge": {
