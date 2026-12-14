@@ -1,0 +1,76 @@
+{
+  "forecast_id": "esp-1-401882762",
+  "created_at_utc": "2026-12-14T18:44:38.818169+00:00",
+  "kickoff_utc": "2026-12-19T20:00:00+00:00",
+  "input_cutoff_utc": "2026-12-14T18:44:38.818169+00:00",
+  "league": "La Liga",
+  "home": "FC Barcelona",
+  "away": "Real Sociedad",
+  "source_event_id": "401882762",
+  "model_version": "form-v1-last5-chronological-freshness-guard",
+  "source_snapshot_ids": [
+    "canonical_workbook:20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2",
+    "open-matchday:2026-12-14T18:44:16.363151+00:00:11308c142b845065ba7344d6c86f1755d851bf74efcc2b36e84c7b6f6dd0789b",
+    "espn:2026-12-14T18:44:16.859925+00:00:20c17b419675f3cc122443a098a74775e0785f0145b8bbd8886b3c246b021442",
+    "fixture_reconciliation:3141e0e21e08dc94389f5dab43141e439d06d2784021f6dae55614e2649f5cd8"
+  ],
+  "predictions": {
+    "form": {
+      "lambda_home": 4.0,
+      "lambda_away": 0.826,
+      "p_home": 0.898558,
+      "p_draw": 0.066516,
+      "p_away": 0.034926,
+      "score": "3-0",
+      "score_probability": 0.085777,
+      "top3": [
+        {
+          "score": "3-0",
+          "p": 0.085777
+        },
+        {
+          "score": "4-0",
+          "p": 0.085777
+        },
+        {
+          "score": "3-1",
+          "p": 0.070849
+        }
+      ]
+    },
+    "xg": null,
+    "harman50": null
+  },
+  "data_quality": {
+    "fixture_identity": "MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
+    "historical_xg": "NOT_USED_SOURCE_AND_POINT_IN_TIME_CLEARANCE_REQUIRED",
+    "form_history_source": "CANONICAL_WORKBOOK_PLUS_OPEN_MATCHDAY_COMPLETED_RESULTS",
+    "form_history_merge": {
+      "result_files_read": 5,
+      "recent_completed_rows_added": 160,
+      "conflicting_duplicate_rows": []
+    },
+    "team_history_freshness": {
+      "fresh": true,
+      "max_age_days": 14,
+      "home": {
+        "last_match_date": "2026-12-12",
+        "age_days": 7
+      },
+      "away": {
+        "last_match_date": "2026-12-05",
+        "age_days": 14
+      }
+    },
+    "form_history_max_age_days": 14,
+    "confirmed_lineups": "NOT_AVAILABLE",
+    "injuries_suspensions": "NOT_AVAILABLE",
+    "bookmaker_odds": "NOT_AVAILABLE",
+    "referee_cards": "NOT_AVAILABLE",
+    "same_day_history": "EXCLUDED",
+    "model_scope": "FORM_ONLY_UNTIL_XG_SOURCE_IS_POINT_IN_TIME_AND_RIGHTS_CLEARED",
+    "same_day_history_excluded": true
+  },
+  "locked_at_utc": "2026-12-14T18:44:38.818169+00:00",
+  "record_sha256": "dc3b2ce89dfacdd6f81fd423bff063547ebdbbb22cac7af4903209089fdc2027"
+}
