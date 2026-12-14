@@ -1,9 +1,6 @@
 name: OpenPlay historical xG import
 on:
-  push:
-    paths:
-      - ".github/workflows/openplay-historical-ingest.yml"
-      - "openplay_historical_ingest.py"
+  # Manual only: upstream GitHub release API and direct asset URLs returned 404 in the last verified run.
   workflow_dispatch:
 permissions:
   contents: read
