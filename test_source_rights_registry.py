@@ -21,6 +21,15 @@ class SourceRightsRegistryTests(unittest.TestCase):
             self.assertTrue(required.issubset(set(reader.fieldnames or [])))
         self.assertGreaterEqual(len(self.rows), 8)
 
+
+    def test_every_csv_row_has_exact_header_width(self):
+        with self.path.open("r", encoding="utf-8-sig", newline="") as handle:
+            parsed = list(csv.reader(handle))
+        self.assertTrue(parsed)
+        width = len(parsed[0])
+        malformed = [(index + 1, len(row)) for index, row in enumerate(parsed[1:]) if len(row) != width]
+        self.assertEqual(malformed, [], f"Malformed CSV row widths: {malformed}")
+
     def test_source_ids_are_unique_and_required_gates_are_filled(self):
         ids = [row["source_id"] for row in self.rows]
         self.assertEqual(len(ids), len(set(ids)))
