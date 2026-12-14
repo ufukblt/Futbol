@@ -1,0 +1,92 @@
+name: Private StrikerAPI Ligue 1 rate-limit recovery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ligue1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recover one Ligue 1 xG sample with strict 20-credit cap
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, sys, time, urllib.request, urllib.error
+          from datetime import datetime, timezone
+          key=os.environ.get("STRIKERAPI_API_KEY","")
+          if not key: raise SystemExit("BLOCKED: secret missing")
+          base="https://mcp.strikerapi.com/v1/"
+          used=0; remaining=None; last=0.0; cap=20
+          def call(endpoint,params,cost):
+              global used,remaining,last
+              for attempt in range(4):
+                  if used+cost>cap: raise RuntimeError("LOCAL_CREDIT_CAP")
+                  if used and remaining is None: raise RuntimeError("CREDIT_HEADER_MISSING_STOP")
+                  if remaining is not None and remaining<cost: raise RuntimeError("INSUFFICIENT_CREDITS")
+                  time.sleep(max(0,2.5-(time.monotonic()-last)))
+                  req=urllib.request.Request(base+endpoint,data=json.dumps(params).encode(),
+                    headers={"x-api-key":key,"Content-Type":"application/json","Accept":"application/json"},method="POST")
+                  last=time.monotonic()
+                  try:
+                      with urllib.request.urlopen(req,timeout=35) as resp:
+                          data=json.loads(resp.read().decode())
+                          h={k.casefold():v for k,v in resp.headers.items()}
+                          remaining=int(h["x-credits-remaining"]) if "x-credits-remaining" in h else None
+                          used+=cost
+                          return data.get("data",data)
+                  except urllib.error.HTTPError as e:
+                      h={k.casefold():v for k,v in (e.headers.items() if e.headers else [])}
+                      try: remaining=int(h["x-credits-remaining"])
+                      except Exception: remaining=None
+                      if e.code not in (500,502,503,504): used+=cost
+                      if e.code==429 and attempt<3:
+                          try: delay=float(h.get("retry-after","3"))
+                          except Exception: delay=3
+                          time.sleep(min(max(delay,3),20)); continue
+                      raise RuntimeError("HTTP_"+str(e.code))
+              raise RuntimeError("RETRIES_EXHAUSTED")
+          report={"league":"Ligue 1","season":2026,"created_at_utc":datetime.now(timezone.utc).isoformat()}
+          try:
+              st=call("get_data_status",{"league":"ligue1"},1)
+              ev=next((x for x in st.get("datasets",[]) if x.get("dataset")=="events"),{})
+              report.update({"freshness":ev.get("status","UNKNOWN"),"last_updated":ev.get("last_updated")})
+              gd=call("list_games",{"league":"ligue1","season":2026,"stage":"league","status":"final","limit":100},2)
+              games=[g for g in gd.get("games",[]) if g.get("game_id") and g.get("starts_at") and
+                (g.get("home") or {}).get("team_id") and (g.get("away") or {}).get("team_id")]
+              games.sort(key=lambda x:x["starts_at"],reverse=True)
+              if not games: raise RuntimeError("NO_COMPLETED_FIXTURE")
+              game=games[0]
+              data=call("get_events",{"league":"ligue1","game_id":str(game["game_id"]),"kind":"shots","limit":300},10)
+              events=data.get("events",[])
+              if data.get("next_offset") is not None: raise RuntimeError("PAGINATED_INCOMPLETE")
+              shots=[x for x in events if isinstance(x,dict) and isinstance(x.get("shot"),dict)]
+              h=str(game["home"]["team_id"]); a=str(game["away"]["team_id"])
+              sides={h:{"shots":0,"null_xg":0,"null_pit":0},a:{"shots":0,"null_xg":0,"null_pit":0}}
+              for x in shots:
+                  tid=str(x.get("team_id",""))
+                  if tid in sides:
+                      sides[tid]["shots"]+=1
+                      if x["shot"].get("xg") is None: sides[tid]["null_xg"]+=1
+                      if x["shot"].get("xg_point_in_time") is None: sides[tid]["null_pit"]+=1
+              report.update({"fixture_found":True,"kickoff_utc":game["starts_at"],"shot_rows":len(shots),
+                "home_shots":sides[h]["shots"],"away_shots":sides[a]["shots"],
+                "xg_complete_both_sides":all(v["shots"]>0 and v["null_xg"]==0 for v in sides.values()),
+                "pit_complete_both_sides":all(v["shots"]>0 and v["null_pit"]==0 for v in sides.values())})
+          except Exception as e:
+              report.update({"status":"INCOMPLETE","error":str(e)})
+              print(json.dumps(report,indent=2)); raise SystemExit(1)
+          report.update({"status":"PASS","estimated_credits_used":used,"credits_remaining_last_seen":remaining,
+            "raw_payloads_published":False,"sample_limit":1})
+          print(json.dumps(report,indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write("# Ligue 1 StrikerAPI recovery sample\n\n")
+              f.write("| Freshness | Fixture | Shot rows | Both-side xG | Both-side PIT xG |\n|---|---|---:|---|---|\n")
+              f.write(f"| {report.get('freshness')} | {report.get('fixture_found')} | {report.get('shot_rows')} | {report.get('xg_complete_both_sides')} | {report.get('pit_complete_both_sides')} |\n")
+              f.write(f"\nEstimated credits: {used}/{cap}; last reported balance: {remaining}.\n")
+          PY
