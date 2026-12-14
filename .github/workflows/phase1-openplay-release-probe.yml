@@ -18,7 +18,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 31
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,8 +27,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch release data-v0.1.0 and verify publisher checksums
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: python phase1_openplay_release_probe.py
       - name: Upload checksum-verified OpenPlay research subset
         uses: actions/upload-artifact@v4
