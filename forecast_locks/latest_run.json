@@ -1,7 +1,7 @@
 {
   "status": "OK",
   "created": 0,
-  "skipped": 358,
+  "skipped": 357,
   "created_records": [],
   "skipped_records": [
     {
@@ -934,10 +934,6 @@
     },
     {
       "event_id": "401884645",
-      "reason": "ALREADY_LOCKED"
-    },
-    {
-      "event_id": "401874783",
       "reason": "ALREADY_LOCKED"
     },
     {
