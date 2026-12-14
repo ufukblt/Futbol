@@ -90,12 +90,48 @@ def chronological_windows(details, expected_leagues, minimum=20):
           "boundary_dates":[str(dates[s]),str(dates[i-1]),str(dates[i]),str(dates[j-1]),str(dates[j]),str(dates[-1])],
           "window_match_counts":[total_prefix[i]-total_prefix[s],total_prefix[j]-total_prefix[i],total-total_prefix[j]]
         }
+    # Explain infeasibility without weakening the gate.
+    best_floor=-1
+    best_bounds=None
+    for s in range(n-2):
+        for i in range(s+1,n-1):
+            for j in range(i+1,n):
+                floor=min(min(prefix[lg][i]-prefix[lg][s] for lg in expected_leagues),
+                          min(prefix[lg][j]-prefix[lg][i] for lg in expected_leagues),
+                          min(prefix[lg][n]-prefix[lg][j] for lg in expected_leagues))
+                if floor>best_floor:
+                    best_floor=floor
+                    best_bounds=(s,i,j)
+    league_diagnostics={}
+    for lg in expected_leagues:
+        league_dates=[d for d in dates if per_date[d][lg]]
+        league_diagnostics[lg]={
+            "total_matches":prefix[lg][n],
+            "first_match_date":str(league_dates[0]) if league_dates else None,
+            "last_match_date":str(league_dates[-1]) if league_dates else None,
+            "required_total_for_three_windows":3*minimum,
+            "total_deficit":max(0,3*minimum-prefix[lg][n])
+        }
+    best_ranges=None
+    if best_bounds:
+        s,i,j=best_bounds
+        best_ranges=[
+            [str(dates[s]),str(dates[i-1])],
+            [str(dates[i]),str(dates[j-1])],
+            [str(dates[j]),str(dates[-1])]
+        ]
     chunks=[]
     for k in range(WINDOWS):
         lo=(n*k)//WINDOWS
         hi=(n*(k+1))//WINDOWS
         chunks.append(dates[lo:hi])
-    return chunks, False, {"strategy":"EQUAL_DATE_FALLBACK_NO_FEASIBLE_PARTITION","minimum_per_league":minimum}
+    return chunks, False, {
+        "strategy":"EQUAL_DATE_FALLBACK_NO_FEASIBLE_PARTITION",
+        "minimum_per_league":minimum,
+        "best_achievable_minimum_per_league_window":best_floor,
+        "best_contiguous_ranges":best_ranges,
+        "league_sample_diagnostics":league_diagnostics
+    }
 
 def bootstrap_delta(a,b,key="log_loss",iterations=BOOTSTRAPS,seed=SEED):
     if isinstance(iterations,bool) or not isinstance(iterations,int) or iterations<100:
