@@ -51,20 +51,25 @@ jobs:
           done
           find data/11footy -type f -printf '%p %s bytes\n' | sort > data/11footy/FILE_INVENTORY.txt
       - name: Upload verified source archives to private Supabase Storage
-        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
         shell: bash
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -euo pipefail
+          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_SERVICE_ROLE_KEY" ]]; then
+            echo "Supabase credentials are not configured; verified archives remain available as the workflow artifact."
+            exit 0
+          fi
           for f in data/11footy/*.csv.zip data/11footy/SHA256SUMS.project; do
             name="$(basename "$f")"
+            mime="application/zip"
+            [[ "$name" == *.project ]] && mime="text/plain"
             curl --fail --silent --show-error -X POST \
               "$SUPABASE_URL/storage/v1/object/football-provider-data/11footy/2026-11-10/$name" \
               -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
               -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-              -H "Content-Type: application/zip" \
+              -H "Content-Type: $mime" \
               -H "x-upsert: true" \
               --data-binary "@$f"
           done
