@@ -130,7 +130,9 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
         league=fixture["league"]; home=fixture["open_home"]; away=fixture["open_away"]
         hk=alias.get((league,home),normalize_name(home)); ak=alias.get((league,away),normalize_name(away))
         history=history_before_fixture(rows,kickoff)
-        # Freshness is measured at the information cutoff, not at the future kickoff.\n        # Using kickoff.date() penalized fixtures for days that had not happened yet.\n        freshness=team_history_freshness(history,league,hk,ak,now.astimezone(timezone.utc).date(),max_history_age_days)
+        # Freshness is measured at the information cutoff, not at the future kickoff.
+        # Using kickoff.date() penalized fixtures for days that had not happened yet.
+        freshness=team_history_freshness(history,league,hk,ak,now.astimezone(timezone.utc).date(),max_history_age_days)
         if not freshness["fresh"]:
             skipped.append({"event_id":str(event["event_id"]),"reason":"STALE_OR_MISSING_TEAM_HISTORY","history_freshness":freshness})
             continue
