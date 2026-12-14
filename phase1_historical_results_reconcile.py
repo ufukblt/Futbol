@@ -22,7 +22,7 @@ URLS = {
 WFD_EXPECTED_SHA256 = "cdaa881c3e5816bc729d7e0f2050644899f4092f007099f55aa418ec11eaddb8"
 ADMINISTRATIVE_AWARD_OVERRIDES = {
     ("Bundesliga", "2024-12-14", "unionberlin", "vflbochum"): {
-        "played_score": [1, 1], "awarded_score": [0, 2],
+        "played_score": (1, 1), "awarded_score": (0, 2),
         "evidence": "https://www.bundesliga.com/en/bundesliga/matchday/2024-2025/14/1-fc-union-berlin-vs-vfl-bochum-1848/chunk-GM5XRSZV.js",
         "note": "Match ended 1-1 on the pitch; DFB later awarded 0-2 to Bochum. Preserve both result semantics."
     }
@@ -41,7 +41,7 @@ ALIASES = {
     "atletico de madrid": "atletico madrid", "athletic bilbao": "athletic club",
     "fc barcelona": "barcelona", "real betis": "real betis",
     "bayern munchen": "bayern munich", "fc bayern munchen": "bayern munich",
-    "bayer 04 leverkusen": "bayer leverkusen", "1 fc koln": "cologne", "fc koln": "cologne", "fc cologne": "cologne", "fc koln": "1 fc koln",
+    "bayer 04 leverkusen": "bayer leverkusen", "1 fc koln": "cologne", "fc koln": "cologne", "fc cologne": "cologne",
     "milan": "ac milan", "roma": "as roma",
     "losc lille": "lille", "olympique lyonnais": "lyon",
     "olympique de marseille": "marseille", "ogc nice": "nice",
