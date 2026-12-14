@@ -8,7 +8,7 @@ BASE = f"https://github.com/fm-devlab/11footy-dataset/releases/download/{RELEASE
 ASSETS = {
  "Premier League": ("england.premier-league.db.xz", "a74e735c01a0f6da9b871ade0031573e212ba7f8be0698b29d240921aea0485f"),
  "La Liga": ("spain.la-liga.db.xz", "37337e1195a178c6732775551eefa9ef9f875ceb7fd8fa91ac31174655501d49"),
- "Bundesliga": ("germany.bundesliga.db.xz", "0ad4307cf2e143ac47347fd354f6b1384d7db78f4ad725828b6e4e4c7f037f0"),
+ "Bundesliga": ("germany.bundesliga.db.xz", "0ad4307cf2e143ac47347fd3544f6b1384d7db78f4ad725828b6e4e4c7f037f0"),
  "Serie A": ("italy.serie-a.db.xz", "bf9179e4ecb44afeea7c434c938730cf5aa714d17286996bafb4ddbe2fcfb09a"),
  "Ligue 1": ("france.ligue-1.db.xz", "d468fb2366677bf48fbbb7e223d84eb7efb0608cb68a6676b641459befb0027a"),
 }
