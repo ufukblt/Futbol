@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch a minimal, checksum-verified OpenPlay v0.1.0 research subset."""
-import hashlib, json, os, urllib.request
+import hashlib, json, os, urllib.request, urllib.error
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -21,13 +21,25 @@ def request(url, accept=None):
 def sha(data): return hashlib.sha256(data).hexdigest()
 def main():
     started = datetime.now(timezone.utc).isoformat()
-    sums_raw = request(f"{RELEASE_BASE}/checksums.json")
+    try:
+        sums_raw = request(f"{RELEASE_BASE}/checksums.json")
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            raise
+        manifest = {"tag":"data-v0.1.0","status":"BLOCKED_UPSTREAM_ASSET_404",
+            "release_url":"https://github.com/nlbair/openplay/releases/tag/data-v0.1.0",
+            "checksums_url":f"{RELEASE_BASE}/checksums.json",
+            "retrieved_at_utc":started,
+            "decision":"No release asset bytes were available. This is an upstream availability block, not a successful data ingest."}
+        (OUT / "manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+        print(json.dumps(manifest,indent=2))
+        return
     sums = json.loads(sums_raw)
     (RAW / "checksums.json").write_bytes(sums_raw)
     missing = [n for n in REQUIRED if n not in sums]
     if missing:
         raise RuntimeError("OPENPLAY_REQUIRED_ASSETS_MISSING:" + ",".join(missing))
-    manifest = {"tag":"data-v0.1.0","release_url":"https://github.com/nlbair/openplay/releases/tag/data-v0.1.0",
+    manifest = {"tag":"data-v0.1.0","status":"CHECKSUM_VERIFIED","release_url":"https://github.com/nlbair/openplay/releases/tag/data-v0.1.0",
         "retrieved_at_utc":started,"release_asset_count":len(sums),"files":{}}
     for name in REQUIRED:
         if name == "checksums.json":
