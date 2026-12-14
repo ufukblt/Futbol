@@ -166,6 +166,7 @@ def main():
                 item["disagreement_class"] = "UNEXPLAINED_SCORE_MISMATCH"
             matched.append(item)
             if not item["score_match"]: score_disagree.append(item)
+        unmatched_reference = [q for q in ref if id(q) not in used_ref]
         league_reports[league] = {
             "xgmind_rows":len(xs),"football_charts_reference_rows":len(ref),
             "unique_team_date_matches":len(matched),"score_agreements":sum(x["score_match"] for x in matched),
@@ -175,6 +176,7 @@ def main():
             "unmatched_xgmind_rows":len(unmatched),
             "ambiguous_xgmind_rows":ambiguous,"unmatched_reference_rows":max(0,len(ref)-len(used_ref)),
             "sample_unmatched_xgmind":unmatched[:25],
+            "sample_unmatched_reference":[{"date":q["date"].isoformat(),"home":q["home"],"away":q["away"],"score":q["score"]} for q in unmatched_reference[:25]],
         }
     # WFD only cross-checks rows it actually documents as English Premier League.
     wfd_pl = []
