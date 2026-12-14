@@ -42,3 +42,5 @@ if comp_col and season_col:
 summary['integrity']={'match_id_unique':bool(matches['match_id'].is_unique) if 'match_id' in matches else None,'shot_xg_column_candidates':[c for c in shots.columns if 'xg' in c.lower()],'match_key_columns':[c for c in matches.columns if c.lower() in ('match_id','competition_id','season','date','kickoff','home_team','away_team')] }
 (OUT/'openplay_audit_summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2,default=str))
 print(json.dumps({'summary_file':str(OUT/'openplay_audit_summary.json'),'manifest':manifest,'coverage_rows':len(coverage),'matches':len(matches),'shots':len(shots),'team_match_stats':len(teams),'five_league_rows':len(summary['five_league_coverage_rows'])},ensure_ascii=False,indent=2))
+
+# Retrieval uses the official openplay Python reader to avoid stale release asset URLs.
