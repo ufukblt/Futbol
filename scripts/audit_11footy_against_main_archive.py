@@ -6,7 +6,7 @@ import pandas as pd
 
 LEAGUE = {'Premier League':'england.premier-league','La Liga':'spain.la-liga','Bundesliga':'germany.bundesliga','Serie A':'italy.serie-a','Ligue 1':'france.ligue-1'}
 ALIASES = {
-'Bournemouth':'AFC Bournemouth','Brighton':'Brighton & Hove Albion','Coventry':'Coventry City','Hull':'Hull City','Leeds':'Leeds United','Man City':'Manchester City','Man Utd':'Manchester United',"Nott'm Forest":'Nottingham Forest','Spurs':'Tottenham Hotspur',
+'Ipswich':'Ipswich Town','Newcastle':'Newcastle United','Bournemouth':'AFC Bournemouth','Brighton':'Brighton & Hove Albion','Coventry':'Coventry City','Hull':'Hull City','Leeds':'Leeds United','Man City':'Manchester City','Man Utd':'Manchester United',"Nott'm Forest":'Nottingham Forest','Spurs':'Tottenham Hotspur',
 'Atlético de Madrid':'Atlético Madrid','CA Osasuna':'Osasuna','Celta':'Celta Vigo','Celta de Vigo':'Celta Vigo','Deportivo A Coruña':'Deportivo','RC Deportivo':'Deportivo','Deportivo Alavés':'Alavés','Elche CF':'Elche','FC Barcelona':'Barcelona','Getafe CF':'Getafe','Levante UD':'Levante','Málaga CF':'Málaga','R. Racing Club':'Racing Santander','RCD Espanyol de Barcelona':'Espanyol','Sevilla FC':'Sevilla','Valencia CF':'Valencia','Villarreal CF':'Villarreal',
 '1. FC Köln':'FC Cologne','1. FSV Mainz 05':'Mainz','Bayer 04 Leverkusen':'Bayer Leverkusen','Elversberg':'SV Elversberg','FC Bayern München':'Bayern Munich','FC Schalke 04':'Schalke 04','FC Union Berlin':'1. FC Union Berlin','Hamburger SV':'Hamburg SV','Paderborn':'SC Paderborn 07','SV 07 Elversberg':'SV Elversberg','SV Werder Bremen':'Werder Bremen',
 'Milan':'AC Milan','Roma':'AS Roma',
