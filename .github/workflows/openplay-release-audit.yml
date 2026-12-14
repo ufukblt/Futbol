@@ -36,3 +36,5 @@ jobs:
           retention-days: 14
 
 # V115: resilient provider audit; report OpenPlay access errors and continue with Football Charts coverage.
+
+# V116: run resilient provider audit on source-audit updates.
