@@ -1,0 +1,39 @@
+name: Phase 1 OpenPlay release probe
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - "phase1_openplay_release_probe.py"
+      - ".github/workflows/phase1-openplay-release-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-openplay-release-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch release data-v0.1.0 and verify publisher checksums
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python phase1_openplay_release_probe.py
+      - name: Upload checksum-verified OpenPlay research subset
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-openplay-release-probe
+          path: openplay_probe/
+          if-no-files-found: error
+          retention-days: 14
