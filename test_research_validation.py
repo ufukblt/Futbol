@@ -112,7 +112,7 @@ class ResearchValidationTests(unittest.TestCase):
         self.assertEqual(len(chunks),3)
         for chunk in chunks:
             for league in leagues:
-                self.assertGreaterEqual(sum(r["league"]==league and r["date"] in {str(d) for d in chunk[league]} for r in form),2)
+                self.assertGreaterEqual(sum(r["league"]==league and (r["date"],r["league"],r["home"],r["away"]) in set(chunk[league]) for r in form),2)
 
     def test_chronological_windows_can_split_same_day_when_required(self):
         leagues=["A"]
