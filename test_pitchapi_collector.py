@@ -58,6 +58,26 @@ class PitchAPICollectorTests(unittest.TestCase):
         self.assertTrue(all("status=upcoming" in url for url in urls))
         self.assertEqual(manifest["matches_seen"], 0)
 
+
+    def test_date_index_rate_limit_writes_failure_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("pitchapi_collector.request_json", side_effect=pc.PitchAPIError(
+                "RATE_LIMIT status=429 retry_after=60 body=daily quota exceeded"
+            )):
+                manifest = pc.collect(
+                    date(2026, 12, 14), date(2026, 12, 16),
+                    Path(tmp), "test-key", delay=0, endpoints=("lineups",),
+                    fixture_status="upcoming"
+                )
+            saved_path = Path(tmp) / "manifest.json"
+            self.assertTrue(saved_path.exists())
+            saved = json.loads(saved_path.read_text())
+            self.assertTrue(saved["stopped_on_rate_limit"])
+            self.assertEqual(saved["rate_limit_stage"], "fixture_date_index")
+            self.assertEqual(saved["matches_seen"], 0)
+            self.assertEqual(len(saved["errors"]), 1)
+            self.assertIn("status=429", saved["errors"][0]["error"])
+
     def test_invalid_fixture_status_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "--status"):
