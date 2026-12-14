@@ -133,16 +133,48 @@ jobs:
         if: steps.private_model.outputs.available != 'true'
         run: |
           echo "LOCKING_HOLD: private canonical workbook missing; no prospective model lock created." >> "$GITHUB_STEP_SUMMARY"
-      - name: Lock future XGMind draft forecasts when V64 workbook is installed
+      - name: Hold XGMind draft locking until rights and point-in-time gates pass
         run: |
-          if [ -f data/V64_XGMIND_DRAFT_FORECASTS_2026-12-13.xlsx ]; then
-            python lock_xgmind_drafts.py
-          else
-            echo "XGMIND_LOCKING_SKIPPED: V64 workbook is not installed in data/. Existing drafts are not treated as locked forecasts."
-          fi
+          echo "XGMIND_LOCKING_HOLD: XGMind archive rights, upstream xG provenance and pre-kickoff observation timestamps are not cleared. No XGMind draft is promoted or locked."
       - name: Evaluate verified XGMind locks independently
         run: python evaluate_xgmind_scorecard.py
-      - name: Commit immutable source snapshots, locks, audits and scorecard
+      - name: Build hash-only source evidence and remove row-level source data before public commit
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          sources = {
+            "open_matchday": Path("data_snapshots/latest.json"),
+            "espn_scoreboard": Path("espn_snapshots/latest.json"),
+            "espn_summaries": Path("espn_summary_snapshots/latest.json"),
+            "fixture_reconciliation": Path("reconciliation_reports/latest.json"),
+            "adapter": Path("normalized_data/adapter_manifest.json"),
+            "lineups": Path("normalized_data/lineup_extraction_summary.json"),
+            "injuries": Path("normalized_data/espn_injury_feed_audit.json"),
+            "field_quality": Path("normalized_data/source_quality_report.json"),
+          }
+          evidence = {"schema":"phase1-public-source-evidence-v1","sources":{}}
+          for name, path in sources.items():
+            if not path.exists():
+              evidence["sources"][name] = {"status":"MISSING"}
+              continue
+            raw = path.read_bytes()
+            data = json.loads(raw)
+            item = {"status":"PRESENT","manifest_sha256":hashlib.sha256(raw).hexdigest()}
+            for key in ("schema","source","created_at_utc","retrieved_at_utc","season","counts","coverage","excluded_fields","policy","total","fixture_count","observation_rows","orphan_observation_rows","skipped_reasons","league_status"):
+              if key in data:
+                item[key] = data[key]
+            if name == "field_quality":
+              item["field_groups"] = [
+                {k:g.get(k) for k in ("league","source","field","scope_status","matches_with_value","total_league_fixture_count","coverage_pct","freshness_status")}
+                for g in data.get("groups",[])
+              ]
+            evidence["sources"][name] = item
+          Path("source_evidence").mkdir(exist_ok=True)
+          Path("source_evidence/latest.json").write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"source_manifests":len(evidence["sources"]),"hashes":{k:v.get("manifest_sha256") for k,v in evidence["sources"].items()}},ensure_ascii=False))
+          PY
+      - name: Commit immutable forecast locks, post-match audits and hash-only source evidence
         run: |
           set -euo pipefail
           git config user.name 'futbol-data-bot'
@@ -154,7 +186,10 @@ jobs:
             # Keep this run's timestamped outputs, but base the commit on the newest main.
             # This avoids rebase conflicts in generated latest.json/CSV pointers.
             git reset --mixed origin/main
-            git add data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data forecast_locks post_match_audits xgmind_scorecard
+            git rm -r --cached --ignore-unmatch data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard >/dev/null 2>&1 || true
+            rm -rf data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard
+            find forecast_locks -type f -name 'xgmind-*.json' -delete 2>/dev/null || true
+            git add -A -- .gitignore source_evidence forecast_locks post_match_audits
             if git diff --cached --quiet; then
               echo "No generated snapshot changes to commit."
               exit 0
