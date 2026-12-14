@@ -130,6 +130,25 @@ jobs:
           echo "available=true" >> "$GITHUB_OUTPUT"
           echo "sha256=$ACTUAL_SHA" >> "$GITHUB_OUTPUT"
           echo "PRIVATE_MODEL_READY: downloaded only to runner temporary storage; SHA-256 $ACTUAL_SHA. Workbook is not committed or uploaded as an artifact." >> "$GITHUB_STEP_SUMMARY"
+      - name: Run three-window historical validation from private canonical workbook
+        if: steps.private_model.outputs.available == 'true'
+        run: |
+          set -euo pipefail
+          python research_validation.py --workbook "$RUNNER_TEMP/canonical_model.xlsx" --min-league-window 20 | tee "$RUNNER_TEMP/three-window-summary.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"three-window-summary.json"
+          data=json.loads(p.read_text(encoding="utf-8"))
+          lines=["", "## Three-window historical validation (private workbook; sanitized summary)", ""]
+          lines.append("This is retrospective diagnostics only; it does not replace prospective locks or promote a model.")
+          for w in data.get("windows", []):
+              lines.append(f"- Window {w['window']} ({w['range'][0]} to {w['range'][1]}): {w['league_counts']} | minimums_met={w['minimums_met']}")
+          lines.append(f"- Partition: {data.get('partition', {})}")
+          lines.append(f"- Decision: {data.get('decision', 'HOLD')}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(lines)+"\n")
+          PY
       - name: Create pre-kickoff locks from the canonical private model
         if: steps.private_model.outputs.available == 'true'
         run: python create_prospective_locks.py --workbook "$RUNNER_TEMP/canonical_model.xlsx"
