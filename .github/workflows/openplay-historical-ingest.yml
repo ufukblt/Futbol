@@ -1,6 +1,9 @@
 name: OpenPlay historical xG import
 on:
-  # Manual only until the upstream release endpoint is reachable and verified.
+  push:
+    paths:
+      - ".github/workflows/openplay-historical-ingest.yml"
+      - "openplay_historical_ingest.py"
   workflow_dispatch:
 permissions:
   contents: read
