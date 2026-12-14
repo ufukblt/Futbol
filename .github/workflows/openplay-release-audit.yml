@@ -8,7 +8,7 @@ on:
       - '.github/workflows/openplay-release-audit.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -29,6 +29,23 @@ jobs:
         run: |
           set -euo pipefail
           python audit_openplay_release.py
+      - name: Commit sanitized aggregate report
+        env:
+          AUDIT_OUT: ${{ runner.temp }}/openplay-audit
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          cp "$AUDIT_OUT/provider_audit_summary.json" reports/openplay_release_audit.json
+          cp "$AUDIT_OUT/provider_audit_summary.md" reports/openplay_release_audit.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/openplay_release_audit.json reports/openplay_release_audit.md
+          if git diff --cached --quiet; then
+            echo "No aggregate report changes."
+          else
+            git commit -m "Add verified OpenPlay aggregate audit"
+            git push
+          fi
       - name: Publish sanitized audit report only
         uses: actions/upload-artifact@v4
         with:
