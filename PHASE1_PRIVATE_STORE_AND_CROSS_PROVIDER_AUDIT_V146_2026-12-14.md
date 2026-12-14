@@ -22,7 +22,7 @@ Joined PitchAPI and XGMind by normalized league/date/home/away on 2026/27 matche
 - 151 exact fixture overlaps.
 - Home xG correlation: 0.9821.
 - Away xG correlation: 0.9864.
-- Home MAE: 0.123 (from per-league aggregation); away MAE: 0.112 (from per-league aggregation).
+- Home MAE: 0.123 (from per-league aggregation); away MAE: 0.1102 (from direct aggregate SQL calculation).
 - Home bias PitchAPI minus XGMind: -0.0506.
 - Away bias: -0.0208.
 - Home RMSE: 0.1799; away RMSE: 0.1592.
