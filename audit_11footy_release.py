@@ -28,12 +28,19 @@ def audit_db(path):
  meta=[dict(zip([d[0] for d in db.execute("select * from format_version").description],r)) for r in db.execute("select * from format_version")]
  season_rows=[]
  for sid,name,first,last,status,n in db.execute("""
-  select s.season_id,s.name,s.first_match_on,s.last_match_on,s.status,count(m.match_id)
+  select s.season_id,s.name,s.first_match_on,s.last_match_on,s.status,
+         count(distinct m.match_id),
+         count(distinct case when sh.shot_id is not null then m.match_id end),
+         count(sh.shot_id),
+         sum(case when sh.xg is not null then 1 else 0 end),
+         count(distinct case when sh.xg is not null then m.match_id end)
   from seasons s left join matches m on m.season_id=s.season_id
+  left join shots sh on sh.match_id=m.match_id
   group by s.season_id,s.name,s.first_match_on,s.last_match_on,s.status
   order by s.first_match_on
  """):
-  season_rows.append({"season_id":sid,"name":name,"first_match_on":first,"last_match_on":last,"status":status,"matches":n})
+  season_rows.append({"season_id":sid,"name":name,"first_match_on":first,"last_match_on":last,"status":status,
+   "matches":n,"matches_with_shots":n_shot_matches,"shot_rows":shot_rows,"shots_with_xg":xg_rows,"matches_with_xg":xg_matches})
  total_matches=one(db,"select count(*) from matches")
  min_kickoff=one(db,"select min(kickoff_utc) from matches")
  max_kickoff=one(db,"select max(kickoff_utc) from matches")
@@ -49,7 +56,10 @@ def audit_db(path):
  absences=one(db,"select count(*) from player_absences")
  absence_cols=[x[1] for x in db.execute("pragma table_info(player_absences)")]
  result={"format_version":meta,"tables":sorted(tables),"matches":total_matches,"match_date_min":min_kickoff,"match_date_max":max_kickoff,
-  "seasons":season_rows,"shots":total_shots,"shots_with_xg":xg_shots,"shots_missing_xg":xg_null,
+  "seasons":season_rows,"matches_by_status":[{"status":st,"matches":n} for st,n in db.execute("select status,count(*) from matches group by status order by status")],
+  "latest_match_with_shots_utc":one(db,"select max(m.kickoff_utc) from matches m where exists(select 1 from shots sh where sh.match_id=m.match_id)"),
+  "latest_match_with_xg_utc":one(db,"select max(m.kickoff_utc) from matches m where exists(select 1 from shots sh where sh.match_id=m.match_id and sh.xg is not null)"),
+  "shots":total_shots,"shots_with_xg":xg_shots,"shots_missing_xg":xg_null,
   "tracked_shots":tracked,"tracked_shots_with_xg":tracked_xg,"penalty_shots":penalties,
   "match_player_rows":players,"starter_rows":starters,"team_sheet_rows":sheets,
   "absence_rows":absences,"absence_columns":absence_cols}
