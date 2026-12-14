@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Three-window chronological research validation; never promotes a model."""
+# Phase 1: rerun private-workbook validation after league-specific window partitioning.
 from __future__ import annotations
 import argparse, json, math, random
 from collections import defaultdict
