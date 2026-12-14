@@ -49,6 +49,13 @@ class PitchApiProspectiveLockTests(unittest.TestCase):
             self.assertEqual(lock["data_quality"]["asof_filter"]["status"],"ASOF_FILTERED")
             self.assertTrue(all(x.rsplit(":",1)[-1] for x in lock["source_snapshot_ids"]))
 
+    def test_generator_rejects_window_above_server_limit(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); draft,fixtures,matches,features,rec=self.setup_files(root)
+            now=datetime(2026,12,13,12,tzinfo=timezone.utc)
+            with self.assertRaisesRegex(ValueError,"48 hours"):
+                create_locks(draft,fixtures,matches,features,rec,now=now,max_hours_to_kickoff=168,lock_root=root/"locks")
+
     def test_outside_lock_window_is_not_locked(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); draft,fixtures,matches,features,rec=self.setup_files(root,"2026-12-20T10:00:00Z")
