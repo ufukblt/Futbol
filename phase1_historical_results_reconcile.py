@@ -55,7 +55,7 @@ ALIASES = {
     "atl. madrid": "atletico madrid", "betis": "real betis",
     "clermont foot": "clermont", "psg": "paris saint germain",
     "st etienne": "saint etienne", "verona": "hellas verona",
-    "b monchengladbach": "borussia monchengladbach", "bayern munich": "bayern munchen",
+    "b monchengladbach": "borussia monchengladbach", "bayern munich": "bayern munich",
     "augsburg": "fc augsburg", "bochum": "vfl bochum", "darmstadt": "sv darmstadt 98",
     "dortmund": "borussia dortmund", "freiburg": "sc freiburg",
     "heidenheim": "1 fc heidenheim", "hoffenheim": "1899 hoffenheim",
