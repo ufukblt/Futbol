@@ -1,4 +1,7 @@
 name: Phase 1 11footy five-league checksum and schema audit
+concurrency:
+  group: phase1-11footy-audit
+  cancel-in-progress: true
 on:
   push:
     branches: [main]
