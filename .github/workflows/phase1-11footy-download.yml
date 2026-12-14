@@ -50,6 +50,24 @@ jobs:
             unzip -q "$f" -d "data/11footy/extracted/$(basename "$f" .csv.zip)"
           done
           find data/11footy -type f -printf '%p %s bytes\n' | sort > data/11footy/FILE_INVENTORY.txt
+      - name: Upload verified source archives to private Supabase Storage
+        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          for f in data/11footy/*.csv.zip data/11footy/SHA256SUMS.project; do
+            name="$(basename "$f")"
+            curl --fail --silent --show-error -X POST \
+              "$SUPABASE_URL/storage/v1/object/football-provider-data/11footy/2026-11-10/$name" \
+              -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Content-Type: application/zip" \
+              -H "x-upsert: true" \
+              --data-binary "@$f"
+          done
       - name: Upload verified data artifact
         uses: actions/upload-artifact@v4
         with:
