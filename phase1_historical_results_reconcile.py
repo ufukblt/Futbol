@@ -27,6 +27,7 @@ TARGETS = {
     ("Italy", "Serie A"): "Serie A",
     ("France", "Ligue 1"): "Ligue 1",
 }
+TARGET_COUNTRY = {"Premier League":"England","La Liga":"Spain","Bundesliga":"Germany","Serie A":"Italy","Ligue 1":"France"}
 ALIASES = {
     "man utd": "manchester united", "man city": "manchester city",
     "nottm forest": "nottingham forest", "spurs": "tottenham hotspur",
@@ -141,7 +142,7 @@ def main():
     # WFD only cross-checks rows it actually documents as English Premier League.
     wfd_pl = []
     for r in wfd_rows:
-        if "premier league" not in norm(r.get("competition_name","")): continue
+        if "premierleague" not in norm(r.get("competition_name","")): continue
         if (r.get("country") or "").lower() not in ("england","eng"): continue
         d=parse_day(r.get("date"))
         if not d: continue
@@ -171,6 +172,8 @@ def main():
         "Date/team candidate matching uses explicit alias dictionary and +/-1 day; no fuzzy matching.",
         "World Football Database cross-check is reported only for rows actually present in its documented Premier League subset."],
       "football_charts_by_league":league_reports,
+      "football_charts_season_counts":{league:dict(Counter(r.get("season") for r in refs[league])) for league in TARGETS.values()},
+      "xgmind_country_league_counts":dict(Counter(str(r.get("country"))+"|"+str(r.get("league")) for r in xgm)),
       "wfd_premier_league_crosscheck":{"wfd_rows":len(wfd_pl),"xgmind_unique_matches":pl_matched,
         "score_disagreements":pl_score_disagree},
     }
