@@ -108,7 +108,7 @@ class ResearchValidationTests(unittest.TestCase):
                 form.append({"date":f"2026-01-{i:02d}","league":league,"home":f"{league}H{i}","away":f"{league}V{i}"})
         chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=2)
         self.assertTrue(feasible)
-        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_CONTIGUOUS_BALANCED")
+        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_MATCH_CONTIGUOUS_BALANCED")
         self.assertEqual(len(chunks),3)
         for chunk in chunks:
             for league in leagues:
