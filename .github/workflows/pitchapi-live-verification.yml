@@ -355,19 +355,24 @@ jobs:
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
           export OIDC_TOKEN
           python - <<'PY'
-          import json, os, urllib.request
+          import json, os, urllib.request, urllib.error
           payload=json.load(open('/tmp/pitchapi_live_probe/forecast_locks.json',encoding='utf-8'))
           req=urllib.request.Request(
               'https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/football-forecast-lock-ingest',
               data=json.dumps(payload).encode('utf-8'),
               headers={'Authorization':'Bearer '+os.environ['OIDC_TOKEN'],'Content-Type':'application/json'},
               method='POST')
-          with urllib.request.urlopen(req,timeout=60) as response:
-              result=json.loads(response.read().decode('utf-8'))
-              json.dump(result,open('/tmp/pitchapi_live_probe/lock_ingest_result.json','w'),indent=2)
-              print(json.dumps(result))
-              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-                  f.write('\\n## Private append-only forecast lock storage\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
+          try:
+              with urllib.request.urlopen(req,timeout=60) as response:
+                  result=json.loads(response.read().decode('utf-8'))
+          except urllib.error.HTTPError as exc:
+              detail=exc.read().decode('utf-8','replace')[:1000]
+              print(json.dumps({'lock_ingest_http_status':exc.code,'response_detail':detail}))
+              raise
+          json.dump(result,open('/tmp/pitchapi_live_probe/lock_ingest_result.json','w'),indent=2)
+          print(json.dumps(result))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('\\n## Private append-only forecast lock storage\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
           PY
       - name: Audit completed locks in separate append-only layer
         run: |
