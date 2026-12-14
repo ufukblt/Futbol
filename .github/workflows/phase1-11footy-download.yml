@@ -1,0 +1,58 @@
+name: Phase 1 - Download and verify 11footy five leagues
+
+on:
+  push:
+    paths:
+      - ".github/workflows/phase1-11footy-download.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  download-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download five league CSV archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data/11footy
+          base="https://github.com/fm-devlab/11footy-dataset/releases/download/11footy-2026-11-10"
+          curl -fL --retry 3 "$base/england.premier-league.csv.zip" -o data/11footy/england.premier-league.csv.zip
+          curl -fL --retry 3 "$base/spain.la-liga.csv.zip" -o data/11footy/spain.la-liga.csv.zip
+          curl -fL --retry 3 "$base/germany.bundesliga.csv.zip" -o data/11footy/germany.bundesliga.csv.zip
+          curl -fL --retry 3 "$base/italy.serie-a.csv.zip" -o data/11footy/italy.serie-a.csv.zip
+          curl -fL --retry 3 "$base/france.ligue-1.csv.zip" -o data/11footy/france.ligue-1.csv.zip
+      - name: Verify publisher SHA-256 digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd data/11footy
+          cat > SHA256SUMS.project <<'EOF'
+          1611ac251fbb98f1abe4ea1a4e7b5f8dcd77906f7a6c1b57f62108d7b1c08d7f  england.premier-league.csv.zip
+          fec44a4ae8114758dbae3b8ab48ea3a935b4237fa49b76cb8416d304225ad190  spain.la-liga.csv.zip
+          e22ea9b5e6ad57adf9c1f2a578dec0522430e4c23f219a10840812b2a6efb70f  germany.bundesliga.csv.zip
+          58f473c1eba5bd7c291a6380dadd3aba8ae67a47d17b92828e6f9b5a3b50b0c6  italy.serie-a.csv.zip
+          8b6560f4c91b97eadb9c7e84068e060520be0337c735826b1adf8789ef057281  france.ligue-1.csv.zip
+          EOF
+          sha256sum -c SHA256SUMS.project
+      - name: Inspect archive contents and extract
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in data/11footy/*.csv.zip; do
+            unzip -t "$f"
+            mkdir -p "data/11footy/extracted/$(basename "$f" .csv.zip)"
+            unzip -q "$f" -d "data/11footy/extracted/$(basename "$f" .csv.zip)"
+          done
+          find data/11footy -type f -printf '%p %s bytes\n' | sort > data/11footy/FILE_INVENTORY.txt
+      - name: Upload verified data artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 11footy-five-leagues-verified
+          path: data/11footy/
+          if-no-files-found: error
+          retention-days: 14
