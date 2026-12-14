@@ -1,0 +1,92 @@
+name: Phase 1 live snapshot smoke test
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase1-snapshot-smoke.yml"
+      - "collect_free_data.py"
+      - "collect_espn_scoreboard.py"
+      - "collect_espn_summaries.py"
+      - "reconcile_fixtures.py"
+      - "adapt_source_snapshots.py"
+      - "extract_espn_lineups.py"
+      - "collect_espn_injuries.py"
+      - "build_source_quality_report.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-live-snapshot-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project test dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Collect keyless Open-Matchday fixtures and results
+        run: python collect_free_data.py
+      - name: Collect independent ESPN scoreboard
+        run: python collect_espn_scoreboard.py
+      - name: Collect ESPN summaries for upcoming fixtures
+        run: python collect_espn_summaries.py
+      - name: Reconcile fixtures without fuzzy matching
+        run: python reconcile_fixtures.py
+      - name: Normalize source snapshots
+        run: python adapt_source_snapshots.py --root . --out normalized_data
+      - name: Extract only confirmed pre-kickoff starting XIs
+        run: python extract_espn_lineups.py --root . --max-age-hours 12
+      - name: Collect explicit injury observations; unknown remains unknown
+        run: python collect_espn_injuries.py --root .
+      - name: Build source and field quality report
+        run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
+      - name: Create sanitized run summary without raw provider payloads
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          sources = {
+            "open_matchday": Path("data_snapshots/latest.json"),
+            "espn_scoreboard": Path("espn_snapshots/latest.json"),
+            "espn_summaries": Path("espn_summary_snapshots/latest.json"),
+            "fixture_reconciliation": Path("reconciliation_reports/latest.json"),
+            "adapter": Path("normalized_data/adapter_manifest.json"),
+            "lineups": Path("normalized_data/lineup_extraction_summary.json"),
+            "injuries": Path("normalized_data/espn_injury_feed_audit.json"),
+            "field_quality": Path("normalized_data/source_quality_report.json"),
+          }
+          out = {"status":"COMPLETED","sources":{}}
+          for name, path in sources.items():
+            if not path.exists():
+              out["sources"][name] = {"status":"MISSING"}
+              continue
+            data = json.loads(path.read_text(encoding="utf-8"))
+            item = {"status":"PRESENT"}
+            for key in ("retrieved_at_utc","created_at_utc","counts","fetched","unavailable","total","fixture_count","observation_rows","orphan_observation_rows","matches","skipped_reasons","league_status","groups"):
+              if key in data:
+                item[key] = data[key]
+            out["sources"][name] = item
+          Path("smoke_report").mkdir(exist_ok=True)
+          Path("smoke_report/summary.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+      - name: Remove raw provider data and row-level normalized exports from the runner
+        if: always()
+        run: |
+          rm -rf data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data
+      - name: Upload sanitized smoke summary only
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-live-snapshot-smoke-summary
+          path: smoke_report/
+          if-no-files-found: error
+          retention-days: 14
