@@ -175,7 +175,7 @@ def main():
         "score_disagreements":pl_score_disagree},
     }
     OUT.mkdir(exist_ok=True)
-    (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str),encoding="utf-8")
     print(json.dumps({"report":str(OUT/"report.json"),"football_charts_rows":len(fc),
       "xgmind_rows":len(xgm),"wfd_rows":len(wfd_rows),"by_league":{
         k:{a:v for a,v in x.items() if a not in ("score_disagreements","sample_unmatched_xgmind")}
