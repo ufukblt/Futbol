@@ -1,5 +1,5 @@
 name: Daily five-league free snapshot
-on:
+"on":
   push:
     branches: [main]
     paths:
