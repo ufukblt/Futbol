@@ -62,11 +62,15 @@ try:
    league_col=next((x for x in d.columns if x.lower()=='league'),None)
    season_col=next((x for x in d.columns if x.lower()=='season'),None)
    selected=[]
-   aliases={'premier league':['premier league'],'laliga':['laliga','la liga'],'bundesliga':['bundesliga'],'serie a':['serie a'],'ligue 1':['ligue 1']}
-   if league_col and season_col:
-    for label,patterns in aliases.items():
-     mask=d[league_col].astype(str).str.casefold().apply(lambda z:any(a in z for a in patterns))
+   target_pairs={'England':'Premier League','Spain':'LaLiga','Germany':'Bundesliga','Italy':'Serie A','France':'Ligue 1'}
+   country_col=next((x for x in d.columns if x.lower()=='country'),None)
+   selected=[]
+   if league_col and season_col and country_col:
+    for country, league in target_pairs.items():
+     mask=(d[country_col].astype(str).str.casefold()==country.casefold()) & (d[league_col].astype(str).str.casefold()==league.casefold())
      selected.extend(d.loc[mask].to_dict('records'))
+   else:
+    raise ValueError(f'exact mapping requires country, league and season columns; got {list(d.columns)}')
    report['football_charts'].update({'status':'CSV_DOWNLOADED','csv_url':u,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'rows':len(d),'columns':list(d.columns),'league_column':league_col,'season_column':season_col,'five_league_season_rows':selected,'sample':d.head(5).where(pd.notna(d.head(5)),None).to_dict('records')})
    csv_ok=True
    break
