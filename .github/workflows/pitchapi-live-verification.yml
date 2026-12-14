@@ -16,6 +16,8 @@ on:
         description: "Optional UTC end date (YYYY-MM-DD); set with from_date for a bounded backfill."
         required: false
         type: string
+  schedule:
+    - cron: '25 6 * * *'
 permissions:
   contents: read
   id-token: write
@@ -126,6 +128,27 @@ jobs:
           PY
           python pitchapi_xg_normalizer.py --snapshot /tmp/pitchapi_live_probe --out /tmp/pitchapi_live_probe/normalized_match_xg.json
       # Team alias crosswalk v3 verified against live provider team IDs on 2026-12-13.
+      - name: Collect fresh free fixture sources for pre-match lock reconciliation
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python collect_free_data.py
+          python collect_espn_scoreboard.py
+          python reconcile_fixtures.py
+          test -s reconciliation_reports/latest.json
+          python - <<'PY'
+          import json, os
+          d=json.load(open('reconciliation_reports/latest.json',encoding='utf-8'))
+          rows=d.get('records',[])
+          summary={'reconciliation_created_at_utc':d.get('created_at_utc'),
+                   'records':len(rows),
+                   'matched':sum(x.get('status')=='MATCHED' for x in rows),
+                   'unmatched':sum(x.get('status')!='MATCHED' for x in rows),
+                   'upcoming_matched':sum(x.get('status')=='MATCHED' and x.get('espn_kickoff_utc') for x in rows)}
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('\n## Fresh pre-match fixture reconciliation\n\n'+json.dumps(summary,indent=2)+'\n')
+          print(json.dumps(summary))
+          PY
       - name: Build point-in-time venue-specific xG features for upcoming fixtures
         continue-on-error: true
         run: |
@@ -326,6 +349,6 @@ jobs:
           PY
       - name: Remove temporary raw provider payloads
         if: always()
-        run: rm -rf /tmp/pitchapi_live_probe offline_outputs
+        run: rm -rf /tmp/pitchapi_live_probe offline_outputs data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data
 
 # OIDC-secured PitchAPI to Supabase ingestion; no Supabase key stored in GitHub.
