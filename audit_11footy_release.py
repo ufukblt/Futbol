@@ -82,6 +82,8 @@ def audit_db(path):
   "matches_by_status":[{"status":st,"matches":n} for st,n in db.execute("select status,count(*) from matches group by status order by status")],
   "latest_match_with_shots_utc":one(db,"select max(m.kickoff_utc) from matches m join (select distinct match_id from shots) sh on sh.match_id=m.match_id"),
   "latest_match_with_xg_utc":one(db,"select max(m.kickoff_utc) from matches m join (select distinct match_id from shots where xg is not null) sh on sh.match_id=m.match_id"),
+  "latest_nonfuture_xg_match_utc":one(db,"select max(m.kickoff_utc) from matches m join (select distinct match_id from shots where xg is not null) sh on sh.match_id=m.match_id where m.kickoff_utc <= ?",(as_of,)),
+  "latest_nonfuture_shot_match_utc":one(db,"select max(m.kickoff_utc) from matches m join (select distinct match_id from shots) sh on sh.match_id=m.match_id where m.kickoff_utc <= ?",(as_of,)),
   "shots":total_shots,"shots_with_xg":xg_shots,"shots_missing_xg":xg_null,
   "tracked_shots":tracked,"tracked_shots_with_xg":tracked_xg,"penalty_shots":penalties,
   "match_player_rows":players,"starter_rows":starters,"team_sheet_rows":sheets,
