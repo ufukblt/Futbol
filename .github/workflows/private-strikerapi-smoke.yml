@@ -33,6 +33,8 @@ jobs:
           remaining=None
           def call(tool, params, cost):
               global used, remaining
+              if used > 0 and (remaining is None or remaining < cost):
+                  raise RuntimeError("CREDIT_BALANCE_UNVERIFIED_OR_TOO_LOW")
               req=urllib.request.Request(BASE+tool, data=json.dumps(params).encode(),
                   headers={"x-api-key":KEY,"Content-Type":"application/json"}, method="POST")
               try:
@@ -41,9 +43,17 @@ jobs:
                       hdr={k.casefold():v for k,v in resp.headers.items()}
                       if "x-credits-remaining" in hdr:
                           remaining=int(hdr["x-credits-remaining"])
+                      else:
+                          remaining=None
                       used += cost
                       return body.get("data",body)
               except urllib.error.HTTPError as e:
+                  hdr={k.casefold():v for k,v in (e.headers.items() if e.headers else [])}
+                  if "x-credits-remaining" in hdr:
+                      try: remaining=int(hdr["x-credits-remaining"])
+                      except ValueError: remaining=None
+                  else:
+                      remaining=None
                   if e.code not in (500,502,503,504):
                       used += cost
                   raise RuntimeError("HTTP_"+str(e.code))
@@ -109,8 +119,14 @@ jobs:
                   reason="Credit balance header missing; no further calls were made."
               else:
                   reason="Fewer than 60 credits remained after freshness checks; no further calls were made."
-          report={"status":"LIVE_RESPONSE_RECEIVED" if len(summary)==5 and not any(x.get("freshness")=="QUERY_ERROR" for x in summary) else "PARTIAL_OR_BLOCKED",
-              "api_calls_estimated":used,"credits_remaining_last_seen":remaining,"leagues":summary}
+          if len(summary)==5 and freshness_ok:
+              final_status="FRESHNESS_FRESH"
+          elif len(summary)==5 and not any(x.get("freshness")=="QUERY_ERROR" for x in summary):
+              final_status="LIVE_RESPONSES_NOT_FRESH"
+          else:
+              final_status="PARTIAL_OR_BLOCKED"
+          report={"status":final_status,"api_calls_estimated":used,
+              "credits_remaining_last_seen":remaining,"leagues":summary}
           print(json.dumps(report,indent=2))
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
               f.write("## StrikerAPI five-league smoke test\n\n")
