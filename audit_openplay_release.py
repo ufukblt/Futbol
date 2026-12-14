@@ -127,13 +127,22 @@ try:
  if not csv_ok: report['football_charts']['status']='PAGE_ONLY_CSV_LINK_NOT_RESOLVED'
 except Exception as e:
  report['football_charts']['status']='BLOCKED'; report['football_charts']['error']=str(e)[:1000]
-md=['# OpenPlay and provider aggregate audit','',f"Retrieved UTC: {report['retrieved_at_utc']}",'','## OpenPlay status',report['openplay'].get('status','UNKNOWN'),'']
+md=['# OpenPlay and provider aggregate audit','',f"Retrieved UTC: {report['retrieved_at_utc']}",'','## OpenPlay status',report['openplay'].get('status','UNKNOWN')]
+if report['openplay'].get('error'):
+ md.append('Error: '+str(report['openplay']['error']))
+md.append('')
 for league,row in report['openplay'].get('five_league_aggregate',{}).items():
  md.append(f"- {league}: {row['matches']} matches; {row['shots']} shots; {row['shots_with_xg']} shots with xG; {row['team_match_rows']} team-match rows; xGA rows {row['team_xga_nonnull']}; known gaps {row['known_gap_rows']}; issues {row['known_issue_rows']}.")
-md += ['', '## Verified files']
+md += ['', '## Verified OpenPlay files']
 for item in report['openplay'].get('files',[]):
  md.append(f"- {item['name']}: {item['bytes']} bytes; SHA-256 {item['sha256']}.")
-md += ['', '## Rights and timing caveats',
+md += ['', '## Football Charts 2026/27 coverage']
+coverage_rows=report['football_charts'].get('five_league_season_rows',[])
+current_rows=[x for x in coverage_rows if str(x.get('season'))=='2026-2027']
+md += ['| League | Results | Both xG | Closing 1X2 | Both xG + odds |','|---|---:|---:|---:|---:|']
+for row in current_rows:
+ md.append(f"| {row.get('league')} | {row.get('results')} | {row.get('both_xg')} | {row.get('closing_1x2')} | {row.get('both_xg_and_closing_1x2')} |")
+md += ['', 'Football Charts match-level xG is paid-plan data; the free CSV is coverage evidence only. Underlying xG provider models are not disclosed per league.', '', '## Rights and timing caveats',
        '- OpenPlay release attribution: OpenPlay (Noah Bair), CC BY 4.0.',
        '- Upstream WhoScored provenance/right chain remains unresolved.',
        '- Historical events and xG are post-match and cannot be used for same-fixture pre-kickoff features.',
