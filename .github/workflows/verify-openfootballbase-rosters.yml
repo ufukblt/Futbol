@@ -104,38 +104,46 @@ jobs:
           import duckdb, json
           from pathlib import Path
           root=Path("work/extracted")
-          files=list(root.rglob("club_season/*.parquet"))
-          if not files:
-              raise SystemExit("No club_season parquet files found")
+          membership_files=list(root.rglob("competition_club/*.parquet"))
+          club_season_files=list(root.rglob("club_season/*.parquet"))
+          if not membership_files or not club_season_files:
+              raise SystemExit("Required competition_club or club_season parquet files missing")
           con=duckdb.connect()
-          escaped=[str(p).replace("'","''") for p in files]
-          globs="["+",".join("'"+p+"'" for p in escaped)+"]"
-          query=f"""
-          COPY (
-            SELECT season, competition, club, source_lang, source_title,
-                   source_revid, players, known_gap_reason
-            FROM read_parquet({globs}, union_by_name=true)
-            WHERE competition IN ('ENG-PL','ESP-LL','DEU-BL','ITA-SA','FRA-L1')
-              AND season IN ('2022/23','2023/24','2024/25','2025/26','2026/27')
-            ORDER BY competition, season, club
-          ) TO 'work/output/club_season_crosscheck.csv' (HEADER, DELIMITER ',');
-          """
-          con.execute(query)
+          def sql_list(files):
+              return "["+",".join("'"+str(p).replace("'","''")+"'" for p in files)+"]"
+          cc=sql_list(membership_files)
+          cs=sql_list(club_season_files)
+          filter_sql="""competition IN ('ENG-PL','ESP-LL','DEU-BL','ITA-SA','FRA-L1')
+              AND season IN ('2022/23','2023/24','2024/25','2025/26','2026/27')"""
+          # competition_club is the explicit competition-season participation relation.
+          # club_season fields are supplementary squad-page provenance, not proof of the league-table page.
+          con.execute(f"""
+            COPY (
+              SELECT cc.season, cc.competition, cc.club,
+                     cs.source_lang AS squad_source_lang,
+                     cs.source_title AS squad_source_title,
+                     cs.source_revid AS squad_source_revision,
+                     cs.players, cs.known_gap_reason
+              FROM read_parquet({cc}, union_by_name=true) cc
+              LEFT JOIN read_parquet({cs}, union_by_name=true) cs
+                ON cc.season=cs.season AND cc.competition=cs.competition AND cc.club=cs.club
+              WHERE {filter_sql}
+              ORDER BY cc.competition, cc.season, cc.club
+            ) TO 'work/output/club_competition_membership.csv' (HEADER, DELIMITER ',')
+          """)
           rows=con.execute(f"""
-            SELECT competition, season, count(*) AS club_season_rows,
-                   count(*) FILTER (WHERE source_title IS NOT NULL AND source_title <> '') AS with_source_page,
-                   count(*) FILTER (WHERE source_revid IS NOT NULL) AS with_revision,
-                   count(*) FILTER (WHERE players=0) AS no_squad_rows
-            FROM read_parquet({globs}, union_by_name=true)
-            WHERE competition IN ('ENG-PL','ESP-LL','DEU-BL','ITA-SA','FRA-L1')
-              AND season IN ('2022/23','2023/24','2024/25','2025/26','2026/27')
-            GROUP BY competition, season ORDER BY competition, season
+            SELECT cc.competition, cc.season, count(*) AS membership_rows,
+                   count(*) FILTER (WHERE cs.club IS NOT NULL) AS with_club_season_row,
+                   count(*) FILTER (WHERE cs.source_title IS NOT NULL AND cs.source_title <> '') AS with_squad_source_page,
+                   count(*) FILTER (WHERE cs.source_revid IS NOT NULL) AS with_squad_source_revision,
+                   count(*) FILTER (WHERE cs.players=0) AS no_squad_rows
+            FROM read_parquet({cc}, union_by_name=true) cc
+            LEFT JOIN read_parquet({cs}, union_by_name=true) cs
+              ON cc.season=cs.season AND cc.competition=cs.competition AND cc.club=cs.club
+            WHERE {filter_sql}
+            GROUP BY cc.competition, cc.season ORDER BY cc.competition, cc.season
           """).fetchall()
-          summary=[dict(zip(["competition","season","club_season_rows","with_source_page","with_revision","no_squad_rows"],r)) for r in rows]
-          Path("work/output/coverage-summary.json").write_text(json.dumps(summary,indent=2))
-          if not rows:
-              raise SystemExit("No target league-season rows found")
-          # Expected first-division club counts; Ligue 1 changed from 20 to 18 in 2023/24.
+          summary=[dict(zip(["competition","season","membership_rows","with_club_season_row","with_squad_source_page","with_squad_source_revision","no_squad_rows"],r)) for r in rows]
           expected = {
               ("ENG-PL","2022/23"):20, ("ENG-PL","2023/24"):20, ("ENG-PL","2024/25"):20, ("ENG-PL","2025/26"):20, ("ENG-PL","2026/27"):20,
               ("ESP-LL","2022/23"):20, ("ESP-LL","2023/24"):20, ("ESP-LL","2024/25"):20, ("ESP-LL","2025/26"):20, ("ESP-LL","2026/27"):20,
@@ -143,25 +151,23 @@ jobs:
               ("ITA-SA","2022/23"):20, ("ITA-SA","2023/24"):20, ("ITA-SA","2024/25"):20, ("ITA-SA","2025/26"):20, ("ITA-SA","2026/27"):20,
               ("FRA-L1","2022/23"):20, ("FRA-L1","2023/24"):18, ("FRA-L1","2024/25"):18, ("FRA-L1","2025/26"):18, ("FRA-L1","2026/27"):18,
           }
-          observed={(x["competition"],x["season"]):x["club_season_rows"] for x in summary}
+          observed={(x["competition"],x["season"]):x["membership_rows"] for x in summary}
           missing=sorted(set(expected)-set(observed))
-          mismatches={f"{k[0]} {k[1]}": {"expected":v,"observed":observed.get(k)} for k,v in expected.items() if observed.get(k)!=v}
+          mismatches={f"{k[0]} {k[1]}":{"expected":v,"observed":observed.get(k)} for k,v in expected.items() if observed.get(k)!=v}
           if missing or mismatches:
               Path("work/output/coverage-summary.json").write_text(json.dumps({
-                  "status":"REVIEW_REQUIRED",
-                  "missing_competition_seasons":[list(x) for x in missing],
-                  "club_count_mismatches":mismatches,
-                  "observed":summary
+                  "status":"REVIEW_REQUIRED","missing_competition_seasons":[list(x) for x in missing],
+                  "club_count_mismatches":mismatches,"observed":summary
               },indent=2))
-              raise SystemExit("League-season coverage/count check failed; inspect coverage-summary.json")
+              raise SystemExit("League-season membership count check failed; inspect coverage-summary.json")
           Path("work/output/coverage-summary.json").write_text(json.dumps({
               "status":"STRUCTURAL_COUNTS_PASS_NOT_OFFICIALLY_VERIFIED",
               "expected_club_counts":{f"{k[0]} {k[1]}":v for k,v in expected.items()},
               "observed":summary
           },indent=2))
+          if not rows:
+              raise SystemExit("No target competition-season membership rows found")
           print(json.dumps(summary,indent=2))
-          PY
-
       - name: Add source attribution and provenance
         shell: bash
         run: |
