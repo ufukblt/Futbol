@@ -1,5 +1,5 @@
 import unittest
-from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability, outcome_reliability_by_league
+from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability, outcome_reliability_by_league, chronological_windows
 
 class ResearchValidationTests(unittest.TestCase):
     def test_metric_block_keeps_top_three_separate(self):
@@ -76,6 +76,26 @@ class ResearchValidationTests(unittest.TestCase):
         bins=reliability(rows)
         self.assertEqual(len(bins),1)
         self.assertEqual(bins[0]["observed_top1_exact_pct"],50.0)
+
+    def test_chronological_windows_meet_each_league_minimum_when_feasible(self):
+        leagues=["A","B"]
+        dates=[f"2026-01-{d:02d}" for d in range(1,13)]
+        form=[]
+        for league in leagues:
+            for i,date in enumerate(dates):
+                form.append({"date":date,"league":league,"home":f"H{i}","away":f"V{i}"})
+        chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=4)
+        self.assertTrue(feasible)
+        self.assertEqual(len(chunks),3)
+        self.assertTrue(all(sum(r["league"]==lg and r["date"] in {str(d) for d in chunk} for r in form)>=4 for chunk in chunks for lg in leagues))
+        self.assertEqual(info["strategy"],"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED")
+
+    def test_chronological_windows_fallback_does_not_weaken_gate(self):
+        leagues=["A","B"]
+        form=[{"date":f"2026-01-{i:02d}","league":"A","home":f"H{i}","away":f"V{i}"} for i in range(1,7)]
+        chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=2)
+        self.assertFalse(feasible)
+        self.assertEqual(info["strategy"],"EQUAL_DATE_FALLBACK_NO_FEASIBLE_PARTITION")
 
 if __name__=="__main__":
     unittest.main()
