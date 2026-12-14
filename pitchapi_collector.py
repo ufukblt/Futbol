@@ -124,14 +124,22 @@ def parse_kickoff_utc(summary_payload):
     if not isinstance(data, dict):
         return None
     day, clock = data.get("date"), data.get("time_utc")
+    if isinstance(clock, str) and isinstance(day, str):
+        # Provider commonly returns a date plus a separate HH:MM:SS UTC field.
+        try:
+            if "T" in clock:
+                parsed = datetime.fromisoformat(clock.replace("Z", "+00:00"))
+            else:
+                parsed = datetime.fromisoformat(f"{day}T{clock.replace('Z', '')}+00:00")
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc)
+        except ValueError:
+            return None
     if isinstance(clock, str):
         try:
             parsed = datetime.fromisoformat(clock.replace("Z", "+00:00"))
-            if parsed.tzinfo is None:
-                if not isinstance(day, str):
-                    return None
-                parsed = datetime.fromisoformat(f"{day}T{clock}+00:00")
-            return parsed.astimezone(timezone.utc)
+            return parsed.astimezone(timezone.utc) if parsed.tzinfo else None
         except ValueError:
             return None
     if isinstance(day, str):
