@@ -28,9 +28,9 @@ jobs:
       - name: Check BSD credential availability
         id: credential
         env:
-          BSD_API_KEY: \${{ secrets.BSD_API_KEY }}
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
         run: |
-          if [ -n "\${BSD_API_KEY:-}" ]; then
+          if [ -n "${BSD_API_KEY:-}" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
@@ -40,7 +40,7 @@ jobs:
       - name: Probe BSD API without publishing raw responses
         if: steps.credential.outputs.available == 'true'
         env:
-          BSD_API_KEY: \${{ secrets.BSD_API_KEY }}
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
         run: |
           set -euo pipefail
           python bsd_collector.py --from "$(date -u +%F)" --to "$(date -u -d '+7 days' +%F)" --out "$RUNNER_TEMP/bsd_probe" --max-events 40
