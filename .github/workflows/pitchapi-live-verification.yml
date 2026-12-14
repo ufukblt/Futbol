@@ -189,7 +189,7 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/pitchapi_live_probe/features
           python pitchapi_fixture_adapter.py \
-            --matches /tmp/pitchapi_live_probe/normalized_match_xg.json \
+            --matches /tmp/pitchapi_live_probe/normalized_match_xg_history.json \
             --reconciliation reconciliation_reports/latest.json \
             --out-dir /tmp/pitchapi_live_probe/features
           echo "## Point-in-time team xG feature build" >> "$GITHUB_STEP_SUMMARY"
@@ -288,7 +288,7 @@ jobs:
             exit 0
           fi
           python offline_model_engine.py \
-            --provider-history /tmp/pitchapi_live_probe/normalized_match_xg.json \
+            --provider-history /tmp/pitchapi_live_probe/normalized_match_xg_history.json \
             --provider-team-strength /tmp/pitchapi_live_probe/features/pitchapi_team_strength_inputs.json \
             --fixtures /tmp/pitchapi_live_probe/features/upcoming_reconciled_fixtures.csv
           cp offline_outputs/offline_forecasts_draft.json /tmp/pitchapi_live_probe/features/offline_forecasts_draft.json
@@ -317,7 +317,7 @@ jobs:
           python create_pitchapi_prospective_locks.py \
             --draft /tmp/pitchapi_live_probe/features/offline_forecasts_draft.json \
             --fixtures /tmp/pitchapi_live_probe/features/upcoming_reconciled_fixtures.csv \
-            --matches /tmp/pitchapi_live_probe/normalized_match_xg.json \
+            --matches /tmp/pitchapi_live_probe/normalized_match_xg_history.json \
             --features /tmp/pitchapi_live_probe/features/pitchapi_team_strength_inputs.json \
             --reconciliation reconciliation_reports/latest.json \
             --max-hours-to-kickoff 48 \
