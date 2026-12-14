@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'audit_openplay_release.py'
+      - 'diagnose_openplay_release.py'
       - '.github/workflows/openplay-release-audit.yml'
   workflow_dispatch:
 permissions:
@@ -17,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Diagnose official OpenPlay release and asset endpoints
+        run: python diagnose_openplay_release.py
       - name: Install OpenPlay reader
         run: python -m pip install --upgrade pip openplay
       - name: Download official release files through publisher's supported reader and verify SHA-256
@@ -37,4 +40,4 @@ jobs:
 # V115: resilient provider audit; report OpenPlay access errors and continue with Football Charts coverage.
 # V116: run resilient provider audit on source-audit updates.
 # V119: do not send this repository's GITHUB_TOKEN to the independent public OpenPlay repository.
-# The reader uses the unauthenticated public release-download URL when no token is set.
+# V121: add explicit unauthenticated release endpoint probes to isolate 404 origin.
