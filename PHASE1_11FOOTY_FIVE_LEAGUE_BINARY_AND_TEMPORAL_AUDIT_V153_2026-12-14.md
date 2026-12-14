@@ -37,7 +37,7 @@ All five files passed the publisher-digest check. The verified digests are:
 - No opening/closing odds feed is included.
 
 ## 2026/27 completeness and recency
-The release is a fixed snapshot built 2026-11-10, not a live feed. Latest normal shot-event dates in four leagues are 2026-11-08; latest normal xG-bearing match dates are 2026-10-31. Current-season xG match coverage is partial:
+The release is a fixed snapshot built 2026-11-10, not a live feed. Latest normal shot-event dates in four leagues are 2026-11-08; latest normal xG-bearing match dates are 2026-10-31. After removing the future-dated PSG–Rennes anomaly, Ligue 1's latest legitimate shot-event match is 2026-11-08 19:45 UTC and its latest legitimate xG-bearing match is 2026-10-31 19:45 UTC, matching the general pattern in the other four leagues. Current-season xG match coverage is partial:
 - Premier League 88/100 played matches.
 - La Liga 104/119.
 - Bundesliga 70/81.
