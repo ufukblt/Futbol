@@ -26,6 +26,7 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
+  id-token: write
 jobs:
   snapshot:
     runs-on: ubuntu-latest
@@ -53,13 +54,43 @@ jobs:
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
       - name: Audit completed matches against prior immutable locks
         run: python audit_completed_forecasts.py
-      - name: Create pre-kickoff locks when canonical workbook is installed
+      - name: Fetch canonical model from private Supabase Storage using GitHub OIDC
+        id: private_model
+        env:
+          MODEL_FETCH_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/private-model-fetch
         run: |
-          if [ -f data/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx ]; then
-            python create_prospective_locks.py
-          else
-            echo "LOCKING_SKIPPED: canonical workbook is not present in repository data/. No forecasts were invented or locked."
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-private-model-fetch")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          MODEL_PATH="$RUNNER_TEMP/canonical_model.xlsx"
+          HEADER_PATH="$RUNNER_TEMP/canonical_model.headers"
+          HTTP_CODE="$(curl -sS -X POST -H "Authorization: Bearer $OIDC_TOKEN" -D "$HEADER_PATH" -o "$MODEL_PATH" -w "%{http_code}" "$MODEL_FETCH_URL")"
+          if [ "$HTTP_CODE" = "404" ]; then
+            rm -f "$MODEL_PATH" "$HEADER_PATH"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "PRIVATE_MODEL_HOLD: canonical workbook is not yet uploaded to the private-model-vault bucket. No workbook was copied to this public repository; forecast creation remains skipped." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          if [ "$HTTP_CODE" != "200" ]; then
+            cat "$MODEL_PATH" >&2 || true
+            echo "Private model fetch failed with HTTP $HTTP_CODE" >&2
+            exit 1
+          fi
+          EXPECTED_SHA="$(awk 'tolower($1)=="x-model-sha256:" {gsub("\r","",$2); print $2}' "$HEADER_PATH")"
+          ACTUAL_SHA="$(sha256sum "$MODEL_PATH" | awk '{print $1}')"
+          if [ -z "$EXPECTED_SHA" ] || [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
+            echo "Private model SHA-256 transfer verification failed" >&2
+            exit 1
+          fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
+          echo "sha256=$ACTUAL_SHA" >> "$GITHUB_OUTPUT"
+          echo "PRIVATE_MODEL_READY: downloaded only to runner temporary storage; SHA-256 $ACTUAL_SHA. Workbook is not committed or uploaded as an artifact." >> "$GITHUB_STEP_SUMMARY"
+      - name: Create pre-kickoff locks from the canonical private model
+        if: steps.private_model.outputs.available == 'true'
+        run: python create_prospective_locks.py --workbook "$RUNNER_TEMP/canonical_model.xlsx"
+      - name: Explain model hold when the private workbook is not yet available
+        if: steps.private_model.outputs.available != 'true'
+        run: echo "LOCKING_HOLD: private canonical workbook missing; no prospective model lock created." >> "$GITHUB_STEP_SUMMARY"
       - name: Lock future XGMind draft forecasts when V64 workbook is installed
         run: |
           if [ -f data/V64_XGMIND_DRAFT_FORECASTS_2026-12-13.xlsx ]; then
@@ -94,3 +125,6 @@ jobs:
             sleep 2
           done
           exit 1
+      - name: Remove private model from runner temporary storage
+        if: always()
+        run: rm -f "$RUNNER_TEMP/canonical_model.xlsx" "$RUNNER_TEMP/canonical_model.headers"
