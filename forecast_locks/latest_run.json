@@ -1,100 +1,8 @@
 {
   "status": "OK",
-  "created": 13,
-  "skipped": 39,
-  "created_records": [
-    {
-      "forecast_id": "eng-1-401878738",
-      "event_id": "401878738",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "eng-1-401879204",
-      "event_id": "401879204",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "eng-1-401879202",
-      "event_id": "401879202",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "eng-1-401878737",
-      "event_id": "401878737",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "eng-1-401878731",
-      "event_id": "401878731",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "eng-1-401878733",
-      "event_id": "401878733",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "eng-1-401878736",
-      "event_id": "401878736",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "eng-1-401879195",
-      "event_id": "401879195",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "eng-1-401878735",
-      "event_id": "401878735",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "esp-1-401882757",
-      "event_id": "401882757",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "esp-1-401882764",
-      "event_id": "401882764",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ita-1-401875118",
-      "event_id": "401875118",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ita-1-401874777",
-      "event_id": "401874777",
-      "models": [
-        "form"
-      ]
-    }
-  ],
+  "created": 0,
+  "skipped": 52,
+  "created_records": [],
   "skipped_records": [
     {
       "event_id": "401879205",
@@ -129,6 +37,22 @@
       "reason": "ALREADY_LOCKED"
     },
     {
+      "event_id": "401878738",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401879204",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401879202",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401878737",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
       "event_id": "401879197",
       "reason": "ALREADY_LOCKED"
     },
@@ -141,7 +65,27 @@
       "reason": "ALREADY_LOCKED"
     },
     {
+      "event_id": "401878731",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401878733",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
       "event_id": "401878732",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401878736",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401879195",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401878735",
       "reason": "ALREADY_LOCKED"
     },
     {
@@ -150,6 +94,10 @@
     },
     {
       "event_id": "401882758",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401882757",
       "reason": "ALREADY_LOCKED"
     },
     {
@@ -162,6 +110,10 @@
     },
     {
       "event_id": "401882759",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401882764",
       "reason": "ALREADY_LOCKED"
     },
     {
@@ -249,7 +201,15 @@
       "reason": "ALREADY_LOCKED"
     },
     {
+      "event_id": "401875118",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
       "event_id": "401875045",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401874777",
       "reason": "ALREADY_LOCKED"
     }
   ],
