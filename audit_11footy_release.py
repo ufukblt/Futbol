@@ -31,9 +31,9 @@ def audit_db(path):
   select s.season_id,s.name,s.first_match_on,s.last_match_on,s.status,
          count(distinct m.match_id),
          count(distinct case when sh.shot_rows is not null then m.match_id end),
-         count(sh.shot_id),
-         sum(case when sh.xg is not null then 1 else 0 end),
-         count(distinct case when sh.xg is not null then m.match_id end)
+         sum(coalesce(sh.shot_rows,0)),
+         sum(coalesce(sh.xg_rows,0)),
+         count(distinct case when coalesce(sh.xg_rows,0)>0 then m.match_id end)
   from seasons s left join matches m on m.season_id=s.season_id
   left join (
     select match_id,count(*) as shot_rows,
