@@ -1,0 +1,121 @@
+name: Private StrikerAPI five-league smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Authenticate and verify freshness, fixtures and PIT xG (max 65 credits)
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          from datetime import datetime, timezone
+
+          KEY=os.environ.get("STRIKERAPI_API_KEY","")
+          if not KEY:
+              print("BLOCKED: STRIKERAPI_API_KEY is not configured. No provider calls were made.")
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+                  f.write("## StrikerAPI smoke test\n\n**BLOCKED:** secret missing; zero API calls.\n")
+              sys.exit(0)
+
+          BASE="https://mcp.strikerapi.com/v1/"
+          LEAGUES={"Premier League":"soccer","La Liga":"laliga","Bundesliga":"bundesliga","Serie A":"seriea","Ligue 1":"ligue1"}
+          used=0
+          remaining=None
+          def call(tool, params, cost):
+              global used, remaining
+              req=urllib.request.Request(BASE+tool, data=json.dumps(params).encode(),
+                  headers={"x-api-key":KEY,"Content-Type":"application/json"}, method="POST")
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      body=json.loads(resp.read().decode())
+                      hdr={k.casefold():v for k,v in resp.headers.items()}
+                      if "x-credits-remaining" in hdr:
+                          remaining=int(hdr["x-credits-remaining"])
+                      used += cost
+                      return body.get("data",body)
+              except urllib.error.HTTPError as e:
+                  if e.code not in (500,502,503,504):
+                      used += cost
+                  raise RuntimeError("HTTP_"+str(e.code))
+          summary=[]
+          # 5 credits: provider freshness status, separately for each league.
+          for label,slug in LEAGUES.items():
+              try:
+                  data=call("get_data_status",{"league":slug},1)
+                  datasets=data.get("datasets",[])
+                  ev=next((x for x in datasets if x.get("dataset")=="events"),{})
+                  summary.append({"league":label,"freshness":str(ev.get("status","UNKNOWN")).lower(),
+                      "last_updated":ev.get("last_updated")})
+              except Exception as e:
+                  summary.append({"league":label,"freshness":"QUERY_ERROR","error":str(e)})
+                  break
+
+          freshness_ok=(len(summary)==5 and all(x.get("freshness")=="fresh" for x in summary))
+          # Reserve exactly 60 more credits: 5 x list_games (2) + 5 x get_events (10).
+          if freshness_ok and remaining is not None and remaining>=60:
+              for label,slug in LEAGUES.items():
+                  try:
+                      data=call("list_games",{"league":slug,"stage":"league","status":"final","limit":100},2)
+                      games=data.get("games",[])
+                      games=[g for g in games if g.get("game_id") and g.get("starts_at")]
+                      games.sort(key=lambda g:g.get("starts_at",""),reverse=True)
+                      if not games:
+                          summary_item=next(x for x in summary if x["league"]==label)
+                          summary_item.update({"fixture":"NO_RECENT_FINAL_MATCH","pit_xg":"NOT_TESTED"})
+                          continue
+                      game=games[0]
+                      evdata=call("get_events",{"league":slug,"game_id":str(game["game_id"]),"kind":"shots","limit":300},10)
+                      if evdata.get("next_offset") is not None:
+                          pit="INCOMPLETE_PAGINATED_RESPONSE"
+                          shots=0
+                          complete_sides=0
+                      else:
+                          events=evdata.get("events",[])
+                          shots=[e for e in events if isinstance(e,dict) and isinstance(e.get("shot"),dict)]
+                          team_ids={str(game.get("home",{}).get("team_id","")),str(game.get("away",{}).get("team_id",""))}
+                          side_ok={tid:True for tid in team_ids if tid}
+                          side_shots={tid:0 for tid in team_ids if tid}
+                          for event in shots:
+                              tid=str(event.get("team_id",""))
+                              if tid not in side_ok: continue
+                              side_shots[tid]+=1
+                              if event["shot"].get("xg_point_in_time") is None:
+                                  side_ok[tid]=False
+                          complete_sides=sum(1 for tid,ok in side_ok.items() if ok and side_shots.get(tid,0)>0)
+                          pit="BOTH_SIDES_COMPLETE" if len(side_ok)==2 and complete_sides==2 else "PARTIAL_OR_MISSING"
+                      item=next(x for x in summary if x["league"]==label)
+                      item.update({"fixture":"FOUND","pit_xg":pit,"shot_rows":len(shots) if isinstance(shots,list) else shots,
+                          "teams_with_complete_pit_xg":complete_sides})
+                  except Exception as e:
+                      item=next(x for x in summary if x["league"]==label)
+                      item.update({"fixture":"QUERY_ERROR","pit_xg":"NOT_VERIFIED","error":str(e)})
+                      if remaining is None or remaining<10: break
+          else:
+              for item in summary:
+                  item.setdefault("pit_xg","NOT_TESTED")
+              if not freshness_ok:
+                  reason="At least one events dataset was not fresh; no schedule or shot calls were made."
+              elif remaining is None:
+                  reason="Credit balance header missing; no further calls were made."
+              else:
+                  reason="Fewer than 60 credits remained after freshness checks; no further calls were made."
+          report={"status":"LIVE_RESPONSE_RECEIVED" if len(summary)==5 and not any(x.get("freshness")=="QUERY_ERROR" for x in summary) else "PARTIAL_OR_BLOCKED",
+              "api_calls_estimated":used,"credits_remaining_last_seen":remaining,"leagues":summary}
+          print(json.dumps(report,indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write("## StrikerAPI five-league smoke test\n\n")
+              f.write("| League | Events freshness | Last update | Fixture | PIT xG result | Shot rows |\n|---|---|---|---|---|---:|\n")
+              for x in summary:
+                  f.write(f"| {x['league']} | {x.get('freshness','UNKNOWN')} | {x.get('last_updated','—')} | {x.get('fixture','—')} | {x.get('pit_xg','—')} | {x.get('shot_rows','—')} |\n")
+              f.write(f"\n- Estimated credits used: {used} (hard ceiling 65)\n- Last reported remaining credits: {remaining}\n- Raw provider payloads / xG values published: **No**\n")
+          PY
