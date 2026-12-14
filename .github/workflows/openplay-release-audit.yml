@@ -22,6 +22,7 @@ jobs:
       - name: Download official release files through publisher's supported reader and verify SHA-256
         env:
           OPENPLAY_CACHE_DIR: ${{ runner.temp }}/openplay-cache
+          OPENPLAY_GITHUB_TOKEN: ${{ github.token }}
           AUDIT_OUT: ${{ runner.temp }}/openplay-audit
         run: |
           set -euo pipefail
