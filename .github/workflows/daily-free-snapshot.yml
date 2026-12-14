@@ -133,6 +133,41 @@ jobs:
       - name: Create pre-kickoff locks from the canonical private model
         if: steps.private_model.outputs.available == 'true'
         run: python create_prospective_locks.py --workbook "$RUNNER_TEMP/canonical_model.xlsx"
+      - name: Sync append-only form locks to Supabase through GitHub OIDC
+        if: steps.private_model.outputs.available == 'true'
+        env:
+          LOCK_INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/form-forecast-lock-ingest
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("forecast_locks")
+          records=[]
+          for path in sorted(root.glob("*.json")):
+              if path.name == "latest_run.json":
+                  continue
+              record=json.loads(path.read_text(encoding="utf-8"))
+              if record.get("predictions",{}).get("form") is not None:
+                  records.append(record)
+          out=Path("$RUNNER_TEMP")
+          # Environment variables are expanded by the shell only; use the actual runner temp path.
+          import os
+          out=Path(os.environ["RUNNER_TEMP"])
+          for start in range(0,len(records),50):
+              batch=records[start:start+50]
+              payload={"schema":"form-forecast-locks-v1","locks":batch}
+              (out/f"form-lock-batch-{start//50:03d}.json").write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
+          print(f"FORM_LOCKS_PREPARED: {len(records)} records in {(len(records)+49)//50} batches")
+          PY
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-form-forecast-lock-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          for payload in "$RUNNER_TEMP"/form-lock-batch-*.json; do
+            [ -f "$payload" ] || continue
+            curl --fail-with-body -fsS -X POST -H "Authorization: Bearer $OIDC_TOKEN" -H "Content-Type: application/json" --data-binary "@$payload" "$LOCK_INGEST_URL"
+            echo
+          done
+          rm -f "$RUNNER_TEMP"/form-lock-batch-*.json
       - name: Explain model hold when the private workbook is not yet available
         if: steps.private_model.outputs.available != 'true'
         run: |
