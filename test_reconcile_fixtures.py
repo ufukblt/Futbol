@@ -1,5 +1,5 @@
 import unittest
-from reconcile_fixtures import team_key, norm
+from reconcile_fixtures import team_key, norm, DAYS_AHEAD
 
 class FixtureAliasTests(unittest.TestCase):
     def test_premier_league_abbreviations_are_explicit(self):
@@ -10,6 +10,9 @@ class FixtureAliasTests(unittest.TestCase):
         self.assertEqual(team_key("La Liga","Sevilla FC"),norm("Sevilla"))
         self.assertEqual(team_key("Serie A","Roma"),norm("AS Roma"))
         self.assertNotEqual(team_key("Premier League","Roma"),norm("AS Roma"))
+
+    def test_reconciliation_horizon_matches_30_day_scoreboard(self):
+        self.assertEqual(DAYS_AHEAD, 30)
 
     def test_unknown_names_are_not_fuzzy_matched(self):
         self.assertEqual(team_key("Premier League","Unknown FC"),norm("Unknown FC"))
