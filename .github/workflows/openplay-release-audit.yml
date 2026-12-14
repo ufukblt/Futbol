@@ -22,7 +22,6 @@ jobs:
       - name: Download official release files through publisher's supported reader and verify SHA-256
         env:
           OPENPLAY_CACHE_DIR: ${{ runner.temp }}/openplay-cache
-          OPENPLAY_GITHUB_TOKEN: ${{ github.token }}
           AUDIT_OUT: ${{ runner.temp }}/openplay-audit
         run: |
           set -euo pipefail
@@ -36,5 +35,6 @@ jobs:
           retention-days: 14
 
 # V115: resilient provider audit; report OpenPlay access errors and continue with Football Charts coverage.
-
 # V116: run resilient provider audit on source-audit updates.
+# V119: do not send this repository's GITHUB_TOKEN to the independent public OpenPlay repository.
+# The reader uses the unauthenticated public release-download URL when no token is set.
