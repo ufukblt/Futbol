@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Exact, non-fuzzy 11footy vs canonical workbook audit. No source rows modified."""
-import argparse, sqlite3, re, unicodedata
+import argparse, sqlite3, re, unicodedata, json
 from pathlib import Path
 import pandas as pd
 
@@ -41,7 +41,7 @@ def main():
         'main_home_goals':r['Ev Gol'],'main_away_goals':r['Dep Gol'],'source_home_goals':z.home_goals,'source_away_goals':z.away_goals,
         'main_home_xg':r['Ev xG'],'main_away_xg':r['Dep xG'],'source_home_xg':z.source_home_xg,'source_away_xg':z.source_away_xg,
         'home_tracked_shots':z.home_tracked_shots,'away_tracked_shots':z.away_tracked_shots})
-    m=pd.DataFrame(rows); u=pd.DataFrame(misses)
+    m=pd.DataFrame(rows); u=pd.DataFrame(misses,columns=['workbook_row','league','date','home','away','status'])
     m.to_csv(outdir/'11footy_main_archive_exact_matches.csv',index=False); u.to_csv(outdir/'11footy_main_archive_unmatched.csv',index=False)
     sums=[]
     for league,g in m.groupby('league'):
@@ -56,4 +56,25 @@ def main():
     scoreeq=(m.main_home_goals==m.source_home_goals)&(m.main_away_goals==m.source_away_goals)
     print({'workbook_rows':len(main),'matched_exact':len(m),'unmatched_exact':len(u),'score_pairs_compared':int(scoremask.sum()),'score_pairs_equal':int((scoremask&scoreeq).sum()),'source_xg_pairs':int((m.source_home_xg.notna()&m.source_away_xg.notna()).sum()),'fuzzy_matching_used':False})
     if int((scoremask&~scoreeq).sum())>0: raise SystemExit('FAIL: score disagreements require review')
+    q=pd.read_sql_query("""select x.match_id,x.team_id,x.xg team_xg,x.tracked_shots,coalesce(s.shot_count,0) shot_count,s.shot_xg
+      from match_team_xg x left join (select match_id,team_id,count(*) shot_count,sum(xg) shot_xg from tracked_shots group by match_id,team_id) s
+      on s.match_id=x.match_id and s.team_id=x.team_id""",con)
+    err=(q.team_xg-q.shot_xg).abs()
+    scalar=lambda sql:int(pd.read_sql_query(sql,con).iloc[0,0])
+    checks={'shot_rows':scalar('select count(*) from tracked_shots'),'team_match_xg_rows':len(q),
+      'tracked_shots_count_match_rows':int((q.tracked_shots==q.shot_count).sum()),'team_xg_sum_reconciled_rows':int((err<=1e-6).sum()),
+      'max_abs_team_vs_shot_xg_sum_error':float(err.max()),
+      'duplicate_shot_ids':scalar('select count(*) from (select shot_id from tracked_shots group by shot_id having count(*)>1)'),
+      'duplicate_team_match_xg_keys':scalar('select count(*) from (select match_id,team_id from match_team_xg group by match_id,team_id having count(*)>1)'),
+      'null_shot_xg':scalar('select count(*) from tracked_shots where xg is null'),
+      'out_of_range_shot_xg':scalar('select count(*) from tracked_shots where xg<0 or xg>1'),
+      'null_coordinates':scalar('select count(*) from tracked_shots where x_m is null or y_m is null'),
+      'out_of_pitch_coordinates':scalar('select count(*) from tracked_shots where x_m<0 or x_m>105 or y_m<0 or y_m>68'),
+      'orphan_match_links':scalar('select count(*) from tracked_shots s left join matches m using(match_id) where m.match_id is null'),
+      'invalid_team_links':scalar('select count(*) from tracked_shots s left join matches m using(match_id) where s.team_id not in (m.home_team_id,m.away_team_id)'),
+      'penalty_situation_mismatches':scalar("select count(*) from tracked_shots where (situation='penalty') != (is_penalty=1)")}
+    (outdir/'11footy_shot_integrity.json').write_text(json.dumps(checks,indent=2)+'\\n')
+    print({'shot_integrity':checks})
+    if checks['tracked_shots_count_match_rows']!=checks['team_match_xg_rows'] or checks['team_xg_sum_reconciled_rows']!=checks['team_match_xg_rows'] or any(checks[k] for k in ['duplicate_shot_ids','duplicate_team_match_xg_keys','null_shot_xg','out_of_range_shot_xg','null_coordinates','out_of_pitch_coordinates','orphan_match_links','invalid_team_links','penalty_situation_mismatches']):
+        raise SystemExit('FAIL: shot-level integrity checks failed')
 if __name__=='__main__': main()
