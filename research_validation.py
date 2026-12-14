@@ -45,46 +45,35 @@ def validate_unique_matches(rows):
     return len(seen)
 
 def chronological_windows(details, expected_leagues, minimum=20):
-    """Build three contiguous chronological windows independently per league."""
+    """Build three contiguous chronological windows per league at match granularity."""
     rows=details.get("form",[])
     if not rows:
         return [{lg:[] for lg in expected_leagues} for _ in range(WINDOWS)], False, {"strategy":"NO_DATES","minimum_per_league":minimum}
     by_league={}
     diagnostics={}
     for lg in expected_leagues:
-        league_rows=sorted((r for r in rows if r["league"]==lg),key=lambda r:(r["date"],r["home"],r["away"]))
-        dates=sorted({r["date"] for r in league_rows})
-        n=len(dates)
-        prefix=[0]
-        per_date={d:0 for d in dates}
-        for r in league_rows:
-            per_date[r["date"]]+=1
-        for d in dates:
-            prefix.append(prefix[-1]+per_date[d])
-        candidates=[]
-        for i in range(1,n-1):
-            if prefix[i] < minimum or prefix[n]-prefix[i] < 2*minimum:
-                continue
-            for j in range(i+1,n):
-                if prefix[j]-prefix[i] < minimum or prefix[n]-prefix[j] < minimum:
-                    continue
-                sizes=(prefix[i],prefix[j]-prefix[i],prefix[n]-prefix[j])
-                target=sum(sizes)/3
-                candidates.append((sum((x-target)**2 for x in sizes),i,j))
-        if candidates:
-            _,i,j=min(candidates,key=lambda x:x[0])
-            by_league[lg]=[dates[:i],dates[i:j],dates[j:]]
-            diagnostics[lg]={"total_matches":prefix[n],"window_match_counts":[prefix[i],prefix[j]-prefix[i],prefix[n]-prefix[j]],
-                "ranges":[[str(dates[0]),str(dates[i-1])],[str(dates[i]),str(dates[j-1])],[str(dates[j]),str(dates[-1])]]}
-        else:
+        league_rows=sorted((r for r in rows if r["league"]==lg), key=lambda r:(r["date"],r["home"],r["away"]))
+        n=len(league_rows)
+        if n < WINDOWS*minimum:
             by_league[lg]=[[],[],[]]
-            diagnostics[lg]={"total_matches":prefix[n],"required_total":3*minimum,
-                "total_deficit":max(0,3*minimum-prefix[n]),"first_match_date":str(dates[0]) if dates else None,
-                "last_match_date":str(dates[-1]) if dates else None}
+            diagnostics[lg]={"total_matches":n,"required_total":WINDOWS*minimum,"total_deficit":WINDOWS*minimum-n}
+            continue
+        candidates=[]
+        for i in range(minimum,n-2*minimum+1):
+            for j in range(i+minimum,n-minimum+1):
+                sizes=(i,j-i,n-j)
+                target=n/WINDOWS
+                candidates.append((sum((x-target)**2 for x in sizes),i,j))
+        _,i,j=min(candidates,key=lambda x:(x[0],x[1],x[2]))
+        parts=[league_rows[:i],league_rows[i:j],league_rows[j:]]
+        by_league[lg]=[[match_key(r) for r in part] for part in parts]
+        diagnostics[lg]={"total_matches":n,"window_match_counts":[len(p) for p in parts],
+            "ranges":[[p[0]["date"],p[-1]["date"]] for p in parts],
+            "same_day_boundary_splits":[parts[k-1][-1]["date"]==parts[k][0]["date"] for k in (1,2)]}
     feasible=all(all(diagnostics[lg].get("window_match_counts",[0,0,0])[k]>=minimum for k in range(WINDOWS)) for lg in expected_leagues)
     chunks=[{lg:by_league[lg][k] for lg in expected_leagues} for k in range(WINDOWS)]
-    return chunks,feasible,{"strategy":"LEAGUE_SPECIFIC_CONTIGUOUS_BALANCED" if feasible else "LEAGUE_SPECIFIC_INSUFFICIENT_SAMPLE",
-        "minimum_per_league":minimum,"league_diagnostics":diagnostics}
+    return chunks,feasible,{"strategy":"LEAGUE_SPECIFIC_MATCH_CONTIGUOUS_BALANCED" if feasible else "LEAGUE_SPECIFIC_INSUFFICIENT_SAMPLE",
+        "minimum_per_league":minimum,"same_day_matches_may_straddle_boundary":True,"league_diagnostics":diagnostics}
 
 def bootstrap_delta(a,b,key="log_loss",iterations=BOOTSTRAPS,seed=SEED):
     if isinstance(iterations,bool) or not isinstance(iterations,int) or iterations<100:
@@ -153,12 +142,12 @@ def main():
     expected_leagues=["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]
     chunks,partition_feasible,partition_info=chronological_windows(details,expected_leagues,args.min_league_window)
     windows=[]
-    for i,league_dates in enumerate(chunks,1):
-        by_model={m:[r for r in arr if r["date"] in {str(d) for d in league_dates.get(r["league"],[])}]
-                  for m,arr in details.items()}
-        all_dates=[str(d) for dates in league_dates.values() for d in dates]
+    for i,league_keys in enumerate(chunks,1):
+        key_sets={lg:set(keys) for lg,keys in league_keys.items()}
+        by_model={m:[r for r in arr if match_key(r) in key_sets.get(r["league"],set())] for m,arr in details.items()}
+        all_dates=[key[0] for keys in league_keys.values() for key in keys]
         windows.append({"window":i,"start":min(all_dates) if all_dates else None,"end":max(all_dates) if all_dates else None,
-          "league_ranges":{lg:[str(ds[0]),str(ds[-1])] if ds else None for lg,ds in league_dates.items()},
+          "league_ranges":{lg:[keys[0][0],keys[-1][0]] if keys else None for lg,keys in league_keys.items()},
           "models":{m:metric_block(a) for m,a in by_model.items()},
           "by_league":{lg:{m:metric_block([r for r in a if r["league"]==lg]) for m,a in by_model.items()} for lg in expected_leagues},
           "league_window_minimums_met":all(len([r for r in by_model["form"] if r["league"]==lg])>=args.min_league_window for lg in expected_leagues)})
