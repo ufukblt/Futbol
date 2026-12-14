@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "espn_snapshots"
 LEAGUES = {"Premier League":"eng.1","La Liga":"esp.1","Bundesliga":"ger.1","Serie A":"ita.1","Ligue 1":"fra.1"}
-DAYS_AHEAD = 30
+DAYS_AHEAD = 60
 
 def fetch_json(url: str) -> bytes:
     req = Request(url, headers={"User-Agent":"Mozilla/5.0 FutbolModel/1.0","Accept":"application/json"})
