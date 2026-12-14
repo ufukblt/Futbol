@@ -91,8 +91,15 @@ def merge(current_path: Path, history_path: Path):
             observed = parse_ts(row["observed_at_utc"])
             previous = chosen.get(key)
             if previous:
-                versions.setdefault(key, set()).add(previous["row"]["shot_payload_sha256"])
-                versions[key].add(row["shot_payload_sha256"])
+                version_map = versions.setdefault(key, {})
+                for version in (previous, {"row": row, "source": source_name}):
+                    version_row = version["row"]
+                    version_hash = version_row["shot_payload_sha256"]
+                    version_map.setdefault(version_hash, {
+                        "shot_payload_sha256": version_hash,
+                        "source": version["source"],
+                        "observed_at_utc": version_row["observed_at_utc"],
+                    })
                 old_observed = parse_ts(previous["row"]["observed_at_utc"])
                 if observed < old_observed:
                     continue
@@ -101,7 +108,20 @@ def merge(current_path: Path, history_path: Path):
             chosen[key] = {"row": row, "source": source_name}
     merged = [v["row"] for v in chosen.values()]
     merged.sort(key=lambda r: (r["date"], r["league"], r["home_team"], r["away_team"], r["match_id"]))
-    conflicts = sum(1 for hashes in versions.values() if len(hashes) > 1)
+    conflict_details = []
+    for match_id, version_map in versions.items():
+        if len(version_map) <= 1:
+            continue
+        selected = chosen.get(match_id, {})
+        selected_row = selected.get("row", {})
+        conflict_details.append({
+            "match_id": match_id,
+            "versions": sorted(version_map.values(), key=lambda x: x["observed_at_utc"]),
+            "selected_shot_payload_sha256": selected_row.get("shot_payload_sha256"),
+            "selected_observed_at_utc": selected_row.get("observed_at_utc"),
+            "selected_source": selected.get("source"),
+        })
+    conflicts = len(conflict_details)
     payload = {
         "schema": "pitchapi-match-team-xg-v1",
         "created_at_utc": now.isoformat().replace("+00:00", "Z"),
@@ -121,6 +141,7 @@ def merge(current_path: Path, history_path: Path):
             "merged_unique_matches": len(merged),
             "duplicate_match_ids_collapsed": source_counts["history"] + source_counts["current"] - len(merged),
             "payload_hash_conflict_match_ids": conflicts,
+            "payload_hash_conflicts": conflict_details,
             "rejected_rows_by_reason": rejected,
             "source": "private_supabase_history_plus_current_pitchapi_collector",
         },
