@@ -1,9 +1,0 @@
-{
-  "confirmed_lineup_matches": 0,
-  "skipped_reasons": {
-    "OUTSIDE_CONFIRMATION_WINDOW": 3,
-    "INCOMPLETE_TEAM_ROSTERS": 1
-  },
-  "max_age_hours": 12.0,
-  "policy": "No roster-to-lineup inference; both sides must have exactly 11 unique starters before kickoff."
-}
