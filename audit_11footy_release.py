@@ -30,7 +30,7 @@ def audit_db(path):
  for sid,name,first,last,status,n,n_shot_matches,shot_rows,xg_rows,xg_matches in db.execute("""
   select s.season_id,s.name,s.first_match_on,s.last_match_on,s.status,
          count(distinct m.match_id),
-         count(distinct case when sh.shot_id is not null then m.match_id end),
+         count(distinct case when sh.shot_rows is not null then m.match_id end),
          count(sh.shot_id),
          sum(case when sh.xg is not null then 1 else 0 end),
          count(distinct case when sh.xg is not null then m.match_id end)
