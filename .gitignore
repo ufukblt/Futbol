@@ -1,0 +1,11 @@
+# Private/raw provider snapshots are runner-local only.
+data_snapshots/
+espn_snapshots/
+espn_summary_snapshots/
+reconciliation_reports/
+normalized_data/
+xgmind_scorecard/
+# Provider source archives and model workbooks must not be committed.
+*.xlsx
+*.parquet
+*.zip
