@@ -23,23 +23,15 @@ def get(url, accept="*/*", token=None):
         raise RuntimeError(f"HTTP_{e.code}:{url}") from e
 
 required = ["checksums.json", "matches.parquet", "team_match_stats.parquet", "data_issues.csv"]
-# Follow the upstream openplay-py implementation: resolve release asset API
-# URLs first, then download each asset with application/octet-stream and the
-# workflow's read-only GitHub token. This is the documented authenticated path.
-github_token=os.environ.get("GITHUB_TOKEN")
-release_api=f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}"
-try:
-    release=json.loads(get(release_api,"application/vnd.github+json",github_token).decode("utf-8"))
-    asset_urls={a["name"]:a["url"] for a in release.get("assets",[])}
-except Exception as exc:
-    raise SystemExit("OPENPLAY_RELEASE_METADATA_FAILED:"+str(exc)) from exc
-
+# The upstream openplay-py package uses direct release-download URLs when no
+# GitHub token is supplied. The GitHub Releases API endpoint returned HTTP 404
+# in this repository's Actions runner, so avoid that failing metadata endpoint.
+# The exact asset names are documented in the OpenPlay v0.1.0 release.
+base=f"https://github.com/{REPO}/releases/download/{TAG}/"
 for name in required:
-    if name not in asset_urls:
-        raise SystemExit("OPENPLAY_RELEASE_ASSET_MISSING:"+name)
     print("DOWNLOADING_ASSET:" + name, flush=True)
     try:
-        payload = get(asset_urls[name], "application/octet-stream", github_token)
+        payload = get(base + name, "application/octet-stream", None)
     except Exception as exc:
         raise SystemExit("ASSET_DOWNLOAD_FAILED:" + name + ":" + str(exc)) from exc
     (OUT / name).write_bytes(payload)
