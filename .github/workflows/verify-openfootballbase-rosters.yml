@@ -1,0 +1,162 @@
+name: Verify historical club-season roster source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-openfootballbase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download and verify pinned release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/release work/output
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/florentfougeres/OpenFootballBase-Data/releases/tags/data-1.46.5 \
+            -o work/release/release.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("work/release/release.json").read_text())
+          assert d.get("tag_name") == "data-1.46.5", "Unexpected release tag"
+          a=[x for x in d.get("assets",[]) if x.get("name")=="openfootballbase-data.tar.gz"]
+          assert len(a)==1, f"Expected exactly one archive asset, got {len(a)}"
+          a=a[0]
+          assert a.get("id")==879097111, f"Unexpected asset id: {a.get('id')}"
+          assert a.get("size")==59837607, f"Unexpected archive size: {a.get('size')}"
+          assert a.get("digest")=="sha256:e4a287f39514aea41538f2e061189425613f2b923ad55b85bc1ff63929c82273", "Publisher digest changed"
+          Path("work/release/asset_url.txt").write_text(a["browser_download_url"])
+          print("Pinned release metadata matches.")
+          PY
+          curl --fail --silent --show-error --location --retry 3 \
+            "$(cat work/release/asset_url.txt)" -o work/release/openfootballbase-data.tar.gz
+          echo "e4a287f39514aea41538f2e061189425613f2b923ad55b85bc1ff63929c82273  work/release/openfootballbase-data.tar.gz" | sha256sum --check -
+          test "$(stat -c%s work/release/openfootballbase-data.tar.gz)" = "59837607"
+
+      - name: Safely extract and verify manifest files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import tarfile
+          from pathlib import Path
+          archive=Path("work/release/openfootballbase-data.tar.gz")
+          dest=Path("work/extracted").resolve()
+          dest.mkdir(parents=True, exist_ok=True)
+          with tarfile.open(archive, "r:gz") as tf:
+              for m in tf.getmembers():
+                  target=(dest / m.name).resolve()
+                  if target != dest and dest not in target.parents:
+                      raise SystemExit(f"Unsafe archive path: {m.name}")
+              tf.extractall(dest, filter="data")
+          manifests=list(dest.rglob("manifest.json"))
+          if len(manifests)!=1:
+              raise SystemExit(f"Expected one manifest.json, found {len(manifests)}")
+          print("Extracted archive; manifest:", manifests[0])
+          PY
+          python -m pip install --disable-pip-version-check duckdb==1.4.3
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root=Path("work/extracted")
+          mf=next(root.rglob("manifest.json"))
+          data=json.loads(mf.read_text(encoding="utf-8"))
+          checked=0
+          def walk(x):
+              global checked
+              if isinstance(x,dict):
+                  p=x.get("path"); h=x.get("sha256")
+                  if isinstance(p,str) and isinstance(h,str) and len(h)==64:
+                      f=(mf.parent/p).resolve()
+                      if mf.parent.resolve() not in f.parents:
+                          raise SystemExit(f"Manifest path escapes root: {p}")
+                      if not f.is_file():
+                          raise SystemExit(f"Manifest file missing: {p}")
+                      got=hashlib.sha256(f.read_bytes()).hexdigest()
+                      if got.lower()!=h.lower():
+                          raise SystemExit(f"SHA256 mismatch: {p}")
+                      checked+=1
+                  for v in x.values(): walk(v)
+              elif isinstance(x,list):
+                  for v in x: walk(v)
+          walk(data)
+          if checked < 10:
+              raise SystemExit(f"Too few manifest entries verified: {checked}")
+          Path("work/output/manifest-verification.json").write_text(
+              json.dumps({"manifest_path":str(mf.relative_to(root)),
+                          "manifest_generated_at":data.get("generated_at"),
+                          "verified_file_count":checked,
+                          "release_tag":"data-1.46.5"},indent=2))
+          print(f"Verified {checked} manifest-listed files.")
+          PY
+
+      - name: Export five-league club-season cross-check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import duckdb, json
+          from pathlib import Path
+          root=Path("work/extracted")
+          files=list(root.rglob("club_season/*.parquet"))
+          if not files:
+              raise SystemExit("No club_season parquet files found")
+          con=duckdb.connect()
+          escaped=[str(p).replace("'","''") for p in files]
+          globs="["+",".join("'"+p+"'" for p in escaped)+"]"
+          query=f"""
+          COPY (
+            SELECT season, competition, club, source_lang, source_title,
+                   source_revid, players, known_gap_reason
+            FROM read_parquet({globs}, union_by_name=true)
+            WHERE competition IN ('ENG-PL','ESP-LL','DEU-BL','ITA-SA','FRA-L1')
+              AND season IN ('2022/23','2023/24','2024/25','2025/26','2026/27')
+            ORDER BY competition, season, club
+          ) TO 'work/output/club_season_crosscheck.csv' (HEADER, DELIMITER ',');
+          """
+          con.execute(query)
+          rows=con.execute(f"""
+            SELECT competition, season, count(*) AS club_season_rows,
+                   count(*) FILTER (WHERE source_title IS NOT NULL AND source_title <> '') AS with_source_page,
+                   count(*) FILTER (WHERE source_revid IS NOT NULL) AS with_revision,
+                   count(*) FILTER (WHERE players=0) AS no_squad_rows
+            FROM read_parquet({globs}, union_by_name=true)
+            WHERE competition IN ('ENG-PL','ESP-LL','DEU-BL','ITA-SA','FRA-L1')
+              AND season IN ('2022/23','2023/24','2024/25','2025/26','2026/27')
+            GROUP BY competition, season ORDER BY competition, season
+          """).fetchall()
+          summary=[dict(zip(["competition","season","club_season_rows","with_source_page","with_revision","no_squad_rows"],r)) for r in rows]
+          Path("work/output/coverage-summary.json").write_text(json.dumps(summary,indent=2))
+          if not rows:
+              raise SystemExit("No target league-season rows found")
+          print(json.dumps(summary,indent=2))
+          PY
+
+      - name: Add source attribution and provenance
+        shell: bash
+        run: |
+          cat > work/output/ATTRIBUTION.txt <<'EOF'
+          Source: OpenFootballBase-Data, release data-1.46.5.
+          Repository: https://github.com/florentfougeres/OpenFootballBase-Data
+          Data sources declared by publisher: Wikipedia (CC BY-SA 4.0) and Wikidata (CC0).
+          This output is a historical club-season verification extract, not match data,
+          not a lineup feed, and not an official league certification.
+          Wikipedia-derived material retains CC BY-SA 4.0 obligations.
+          All extracted rows remain UNVERIFIED until independently checked against
+          official historical league sources.
+          EOF
+
+      - name: Upload verification extract (not raw archive)
+        uses: actions/upload-artifact@v4
+        with:
+          name: openfootballbase-club-season-crosscheck-data-1.46.5
+          path: work/output/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
