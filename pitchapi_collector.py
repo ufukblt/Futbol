@@ -137,7 +137,24 @@ def collect(start: date, end: date, out: Path, api_key: str, delay: float = 0.15
     day = start
     while day <= end:
         stamp = utc_now()
-        payload, http_status, headers = request_json(f"/date/{day.isoformat()}?status={fixture_status}", api_key)
+        date_endpoint = f"/date/{day.isoformat()}?status={fixture_status}"
+        try:
+            payload, http_status, headers = request_json(date_endpoint, api_key)
+        except PitchAPIError as exc:
+            # Preserve a machine-readable failure manifest even when the very first
+            # fixture-list request is rate-limited or unavailable.
+            manifest["errors"].append({
+                "source_key": date_endpoint,
+                "retrieved_at_utc": stamp,
+                "error": str(exc),
+            })
+            if "status=429" in str(exc):
+                manifest["stopped_on_rate_limit"] = True
+                manifest["rate_limit_stage"] = "fixture_date_index"
+            else:
+                manifest["stopped_on_request_error"] = True
+                manifest["request_error_stage"] = "fixture_date_index"
+            break
         manifest["records"].append(persist(out, f"date/{day.isoformat()}", payload, stamp, http_status, headers))
         data = payload.get("data") if isinstance(payload, dict) else None
         matches = data.get("matches") if isinstance(data, dict) else None
