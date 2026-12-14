@@ -87,7 +87,7 @@ Acceptance: scheduled workflow produces real successful jobs; private workbook f
 Stop a source immediately on unresolved rights, checksum mismatch, schema drift, quota exhaustion, ambiguous match identity or timestamp leakage. Record the failure and use an independent alternative; never fabricate a passing result.
 
 ## Current blockers at plan creation
-- OpenPlay importer exists but the rights registry marks its access/rights unresolved and prior release endpoint returned 404; it is disabled pending re-verification.
+- OpenPlay data-v0.1.0 release metadata and release page are now publicly discoverable (26,536 in-scope matches; 669,404 shots with xG; CC-BY-4.0 declared). However, this session has not downloaded release assets or verified their checksums, and upstream WhoScored rights remain unresolved. The collection workflow is manual-only; ingestion remains disabled pending a real asset/checksum and rights audit.
 - PitchAPI quota has been exhausted in prior runs; cause outside scheduled workflows remains unknown.
 - PitchAPI model-training/upstream rights need written clarification.
 - Historical xG source comparison against the 529-match archive has not yet been evidenced as complete.
