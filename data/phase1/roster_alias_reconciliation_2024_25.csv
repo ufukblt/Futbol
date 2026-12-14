@@ -1,0 +1,96 @@
+competition,season,source_club,official_reference_name,comparison_status
+ENG-PL,2024/25,Arsenal F.C.,Arsenal,ALIAS_ONLY
+ENG-PL,2024/25,Aston Villa F.C.,Aston Villa,ALIAS_ONLY
+ENG-PL,2024/25,Brentford F.C.,Brentford,ALIAS_ONLY
+ENG-PL,2024/25,Brighton & Hove Albion F.C.,Brighton & Hove Albion,ALIAS_ONLY
+ENG-PL,2024/25,Chelsea F.C.,Chelsea,ALIAS_ONLY
+ENG-PL,2024/25,Crystal Palace F.C.,Crystal Palace,ALIAS_ONLY
+ENG-PL,2024/25,Everton F.C.,Everton,ALIAS_ONLY
+ENG-PL,2024/25,Fulham F.C.,Fulham,ALIAS_ONLY
+ENG-PL,2024/25,Ipswich Town F.C.,Ipswich Town,ALIAS_ONLY
+ENG-PL,2024/25,Leicester City F.C.,Leicester City,ALIAS_ONLY
+ENG-PL,2024/25,Liverpool F.C.,Liverpool,ALIAS_ONLY
+ENG-PL,2024/25,Manchester City F.C.,Manchester City,ALIAS_ONLY
+ENG-PL,2024/25,Manchester United F.C.,Manchester United,ALIAS_ONLY
+ENG-PL,2024/25,Newcastle United F.C.,Newcastle United,ALIAS_ONLY
+ENG-PL,2024/25,Nottingham Forest F.C.,Nottingham Forest,ALIAS_ONLY
+ENG-PL,2024/25,Southampton F.C.,Southampton,ALIAS_ONLY
+ENG-PL,2024/25,Tottenham Hotspur F.C.,Tottenham Hotspur,ALIAS_ONLY
+ENG-PL,2024/25,West Ham United F.C.,West Ham United,ALIAS_ONLY
+ENG-PL,2024/25,Wolverhampton Wanderers F.C.,Wolverhampton Wanderers,ALIAS_ONLY
+ESP-LL,2024/25,Athletic Bilbao,Athletic Club,ALIAS_ONLY
+ESP-LL,2024/25,Atlético Madrid,Atlético de Madrid,ALIAS_ONLY
+ESP-LL,2024/25,CA Osasuna,CA Osasuna,EXACT
+ESP-LL,2024/25,CD Leganés,CD Leganés,EXACT
+ESP-LL,2024/25,Celta de Vigo,Celta,ALIAS_ONLY
+ESP-LL,2024/25,Deportivo Alavés,Deportivo Alavés,EXACT
+ESP-LL,2024/25,FC Barcelona,FC Barcelona,EXACT
+ESP-LL,2024/25,Getafe CF,Getafe CF,EXACT
+ESP-LL,2024/25,Girona FC,Girona FC,EXACT
+ESP-LL,2024/25,RCD Espanyol,RCD Espanyol de Barcelona,ALIAS_ONLY
+ESP-LL,2024/25,RCD Mallorca,RCD Mallorca,EXACT
+ESP-LL,2024/25,Rayo Vallecano,Rayo Vallecano,EXACT
+ESP-LL,2024/25,Real Betis,Real Betis,EXACT
+ESP-LL,2024/25,Real Madrid CF,Real Madrid,ALIAS_ONLY
+ESP-LL,2024/25,Real Sociedad,Real Sociedad,EXACT
+ESP-LL,2024/25,Real Valladolid,Real Valladolid CF,ALIAS_ONLY
+ESP-LL,2024/25,Sevilla FC,Sevilla FC,EXACT
+ESP-LL,2024/25,UD Las Palmas,UD Las Palmas,EXACT
+ESP-LL,2024/25,Valencia CF,Valencia CF,EXACT
+ESP-LL,2024/25,Villarreal CF,Villarreal CF,EXACT
+DEU-BL,2024/25,1. FC Heidenheim,1. FC Heidenheim 1846,ALIAS_ONLY
+DEU-BL,2024/25,1. FC Union Berlin,1. FC Union Berlin,EXACT
+DEU-BL,2024/25,Bayer 04 Leverkusen,Bayer 04 Leverkusen,EXACT
+DEU-BL,2024/25,Borussia Dortmund,Borussia Dortmund,EXACT
+DEU-BL,2024/25,Borussia Mönchengladbach,Borussia Mönchengladbach,EXACT
+DEU-BL,2024/25,Eintracht Frankfurt,Eintracht Frankfurt,EXACT
+DEU-BL,2024/25,FC Augsburg,FC Augsburg,EXACT
+DEU-BL,2024/25,FC Bayern Munich,FC Bayern München,ALIAS_ONLY
+DEU-BL,2024/25,FC St. Pauli,FC St. Pauli,EXACT
+DEU-BL,2024/25,FSV Mainz 05,1. FSV Mainz 05,ALIAS_ONLY
+DEU-BL,2024/25,Holstein Kiel,Holstein Kiel,EXACT
+DEU-BL,2024/25,RB Leipzig,RB Leipzig,EXACT
+DEU-BL,2024/25,SC Freiburg,Sport-Club Freiburg,ALIAS_ONLY
+DEU-BL,2024/25,SV Werder Bremen,SV Werder Bremen,EXACT
+DEU-BL,2024/25,TSG 1899 Hoffenheim,TSG Hoffenheim,ALIAS_ONLY
+DEU-BL,2024/25,VfB Stuttgart,VfB Stuttgart,EXACT
+DEU-BL,2024/25,VfL Bochum,VfL Bochum 1848,ALIAS_ONLY
+DEU-BL,2024/25,VfL Wolfsburg,VfL Wolfsburg,EXACT
+ITA-SA,2024/25,A.C. Monza,MONZA,ALIAS_ONLY
+ITA-SA,2024/25,AC Milan,MILAN,ALIAS_ONLY
+ITA-SA,2024/25,ACF Fiorentina,FIORENTINA,ALIAS_ONLY
+ITA-SA,2024/25,AS Roma,ROMA,ALIAS_ONLY
+ITA-SA,2024/25,Atalanta BC,ATALANTA,ALIAS_ONLY
+ITA-SA,2024/25,Bologna FC 1909,BOLOGNA,ALIAS_ONLY
+ITA-SA,2024/25,Cagliari Calcio,CAGLIARI,ALIAS_ONLY
+ITA-SA,2024/25,Como 1907,COMO,ALIAS_ONLY
+ITA-SA,2024/25,Empoli F.C.,EMPOLI,ALIAS_ONLY
+ITA-SA,2024/25,Genoa CFC,GENOA,ALIAS_ONLY
+ITA-SA,2024/25,Hellas Verona F.C.,HELLAS VERONA,ALIAS_ONLY
+ITA-SA,2024/25,Inter Milan,INTER,ALIAS_ONLY
+ITA-SA,2024/25,Juventus FC,JUVENTUS,ALIAS_ONLY
+ITA-SA,2024/25,Parma FC,PARMA,ALIAS_ONLY
+ITA-SA,2024/25,SS Lazio,LAZIO,ALIAS_ONLY
+ITA-SA,2024/25,SSC Napoli,NAPOLI,ALIAS_ONLY
+ITA-SA,2024/25,Torino F.C.,TORINO,ALIAS_ONLY
+ITA-SA,2024/25,US Lecce,LECCE,ALIAS_ONLY
+ITA-SA,2024/25,Udinese Calcio,UDINESE,ALIAS_ONLY
+ITA-SA,2024/25,Venezia F.C.,VENEZIA,ALIAS_ONLY
+FRA-L1,2024/25,AJ Auxerre,AJ Auxerre,EXACT
+FRA-L1,2024/25,AS Monaco FC,AS Monaco,ALIAS_ONLY
+FRA-L1,2024/25,AS Saint-Étienne,AS Saint-Etienne,ALIAS_ONLY
+FRA-L1,2024/25,Angers SCO,Angers SCO,EXACT
+FRA-L1,2024/25,FC Nantes,FC Nantes,EXACT
+FRA-L1,2024/25,Le Havre AC,Havre AC,ALIAS_ONLY
+FRA-L1,2024/25,Lille OSC,LOSC Lille,ALIAS_ONLY
+FRA-L1,2024/25,Montpellier HSC,Montpellier HSC,EXACT
+FRA-L1,2024/25,OGC Nice,OGC Nice,EXACT
+FRA-L1,2024/25,Olympique Lyonnais,Olympique Lyonnais,EXACT
+FRA-L1,2024/25,Olympique de Marseille,Olympique de Marseille,EXACT
+FRA-L1,2024/25,Paris Saint-Germain F.C.,Paris Saint-Germain,ALIAS_ONLY
+FRA-L1,2024/25,RC Lens,RC Lens,EXACT
+FRA-L1,2024/25,Racing Club de Strasbourg Alsace,RC Strasbourg Alsace,ALIAS_ONLY
+FRA-L1,2024/25,Stade Brestois 29,Stade Brestois 29,EXACT
+FRA-L1,2024/25,Stade Rennais F.C.,Stade Rennais F.C.,EXACT
+FRA-L1,2024/25,Stade de Reims,Stade de Reims,EXACT
+FRA-L1,2024/25,Toulouse FC,Toulouse FC,EXACT
