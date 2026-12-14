@@ -21,23 +21,22 @@ jobs:
         env:
           AUDIT_OUT: ${{ runner.temp }}/11footy-audit/11footy_source_audit.json
         run: python audit_11footy_release.py
-      - name: Commit sanitized aggregate audit only
+      - name: Add sanitized report to workflow summary
         env:
           AUDIT_OUT: ${{ runner.temp }}/11footy-audit/11footy_source_audit.json
         run: |
           set -euo pipefail
-          mkdir -p reports
-          cp "$AUDIT_OUT" reports/11footy_source_audit.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/11footy_source_audit.json
-          if git diff --cached --quiet; then
-            echo "No aggregate report changes."
-          else
-            git commit -m "Record 11footy five-league source audit"
-            git pull --rebase origin main
-            git push
-          fi
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ['AUDIT_OUT'])
+          d=json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('# 11footy five-league audit\\n\\n')
+              f.write(f"Release: {d['release']}\\n\\n")
+              f.write('Raw files were deleted with the temporary runner directory; only the sanitized aggregate report is retained.\\n\\n')
+              f.write('```json\\n'+json.dumps(d,ensure_ascii=False,indent=2)+'\\n```\\n')
+          PY
       - name: Publish sanitized aggregate report only
         uses: actions/upload-artifact@v4
         with:
