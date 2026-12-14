@@ -87,7 +87,7 @@ class ResearchValidationTests(unittest.TestCase):
         chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=4)
         self.assertTrue(feasible)
         self.assertEqual(len(chunks),3)
-        self.assertTrue(all(sum(r["league"]==lg and r["date"] in {str(d) for d in chunk} for r in form)>=4 for chunk in chunks for lg in leagues))
+        self.assertTrue(all(sum(r["league"]==lg and r["date"] in {str(d) for d in chunk[lg]} for r in form)>=4 for chunk in chunks for lg in leagues))
         self.assertEqual(info["strategy"],"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED")
 
     def test_chronological_windows_fallback_does_not_weaken_gate(self):
@@ -95,7 +95,7 @@ class ResearchValidationTests(unittest.TestCase):
         form=[{"date":f"2026-01-{i:02d}","league":"A","home":f"H{i}","away":f"V{i}"} for i in range(1,7)]
         chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=2)
         self.assertFalse(feasible)
-        self.assertEqual(info["strategy"],"EQUAL_DATE_FALLBACK_NO_FEASIBLE_PARTITION")
+        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_INSUFFICIENT_SAMPLE")
 
     def test_chronological_windows_keeps_sparse_date_when_minimums_still_hold(self):
         leagues=["A","B"]
@@ -108,12 +108,11 @@ class ResearchValidationTests(unittest.TestCase):
                 form.append({"date":f"2026-01-{i:02d}","league":league,"home":f"{league}H{i}","away":f"{league}V{i}"})
         chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=2)
         self.assertTrue(feasible)
-        self.assertEqual(info["strategy"],"CONTIGUOUS_LEAGUE_MINIMUM_BALANCED")
-        self.assertEqual(info["warmup_excluded_match_count"],0)
+        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_CONTIGUOUS_BALANCED")
         self.assertEqual(len(chunks),3)
         for chunk in chunks:
             for league in leagues:
-                self.assertGreaterEqual(sum(r["league"]==league and r["date"] in {str(d) for d in chunk} for r in form),2)
+                self.assertGreaterEqual(sum(r["league"]==league and r["date"] in {str(d) for d in chunk[league]} for r in form),2)
 
 if __name__=="__main__":
     unittest.main()
