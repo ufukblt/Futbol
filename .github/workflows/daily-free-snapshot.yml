@@ -44,6 +44,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install canonical model dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Verify workbook engine dependency
+        run: python -c "import openpyxl; print('OPENPYXL_READY:', openpyxl.__version__)"
       - name: Check whether BSD API secret is configured
         id: bsd_key_check
         env:
