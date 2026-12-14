@@ -8,6 +8,8 @@ on:
       - 'collect_espn_scoreboard.py'
       - 'collect_espn_summaries.py'
       - 'collect_espn_injuries.py'
+      - 'bsd_collector.py'
+      - 'test_bsd_collector.py'
       - 'extract_espn_lineups.py'
       - 'reconcile_fixtures.py'
       - 'adapt_source_snapshots.py'
@@ -37,6 +39,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Test isolated BSD collector
+        run: python -m unittest -v test_bsd_collector.py
       - name: Collect Open-Matchday CSV snapshot
         run: python collect_free_data.py
       - name: Collect ESPN independent scoreboard snapshot
@@ -51,6 +55,26 @@ jobs:
         run: python extract_espn_lineups.py --root . --max-age-hours 12
       - name: Collect explicit ESPN league injury reports (unknown stays unknown)
         run: python collect_espn_injuries.py --root .
+      - name: Probe BSD free five-league data (isolated source; raw payloads runner-local only)
+        if: env.BSD_API_KEY != ''
+        env:
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
+        run: |
+          set -euo pipefail
+          python bsd_collector.py --from "$(date -u +%F)" --to "$(date -u -d '+7 days' +%F)" --out "$RUNNER_TEMP/bsd_probe" --max-events 40
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path(os.environ['RUNNER_TEMP']) / 'bsd_probe' / 'sanitized_summary.json'
+          summary = json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('\n## BSD free-provider probe (sanitized)\n')
+              f.write('No raw provider payloads are published or committed.\n\n')
+              f.write('```json\n' + json.dumps(summary, ensure_ascii=False, indent=2) + '\n```\n')
+          PY
+      - name: Explain BSD probe hold when API key is not configured
+        if: env.BSD_API_KEY == ''
+        run: echo "BSD_PROBE_HOLD: add BSD_API_KEY as a GitHub Actions secret to run the isolated live five-league provider probe. No key is stored in the repository."
       - name: Build five-league source coverage and freshness report
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
       - name: Audit completed matches against prior immutable locks
@@ -127,6 +151,9 @@ jobs:
             sleep 2
           done
           exit 1
+      - name: Remove BSD raw provider payloads from runner temporary storage
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/bsd_probe"
       - name: Remove private model from runner temporary storage
         if: always()
         run: rm -f "$RUNNER_TEMP/canonical_model.xlsx" "$RUNNER_TEMP/canonical_model.headers"
