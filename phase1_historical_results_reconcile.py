@@ -34,7 +34,7 @@ ALIASES = {
     "atletico de madrid": "atletico madrid", "athletic bilbao": "athletic club",
     "fc barcelona": "barcelona", "real betis": "real betis",
     "bayern munchen": "bayern munich", "fc bayern munchen": "bayern munich",
-    "bayer 04 leverkusen": "bayer leverkusen", "1 fc koln": "fc cologne",
+    "bayer 04 leverkusen": "bayer leverkusen", "1 fc koln": "fc cologne", "fc koln": "1 fc koln",
     "milan": "ac milan", "roma": "as roma",
     "losc lille": "lille", "olympique lyonnais": "lyon",
     "olympique de marseille": "marseille", "ogc nice": "nice",
