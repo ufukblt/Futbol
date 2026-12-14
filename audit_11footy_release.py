@@ -27,7 +27,7 @@ def audit_db(path):
  if missing: raise RuntimeError(f"required tables missing: {missing}")
  meta=[dict(zip([d[0] for d in db.execute("select * from format_version").description],r)) for r in db.execute("select * from format_version")]
  season_rows=[]
- for sid,name,first,last,status,n in db.execute("""
+ for sid,name,first,last,status,n,n_shot_matches,shot_rows,xg_rows,xg_matches in db.execute("""
   select s.season_id,s.name,s.first_match_on,s.last_match_on,s.status,
          count(distinct m.match_id),
          count(distinct case when sh.shot_id is not null then m.match_id end),
