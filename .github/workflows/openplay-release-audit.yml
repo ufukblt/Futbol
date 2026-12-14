@@ -34,3 +34,5 @@ jobs:
           path: ${{ runner.temp }}/openplay-audit/openplay_audit_summary.json
           if-no-files-found: error
           retention-days: 14
+
+# V115: resilient provider audit; report OpenPlay access errors and continue with Football Charts coverage.
