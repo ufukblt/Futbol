@@ -179,7 +179,7 @@ jobs:
                    'records':len(rows),
                    'matched':sum(x.get('status')=='MATCHED' for x in rows),
                    'unmatched':sum(x.get('status')!='MATCHED' for x in rows),
-                   'upcoming_matched':sum(x.get('status')=='MATCHED' and x.get('espn_kickoff_utc') for x in rows)}
+                   'upcoming_matched':sum(1 for x in rows if x.get('status')=='MATCHED' and x.get('espn_kickoff_utc'))}
           json.dump(summary,open('/tmp/pitchapi_live_probe/fixture_reconciliation_summary.json','w'),indent=2)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\n## Fresh pre-match fixture reconciliation\n\n'+json.dumps(summary,indent=2)+'\n')
@@ -323,7 +323,7 @@ jobs:
             --matches /tmp/pitchapi_live_probe/normalized_match_xg_history.json \
             --features /tmp/pitchapi_live_probe/features/pitchapi_team_strength_inputs.json \
             --reconciliation reconciliation_reports/latest.json \
-            --max-hours-to-kickoff 168 \
+            --max-hours-to-kickoff 48 \
             --out /tmp/pitchapi_live_probe/forecast_locks.json
           python - <<'PY'
           import json, os
