@@ -45,7 +45,7 @@ def validate_unique_matches(rows):
     return len(seen)
 
 def chronological_windows(details, expected_leagues, minimum=20):
-    """Build three contiguous chronological windows per league at match granularity."""
+    """Build three chronological windows without splitting same-day fixtures."""
     rows=details.get("form",[])
     if not rows:
         return [{lg:[] for lg in expected_leagues} for _ in range(WINDOWS)], False, {"strategy":"NO_DATES","minimum_per_league":minimum}
@@ -53,27 +53,43 @@ def chronological_windows(details, expected_leagues, minimum=20):
     diagnostics={}
     for lg in expected_leagues:
         league_rows=sorted((r for r in rows if r["league"]==lg), key=lambda r:(r["date"],r["home"],r["away"]))
+        date_groups=[]
+        for date in sorted({r["date"] for r in league_rows}):
+            date_groups.append([r for r in league_rows if r["date"]==date])
         n=len(league_rows)
-        if n < WINDOWS*minimum:
+        if n < WINDOWS*minimum or len(date_groups)<WINDOWS:
             by_league[lg]=[[],[],[]]
-            diagnostics[lg]={"total_matches":n,"required_total":WINDOWS*minimum,"total_deficit":WINDOWS*minimum-n}
+            diagnostics[lg]={"total_matches":n,"distinct_match_dates":len(date_groups),
+                "required_total":WINDOWS*minimum,"total_deficit":max(0,WINDOWS*minimum-n),
+                "reason":"INSUFFICIENT_MATCHES_OR_DISTINCT_DATES"}
             continue
         candidates=[]
-        for i in range(minimum,n-2*minimum+1):
-            for j in range(i+minimum,n-minimum+1):
-                sizes=(i,j-i,n-j)
+        for i in range(1,len(date_groups)-1):
+            for j in range(i+1,len(date_groups)):
+                parts=[date_groups[:i],date_groups[i:j],date_groups[j:]]
+                sizes=tuple(sum(len(group) for group in part) for part in parts)
+                if min(sizes)<minimum:
+                    continue
                 target=n/WINDOWS
-                candidates.append((sum((x-target)**2 for x in sizes),i,j))
-        _,i,j=min(candidates,key=lambda x:(x[0],x[1],x[2]))
-        parts=[league_rows[:i],league_rows[i:j],league_rows[j:]]
+                imbalance=sum((size-target)**2 for size in sizes)
+                candidates.append((imbalance,i,j,sizes))
+        if not candidates:
+            by_league[lg]=[[],[],[]]
+            diagnostics[lg]={"total_matches":n,"distinct_match_dates":len(date_groups),
+                "required_total":WINDOWS*minimum,"reason":"DATE_CLUSTER_CONSTRAINT_PREVENTS_MINIMUM"}
+            continue
+        _,i,j,sizes=min(candidates,key=lambda x:(x[0],x[1],x[2]))
+        grouped_parts=[date_groups[:i],date_groups[i:j],date_groups[j:]]
+        parts=[[row for group in part for row in group] for part in grouped_parts]
         by_league[lg]=[[match_key(r) for r in part] for part in parts]
-        diagnostics[lg]={"total_matches":n,"window_match_counts":[len(p) for p in parts],
-            "ranges":[[p[0]["date"],p[-1]["date"]] for p in parts],
-            "same_day_boundary_splits":[parts[k-1][-1]["date"]==parts[k][0]["date"] for k in (1,2)]}
+        diagnostics[lg]={"total_matches":n,"distinct_match_dates":len(date_groups),
+            "window_match_counts":list(sizes),
+            "ranges":[[part[0]["date"],part[-1]["date"]] for part in parts],
+            "same_day_boundary_splits":[False,False]}
     feasible=all(all(diagnostics[lg].get("window_match_counts",[0,0,0])[k]>=minimum for k in range(WINDOWS)) for lg in expected_leagues)
     chunks=[{lg:by_league[lg][k] for lg in expected_leagues} for k in range(WINDOWS)]
-    return chunks,feasible,{"strategy":"LEAGUE_SPECIFIC_MATCH_CONTIGUOUS_BALANCED" if feasible else "LEAGUE_SPECIFIC_INSUFFICIENT_SAMPLE",
-        "minimum_per_league":minimum,"same_day_matches_may_straddle_boundary":True,"league_diagnostics":diagnostics}
+    return chunks,feasible,{"strategy":"LEAGUE_SPECIFIC_DATE_CLUSTER_CONTIGUOUS_BALANCED" if feasible else "LEAGUE_SPECIFIC_DATE_CLUSTER_INSUFFICIENT_SAMPLE",
+        "minimum_per_league":minimum,"same_day_fixtures_split":False,"league_diagnostics":diagnostics}
 
 def bootstrap_delta(a,b,key="log_loss",iterations=BOOTSTRAPS,seed=SEED):
     if isinstance(iterations,bool) or not isinstance(iterations,int) or iterations<100:
@@ -162,7 +178,7 @@ def main():
       "created_at_utc":datetime.now(timezone.utc).isoformat(),
       "source_workbook":Path(args.workbook).name,
       "scope":"Retrospective chronological windows only; not prospective validation.",
-      "method":{"windows":WINDOWS,"split":"Three contiguous chronological blocks; same-day fixtures remain together. Boundaries are selected to meet each league's minimum where the existing sample permits, then balance total match counts.",
+      "method":{"windows":WINDOWS,"split":"Three contiguous chronological blocks using indivisible match-date clusters; all fixtures on a date remain in one window. If date-cluster constraints cannot meet the per-league minimum, validation fails rather than splitting a date.",
         "bootstrap_iterations":BOOTSTRAPS,"bootstrap_seed":SEED,"paired_delta":"challenger minus Form; negative is better",
         "minimum_league_window_matches":args.min_league_window,"partition":partition_info},
       "overall_canonical_metrics":summary,
@@ -172,7 +188,7 @@ def main():
       "one_vs_rest_1x2_reliability":{m:outcome_reliability(a) for m,a in details.items()},
       "one_vs_rest_1x2_reliability_by_league":outcome_reliability_by_league(details),
       "release_gate":{"historical_window_coverage":partition_feasible and all(w["league_window_minimums_met"] for w in windows),
-        "prospective_locks":0,"minimum_prospective_locks_required":100,
+        "prospective_locks":None,"prospective_lock_status":"NOT_QUERIED_BY_THIS_OFFLINE_SCRIPT","minimum_prospective_locks_required":100,
         "decision":"HOLD","reason":"Retrospective windows cannot replace prospective, timestamped forecast locks; no model is promoted."}
     }
     OUT.mkdir(exist_ok=True)
