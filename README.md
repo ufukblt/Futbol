@@ -131,3 +131,7 @@ The PIT xG history crosswalk now excludes same-day and future matches relative t
 
 ## V65 source integration execution plan
 See [SOURCE_INTEGRATION_STATUS_V65.md](SOURCE_INTEGRATION_STATUS_V65.md) for the provider roles, data-isolation contract, execution order, current blockers and Phase 1 acceptance evidence. PitchAPI is the primary current-season technical candidate; StrikerAPI is the credit-limited lineup cross-check; OpenPlay is historical research only; 11footy remains non-commercial research only. No provider is promoted to production until live five-league coverage, provenance/rights and pre-kickoff timing are evidenced.
+
+
+## V66 — OpenFootball historical Form validation
+See [PHASE1_OPENFOOTBALL_FORM_VALIDATION_V66_2026-12-15.md](PHASE1_OPENFOOTBALL_FORM_VALIDATION_V66_2026-12-15.md). The pinned CC0 2025/26 results-only cohort contains 1,752 matches across the five target leagues. It is downloaded to ephemeral CI storage, hash-verified, and evaluated as an independent Form-only track using three date-cluster windows. It does not contain xG or point-in-time data, does not modify the canonical workbook, and does not close Phase 1.
