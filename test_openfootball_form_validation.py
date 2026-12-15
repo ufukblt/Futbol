@@ -12,13 +12,12 @@ class OpenFootballFormValidationTests(unittest.TestCase):
                 for league in LEAGUES:
                     for day in range(1,91):
                         match_date=(date(2025,8,1)+timedelta(days=day-1)).isoformat()
-                        w.writerow([match_date,league,f"{league} Club{day%8}",f"{league} Club{(day+3)%8}",1,0])
-                    # Add repeated date fixtures; date-cluster assignment must keep them together.
-                    w.writerow(["2025-10-30",league,f"{league} Club0",f"{league} Club3",0,0])
+                        w.writerow([match_date,league,f"{league} Team A",f"{league} Team B",1,0])
+                        w.writerow([match_date,league,f"{league} Team C",f"{league} Team D",0,0])
             result=validate(p,minimum=5)
             self.assertTrue(result["historical_three_window_gate"])
             self.assertFalse(result["partition"]["same_day_fixtures_split"])
-            self.assertEqual(result["matches_loaded"],455)
+            self.assertEqual(result["matches_loaded"],900)
 
     def test_missing_league_fails(self):
         with tempfile.TemporaryDirectory() as td:
