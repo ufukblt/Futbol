@@ -114,18 +114,30 @@ class ResearchValidationTests(unittest.TestCase):
             for league in leagues:
                 self.assertGreaterEqual(sum(r["league"]==league and (r["date"],r["league"],r["home"],r["away"]) in set(chunk[league]) for r in form),2)
 
-    def test_chronological_windows_can_split_same_day_when_required(self):
+    def test_chronological_windows_never_split_same_day_to_fake_minimum(self):
         leagues=["A"]
         form=[]
-        # 61 matches over only two dates: date-level partitioning cannot create 3 windows.
+        # 61 matches over only two dates cannot form three date-cluster windows.
         for i in range(30):
             form.append({"date":"2026-01-01","league":"A","home":f"H{i:02d}","away":f"V{i:02d}"})
         for i in range(31):
             form.append({"date":"2026-01-02","league":"A","home":f"H{i+30:02d}","away":f"V{i+30:02d}"})
         chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=20)
+        self.assertFalse(feasible)
+        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_DATE_CLUSTER_INSUFFICIENT_SAMPLE")
+        self.assertEqual(info["league_diagnostics"]["A"]["distinct_match_dates"],2)
+        self.assertTrue(all(not chunk["A"] for chunk in chunks))
+
+    def test_date_cluster_windows_assign_each_fixture_once(self):
+        leagues=["A"]
+        form=[]
+        for day,count in enumerate([8,12,9,11,10,11],start=1):
+            for i in range(count):
+                form.append({"date":f"2026-01-{day:02d}","league":"A","home":f"H{day}-{i}","away":f"V{day}-{i}"})
+        chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=20)
         self.assertTrue(feasible)
-        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_MATCH_CONTIGUOUS_BALANCED")
-        self.assertEqual([len(chunk["A"]) for chunk in chunks],[20,20,21])
+        self.assertEqual(info["strategy"],"LEAGUE_SPECIFIC_DATE_CLUSTER_CONTIGUOUS_BALANCED")
+        self.assertFalse(info["same_day_fixtures_split"])
         assigned=[key for chunk in chunks for key in chunk["A"]]
         self.assertEqual(len(assigned),len(set(assigned)))
         self.assertEqual(set(assigned),{(r["date"],r["league"],r["home"],r["away"]) for r in form})
