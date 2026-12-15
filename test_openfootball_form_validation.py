@@ -10,9 +10,9 @@ class OpenFootballFormValidationTests(unittest.TestCase):
                 w=csv.writer(f);w.writerow(["date","league","home","away","home_goals","away_goals"])
                 for league in LEAGUES:
                     for day in range(1,31):
-                        w.writerow([f"2025-08-{day:02d}",league,f"{league} H{day}",f"{league} A{day}",1,0])
+                        w.writerow([f"2025-08-{day:02d}",league,f"{league} Club{day%8}",f"{league} Club{(day+3)%8}",1,0])
                     # Add repeated date fixtures; date-cluster assignment must keep them together.
-                    w.writerow(["2025-09-01",league,f"{league} Hx",f"{league} Ax",0,0])
+                    w.writerow(["2025-09-01",league,f"{league} Club0",f"{league} Club3",0,0])
             result=validate(p,minimum=5)
             self.assertTrue(result["historical_three_window_gate"])
             self.assertFalse(result["partition"]["same_day_fixtures_split"])
