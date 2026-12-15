@@ -1,0 +1,76 @@
+{
+  "forecast_id": "ger-1-401884635",
+  "created_at_utc": "2026-12-15T11:56:56.440791+00:00",
+  "kickoff_utc": "2027-02-13T20:00:00+00:00",
+  "input_cutoff_utc": "2026-12-15T11:56:56.440791+00:00",
+  "league": "Bundesliga",
+  "home": "TSG Hoffenheim",
+  "away": "SC Paderborn 07",
+  "source_event_id": "401884635",
+  "model_version": "form-v1-last5-chronological-freshness-guard",
+  "source_snapshot_ids": [
+    "canonical_workbook:20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2",
+    "open-matchday:2026-12-15T11:55:58.883678+00:00:40198b2e6ec562a4ebd1f1ec35bd2f7ae900e48fe66c88754e80d25302a0993e",
+    "espn:2026-12-15T11:56:00.467028+00:00:89527b07cae8a147c528e4548476378f22565bd8714f9f6345967d2e0b653bf9",
+    "fixture_reconciliation:4484877f84bd3ee048a06dbce3f4d5e78e098e901689c1c199aa3ab874ca32c3"
+  ],
+  "predictions": {
+    "form": {
+      "lambda_home": 0.9241,
+      "lambda_away": 2.505,
+      "p_home": 0.118289,
+      "p_draw": 0.163837,
+      "p_away": 0.717873,
+      "score": "0-2",
+      "score_probability": 0.101707,
+      "top3": [
+        {
+          "score": "0-2",
+          "p": 0.101707
+        },
+        {
+          "score": "1-2",
+          "p": 0.093992
+        },
+        {
+          "score": "0-3",
+          "p": 0.084926
+        }
+      ]
+    },
+    "xg": null,
+    "harman50": null
+  },
+  "data_quality": {
+    "fixture_identity": "MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
+    "historical_xg": "NOT_USED_SOURCE_AND_POINT_IN_TIME_CLEARANCE_REQUIRED",
+    "form_history_source": "CANONICAL_WORKBOOK_PLUS_OPEN_MATCHDAY_COMPLETED_RESULTS",
+    "form_history_merge": {
+      "result_files_read": 5,
+      "recent_completed_rows_added": 160,
+      "conflicting_duplicate_rows": []
+    },
+    "team_history_freshness": {
+      "fresh": true,
+      "max_age_days": 14,
+      "home": {
+        "last_match_date": "2026-12-13",
+        "age_days": 2
+      },
+      "away": {
+        "last_match_date": "2026-12-12",
+        "age_days": 3
+      }
+    },
+    "form_history_max_age_days": 14,
+    "confirmed_lineups": "NOT_AVAILABLE",
+    "injuries_suspensions": "NOT_AVAILABLE",
+    "bookmaker_odds": "NOT_AVAILABLE",
+    "referee_cards": "NOT_AVAILABLE",
+    "same_day_history": "EXCLUDED",
+    "model_scope": "FORM_ONLY_UNTIL_XG_SOURCE_IS_POINT_IN_TIME_AND_RIGHTS_CLEARED",
+    "same_day_history_excluded": true
+  },
+  "locked_at_utc": "2026-12-15T11:56:56.440791+00:00",
+  "record_sha256": "995e58729cd7b657eeaa0ce0dec659a6995063a65f65d0dda1c34cfc9e999354"
+}
