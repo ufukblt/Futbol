@@ -128,3 +128,6 @@ V57 connects sanitized StrikerAPI team-level xG snapshots to the offline forecas
 
 ## V62 chronology safeguard
 The PIT xG history crosswalk now excludes same-day and future matches relative to each target fixture before selecting recent venue-specific history. The regression suite also checks that the collector's model input is accepted by the offline model loader. Latest validation: 65 tests passed in [Actions run #48979195566](https://github.com/ufukblt/Futbol/actions/runs/48979195566). Live API credentials/data remain unverified.
+
+## V65 source integration execution plan
+See [SOURCE_INTEGRATION_STATUS_V65.md](SOURCE_INTEGRATION_STATUS_V65.md) for the provider roles, data-isolation contract, execution order, current blockers and Phase 1 acceptance evidence. PitchAPI is the primary current-season technical candidate; StrikerAPI is the credit-limited lineup cross-check; OpenPlay is historical research only; 11footy remains non-commercial research only. No provider is promoted to production until live five-league coverage, provenance/rights and pre-kickoff timing are evidenced.
