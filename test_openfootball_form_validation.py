@@ -12,8 +12,8 @@ class OpenFootballFormValidationTests(unittest.TestCase):
                 for league in LEAGUES:
                     for day in range(1,91):
                         match_date=(date(2025,8,1)+timedelta(days=day-1)).isoformat()
-                        w.writerow([match_date,league,f"{league} Team A",f"{league} Team B",1,0])
-                        w.writerow([match_date,league,f"{league} Team C",f"{league} Team D",0,0])
+                        w.writerow([match_date,league,f"{league} Team A",f"{league} Team B",2,1])
+                        w.writerow([match_date,league,f"{league} Team C",f"{league} Team D",1,1])
             result=validate(p,minimum=5)
             self.assertTrue(result["historical_three_window_gate"], result["partition"])
             self.assertFalse(result["partition"]["same_day_fixtures_split"])
