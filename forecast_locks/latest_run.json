@@ -1,121 +1,8 @@
 {
   "status": "OK",
-  "created": 16,
-  "skipped": 357,
-  "created_records": [
-    {
-      "forecast_id": "ger-1-401884630",
-      "event_id": "401884630",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ger-1-401884631",
-      "event_id": "401884631",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ger-1-401884632",
-      "event_id": "401884632",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ger-1-401884637",
-      "event_id": "401884637",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ger-1-401884633",
-      "event_id": "401884633",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ger-1-401884636",
-      "event_id": "401884636",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ger-1-401884634",
-      "event_id": "401884634",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ger-1-401884629",
-      "event_id": "401884629",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "ger-1-401884635",
-      "event_id": "401884635",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "fra-1-401876322",
-      "event_id": "401876322",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "fra-1-401876318",
-      "event_id": "401876318",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "fra-1-401876319",
-      "event_id": "401876319",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "fra-1-401876320",
-      "event_id": "401876320",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "fra-1-401876316",
-      "event_id": "401876316",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "fra-1-401876321",
-      "event_id": "401876321",
-      "models": [
-        "form"
-      ]
-    },
-    {
-      "forecast_id": "fra-1-401876314",
-      "event_id": "401876314",
-      "models": [
-        "form"
-      ]
-    }
-  ],
+  "created": 0,
+  "skipped": 373,
+  "created_records": [],
   "skipped_records": [
     {
       "event_id": "401879203",
@@ -1042,6 +929,42 @@
       "reason": "ALREADY_LOCKED"
     },
     {
+      "event_id": "401884630",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401884631",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401884632",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401884637",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401884633",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401884636",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401884634",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401884629",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401884635",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
       "event_id": "401875016",
       "reason": "ALREADY_LOCKED"
     },
@@ -1658,6 +1581,22 @@
       }
     },
     {
+      "event_id": "401876322",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401876318",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401876319",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401876320",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
       "event_id": "401876317",
       "reason": "STALE_OR_MISSING_TEAM_HISTORY",
       "history_freshness": {
@@ -1674,6 +1613,10 @@
       }
     },
     {
+      "event_id": "401876316",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
       "event_id": "401876315",
       "reason": "STALE_OR_MISSING_TEAM_HISTORY",
       "history_freshness": {
@@ -1688,6 +1631,14 @@
           "age_days": null
         }
       }
+    },
+    {
+      "event_id": "401876321",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401876314",
+      "reason": "ALREADY_LOCKED"
     }
   ],
   "history_merge": {
