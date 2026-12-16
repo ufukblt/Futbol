@@ -98,9 +98,7 @@ jobs:
       - name: Download pinned XGMind CC BY 4.0 historical xG archive
         run: |
           set -euo pipefail
-          curl -fsSL \
-            "https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/ce718ae2d35190af89f4364026cd234de239ba35/data/european_football_xg_matches.csv" \
-            -o "$RUNNER_TEMP/xgmind_2025_26.csv" "$RUNNER_TEMP/xgmind_qa.manifest.json" "$RUNNER_TEMP/xgmind_three_window_validation.json"
+          curl --fail --location --silent --show-error --retry 3 --retry-delay 1 "https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/ce718ae2d35190af89f4364026cd234de239ba35/data/european_football_xg_matches.csv" -o "$RUNNER_TEMP/xgmind_2025_26.csv" "$RUNNER_TEMP/xgmind_qa.manifest.json" "$RUNNER_TEMP/xgmind_three_window_validation.json"
           sha256sum "$RUNNER_TEMP/xgmind_2025_26.csv"
 
       - name: Build isolated XGMind 2025/26 xG prior QA copy
@@ -154,7 +152,7 @@ jobs:
                   lines.append(f"- {label}: validation report missing")
                   return
               d=json.loads(v.read_text())
-              lines += ["", f"## {label}", ""]
+              lines.extend(["", f"## {label}", ""])
               for w in d.get("windows",[]):
                   counts={lg:{m:w.get("by_league",{}).get(lg,{}).get(m,{}).get("matches",0) for m in ("form","xg","harman50")} for lg in ("Premier League","La Liga","Bundesliga","Serie A","Ligue 1")}
                   lines.append(f"- Window {w['window']}: {json.dumps(counts,ensure_ascii=False)}; model_gates={w.get('model_window_minimums_met')}")
