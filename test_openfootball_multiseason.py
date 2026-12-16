@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from openfootball_historical import parse_source_text
 from openfootball_multiseason import collect, season_label, source_path
 
 class OpenFootballMultiSeasonTests(unittest.TestCase):
@@ -44,6 +45,23 @@ class OpenFootballMultiSeasonTests(unittest.TestCase):
                 collect(Path(temp_dir), first_season=2013, last_season=2015)
             with self.assertRaises(ValueError):
                 collect(Path(temp_dir), first_season=2020, last_season=2019)
+
+    def test_postponed_fixtures_do_not_trigger_false_year_rollover(self):
+        source = """= Test League
+Thu Aug 22 2019
+  20:30  Club A  1-0  Club B
+Sat Feb 29
+  20:30  Club C  2-0  Club D
+Fri Apr 10
+  20:30  Club E  0-0  Club F
+Tue Feb 18
+  20:30  Club G  1-1  Club H
+"""
+        rows = parse_source_text(source, "Test League", season_start=2019, season_label="2019-20")
+        self.assertEqual([row["date"] for row in rows], [
+            "2019-08-22", "2020-02-29", "2020-04-10", "2020-02-18"
+        ])
+        self.assertTrue(all(row["season"] == "2019-20" for row in rows))
 
 if __name__ == "__main__":
     unittest.main()
