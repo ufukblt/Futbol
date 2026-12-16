@@ -171,19 +171,29 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
     required_alias=("Lig","Kaynak takım adı","Standart eşleşme anahtarı")
     if not all(k in alias_header for k in required_alias):
         raise ValueError("Takim_Adi_Denetimi is missing required alias columns")
-    existing_aliases={(str(row[alias_header["Lig"]]),str(row[alias_header["Kaynak takım adı"]]))
-                      for row in alias_values[1:] if row[alias_header["Lig"]] is not None
-                      and row[alias_header["Kaynak takım adı"]] is not None}
+    existing_alias_rows={}
+    for rownum,row in enumerate(alias_values[1:],start=2):
+        if row[alias_header["Lig"]] is not None and row[alias_header["Kaynak takım adı"]] is not None:
+            existing_alias_rows[(str(row[alias_header["Lig"]]),str(row[alias_header["Kaynak takım adı"]]))]=rownum
     aliases_added=[]
     for (league,source_name),standard_name in sorted(XGMIND_SOURCE_ALIASES.items()):
-        if (league,source_name) in existing_aliases:
-            continue
-        values=[None]*len(alias_header)
-        values[alias_header["Lig"]]=league
-        values[alias_header["Kaynak takım adı"]]=source_name
-        values[alias_header["Standart eşleşme anahtarı"]]=standard_name
-        alias_ws.append(values)
-        aliases_added.append({"league":league,"source_name":source_name,"canonical_key":normalize_name(standard_name)})
+        pair=(league,source_name)
+        if pair in existing_alias_rows:
+            rownum=existing_alias_rows[pair]
+            old_standard=alias_ws.cell(rownum,alias_header["Standart eşleşme anahtarı"]+1).value
+            if normalize_name(old_standard or "")==normalize_name(standard_name):
+                continue
+            alias_ws.cell(rownum,alias_header["Standart eşleşme anahtarı"]+1).value=standard_name
+            action="corrected"
+        else:
+            values=[None]*(max(alias_header.values())+1)
+            values[alias_header["Lig"]]=league
+            values[alias_header["Kaynak takım adı"]]=source_name
+            values[alias_header["Standart eşleşme anahtarı"]]=standard_name
+            alias_ws.append(values)
+            action="added"
+        aliases_added.append({"league":league,"source_name":source_name,
+                              "canonical_key":normalize_name(standard_name),"action":action})
 
     cleared_rows=0
     cleared_values=0
