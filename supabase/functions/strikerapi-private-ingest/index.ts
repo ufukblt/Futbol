@@ -8,7 +8,8 @@ const EXPECTED_REF = "refs/heads/main";
 const EXPECTED_WORKFLOWS = new Set([
   "ufukblt/Futbol/.github/workflows/private-strikerapi-lineup-availability.yml@refs/heads/main",
   "ufukblt/Futbol/.github/workflows/private-strikerapi-season-prior-xg.yml@refs/heads/main",
-  "ufukblt/Futbol/.github/workflows/private-strikerapi-season-shotmap.yml@refs/heads/main"
+  "ufukblt/Futbol/.github/workflows/private-strikerapi-season-shotmap.yml@refs/heads/main",
+  "ufukblt/Futbol/.github/workflows/private-strikerapi-results-fixtures.yml@refs/heads/main"
 ]);
 const LEAGUES = new Set(["Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1"]);
 const COSTS: Record<string, number> = {
