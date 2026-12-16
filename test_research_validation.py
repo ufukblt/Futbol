@@ -1,5 +1,6 @@
 import unittest
-from datetime import date\nfrom research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability, outcome_reliability_by_league, chronological_windows, filter_details_to_period, summarize_details
+from datetime import date
+from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability, outcome_reliability_by_league, chronological_windows, filter_details_to_period, summarize_details
 
 class ResearchValidationTests(unittest.TestCase):
 
