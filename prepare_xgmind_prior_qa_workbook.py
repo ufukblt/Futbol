@@ -32,19 +32,19 @@ EVALUATION_FROM = date(2026, 7, 1)
 # Exact source-name crosswalk for 2025/26 XGMind rows to 2026/27 canonical
 # team keys. Newly promoted clubs deliberately have no prior-season alias.
 XGMIND_SOURCE_ALIASES = {
-    ("Premier League", "Tottenham"): "Spurs",
-    ("La Liga", "Atletico Madrid"): "Atletico de Madrid",
-    ("La Liga", "Celta Vigo"): "Celta",
-    ("La Liga", "Alaves"): "Deportivo Alaves",
-    ("Bundesliga", "Bayer Leverkusen"): "Bayer 04 Leverkusen",
-    ("Bundesliga", "Bayern München"): "Bayern Munchen",
-    ("Bundesliga", "1899 Hoffenheim"): "TSG Hoffenheim",
-    ("Serie A", "AS Roma"): "Roma",
-    ("Ligue 1", "Angers"): "Angers SCO",
-    ("Ligue 1", "Lille"): "LOSC Lille",
-    ("Ligue 1", "Lyon"): "Olympique Lyonnais",
-    ("Ligue 1", "Marseille"): "Olympique Marseille",
-    ("Ligue 1", "Estac Troyes"): "Troyes",
+    ("Premier League", "Tottenham"): "spurs",
+    ("La Liga", "Atletico Madrid"): "atletico de madrid",
+    ("La Liga", "Celta Vigo"): "celta",
+    ("La Liga", "Alaves"): "deportivo alaves",
+    ("Bundesliga", "Bayer Leverkusen"): "bayer 04 leverkusen",
+    ("Bundesliga", "Bayern München"): "bayern munchen",
+    ("Bundesliga", "1899 Hoffenheim"): "tsg hoffenheim",
+    ("Serie A", "AS Roma"): "roma",
+    ("Ligue 1", "Angers"): "angers sco",
+    ("Ligue 1", "Lille"): "losc lille",
+    ("Ligue 1", "Lyon"): "olympique lyonnais",
+    ("Ligue 1", "Marseille"): "olympique marseille",
+    ("Ligue 1", "Estac Troyes"): "troyes",
 }
 
 
@@ -181,7 +181,7 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
         if pair in existing_alias_rows:
             rownum=existing_alias_rows[pair]
             old_standard=alias_ws.cell(rownum,alias_header["Standart eşleşme anahtarı"]+1).value
-            if normalize_name(old_standard or "")==normalize_name(standard_name):
+            if str(old_standard or "").strip()==str(standard_name):
                 continue
             alias_ws.cell(rownum,alias_header["Standart eşleşme anahtarı"]+1).value=standard_name
             action="corrected"
