@@ -247,13 +247,13 @@ def compare_with_workbook(workbook: Path, verified: list[dict], today: date | No
 
     def provider_key(name):
         mapped = aliases.get(("Bundesliga", name))
-        return normalize_name(mapped) if mapped else normalize_name(normalized_team(name))
+        return normalized_team(mapped) if mapped else normalized_team(name)
 
     current = [r for r in matches if r["league"] == "Bundesliga" and SEASON_START <= r["date"] <= today]
     workbook_index = {}
     for row in current:
-        key = (row["date"].isoformat(), normalize_name(row["home_key"]),
-               normalize_name(row["away_key"]))
+        key = (row["date"].isoformat(), normalized_team(row["home_key"]),
+               normalized_team(row["away_key"]))
         workbook_index.setdefault(key, []).append(row)
     verified_keys = {}
     for row in verified:
