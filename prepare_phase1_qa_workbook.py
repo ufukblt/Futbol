@@ -56,18 +56,25 @@ def prepare(workbook: Path, history_csv: Path, output: Path,
             evaluation_from: date = DEFAULT_EVALUATION_FROM) -> dict:
     canonical_sha_before = hashlib.sha256(workbook.read_bytes()).hexdigest()
     aliases = read_aliases(workbook)
-    current = [r for r in load_matches(workbook) if r["date"] >= evaluation_from]
+    all_workbook_rows = load_matches(workbook)
+    current = [r for r in all_workbook_rows if r["date"] >= evaluation_from]
     current_teams = {league: set() for league in LEAGUES}
-    existing_keys = set()
+    existing_by_key = {}
+    for row in all_workbook_rows:
+        league = row["league"]
+        key = row_key({
+            "date": row["date"].isoformat(), "league": league,
+            "home": row["home"], "away": row["away"],
+        }, aliases)
+        score = (int(row["hg"]), int(row["ag"]))
+        if key in existing_by_key and existing_by_key[key] != score:
+            raise ValueError(f"Conflicting duplicate match already in workbook: {key}")
+        existing_by_key[key] = score
     for row in current:
         league = row["league"]
         if league not in current_teams:
             continue
-        current_teams[league].update((row["home_key"], row["away_key"]))
-        existing_keys.add(row_key({
-            "date": row["date"].isoformat(), "league": league,
-            "home": row["home"], "away": row["away"],
-        }, aliases))
+        current_teams[league].update((normalize_name(row["home_key"]), normalize_name(row["away_key"])))
 
     historical = []
     with history_csv.open("r", encoding="utf-8-sig", newline="") as handle:
@@ -106,7 +113,9 @@ def prepare(workbook: Path, history_csv: Path, output: Path,
         if key in seen:
             raise ValueError(f"Duplicate OpenFootball historical match key: {key}")
         seen.add(key)
-        if key in existing_keys:
+        if key in existing_by_key:
+            if existing_by_key[key] != (row["home_goals"], row["away_goals"]):
+                raise ValueError(f"OpenFootball score conflicts with workbook for match key: {key}")
             skipped_duplicate += 1
             continue
         if (league, row["home"]) in aliases or (league, row["away"]) in aliases:
