@@ -4,6 +4,7 @@ name: Daily five-league free snapshot
     branches: [main]
     paths:
       - ".github/workflows/daily-free-snapshot.yml"
+      - "supabase/functions/private-model-fetch/index.ts"
       - "collect_free_data.py"
       - "collect_espn_scoreboard.py"
       - "collect_espn_summaries.py"
