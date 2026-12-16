@@ -1,0 +1,111 @@
+name: Private StrikerAPI 2025-26 team xG prior snapshots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "strikerapi_prior_season_xg_probe.py"
+      - "test_strikerapi_prior_season_xg_probe.py"
+      - "supabase/functions/strikerapi-private-ingest/index.ts"
+      - "supabase/migrations/20261217120000_allow_strikerapi_team_stats_private_snapshots.sql"
+      - ".github/workflows/private-strikerapi-season-prior-xg.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: private-strikerapi-season-prior-xg
+  cancel-in-progress: false
+
+jobs:
+  prior-season-xg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install collector dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Test prior-season xG probe and credit reserve
+        run: python -m unittest -v test_strikerapi_prior_season_xg_probe.py
+
+      - name: Check whether StrikerAPI secret is configured
+        id: key
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          if [ -n "${STRIKERAPI_API_KEY:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "STRIKERAPI_PRIOR_XG_HOLD: API key is not configured; no provider calls were made."
+          fi
+
+      - name: Collect only 2025-26 prior-season team xG aggregates
+        if: steps.key.outputs.available == 'true'
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          set -euo pipefail
+          python strikerapi_prior_season_xg_probe.py \
+            --out "$RUNNER_TEMP/strikerapi_prior_xg" \
+            --max-credits 26 \
+            --reserve-credits 50 \
+            --season 2025 \
+            --last 5
+
+      - name: Persist private aggregates through GitHub OIDC
+        if: steps.key.outputs.available == 'true'
+        env:
+          INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/strikerapi-private-ingest
+        run: |
+          set -euo pipefail
+          PAYLOAD="$RUNNER_TEMP/strikerapi_prior_xg/ingest_payload.json"
+          test -s "$PAYLOAD"
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-strikerapi-lineup-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary "@$PAYLOAD" "$INGEST_URL" \
+            | tee "$RUNNER_TEMP/strikerapi_prior_xg_ingest_result.json"
+
+      - name: Publish sanitized prior-season xG coverage
+        if: always() && steps.key.outputs.available == 'true'
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"strikerapi_prior_xg"
+          lines=["## Private StrikerAPI 2025/26 team xG prior",""]
+          p=root/"summary.json"
+          if p.exists():
+              d=json.loads(p.read_text())
+              lines += [
+                f"- Estimated credits used: {d.get('estimated_credits_used')}",
+                f"- Provider credits remaining: {d.get('provider_credits_remaining')}",
+                f"- Stop reason: {d.get('stop_reason')}",
+                f"- Snapshot count: {d.get('snapshot_count')}",
+                f"- Per-league team xG coverage: {json.dumps(d.get('league_stats',{}),ensure_ascii=False)}",
+                "- Semantics: 2025/26 season aggregates only; not PIT and not match-level observations."
+              ]
+          else:
+              lines.append("- Probe summary not available; inspect the failed collector step.")
+          r=Path(os.environ["RUNNER_TEMP"])/"strikerapi_prior_xg_ingest_result.json"
+          if r.exists():
+              x=json.loads(r.read_text())
+              lines.append(f"- Private database ingest: {x.get('status')}; inserted={x.get('snapshots_inserted')}; duplicates={x.get('duplicates_ignored')}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write("\n".join(lines)+"\n")
+          PY
+
+      - name: Remove local raw provider payloads
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/strikerapi_prior_xg" "$RUNNER_TEMP/strikerapi_prior_xg_ingest_result.json"
