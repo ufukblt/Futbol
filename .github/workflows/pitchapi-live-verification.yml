@@ -121,12 +121,30 @@ jobs:
           print(json.dumps(summary))
           if not rows:
               raise SystemExit("No real provider payloads were collected.")
-          if valid_shot_payloads == 0:
-              raise SystemExit("No valid period-grouped shot payloads found; xG schema remains unverified.")
-          if shots_total == 0 or xg_nonnull == 0:
-              raise SystemExit("No non-null shot xG values found; xG ingestion remains unverified.")
+          # An empty fixture window is not a provider schema failure.
+          if int(m.get('matches_seen') or 0) == 0:
+              pathlib.Path('/tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW').write_text('true\\n')
+              print('NO_MATCHES_IN_WINDOW: current xG probe skipped; historical merge may continue.')
+          else:
+              if valid_shot_payloads == 0:
+                  raise SystemExit("Matches found but no valid period-grouped shot payloads; xG schema remains unverified.")
+              if shots_total == 0 or xg_nonnull == 0:
+                  raise SystemExit("Matches found but no non-null shot xG values; xG ingestion remains unverified.")
           PY
-          python pitchapi_xg_normalizer.py --snapshot /tmp/pitchapi_live_probe --out /tmp/pitchapi_live_probe/normalized_match_xg.json
+          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ]; then
+            python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          payload={'schema':'pitchapi-match-team-xg-v1',
+                   'created_at_utc':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),
+                   'source_window':None,'matches_normalized':0,'matches_rejected':0,
+                   'matches':[],'shots':[],'rejections':[],
+                   'collection_status':'NO_MATCHES_IN_WINDOW'}
+          json.dump(payload,open('/tmp/pitchapi_live_probe/normalized_match_xg.json','w'),indent=2)
+          PY
+          else
+            python pitchapi_xg_normalizer.py --snapshot /tmp/pitchapi_live_probe --out /tmp/pitchapi_live_probe/normalized_match_xg.json
+          fi
       # Team alias crosswalk v3 verified against live provider team IDs on 2026-12-13.
       - name: Request GitHub OIDC token for private PitchAPI history read
         run: |
@@ -210,14 +228,18 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Normalized match-level xG coverage\\n\\n\x60\x60\x60json\\n'+json.dumps(summary,indent=2)+'\\n\x60\x60\x60\\n')
           print(json.dumps(summary))
-          if not d.get('matches_normalized'):
-              raise SystemExit('No complete match-level xG records after strict normalization.')
+          if not d.get('matches_normalized') and not (root/'NO_MATCHES_IN_WINDOW').exists():
+              raise SystemExit('Matches collected but no complete match-level xG records passed strict normalization.')
           PY
 
 
       - name: Ingest verified xG into private Supabase
         run: |
           set -euo pipefail
+          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ]; then
+            echo "PITCHAPI_MATCH_XG_INGEST: SKIPPED — no completed matches in current window; historical merge may continue." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           python prepare_pitchapi_match_payload.py \
             --input /tmp/pitchapi_live_probe/normalized_match_xg.json \
             --output /tmp/pitchapi_live_probe/match_level_ingest.json \
@@ -249,6 +271,10 @@ jobs:
       - name: Ingest immutable per-shot xG rows
         run: |
           set -euo pipefail
+          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ]; then
+            echo "PITCHAPI_SHOT_XG_INGEST: SKIPPED — no current-window shot rows." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-pitchapi-ingest")"
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
           export OIDC_TOKEN
@@ -377,6 +403,10 @@ jobs:
       - name: Audit completed locks in separate append-only layer
         run: |
           set -euo pipefail
+          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ]; then
+            echo "POST_MATCH_AUDIT: SKIPPED — no current-window matches to audit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-forecast-audit-ingest")"
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
           export OIDC_TOKEN
