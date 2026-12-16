@@ -193,8 +193,8 @@ def compare_with_workbook(workbook: Path, verified: list[dict], today: date | No
     current = [r for r in matches if r["league"] == "Bundesliga" and SEASON_START <= r["date"] <= today]
     workbook_index = {}
     for row in current:
-        key = (row["date"].isoformat(), row.get("home_key", normalize_name(row["home"])),
-               row.get("away_key", normalize_name(row["away"])))
+        key = (row["date"].isoformat(), normalized_team(row.get("home_key") or row["home"]),
+               normalized_team(row.get("away_key") or row["away"]))
         workbook_index.setdefault(key, []).append(row)
     verified_keys = {(r["date"], r["home_key"], r["away_key"]): r for r in verified}
     additions, conflicts, duplicates = [], [], []
