@@ -33,6 +33,7 @@ USER_AGENT = "FutbolPhase1Audit/1.0 (+https://github.com/ufukblt/Futbol)"
 # Explicit, deterministic ESPN/OpenLigaDB name variants. No fuzzy matching.
 TEAM_ALIASES = {
     "bayern munich": "fc bayern munchen",
+    "fc bayern munich": "fc bayern munchen",
     "bayern munchen": "fc bayern munchen",
     "mainz": "1 fsv mainz 05",
     "mainz 05": "1 fsv mainz 05",
