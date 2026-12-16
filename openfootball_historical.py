@@ -31,9 +31,17 @@ def parse_source_text(text: str, league: str, season_start: int = 2025, season_l
             month=MONTHS[dm.group(1)]; day=int(dm.group(2))
             if dm.group(3):
                 current_year=int(dm.group(3))
-            elif last_month is not None and month < last_month:
-                current_year += 1
-            current_date=date(current_year,month,day)
+            elif last_month is not None and last_month >= 7 and month <= 6 and current_year <= season_start:
+                # Only Aug–Dec -> Jan–Jun is a season-year rollover. A postponed
+                # fixture listed out of order (e.g. Apr then Feb) stays in-year.
+                current_year=season_start+1
+            try:
+                current_date=date(current_year,month,day)
+            except ValueError as exc:
+                raise ValueError(
+                    f"{league}: invalid date at line {line_no}: {raw.strip()} "
+                    f"(resolved year={current_year})"
+                ) from exc
             last_month=month
             continue
         mm=MATCH_RE.match(raw)
