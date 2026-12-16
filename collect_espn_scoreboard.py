@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Keyless ESPN scoreboard mirror for five major European leagues.
-Stores raw JSON and a conservative normalized fixture index.
-No xG, lineups, injuries or odds are inferred from scoreboard data.
+
+Stores raw JSON and a conservative normalized fixture index. The short past
+window is required to recover completed events for immutable post-match audits;
+the forward window remains available for upcoming fixture collection.
 """
 from __future__ import annotations
 import hashlib, json
@@ -13,7 +15,13 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "espn_snapshots"
 LEAGUES = {"Premier League":"eng.1","La Liga":"esp.1","Bundesliga":"ger.1","Serie A":"ita.1","Ligue 1":"fra.1"}
+DAYS_BACK = 7
 DAYS_AHEAD = 60
+
+def scoreboard_dates(now: datetime) -> list[str]:
+    now = now.astimezone(timezone.utc)
+    return [(now + timedelta(days=offset)).strftime("%Y%m%d")
+            for offset in range(-DAYS_BACK, DAYS_AHEAD + 1)]
 
 def fetch_json(url: str) -> bytes:
     req = Request(url, headers={"User-Agent":"Mozilla/5.0 FutbolModel/1.0","Accept":"application/json"})
@@ -44,8 +52,8 @@ def main() -> int:
     folder=OUT/stamp
     folder.mkdir(parents=True,exist_ok=False)
     normalized=[]; records=[]
-    for day_offset in range(DAYS_AHEAD+1):
-        day=(now+timedelta(days=day_offset)).strftime("%Y%m%d")
+    dates=scoreboard_dates(now)
+    for day in dates:
         for league,slug in LEAGUES.items():
             url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?{urlencode({'dates':day,'limit':500})}"
             rec={"league":league,"slug":slug,"date":day,"url":url,"retrieved_at_utc":now.isoformat(),"status":"UNAVAILABLE"}
@@ -64,12 +72,13 @@ def main() -> int:
             records.append(rec)
     manifest={"schema":"futbol-espn-scoreboard-v1","created_at_utc":now.isoformat(),
       "source":"ESPN public site scoreboard API","season":"2026/27",
-      "coverage":{"leagues":list(LEAGUES),"date_window_days_including_today":DAYS_AHEAD+1},
+      "coverage":{"leagues":list(LEAGUES),"days_back":DAYS_BACK,"days_ahead":DAYS_AHEAD,
+                  "calendar_days_including_today":len(dates),"date_min":dates[0],"date_max":dates[-1]},
       "counts":{"requests_expected":len(records),"requests_fetched":sum(r["status"]=="FETCHED" for r in records),
                 "events":len(normalized)},
       "records":records,"events":normalized,
       "excluded_fields":["xG","confirmed_lineups","injuries","suspensions","odds"],
-      "policy":"Only values present in the source response are stored. Missing values remain null. Scoreboard response is not proof of a confirmed lineup."}
+      "policy":"Only values present in the source response are stored. The 7-day lookback supports post-match audit recovery; it is not a source for pre-kickoff features. Missing values remain null. Scoreboard response is not proof of a confirmed lineup."}
     (folder/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     OUT.mkdir(exist_ok=True)
     (OUT/"latest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
