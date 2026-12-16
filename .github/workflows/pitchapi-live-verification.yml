@@ -365,6 +365,21 @@ jobs:
               f.write('\\n## Immutable pre-match locks\\n\\n```json\\n'+json.dumps(summary,indent=2)+'\\n```\\n')
           print(json.dumps(summary))
           PY
+      - name: Recompute SHA-256 for every new PitchAPI lock before private ingestion
+        run: |
+          set -euo pipefail
+          if [ ! -s /tmp/pitchapi_live_probe/forecast_locks.json ]; then
+            echo "PITCHAPI_LOCK_HASH_AUDIT: SKIPPED — no lock payload was produced." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python verify_pitchapi_lock_payload_hashes.py --payload /tmp/pitchapi_live_probe/forecast_locks.json | tee /tmp/pitchapi_live_probe/lock_hash_audit.json
+          python - <<'PY'
+          import json, os
+          d=json.load(open('/tmp/pitchapi_live_probe/lock_hash_audit.json',encoding='utf-8'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('\\n## PitchAPI original lock payload SHA-256 audit\\n\\n```json\\n'+json.dumps(d,indent=2)+'\\n```\\n')
+          PY
+
       - name: Store immutable locks in private Supabase
         run: |
           set -euo pipefail
