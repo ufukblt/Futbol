@@ -33,7 +33,7 @@ async function sha256(value: string): Promise<string> {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method !== "POST") return response(405, { error: "POST_REQUIRED" });
+  if (!["GET", "POST"].includes(req.method)) return response(405, { error: "GET_OR_POST_REQUIRED" });
   const auth = req.headers.get("authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) return response(401, { error: "GITHUB_OIDC_TOKEN_REQUIRED" });
@@ -46,6 +46,28 @@ Deno.serve(async (req: Request) => {
         !EXPECTED_WORKFLOWS.has(String(claims.workflow_ref || "")) ||
         !["push", "workflow_dispatch"].includes(String(claims.event_name || ""))) {
       return response(403, { error: "GITHUB_WORKFLOW_NOT_AUTHORIZED" });
+    }
+
+    if (req.method === "GET") {
+      const endpoint = new URL(req.url).searchParams.get("endpoint");
+      if (endpoint !== "get_shot_map") {
+        return response(400, { error: "UNSUPPORTED_INDEX_ENDPOINT" });
+      }
+      const url = Deno.env.get("SUPABASE_URL");
+      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (!url || !serviceKey) return response(500, { error: "SERVER_CREDENTIALS_UNAVAILABLE" });
+      const indexResponse = await fetch(
+        url + "/rest/v1/strikerapi_private_snapshots?select=identity&endpoint=eq.get_shot_map&order=retrieved_at_utc.desc&limit=10000",
+        { headers: { apikey: serviceKey, authorization: "Bearer " + serviceKey } }
+      );
+      if (!indexResponse.ok) {
+        return response(502, { error: "PRIVATE_SNAPSHOT_INDEX_READ_FAILED" });
+      }
+      const indexRows = await indexResponse.json();
+      const identities = Array.isArray(indexRows)
+        ? [...new Set(indexRows.map((row: Record<string, unknown>) => String(row.identity || "")).filter(Boolean))]
+        : [];
+      return response(200, { status: "completed", endpoint, identities });
     }
 
     const raw = await req.text();
