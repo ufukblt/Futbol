@@ -72,6 +72,13 @@ def fetch_json(url: str) -> tuple[object, bytes]:
     return json.loads(raw.decode("utf-8")), raw
 
 
+def field(obj: dict, *names):
+    for name in names:
+        if name in obj:
+            return obj[name]
+    return None
+
+
 def openligadb_final_rows(payload: object) -> list[dict]:
     if not isinstance(payload, list):
         raise ValueError("OpenLigaDB response must be a JSON array")
@@ -80,30 +87,34 @@ def openligadb_final_rows(payload: object) -> list[dict]:
     for item in payload:
         if not isinstance(item, dict):
             continue
-        if item.get("MatchIsFinished") is not True:
+        if field(item, "matchIsFinished", "MatchIsFinished") is not True:
             continue
-        match_id = item.get("MatchID")
+        match_id = field(item, "matchID", "MatchID")
         if match_id is None or str(match_id) in seen_ids:
             raise ValueError("OpenLigaDB match ID missing or duplicated")
         seen_ids.add(str(match_id))
         try:
-            kickoff = datetime.fromisoformat(str(item["MatchDateTimeUTC"]).replace("Z", "+00:00"))
+            kickoff_value = field(item, "matchDateTimeUTC", "MatchDateTimeUTC")
+            kickoff = datetime.fromisoformat(str(kickoff_value).replace("Z", "+00:00"))
             if kickoff.tzinfo is None:
                 raise ValueError("timezone missing")
             match_day = kickoff.astimezone(timezone.utc).date()
-        except (KeyError, TypeError, ValueError) as exc:
+        except (TypeError, ValueError) as exc:
             raise ValueError(f"OpenLigaDB kickoff invalid for match {match_id}") from exc
-        home = str((item.get("Team1") or {}).get("TeamName") or "").strip()
-        away = str((item.get("Team2") or {}).get("TeamName") or "").strip()
+        home_obj = field(item, "team1", "Team1") or {}
+        away_obj = field(item, "team2", "Team2") or {}
+        home = str(field(home_obj, "teamName", "TeamName") or "").strip()
+        away = str(field(away_obj, "teamName", "TeamName") or "").strip()
         if not home or not away or normalized_team(home) == normalized_team(away):
             raise ValueError(f"OpenLigaDB team identity invalid for match {match_id}")
-        results = item.get("MatchResults")
+        results = field(item, "matchResults", "MatchResults")
         if not isinstance(results, list):
             results = []
-        final = [r for r in results if isinstance(r, dict) and r.get("ResultTypeID") == 2]
+        final = [r for r in results if isinstance(r, dict) and field(r, "resultTypeID", "ResultTypeID") == 2]
         if len(final) != 1:
             continue
-        hg, ag = final[0].get("PointsTeam1"), final[0].get("PointsTeam2")
+        hg = field(final[0], "pointsTeam1", "PointsTeam1")
+        ag = field(final[0], "pointsTeam2", "PointsTeam2")
         if (isinstance(hg, bool) or not isinstance(hg, int) or hg < 0 or
                 isinstance(ag, bool) or not isinstance(ag, int) or ag < 0):
             raise ValueError(f"OpenLigaDB final score invalid for match {match_id}")
