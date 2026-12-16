@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create immutable pre-kickoff locks from reconciled ESPN/Open-Matchday fixtures."""
+"""Legacy ESPN/Open-Matchday lock route; held until a rights-cleared source path is used."""
 from __future__ import annotations
 import argparse, csv, hashlib, json
 from datetime import datetime, timezone
@@ -101,6 +101,20 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
     workbook=Path(workbook)
     if not workbook.exists():
         return {"status":"SKIPPED","reason":"CANONICAL_WORKBOOK_NOT_PRESENT","created":0,"skipped":0}
+    # This legacy route depends on Open-Matchday (non-commercial terms) and
+    # ESPN public endpoints (commercial rights not established). Preserve all
+    # existing locks, but never create new commercial locks from this route.
+    return {
+        "status":"HELD",
+        "reason":"RIGHTS_HOLD_OPEN_MATCHDAY_NONCOMMERCIAL_AND_ESPN_RIGHTS_UNVERIFIED",
+        "created":0,
+        "skipped":0,
+        "created_records":[],
+        "skipped_records":[],
+        "commercial_lock_creation_enabled":False,
+        "historical_locks_preserved":True,
+        "required_replacement":"StrikerAPI rights-cleared fixtures/results plus OpenFootball CC0 history",
+    }
     rec=read_json(reconciliation_path); espn=read_json(espn_path); op=read_json(open_manifest_path)
     # Stale snapshots are not eligible for a prospective lock.
     for label,stamp in (("ESPN",espn.get("created_at_utc")),("OPEN_MATCHDAY",op.get("created_at_utc"))):
