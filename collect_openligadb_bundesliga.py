@@ -264,15 +264,18 @@ def run(workbook: Path, out: Path, qa_workbook: Path,
         fetcher=fetch_json, espn_fetcher=fetch_json, today: date | None = None) -> dict:
     today = today or datetime.now(timezone.utc).date()
     out.mkdir(parents=True, exist_ok=True)
+    openliga_retrieved_at = datetime.now(timezone.utc).isoformat()
     openliga_payload, openliga_raw = fetcher(OPENLIGADB_URL)
     openliga_rows = openligadb_final_rows(openliga_payload)
+    (out / "raw_openligadb.json").write_bytes(openliga_raw)
     dates = sorted({row["date"] for row in openliga_rows})
     espn_by_day, espn_manifest = {}, []
     for day in dates:
         url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN_SLUG}/scoreboard?{urlencode({'dates': day.replace('-', ''), 'limit': 500})}"
         payload, raw = espn_fetcher(url)
         espn_by_day[day] = espn_day_rows(payload, day)
-        espn_manifest.append({"date": day, "sha256": hashlib.sha256(raw).hexdigest(),
+        espn_manifest.append({"date": day, "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+                              "sha256": hashlib.sha256(raw).hexdigest(),
                               "bytes": len(raw), "events": len(espn_by_day[day])})
     reconciled = reconcile_sources(openliga_rows, espn_by_day)
     comparison = compare_with_workbook(workbook, reconciled["verified"], today=today)
@@ -283,7 +286,8 @@ def run(workbook: Path, out: Path, qa_workbook: Path,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "season": "2026-27", "league": "Bundesliga",
         "openligadb": {"url": OPENLIGADB_URL, "license": "ODbL-1.0",
-                       "retrieved_payload_sha256": openliga_sha,
+                       "retrieved_at_utc": openliga_retrieved_at, "retrieved_payload_sha256": openliga_sha,
+                       "raw_payload_file": "raw_openligadb.json", "raw_payload_bytes": len(openliga_raw),
                        "rows_returned": len(openliga_payload) if isinstance(openliga_payload, list) else None,
                        "finished_rows_with_final_score": len(openliga_rows)},
         "espn_crosscheck": {"dates_queried": len(espn_manifest), "requests": espn_manifest,
