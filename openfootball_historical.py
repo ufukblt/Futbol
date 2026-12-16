@@ -21,8 +21,9 @@ DATE_RE = re.compile(r"^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) (\d{1,2}
 MATCH_RE = re.compile(r"^\s*\d{1,2}:\d{2}\s+(.+?)\s+(\d{1,2})-(\d{1,2})(?:\s+\([^)]*\))?\s+(.+?)\s*$")
 MONTHS = {m:i for i,m in enumerate(("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"),1)}
 
-def parse_source_text(text: str, league: str, season_start: int = 2025):
+def parse_source_text(text: str, league: str, season_start: int = 2025, season_label: str | None = None):
     rows=[]; current_date=None; current_year=season_start; last_month=None
+    label = season_label or SEASON
     for line_no,line in enumerate(text.splitlines(),1):
         raw=line.rstrip()
         dm=DATE_RE.match(raw.strip())
@@ -45,7 +46,7 @@ def parse_source_text(text: str, league: str, season_start: int = 2025):
                 raise ValueError(f"{league}: invalid teams at line {line_no}")
             rows.append({"date":current_date.isoformat(),"league":league,
                          "home":home,"away":away,"home_goals":int(hg),"away_goals":int(ag),
-                         "source":"OpenFootball","season":SEASON})
+                         "source":"OpenFootball","season":label})
     keys=[(r["date"],r["league"],r["home"],r["away"]) for r in rows]
     if len(keys)!=len(set(keys)):
         raise ValueError(f"{league}: duplicate fixture keys")
