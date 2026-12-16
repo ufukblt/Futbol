@@ -32,7 +32,7 @@ async function hash(s:string):Promise<string> {
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 function validForm(v:any):boolean {
-  if(!v||typeof v!=="object"||typeof v.score!=="string"||!/^\\d{1,2}-\\d{1,2}$/.test(v.score)) return false;
+  if(!v||typeof v!=="object"||typeof v.score!=="string"||!/^\d{1,2}-\d{1,2}$/.test(v.score)) return false;
   const keys=["lambda_home","lambda_away","p_home","p_draw","p_away","score_probability"];
   if(!keys.every(k=>typeof v[k]==="number"&&Number.isFinite(v[k]))) return false;
   const sum=v.p_home+v.p_draw+v.p_away;
@@ -69,7 +69,7 @@ async function verifySources(lock:any,base:string,key:string,cache:Map<string,Pr
   const expected=["2026_"+slug+"_final","2026_"+slug+"_scheduled"];
   const loaded:any[]=[];
   for(const id of striker) {
-    const m=id.match(/^strikerapi_list_games:([A-Za-z0-9_-]+):(\\d{13}):([0-9a-f]{64})$/);
+    const m=id.match(/^strikerapi_list_games:([A-Za-z0-9_-]+):(\d{13}):([0-9a-f]{64})$/);
     if(!m||!expected.includes(m[1])) throw new Error("STRIKERAPI_SOURCE_ID_INVALID");
     const identity=m[1], ms=Number(m[2]), digest=m[3];
     if(!Number.isSafeInteger(ms)) throw new Error("STRIKERAPI_SOURCE_TIME_INVALID");
@@ -98,7 +98,7 @@ async function verifySources(lock:any,base:string,key:string,cache:Map<string,Pr
      String(fixture.away?.team_id||"")!==String(lock.data_quality.provider_away_team_id||""))
     throw new Error("TARGET_FIXTURE_MISMATCH");
 
-  const om=open[0].match(/^openfootball_results:2014_15_to_2025_26:(\\d{13}):([0-9a-f]{64})$/);
+  const om=open[0].match(/^openfootball_results:2014_15_to_2025_26:(\d{13}):([0-9a-f]{64})$/);
   if(!om) throw new Error("OPENFOOTBALL_SOURCE_ID_INVALID");
   const oms=Number(om[1]), omhash=om[2];
   if(!Number.isSafeInteger(oms)) throw new Error("OPENFOOTBALL_TIME_INVALID");
