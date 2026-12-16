@@ -1,7 +1,28 @@
 import unittest
-from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability, outcome_reliability_by_league, chronological_windows
+from datetime import date
+from research_validation import metric_block, bootstrap_delta, reliability, validate_unique_matches, outcome_reliability, outcome_reliability_by_league, chronological_windows, filter_details_to_period, summarize_details
 
 class ResearchValidationTests(unittest.TestCase):
+
+    def test_evaluation_period_filters_targets_after_history_scoring(self):
+        details={"form":[
+            {"date":"2026-05-01","league":"Bundesliga","home":"A","away":"B"},
+            {"date":"2026-08-01","league":"Bundesliga","home":"C","away":"D"},
+            {"date":"2026-11-01","league":"Bundesliga","home":"E","away":"F"},
+        ],"xg":[]}
+        filtered=filter_details_to_period(details,date(2026,7,1),date(2026,10,1))
+        self.assertEqual([x["date"] for x in filtered["form"]],["2026-08-01"])
+        self.assertEqual(len(details["form"]),3)
+
+    def test_summary_recomputed_from_filtered_evaluation_targets(self):
+        row={"log_loss":0.8,"brier":0.4,"correct_1x2":True,"exact":True,
+             "top3_hit":True,"within1":True,"top1_score_probability":0.2}
+        summary=summarize_details({"form":[row],"xg":[]})
+        self.assertEqual(summary["form"]["matches"],1)
+        self.assertEqual(summary["form"]["exact_pct"],100.0)
+        self.assertEqual(summary["xg"]["matches"],0)
+        self.assertIsNone(summary["xg"]["log_loss"])
+
     def test_metric_block_keeps_top_three_separate(self):
         rows=[
             {"log_loss":0.8,"brier":0.5,"correct_1x2":True,"exact":False,

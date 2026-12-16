@@ -4,7 +4,7 @@
 from __future__ import annotations
 import argparse, json, math, random
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from offline_model_engine import load_matches, evaluate
 
@@ -43,6 +43,40 @@ def validate_unique_matches(rows):
             raise ValueError(f"duplicate match key: {k}")
         seen.add(k)
     return len(seen)
+
+
+def filter_details_to_period(details, start=None, end=None):
+    """Filter evaluation targets after the full chronological history has been scored."""
+    filtered = {}
+    for model, rows in details.items():
+        selected = []
+        for row in rows:
+            day = date.fromisoformat(str(row["date"])[:10])
+            if start is not None and day < start:
+                continue
+            if end is not None and day > end:
+                continue
+            selected.append(row)
+        filtered[model] = selected
+    return filtered
+
+
+def summarize_details(details):
+    """Recompute overall metrics from the filtered evaluation targets."""
+    summary = {}
+    for model, rows in details.items():
+        n = len(rows)
+        summary[model] = {
+            "matches": n,
+            "log_loss": round(mean(rows, "log_loss"), 6) if n else None,
+            "brier": round(mean(rows, "brier"), 6) if n else None,
+            "accuracy_1x2_pct": round(100 * sum(bool(x["correct_1x2"]) for x in rows) / n, 2) if n else None,
+            "exact_pct": round(100 * sum(bool(x["exact"]) for x in rows) / n, 2) if n else None,
+            "top3_exact_pct": round(100 * sum(bool(x["top3_hit"]) for x in rows) / n, 2) if n else None,
+            "mean_top1_score_probability": round(mean(rows, "top1_score_probability"), 6) if n else None,
+            "within1_pct": round(100 * sum(bool(x["within1"]) for x in rows) / n, 2) if n else None,
+        }
+    return summary
 
 def chronological_windows(details, expected_leagues, minimum=20):
     """Build three chronological windows without splitting same-day fixtures."""
@@ -163,10 +197,19 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
     ap.add_argument("--min-league-window",type=int,default=20)
+    ap.add_argument("--evaluation-from",default=None,help="Filter evaluation targets from this date; earlier rows remain training history.")
+    ap.add_argument("--evaluation-to",default=None,help="Filter evaluation targets through this date; later rows remain excluded.")
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
     validate_unique_matches([{"date":r["date"].isoformat(),"league":r["league"],"home":r["home"],"away":r["away"]} for r in rows])
     summary,details=evaluate(rows)
+    evaluation_from=date.fromisoformat(args.evaluation_from) if args.evaluation_from else None
+    evaluation_to=date.fromisoformat(args.evaluation_to) if args.evaluation_to else None
+    if evaluation_from and evaluation_to and evaluation_from>evaluation_to:
+        raise ValueError("--evaluation-from must not be after --evaluation-to")
+    if evaluation_from or evaluation_to:
+        details=filter_details_to_period(details,evaluation_from,evaluation_to)
+        summary=summarize_details(details)
     expected_leagues=["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]
     chunks,partition_feasible,partition_info=chronological_windows(details,expected_leagues,args.min_league_window)
     windows=[]
@@ -174,11 +217,15 @@ def main():
         key_sets={lg:set(keys) for lg,keys in league_keys.items()}
         by_model={m:[r for r in arr if match_key(r) in key_sets.get(r["league"],set())] for m,arr in details.items()}
         all_dates=[key[0] for keys in league_keys.values() for key in keys]
+        by_league={lg:{m:metric_block([r for r in a if r["league"]==lg]) for m,a in by_model.items()} for lg in expected_leagues}
+        model_minimums={m:all(by_league[lg][m]["matches"]>=args.min_league_window for lg in expected_leagues) for m in by_model}
         windows.append({"window":i,"start":min(all_dates) if all_dates else None,"end":max(all_dates) if all_dates else None,
           "league_ranges":{lg:[keys[0][0],keys[-1][0]] if keys else None for lg,keys in league_keys.items()},
           "models":{m:metric_block(a) for m,a in by_model.items()},
-          "by_league":{lg:{m:metric_block([r for r in a if r["league"]==lg]) for m,a in by_model.items()} for lg in expected_leagues},
-          "league_window_minimums_met":all(len([r for r in by_model["form"] if r["league"]==lg])>=args.min_league_window for lg in expected_leagues)})
+          "by_league":by_league,
+          "model_window_minimums_met":model_minimums,
+          "all_models_minimums_met":all(model_minimums.values()),
+          "league_window_minimums_met":model_minimums.get("form",False)})
     comparisons={}
     for challenger in ("xg","harman50"):
         comparisons[f"{challenger}_minus_form_logloss"]=bootstrap_delta(details[challenger],details["form"],key="log_loss")
@@ -190,6 +237,7 @@ def main():
       "created_at_utc":datetime.now(timezone.utc).isoformat(),
       "source_workbook":Path(args.workbook).name,
       "scope":"Retrospective chronological windows only; not prospective validation.",
+      "evaluation_period":{"from":evaluation_from.isoformat() if evaluation_from else None,"to":evaluation_to.isoformat() if evaluation_to else None,"earlier_rows_retained_as_history":bool(evaluation_from or evaluation_to)},
       "method":{"windows":WINDOWS,"split":"Three contiguous chronological blocks using indivisible match-date clusters; all fixtures on a date remain in one window. If date-cluster constraints cannot meet the per-league minimum, validation fails rather than splitting a date.",
         "bootstrap_iterations":BOOTSTRAPS,"bootstrap_seed":SEED,"paired_delta":"challenger minus Form; negative is better",
         "minimum_league_window_matches":args.min_league_window,"partition":partition_info},
@@ -199,9 +247,12 @@ def main():
       "top1_score_probability_reliability":{m:reliability(a) for m,a in details.items()},
       "one_vs_rest_1x2_reliability":{m:outcome_reliability(a) for m,a in details.items()},
       "one_vs_rest_1x2_reliability_by_league":outcome_reliability_by_league(details),
-      "release_gate":{"historical_window_coverage":partition_feasible and all(w["league_window_minimums_met"] for w in windows),
+      "release_gate":{"historical_window_coverage":partition_feasible and all(w["all_models_minimums_met"] for w in windows),
+        "form_window_coverage":partition_feasible and all(w["model_window_minimums_met"].get("form",False) for w in windows),
+        "xg_window_coverage":partition_feasible and all(w["model_window_minimums_met"].get("xg",False) for w in windows),
+        "harman50_window_coverage":partition_feasible and all(w["model_window_minimums_met"].get("harman50",False) for w in windows),
         "prospective_locks":None,"prospective_lock_status":"NOT_QUERIED_BY_THIS_OFFLINE_SCRIPT","minimum_prospective_locks_required":100,
-        "decision":"HOLD","reason":"Retrospective windows cannot replace prospective, timestamped forecast locks; no model is promoted."}
+        "decision":"HOLD","reason":"Every model must independently meet the three-window minimum; retrospective windows cannot replace prospective, timestamped forecast locks."}
     }
     OUT.mkdir(exist_ok=True)
     (OUT/"three_window_validation.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
