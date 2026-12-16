@@ -98,6 +98,9 @@ def history_before_fixture(rows, kickoff):
 
 def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, now=None, lock_root=None, max_history_age_days=14, root=ROOT):
     now=now or datetime.now(timezone.utc)
+    workbook=Path(workbook)
+    if not workbook.exists():
+        return {"status":"SKIPPED","reason":"CANONICAL_WORKBOOK_NOT_PRESENT","created":0,"skipped":0}
     # This legacy route depends on Open-Matchday (non-commercial terms) and
     # ESPN public endpoints (commercial rights not established). Preserve all
     # existing locks, but never create new commercial locks from this route.
@@ -112,9 +115,6 @@ def create_locks(workbook, reconciliation_path, espn_path, open_manifest_path, n
         "historical_locks_preserved":True,
         "required_replacement":"StrikerAPI rights-cleared fixtures/results plus OpenFootball CC0 history",
     }
-    workbook=Path(workbook)
-    if not workbook.exists():
-        return {"status":"SKIPPED","reason":"CANONICAL_WORKBOOK_NOT_PRESENT","created":0,"skipped":0}
     rec=read_json(reconciliation_path); espn=read_json(espn_path); op=read_json(open_manifest_path)
     # Stale snapshots are not eligible for a prospective lock.
     for label,stamp in (("ESPN",espn.get("created_at_utc")),("OPEN_MATCHDAY",op.get("created_at_utc"))):
