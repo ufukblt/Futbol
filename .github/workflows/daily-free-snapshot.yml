@@ -18,6 +18,7 @@ name: Daily five-league free snapshot
       - "lock_xgmind_drafts.py"
       - "evaluate_xgmind_scorecard.py"
       - "research_validation.py"
+      - "verify_forecast_lock_hashes.py"
       - "test_bsd_collector.py"
   workflow_dispatch:
   schedule:
@@ -153,6 +154,9 @@ jobs:
       - name: Create pre-kickoff locks from the canonical private model
         if: steps.private_model.outputs.available == 'true'
         run: python create_prospective_locks.py --workbook "$RUNNER_TEMP/canonical_model.xlsx"
+      - name: Recompute SHA-256 for every local immutable forecast lock
+        if: steps.private_model.outputs.available == 'true'
+        run: python verify_forecast_lock_hashes.py
       - name: Sync append-only form locks to Supabase through GitHub OIDC
         if: steps.private_model.outputs.available == 'true'
         env:
