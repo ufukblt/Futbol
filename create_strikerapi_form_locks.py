@@ -270,10 +270,11 @@ def create_locks(results_csv: Path, fixtures_csv: Path, openfootball_csv: Path,
                 raise ValueError("source snapshot is not strictly pre-kickoff")
             if fixture.get("source_snapshot_id") != source_refs[league][1]:
                 raise ValueError("fixture row does not reference the expected scheduled snapshot")
-            freshness = team_freshness(history, league, hk, ak, target_day, max_history_age_days)
+            prior_history = [r for r in history if r["date"] < target_day]
+            freshness = team_freshness(prior_history, league, hk, ak, target_day, max_history_age_days)
             if not freshness["fresh"]:
                 raise ValueError("STALE_OR_MISSING_TEAM_HISTORY")
-            form = predict(history, league, hk, ak, "form")
+            form = predict(prior_history, league, hk, ak, "form")
             if form is None:
                 raise ValueError("INSUFFICIENT_VERIFIED_FORM_HISTORY")
             slug = LEAGUE_SLUGS[league]
