@@ -114,6 +114,27 @@ class ResearchValidationTests(unittest.TestCase):
             for league in leagues:
                 self.assertGreaterEqual(sum(r["league"]==league and (r["date"],r["league"],r["home"],r["away"]) in set(chunk[league]) for r in form),2)
 
+    def test_failed_partition_reports_date_cluster_sizes_and_best_near_miss(self):
+        leagues=["Bundesliga"]
+        counts=[1]*19+[42]
+        form=[]
+        day=1
+        for count in counts:
+            date=f"2026-01-{day:02d}"
+            for i in range(count):
+                form.append({"date":date,"league":"Bundesliga","home":f"H{day}-{i}","away":f"A{day}-{i}"})
+            day+=1
+        chunks,feasible,info=chronological_windows({"form":form},leagues,minimum=20)
+        diag=info["league_diagnostics"]["Bundesliga"]
+        self.assertFalse(feasible)
+        self.assertEqual(sum(diag["date_cluster_sizes"]),61)
+        self.assertEqual(len(diag["date_cluster_sizes"]),20)
+        near=diag["best_unconstrained_partition"]
+        self.assertEqual(sum(near["window_match_counts"]),61)
+        self.assertEqual(near["minimum_window_matches"],min(near["window_match_counts"]))
+        self.assertEqual(len(near["per_window_deficit"]),3)
+        self.assertFalse(near["same_day_boundary_splits"])
+
     def test_chronological_windows_never_split_same_day_to_fake_minimum(self):
         leagues=["A"]
         form=[]
