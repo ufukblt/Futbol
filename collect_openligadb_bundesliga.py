@@ -224,25 +224,53 @@ def date_cluster_partition(rows: list[dict], minimum: int = 20) -> dict:
     }
 
 
+def load_workbook_team_aliases(workbook: Path) -> dict:
+    wb = load_workbook(workbook, read_only=True, data_only=True)
+    aliases = {}
+    if "Takim_Adi_Denetimi" in wb.sheetnames:
+        values = list(wb["Takim_Adi_Denetimi"].iter_rows(values_only=True))
+        if values:
+            headers = {str(v).strip(): i for i, v in enumerate(values[0]) if v is not None}
+            required = ("Lig", "Kaynak takım adı", "Standart eşleşme anahtarı")
+            if all(name in headers for name in required):
+                for row in values[1:]:
+                    if all(row[headers[name]] is not None for name in required):
+                        aliases[(str(row[headers["Lig"]]), str(row[headers["Kaynak takım adı"]]))] = str(row[headers["Standart eşleşme anahtarı"]])
+    wb.close()
+    return aliases
+
+
 def compare_with_workbook(workbook: Path, verified: list[dict], today: date | None = None) -> dict:
     today = today or datetime.now(timezone.utc).date()
     matches = load_matches(workbook)
+    aliases = load_workbook_team_aliases(workbook)
+
+    def provider_key(name):
+        mapped = aliases.get(("Bundesliga", name))
+        return normalize_name(mapped) if mapped else normalize_name(normalized_team(name))
+
     current = [r for r in matches if r["league"] == "Bundesliga" and SEASON_START <= r["date"] <= today]
     workbook_index = {}
     for row in current:
-        key = (row["date"].isoformat(), normalized_team(row.get("home_key") or row["home"]),
-               normalized_team(row.get("away_key") or row["away"]))
+        key = (row["date"].isoformat(), normalize_name(row["home_key"]),
+               normalize_name(row["away_key"]))
         workbook_index.setdefault(key, []).append(row)
-    verified_keys = {(r["date"], r["home_key"], r["away_key"]): r for r in verified}
+    verified_keys = {}
+    for row in verified:
+        key = (row["date"], provider_key(row["home"]), provider_key(row["away"]))
+        normalized_row = {**row, "home_key": key[1], "away_key": key[2]}
+        if key in verified_keys:
+            raise ValueError(f"Duplicate verified source fixture key: {key}")
+        verified_keys[key] = normalized_row
     additions, conflicts, duplicates = [], [], []
     for key, row in verified_keys.items():
-        existing = workbook_index.get((key[0], key[1], key[2]), [])
+        existing = workbook_index.get(key, [])
         if not existing:
             additions.append(row)
         elif len(existing) > 1:
-            duplicates.append({"date": key[0], "home": row["home"], "away": row["away"], "reason": "WORKBOOK_DUPLICATE_KEY"})
+            duplicates.append({"date": row["date"], "home": row["home"], "away": row["away"], "reason": "WORKBOOK_DUPLICATE_KEY"})
         elif (int(existing[0]["hg"]), int(existing[0]["ag"])) != (row["home_goals"], row["away_goals"]):
-            conflicts.append({"date": key[0], "home": row["home"], "away": row["away"],
+            conflicts.append({"date": row["date"], "home": row["home"], "away": row["away"],
                               "workbook_score": [int(existing[0]["hg"]), int(existing[0]["ag"])],
                               "verified_score": [row["home_goals"], row["away_goals"]]})
     return {
