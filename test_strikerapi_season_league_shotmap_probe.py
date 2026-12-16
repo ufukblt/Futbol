@@ -65,7 +65,7 @@ class StrikerApiPerGamePitShotmapTests(unittest.TestCase):
     def test_already_ingested_game_ids_are_skipped_before_paid_shotmap_calls(self):
         caller, calls, _ = self.make_caller()
         excluded = {f"{slug}-{i}" for slug in ("bundesliga","soccer","laliga","seriea","ligue1")
-                    for i in range(3)}
+                    for i in range(4)}
         with tempfile.TemporaryDirectory() as tmp:
             summary = collect("key", Path(tmp), max_credits=200, reserve_credits=300,
                               season=2026, max_games_per_league=3,
