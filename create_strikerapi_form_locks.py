@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import unicodedata
@@ -216,8 +217,10 @@ def create_locks(results_csv: Path, fixtures_csv: Path, openfootball_csv: Path,
     open_manifest = json.loads(openfootball_private_manifest_path.read_text(encoding="utf-8"))
     if open_manifest.get("license") != "CC0-1.0" or open_manifest.get("identity") != "2014_15_to_2025_26":
         raise ValueError("Pinned OpenFootball CC0 manifest required")
+    csv_sha = hashlib.sha256(openfootball_csv.read_bytes()).hexdigest()
+    if csv_sha != open_manifest.get("csv_sha256"):
+        raise ValueError("OpenFootball CSV does not match private snapshot manifest")
     openfootball_by_league = {s["league"]: s for s in open_manifest.get("snapshots", [])}
-    history = load_history(openfootball_csv, results_csv)
 
     fixtures = read_csv(fixtures_csv)
     results_by_league = defaultdict(int)
@@ -236,6 +239,12 @@ def create_locks(results_csv: Path, fixtures_csv: Path, openfootball_csv: Path,
         open_time = parse_utc(open_manifest["retrieved_at_utc"])
         source_refs[league] = [final_id, scheduled_id, open_info["source_snapshot_id"]]
         source_times[league] = [final_time, scheduled_time, open_time]
+
+    history = load_history(openfootball_csv, results_csv)
+    expected_final_ids = {league: refs[0] for league, refs in source_refs.items()}
+    for row in history:
+        if row["source"] == "StrikerAPI_2026_27" and row.get("source_snapshot_id") != expected_final_ids[row["league"]]:
+            raise ValueError("StrikerAPI result row does not reference its verified final-results snapshot")
 
     created, skipped = [], []
     seen_ids = set()
