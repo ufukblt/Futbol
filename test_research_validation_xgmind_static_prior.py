@@ -62,8 +62,14 @@ class XGMindStaticPriorTests(unittest.TestCase):
             "home": "A", "away": "B", "home_key": "A", "away_key": "B",
             "hg": 9, "ag": 0, "hxg": 50.0, "axg": 0.0,
         })
+        baseline = evaluate_static_prior(self.make_rows(), date(2026, 7, 1))
         details = evaluate_static_prior(rows, date(2026, 7, 1))
-        self.assertEqual(len(details["xg"]), 4)
+        self.assertEqual(len(details["xg"]), 5)
+        baseline_by_key = {(r["date"], r["home"], r["away"]): r["log_loss"] for r in baseline["xg"]}
+        for row in details["xg"]:
+            key = (row["date"], row["home"], row["away"])
+            if key in baseline_by_key:
+                self.assertEqual(row["log_loss"], baseline_by_key[key])
 
 
 if __name__ == "__main__":
