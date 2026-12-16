@@ -11,6 +11,8 @@ on:
       - "research_validation.py"
       - "test_research_validation.py"
       - "openfootball_historical.py"
+      - "prepare_xgmind_prior_qa_workbook.py"
+      - "test_prepare_xgmind_prior_qa_workbook.py"
       - ".github/workflows/phase1-bundesliga-backfill-audit.yml"
   workflow_dispatch:
 
@@ -37,7 +39,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r requirements.txt
 
       - name: Test OpenLigaDB and ESPN reconciliation
-        run: python -m unittest -v test_collect_openligadb_bundesliga.py test_prepare_phase1_qa_workbook.py test_research_validation.py
+        run: python -m unittest -v test_collect_openligadb_bundesliga.py test_prepare_phase1_qa_workbook.py test_prepare_xgmind_prior_qa_workbook.py test_research_validation.py
 
       - name: Fetch canonical workbook privately with GitHub OIDC
         env:
@@ -93,6 +95,34 @@ jobs:
             | tee "$RUNNER_TEMP/three-window-summary.json"
           cp research_outputs/three_window_validation.json "$RUNNER_TEMP/three_window_validation.json"
 
+      - name: Download pinned XGMind CC BY 4.0 historical xG archive
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            "https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/ce718ae2d35190af89f4364026cd234de239ba35/data/european_football_xg_matches.csv" \
+            -o "$RUNNER_TEMP/xgmind_2025_26.csv" "$RUNNER_TEMP/xgmind_qa.manifest.json" "$RUNNER_TEMP/xgmind_three_window_validation.json"
+          sha256sum "$RUNNER_TEMP/xgmind_2025_26.csv"
+
+      - name: Build isolated XGMind 2025/26 xG prior QA copy
+        run: |
+          set -euo pipefail
+          python prepare_xgmind_prior_qa_workbook.py \
+            --workbook "$RUNNER_TEMP/bundesliga_qa.xlsx" \
+            --history-csv "$RUNNER_TEMP/xgmind_2025_26.csv" \
+            --out "$RUNNER_TEMP/xgmind_qa.xlsx" \
+            --evaluation-from 2026-07-01
+
+      - name: Validate XGMind prior-only xG and Harman on 2026/27 targets
+        run: |
+          set -euo pipefail
+          python research_validation.py \
+            --workbook "$RUNNER_TEMP/xgmind_qa.xlsx" \
+            --min-league-window 20 \
+            --evaluation-from 2026-07-01 \
+            --evaluation-to 2027-06-30 \
+            | tee "$RUNNER_TEMP/xgmind-three-window-summary.json"
+          cp research_outputs/three_window_validation.json "$RUNNER_TEMP/xgmind_three_window_validation.json"
+
       - name: Publish sanitized Phase 1 diagnostics
         if: always()
         run: |
@@ -118,26 +148,37 @@ jobs:
               hist=json.loads(h.read_text())
               lines.append(f"- Prior-season OpenFootball rows appended to QA copy: {hist.get('historical_rows_appended')}")
               lines.append(f"- Canonical workbook modified: {hist.get('canonical_workbook_modified')}")
-          v=out/"three-window-summary.json"
-          if v.exists():
+          def summarize_validation(path,label):
+              v=out/path
+              if not v.exists():
+                  lines.append(f"- {label}: validation report missing")
+                  return
               d=json.loads(v.read_text())
-              lines += ["", "## Three-window QA (2026/27 targets; prior season used only as Form history)", ""]
+              lines += ["", f"## {label}", ""]
               for w in d.get("windows",[]):
                   counts={lg:{m:w.get("by_league",{}).get(lg,{}).get(m,{}).get("matches",0) for m in ("form","xg","harman50")} for lg in ("Premier League","La Liga","Bundesliga","Serie A","Ligue 1")}
-                  lines.append(f"- Window {w['window']}: {json.dumps(counts,ensure_ascii=False)}; gates={w.get('model_window_minimums_met')}")
-              diag=d.get("method",{}).get("partition",{}).get("league_diagnostics",{}).get("Bundesliga",{})
-              lines.append(f"- Bundesliga date-cluster diagnostics: {json.dumps(diag,ensure_ascii=False)}")
+                  lines.append(f"- Window {w['window']}: {json.dumps(counts,ensure_ascii=False)}; model_gates={w.get('model_window_minimums_met')}")
+              lines.append(f"- Overall metrics: {json.dumps(d.get('overall_canonical_metrics',{}),ensure_ascii=False)}")
               lines.append(f"- Release gates: {json.dumps(d.get('release_gate',{}),ensure_ascii=False)}")
-          lines += ["", "Canonical workbook is never modified. Added rows have missing xG and are Form-only QA candidates; no model is promoted."]
+          summarize_validation("three_window_validation.json","OpenFootball Form-history QA (xG remains missing in prior rows)")
+          xm=out/"xgmind_qa.manifest.json"
+          if xm.exists():
+              md=json.loads(xm.read_text())
+              lines.append(f"- XGMind 2025/26 rows appended: {md.get('historical_rows_appended')}; by league={md.get('appended_by_league')}")
+              lines.append(f"- Current 2026/27 xG cleared from XGMind QA copy: rows={md.get('current_season_rows_with_any_xg_cleared')}, values={md.get('current_season_xg_values_cleared')}")
+              lines.append(f"- Teams without 3 prior XGMind xG matches: {json.dumps(md.get('current_teams_without_three_prior_xg_matches',{}),ensure_ascii=False)}")
+              lines.append("- XGMind license: CC BY 4.0; DOI 10.7910/DVN/IJ84J8; upstream raw-data provenance remains a production-clearance caveat.")
+          summarize_validation("xgmind_three_window_validation.json","XGMind 2025/26 prior-only xG QA (current-season XGMind xG excluded)")
+          lines += ["", "Canonical workbook is never modified. OpenFootball/ESPN supplemental rows are Form-only; XGMind prior-season xG is a separate QA track. No model is promoted."]
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
               f.write("\n".join(lines)+"\n")
           PY
 
-      - name: Retain only ODbL source payload and sanitized reports
+      - name: Retain source datasets and sanitized reports with attribution
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: phase1-bundesliga-openligadb-evidence
+          name: phase1-five-league-prior-xg-evidence
           path: |
             ${{ runner.temp }}/bundesliga_backfill/raw_openligadb.json
             ${{ runner.temp }}/bundesliga_backfill/manifest.json
@@ -146,12 +187,15 @@ jobs:
             ${{ runner.temp }}/openfootball_2025_26/manifest.json
             ${{ runner.temp }}/bundesliga_qa_with_history.manifest.json
             ${{ runner.temp }}/three_window_validation.json
+            ${{ runner.temp }}/xgmind_2025_26.csv
+            ${{ runner.temp }}/xgmind_qa.manifest.json
+            ${{ runner.temp }}/xgmind_three_window_validation.json
           retention-days: 90
           if-no-files-found: error
 
       - name: Remove private workbook and runner-local QA copies
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/canonical_model.xlsx" "$RUNNER_TEMP/bundesliga_qa.xlsx" "$RUNNER_TEMP/bundesliga_qa_with_history.xlsx"
-          rm -f "$RUNNER_TEMP/bundesliga_backfill_summary.json" "$RUNNER_TEMP/three-window-summary.json"
+          rm -f "$RUNNER_TEMP/canonical_model.xlsx" "$RUNNER_TEMP/bundesliga_qa.xlsx" "$RUNNER_TEMP/bundesliga_qa_with_history.xlsx" "$RUNNER_TEMP/xgmind_qa.xlsx"
+          rm -f "$RUNNER_TEMP/bundesliga_backfill_summary.json" "$RUNNER_TEMP/three-window-summary.json" "$RUNNER_TEMP/xgmind-three-window-summary.json" "$RUNNER_TEMP/xgmind_2025_26.csv"
           rm -rf "$RUNNER_TEMP/bundesliga_backfill" "$RUNNER_TEMP/openfootball_2025_26"
