@@ -147,7 +147,7 @@ def collect(api_key, out: Path, max_credits=100, reserve_credits=300,
                 if remaining is None or remaining - COSTS["get_schedule"] < reserve_credits:
                     stop_reason = "PIT_XG_RESERVE_PROTECTED"
                     break
-                payload = call("get_schedule", league, slug, {"league": slug})
+                payload = call("get_schedule", league, slug, {"days": 7, "league": slug})
                 if payload is None:
                     break
                 try:
