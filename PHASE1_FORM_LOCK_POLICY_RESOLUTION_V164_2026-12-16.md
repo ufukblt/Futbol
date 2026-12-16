@@ -68,6 +68,10 @@ Read-only catalog inspection confirmed:
 - `trg_forecast_locks_immutable` runs before UPDATE or DELETE and calls `prevent_forecast_lock_mutation()`, which raises an exception.
 - No forecast lock or audit row was modified by this audit.
 
+### Audit table immutability
+
+The same read-only catalog check confirmed that `public.football_forecast_audits` has RLS enabled, no `anon` or `authenticated` SELECT/INSERT privileges, and a `BEFORE UPDATE OR DELETE` trigger (`trg_forecast_audits_immutable`) that raises an exception. Both forecast locks and post-match audits are append-only at the database layer.
+
 ## 4. Private workbook delivery
 
 The private canonical workbook delivery path is operational:
