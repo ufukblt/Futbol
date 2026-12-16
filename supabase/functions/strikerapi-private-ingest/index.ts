@@ -5,10 +5,13 @@ const JWKS = createRemoteJWKSet(new URL("https://token.actions.githubusercontent
 const EXPECTED_AUD = "supabase-strikerapi-lineup-ingest";
 const EXPECTED_REPO = "ufukblt/Futbol";
 const EXPECTED_REF = "refs/heads/main";
-const EXPECTED_WORKFLOW = "ufukblt/Futbol/.github/workflows/private-strikerapi-lineup-availability.yml@refs/heads/main";
+const EXPECTED_WORKFLOWS = new Set([
+  "ufukblt/Futbol/.github/workflows/private-strikerapi-lineup-availability.yml@refs/heads/main",
+  "ufukblt/Futbol/.github/workflows/private-strikerapi-season-prior-xg.yml@refs/heads/main"
+]);
 const LEAGUES = new Set(["Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1"]);
 const COSTS: Record<string, number> = {
-  get_data_status: 1, get_schedule: 2, get_availability: 10, get_lineups: 5
+  get_data_status: 1, get_schedule: 2, get_availability: 10, get_lineups: 5, get_team_stats: 5
 };
 
 function response(status: number, body: Record<string, unknown>) {
@@ -39,7 +42,7 @@ Deno.serve(async (req: Request) => {
       issuer: "https://token.actions.githubusercontent.com", audience: EXPECTED_AUD
     });
     if (claims.repository !== EXPECTED_REPO || claims.ref !== EXPECTED_REF ||
-        claims.workflow_ref !== EXPECTED_WORKFLOW ||
+        !EXPECTED_WORKFLOWS.has(String(claims.workflow_ref || "")) ||
         !["push", "workflow_dispatch"].includes(String(claims.event_name || ""))) {
       return response(403, { error: "GITHUB_WORKFLOW_NOT_AUTHORIZED" });
     }
