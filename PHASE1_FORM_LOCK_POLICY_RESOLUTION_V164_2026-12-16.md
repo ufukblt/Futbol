@@ -86,7 +86,7 @@ The private canonical workbook delivery path is operational:
 
 ## 5. Outcome and remaining gates
 
-Current post-match audit table: 5 audit rows for 5 distinct forecasts. This is not yet enough for three prospective outcome-evaluation windows.
+Current post-match audit table: 8 rows for 8 distinct forecasts: 3 Form-only ESPN audits (La Liga, Premier League, Serie A; one each) plus 5 separate PitchAPI audits. The 3 Form audits were recovered by the 7-day ESPN scoreboard lookback, hash-verified locally, and ingested into Supabase through the new OIDC-protected append-only Form audit endpoint. This is not yet enough for three prospective outcome-evaluation windows.
 
 The current 2026/27 canonical workbook still has 61 Bundesliga rows across 20 distinct dates; three non-split windows of at least 20 matches cannot be formed from that current-season sample. The separate 12-season OpenFootball cohort closes the historical **Form-only retrospective** gap, not the current-season xG/Harman validation gap.
 
