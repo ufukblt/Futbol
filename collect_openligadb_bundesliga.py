@@ -30,11 +30,36 @@ SEASON_START = date(2026, 7, 1)
 USER_AGENT = "FutbolPhase1Audit/1.0 (+https://github.com/ufukblt/Futbol)"
 
 
+# Explicit, deterministic ESPN/OpenLigaDB name variants. No fuzzy matching.
+TEAM_ALIASES = {
+    "bayern munich": "fc bayern munchen",
+    "bayern munchen": "fc bayern munchen",
+    "mainz": "1 fsv mainz 05",
+    "mainz 05": "1 fsv mainz 05",
+    "paderborn": "sc paderborn 07",
+    "union berlin": "1 fc union berlin",
+    "elversberg": "sv 07 elversberg",
+    "bayer leverkusen": "bayer 04 leverkusen",
+    "cologne": "1 fc koln",
+    "koln": "1 fc koln",
+    "hoffenheim": "tsg 1899 hoffenheim",
+    "dortmund": "borussia dortmund",
+    "hamburg": "hamburger sv",
+    "freiburg": "sc freiburg",
+    "werder bremen": "sv werder bremen",
+    "augsburg": "fc augsburg",
+    "schalke 04": "fc schalke 04",
+    "stuttgart": "vfb stuttgart",
+    "leipzig": "rb leipzig",
+}
+
+
 def normalized_team(value: str) -> str:
     value = unicodedata.normalize("NFKD", str(value or ""))
     value = "".join(ch for ch in value if not unicodedata.combining(ch))
     value = value.casefold()
-    return re.sub(r"[^a-z0-9]+", " ", value).strip()
+    key = re.sub(r"[^a-z0-9]+", " ", value).strip()
+    return TEAM_ALIASES.get(key, key)
 
 
 def fetch_json(url: str) -> tuple[object, bytes]:
