@@ -64,4 +64,38 @@ class StrikerCollectorTests(unittest.TestCase):
                 self.assertEqual(mocked.call_count,1)
                 self.assertEqual(m["estimated_credits_used"],5)
 
+    def test_availability_queries_are_deduplicated_by_league_and_team(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csvp=Path(tmp)/"games.csv"
+            csvp.write_text(
+                "game_id,league,home_team_id,away_team_id\n"
+                "123,Premier League,H1,A1\n"
+                "124,Premier League,H1,A2\n",
+                encoding="utf-8"
+            )
+            with patch.object(sc,"post",return_value=({"data":{"players":[]}},200,{})) as mocked:
+                m=sc.collect(csvp,Path(tmp)/"out","key",25,False,False,True,0)
+                calls=[x for x in mocked.call_args_list if x.args[0]=="get_availability"]
+                self.assertEqual(len(calls),3)
+                self.assertEqual(m["estimated_credits_used"],25)
+                self.assertIn("does not provide injury reports",m["availability_semantics"])
+                self.assertEqual(len({x.args[1]["team"] for x in calls}),3)
+
+    def test_squad_queries_are_deduplicated_and_separately_budgeted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csvp=Path(tmp)/"games.csv"
+            csvp.write_text(
+                "game_id,league,home_team_id,away_team_id\n"
+                "123,Premier League,H1,A1\n"
+                "124,Premier League,H1,A2\n",
+                encoding="utf-8"
+            )
+            with patch.object(sc,"post",return_value=({"data":{"players":[]}},200,{})) as mocked:
+                m=sc.collect(csvp,Path(tmp)/"out","key",16,False,False,False,0,False,False,None,5,False,True)
+                calls=[x for x in mocked.call_args_list if x.args[0]=="get_squad"]
+                self.assertEqual(len(calls),3)
+                self.assertEqual(m["estimated_credits_used"],16)
+                self.assertIn("not proof of fitness",m["squad_semantics"])
+                self.assertEqual([x.args[1]["team"] for x in calls],["H1","A1","A2"])
+
 if __name__=="__main__": unittest.main()

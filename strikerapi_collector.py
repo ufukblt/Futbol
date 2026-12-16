@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 BASE = "https://mcp.strikerapi.com/v1"
-COSTS = {"get_odds": 5, "get_lineups": 5, "get_line_movement": 10, "get_availability": 5, "get_team_stats": 5, "get_shot_map": 10, "get_data_status": 1}
+COSTS = {"get_odds": 5, "get_lineups": 5, "get_line_movement": 10, "get_availability": 5, "get_squad": 2, "get_team_stats": 5, "get_shot_map": 10, "get_data_status": 1}
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
@@ -53,14 +53,18 @@ def read_games(path):
         raise ValueError("CSV must include game_id,league; optional home_team,away_team,home_team_id,away_team_id.")
     return rows
 
-def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,include_availability,delay, include_team_stats=False, include_shot_map=False, season=None, last=5, include_data_status=False):
+def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,include_availability,delay, include_team_stats=False, include_shot_map=False, season=None, last=5, include_data_status=False, include_squad=False):
     rows=read_games(csv_path)
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
     manifest={"schema":"strikerapi-sampled-snapshot-v1","created_at_utc":utc_now(),
               "budget_credits":max_credits,"estimated_credits_used":0,"records":[],"errors":[],
-              "availability_semantics":"StrikerAPI get_availability reports recent matchday-squad absence and likely red-card suspension only; it explicitly does not provide injury reports. Never map absent to injured."}
+              "availability_semantics":"StrikerAPI get_availability reports recent matchday-squad absence and likely red-card suspension only; it explicitly does not provide injury reports. Never map absent to injured.",
+              "lineup_semantics":"get_lineups returns the announced team sheet, usually about one hour before kickoff; it is confirmed XI, not a probable-XI forecast.",
+              "squad_semantics":"get_squad returns registered players, not proof of fitness or match availability."}
     calls=[]
     team_stats_seen=set()
+    availability_seen=set()
+    squad_seen=set()
     if include_data_status:
         calls.append(("get_data_status",{}, "all_datasets"))
     for row in rows:
@@ -72,11 +76,15 @@ def collect(csv_path,out,api_key,max_credits,include_movement,include_lineups,in
             calls.append(("get_lineups",{"game_id":gid,"league":league},gid))
         if include_movement:
             calls.append(("get_line_movement",{"game_id":gid,"league":league},gid))
-        if include_availability:
-            for side in ("home","away"):
-                team=(row.get(f"{side}_team_id") or row.get(f"{side}_team") or "").strip()
-                if team:
-                    calls.append(("get_availability",{"team":team,"league":league,"absent_only":False},f"{gid}_{side}_{team}"))
+        for side in ("home","away"):
+            team=(row.get(f"{side}_team_id") or row.get(f"{side}_team") or "").strip()
+            team_key=(league,team)
+            if team and include_availability and team_key not in availability_seen:
+                calls.append(("get_availability",{"team":team,"league":league,"absent_only":False},f"{league}_{team}"))
+                availability_seen.add(team_key)
+            if team and include_squad and team_key not in squad_seen:
+                calls.append(("get_squad",{"team":team,"league":league},f"{league}_{team}"))
+                squad_seen.add(team_key)
         if include_team_stats:
             for side in ("home","away"):
                 team=(row.get(f"{side}_team_id") or row.get(f"{side}_team") or "").strip()
@@ -143,7 +151,8 @@ def main():
     p.add_argument("--max-credits",type=int,default=100,help="Hard per-run budget ceiling; never exceed.")
     p.add_argument("--include-movement",action="store_true")
     p.add_argument("--include-lineups",action="store_true")
-    p.add_argument("--include-availability",action="store_true")
+    p.add_argument("--include-availability",action="store_true",help="Fetch recent-squad absence signals; not injury reports. Deduplicated per team/league.")
+    p.add_argument("--include-squad",action="store_true",help="Fetch registered squads once per team/league; does not establish fitness.")
     p.add_argument("--include-team-stats",action="store_true",help="Fetch per-team recent xG/xGA; 5 credits per team.")
     p.add_argument("--include-shot-map",action="store_true",help="Fetch post-match shot-level xG; 10 credits per match.")
     p.add_argument("--include-data-status",action="store_true",help="Fetch provider freshness and known-gap status; 1 credit.")
@@ -159,6 +168,6 @@ def main():
         if a.max_credits<5: p.error("--max-credits must be at least 5")
         if a.last < 1 or a.last > 20: p.error("--last must be between 1 and 20")
         collect(a.games,a.out,key,a.max_credits,a.include_movement,a.include_lineups,a.include_availability,a.delay,
-                a.include_team_stats,a.include_shot_map,a.season,a.last,a.include_data_status)
+                a.include_team_stats,a.include_shot_map,a.season,a.last,a.include_data_status,a.include_squad)
 
 if __name__=="__main__": main()
