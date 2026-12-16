@@ -56,13 +56,16 @@ class RecentFormHistoryTests(unittest.TestCase):
         self.assertEqual(at_cutoff["home"]["age_days"],5)
 
     def test_legacy_noncommercial_unverified_source_route_is_held(self):
-        result=create_locks(
-            workbook=Path("/does/not/exist.xlsx"),
-            reconciliation_path=Path("/does/not/exist-reconciliation.json"),
-            espn_path=Path("/does/not/exist-espn.json"),
-            open_manifest_path=Path("/does/not/exist-open.json"),
-            now=datetime(2026,12,17,tzinfo=timezone.utc),
-        )
+        with tempfile.TemporaryDirectory() as tmp:
+            workbook=Path(tmp)/"present.xlsx"
+            workbook.write_bytes(b"private workbook placeholder; guard must run before parsing")
+            result=create_locks(
+                workbook=workbook,
+                reconciliation_path=Path(tmp)/"missing-reconciliation.json",
+                espn_path=Path(tmp)/"missing-espn.json",
+                open_manifest_path=Path(tmp)/"missing-open.json",
+                now=datetime(2026,12,17,tzinfo=timezone.utc),
+            )
         self.assertEqual(result["status"],"HELD")
         self.assertEqual(result["created"],0)
         self.assertEqual(result["created_records"],[])
