@@ -114,6 +114,28 @@ class BundesligaSupplementTests(unittest.TestCase):
             original.close()
             copy.close()
 
+
+    def test_workbook_aliases_prevent_duplicate_source_supplement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)/"canonical.xlsx"
+            make_workbook(source,[{
+                "date":"2026-08-29","home":"Mainz 05","away":"Paderborn",
+                "home_goals":1,"away_goals":0,
+            }])
+            wb=load_workbook(source)
+            aliases=wb.create_sheet("Takim_Adi_Denetimi")
+            aliases.append(["Lig","Kaynak takım adı","Standart eşleşme anahtarı"])
+            aliases.append(["Bundesliga","1. FSV Mainz 05","Mainz 05"])
+            aliases.append(["Bundesliga","SC Paderborn 07","Paderborn"])
+            wb.save(source)
+            wb.close()
+            verified=openligadb_final_rows([openliga_match(
+                day="2026-08-29",home="1. FSV Mainz 05",away="SC Paderborn 07",hg=1,ag=0
+            )])
+            result=compare_with_workbook(source,verified,today=date(2026,12,17))
+            self.assertEqual(result["verified_missing_from_workbook"],0)
+            self.assertEqual(len(result["verified_score_conflicts_with_workbook"]),0)
+
     def test_existing_score_conflict_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "canonical.xlsx"
