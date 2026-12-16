@@ -73,7 +73,8 @@ class StrikerApiResultsFixturesTests(unittest.TestCase):
             fixtures = list(csv.DictReader((Path(tmp) / "fixtures.csv").open(encoding="utf-8")))
             self.assertEqual(len(results), 10)
             self.assertEqual(len(fixtures), 5)
-            self.assertTrue(all(r["source_snapshot_id"].startswith("strikerapi_list_games:") for r in results + fixtures))
+            import re
+            self.assertTrue(all(re.match(r"^strikerapi_list_games:[a-z0-9_]+:\\d{13}:[0-9a-f]{64}$", r["source_snapshot_id"]) for r in results + fixtures))
 
     def test_current_credit_balance_below_reserve_stops_before_list_games(self):
         caller, calls, balance = self.make_caller(start_balance=48)
