@@ -339,7 +339,7 @@ def create_locks(results_csv: Path, fixtures_csv: Path, openfootball_csv: Path,
         "source_rights_cleared": True,
         "history_source": "OpenFootball CC0 + StrikerAPI current-season results",
     }
-    (lock_root / "latest_run.json").write_text(json.dumps(latest, ensure_ascii=False, indent=2), encoding="utf-8")
+    (lock_root / "rights_cleared_latest_run.json").write_text(json.dumps(latest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(latest, ensure_ascii=False))
     return latest
 
