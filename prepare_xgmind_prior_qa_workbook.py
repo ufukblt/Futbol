@@ -54,7 +54,7 @@ def parse_excel_date(value):
 
 
 def prepare(workbook:Path,history_csv:Path,output:Path,
-            evaluation_from:EVALUATION_FROM.__class__=EVALUATION_FROM) -> dict:
+            evaluation_from:date=EVALUATION_FROM) -> dict:
     canonical_before=hashlib.sha256(workbook.read_bytes()).hexdigest()
     aliases=read_aliases(workbook)
     loaded=load_matches(workbook)
@@ -136,12 +136,16 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
     source_col=next((headers.index(x) for x in ("Veri Kaynağı","Kaynak","Source") if x in headers),None)
     season_col=next((headers.index(x) for x in ("Sezon","Season") if x in headers),None)
 
-    cleared=0
+    cleared_rows=0
+    cleared_values=0
     for rownum in range(2,ws.max_row+1):
         day=parse_excel_date(ws.cell(rownum,idx["Tarih"]+1).value)
         if day>=evaluation_from:
-            if ws.cell(rownum,idx["Ev xG"]+1).value is not None or ws.cell(rownum,idx["Dep xG"]+1).value is not None:
-                cleared+=1
+            home_xg_value=ws.cell(rownum,idx["Ev xG"]+1).value
+            away_xg_value=ws.cell(rownum,idx["Dep xG"]+1).value
+            if home_xg_value is not None or away_xg_value is not None:
+                cleared_rows+=1
+            cleared_values+=int(home_xg_value is not None)+int(away_xg_value is not None)
             ws.cell(rownum,idx["Ev xG"]+1).value=None
             ws.cell(rownum,idx["Dep xG"]+1).value=None
 
@@ -184,7 +188,7 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
         "source_2025_26_counts":dict(all_source_counts),
         "historical_rows_appended":len(raw),
         "appended_by_league":dict(appended_by_league),
-        "current_season_xg_cells_cleared":cleared,
+        "current_season_rows_with_any_xg_cleared":cleared_rows,\n        "current_season_xg_values_cleared":cleared_values,
         "current_season_xg_used":False,
         "current_season_team_counts":{k:len(v) for k,v in current_teams.items()},
         "current_teams_without_three_prior_xg_matches":teams_without_prior,
