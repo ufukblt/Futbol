@@ -156,7 +156,7 @@ def collect(api_key, out: Path, max_credits=200, reserve_credits=300,
             "kickoff_utc": None, "retrieved_at_utc": retrieved,
             "request_params": params, "http_status": status,
             "credits_charged": cost, "canonical_payload": canonical,
-            "payload_sha256": digest, "payload_bytes": size, "snapshot_time_ms": retrieved_ms,
+            "payload_sha256": digest, "payload_bytes": size,
         })
         spent += cost
         remaining = remaining_credits(headers)
