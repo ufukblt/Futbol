@@ -21,7 +21,7 @@ def verify(path: Path):
     return actual == stored, actual
 
 def main():
-    files = sorted(p for p in LOCK_DIR.glob("*.json") if p.name != "latest_run.json")
+    files = sorted(p for p in LOCK_DIR.glob("*.json") if p.name not in {"latest_run.json", "rights_cleared_latest_run.json"})
     passed, failed = [], []
     for path in files:
         ok, detail = verify(path)
