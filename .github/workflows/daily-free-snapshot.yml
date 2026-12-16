@@ -184,7 +184,7 @@ jobs:
       - name: Recompute SHA-256 for every local immutable forecast lock
         if: steps.private_model.outputs.available == 'true'
         run: python verify_forecast_lock_hashes.py
-      - name: Sync append-only form locks to Supabase through GitHub OIDC
+      - name: Sync only newly created rights-cleared form locks to Supabase through GitHub OIDC
         if: steps.private_model.outputs.available == 'true'
         env:
           LOCK_INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/form-forecast-lock-ingest
@@ -193,28 +193,29 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          from datetime import datetime, timezone
           root=Path("forecast_locks")
-          now=datetime.now(timezone.utc)
+          latest=json.loads((root/"latest_run.json").read_text(encoding="utf-8"))
+          created=latest.get("created_records",[])
+          ids={str(x.get("forecast_id")) for x in created if x.get("forecast_id")}
           fresh=[]
-          stale=0
           invalid=0
-          for path in sorted(root.glob("*.json")):
-              if path.name == "latest_run.json":
-                  continue
-              record=json.loads(path.read_text(encoding="utf-8"))
-              if record.get("predictions",{}).get("form") is None:
-                  continue
-              try:
-                  locked=datetime.fromisoformat(record["locked_at_utc"].replace("Z","+00:00"))
-                  if locked.tzinfo is None:
-                      raise ValueError("timezone missing")
-              except Exception:
+          for fid in sorted(ids):
+              path=root/f"{fid}.json"
+              if not path.exists():
                   invalid+=1
                   continue
-              age=(now-locked.astimezone(timezone.utc)).total_seconds()
-              if age < -120 or age > 23*60*60:
-                  stale+=1
+              record=json.loads(path.read_text(encoding="utf-8"))
+              try:
+                  from datetime import datetime, timezone
+                  locked=datetime.fromisoformat(record["locked_at_utc"].replace("Z","+00:00"))
+                  cutoff=datetime.fromisoformat(record["input_cutoff_utc"].replace("Z","+00:00"))
+                  kickoff=datetime.fromisoformat(record["kickoff_utc"].replace("Z","+00:00"))
+                  if any(x.tzinfo is None for x in (locked,cutoff,kickoff)):
+                      raise ValueError("timezone missing")
+                  if not (cutoff <= locked < kickoff):
+                      raise ValueError("invalid pre-kickoff timestamp order")
+              except Exception:
+                  invalid+=1
                   continue
               fresh.append(record)
           out=Path(os.environ["RUNNER_TEMP"])
@@ -222,8 +223,13 @@ jobs:
               batch=fresh[start:start+50]
               payload={"schema":"form-forecast-locks-v1","locks":batch}
               (out/f"form-lock-batch-{start//50:03d}.json").write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
-          print(f"FORM_LOCKS_PREPARED: {len(fresh)} fresh records in {(len(fresh)+49)//50} batches; stale_skipped={stale}; invalid_timestamp_skipped={invalid}")
+          print(f"FORM_LOCKS_PREPARED: {len(fresh)} newly created records; invalid_skipped={invalid}")
           PY
+          COUNT="$(python -c 'import json; from pathlib import Path; p=Path("forecast_locks/latest_run.json"); print(len(json.loads(p.read_text()).get("created_records",[])))')"
+          if [ "$COUNT" = "0" ]; then
+            echo "No new locks were created; existing immutable records were not re-ingested."
+            exit 0
+          fi
           OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-form-forecast-lock-ingest")"
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
           for payload in "$RUNNER_TEMP"/form-lock-batch-*.json; do
