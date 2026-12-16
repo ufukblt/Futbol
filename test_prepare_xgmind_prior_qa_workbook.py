@@ -101,9 +101,15 @@ class PrepareXgmindPriorQaTests(unittest.TestCase):
             manifest=prepare(source,history,output)
             self.assertTrue(any(x["source_name"]=="Tottenham" and x["canonical_key"]=="spurs"
                                 for x in manifest["xgmind_source_aliases_added_to_qa_copy"]))
+            qa_wb=load_workbook(output,data_only=True)
+            alias_rows=list(qa_wb["Takim_Adi_Denetimi"].iter_rows(values_only=True))
+            self.assertIn(("Premier League","Tottenham","Spurs"), alias_rows)
+            qa_wb.close()
             loaded=load_matches(output)
-            prior=[r for r in loaded if r["date"]<date(2026,7,1) and r["league"]=="Premier League"]
-            self.assertTrue(any(r["home_key"]=="spurs" or r["away_key"]=="spurs" for r in prior))
+            source_rows=[r for r in loaded if r["league"]=="Premier League" and
+                         (r["home"]=="Tottenham" or r["away"]=="Tottenham")]
+            self.assertGreater(len(source_rows),0)
+            self.assertTrue(any(r["home_key"]=="spurs" or r["away_key"]=="spurs" for r in source_rows))
             self.assertEqual(manifest["canonical_sha256_before"],manifest["canonical_sha256_after"])
 
     def test_rejects_unexpected_source_provider(self):
