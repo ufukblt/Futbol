@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create immutable pre-kickoff locks from reconciled ESPN/Open-Matchday fixtures."""
+"""Legacy ESPN/Open-Matchday lock route; held until a rights-cleared source path is used."""
 from __future__ import annotations
 import argparse, csv, hashlib, json
 from datetime import datetime, timezone
