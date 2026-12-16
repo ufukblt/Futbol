@@ -93,8 +93,8 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
             if source_key in seen_source_keys:
                 raise ValueError(f"Duplicate XGMind source match key: {source_key}")
             seen_source_keys.add(source_key)
-            if home_key not in current_teams[league] and away_key not in current_teams[league]:
-                continue
+            # Retain the complete five-league prior season so league xG
+            # baselines are not biased by filtering out relegated/promoted clubs.
             key=(day.isoformat(),league,home_key,away_key)
             if key in seen_keys:
                 raise ValueError(f"Duplicate XGMind canonical match key: {key}")
@@ -192,6 +192,7 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
         "evaluation_period":{"from":evaluation_from.isoformat(),"to":"2027-06-30"},
         "source_2025_26_counts":dict(all_source_counts),
         "historical_rows_appended":len(raw),
+        "prior_history_scope":"Complete five-league XGMind 2025/26 cohort; all teams retained for unbiased league xG baselines.",
         "appended_by_league":dict(appended_by_league),
         "current_season_rows_with_any_xg_cleared":cleared_rows,
         "current_season_xg_values_cleared":cleared_values,
