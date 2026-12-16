@@ -135,7 +135,9 @@ def collect(api_key, out: Path, max_credits=200, reserve_credits=300,
         if remaining is not None and remaining - cost < reserve_credits:
             stop_reason = "PIT_CREDIT_RESERVE_PROTECTED"
             return None
-        retrieved = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        retrieved_dt = datetime.now(timezone.utc)
+        retrieved_ms = int(retrieved_dt.timestamp() * 1000)
+        retrieved = datetime.fromtimestamp(retrieved_ms / 1000, timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         try:
             payload, status, headers = caller(endpoint, params, api_key)
         except RuntimeError as exc:
@@ -154,7 +156,7 @@ def collect(api_key, out: Path, max_credits=200, reserve_credits=300,
             "kickoff_utc": None, "retrieved_at_utc": retrieved,
             "request_params": params, "http_status": status,
             "credits_charged": cost, "canonical_payload": canonical,
-            "payload_sha256": digest, "payload_bytes": size,
+            "payload_sha256": digest, "payload_bytes": size, "snapshot_time_ms": retrieved_ms,
         })
         spent += cost
         remaining = remaining_credits(headers)
@@ -162,7 +164,7 @@ def collect(api_key, out: Path, max_credits=200, reserve_credits=300,
             stop_reason = "CREDIT_HEADER_MISSING_STOPPED"
         return {
             "payload": payload, "identity": identity, "retrieved_at_utc": retrieved,
-            "payload_sha256": digest, "payload_bytes": size,
+            "payload_sha256": digest, "payload_bytes": size, "snapshot_time_ms": retrieved_ms,
         }
 
     status_record = call("get_data_status", None, "all_datasets", {})
@@ -192,7 +194,7 @@ def collect(api_key, out: Path, max_credits=200, reserve_credits=300,
                     for row in rows:
                         row["source_snapshot_id"] = (
                             f"strikerapi_list_games:{identity}:"
-                            f"{record['retrieved_at_utc']}:{record['payload_sha256']}"
+                            f"{record['snapshot_time_ms']}:{record['payload_sha256']}"
                         )
                     if status == "final":
                         results.extend(rows)
