@@ -1,7 +1,7 @@
 {
   "status": "OK",
   "created": 0,
-  "skipped": 385,
+  "skipped": 389,
   "created_records": [],
   "skipped_records": [
     {
@@ -485,11 +485,27 @@
       "reason": "ALREADY_LOCKED"
     },
     {
+      "event_id": "401882745",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
       "event_id": "401882744",
       "reason": "ALREADY_LOCKED"
     },
     {
+      "event_id": "401882740",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401882746",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
       "event_id": "401882743",
+      "reason": "ALREADY_LOCKED"
+    },
+    {
+      "event_id": "401882741",
       "reason": "ALREADY_LOCKED"
     },
     {
