@@ -125,8 +125,13 @@ jobs:
           fi
           EXPECTED_SHA="$(awk 'tolower($1)=="x-model-sha256:" {gsub("\r","",$2); print $2}' "$HEADER_PATH")"
           ACTUAL_SHA="$(sha256sum "$MODEL_PATH" | awk '{print $1}')"
+          CANONICAL_SHA="20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2"
           if [ -z "$EXPECTED_SHA" ] || [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
             echo "Private model SHA-256 transfer verification failed" >&2
+            exit 1
+          fi
+          if [ "$ACTUAL_SHA" != "$CANONICAL_SHA" ]; then
+            echo "Private workbook differs from the approved canonical 529-match workbook SHA-256" >&2
             exit 1
           fi
           echo "available=true" >> "$GITHUB_OUTPUT"
