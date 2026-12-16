@@ -1,0 +1,76 @@
+{
+  "forecast_id": "fra-1-401876366",
+  "created_at_utc": "2026-12-16T18:11:00.575336+00:00",
+  "kickoff_utc": "2027-01-03T14:00:00+00:00",
+  "input_cutoff_utc": "2026-12-16T18:11:00.575336+00:00",
+  "league": "Ligue 1",
+  "home": "Le Mans FC",
+  "away": "Olympique Lyonnais",
+  "source_event_id": "401876366",
+  "model_version": "form-v1-last5-chronological-freshness-guard",
+  "source_snapshot_ids": [
+    "canonical_workbook:20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2",
+    "open-matchday:2026-12-16T18:10:17.126628+00:00:b879f2b69fe8a69ec11f8361365322d75e6b19826df976181b0b985d94d46178",
+    "espn:2026-12-16T18:10:18.889965+00:00:f9fec9ebb7ef55425c9b358fe1d9b32aa7029501c443c5adbfeef4ed586dc504",
+    "fixture_reconciliation:25048aefaefec5cdb1080d12622ed71740751ec58e12b14581627860b361c6be"
+  ],
+  "predictions": {
+    "form": {
+      "lambda_home": 1.0597,
+      "lambda_away": 0.9,
+      "p_home": 0.386654,
+      "p_draw": 0.310929,
+      "p_away": 0.302417,
+      "score": "1-0",
+      "score_probability": 0.149313,
+      "top3": [
+        {
+          "score": "1-0",
+          "p": 0.149313
+        },
+        {
+          "score": "0-0",
+          "p": 0.140902
+        },
+        {
+          "score": "1-1",
+          "p": 0.134381
+        }
+      ]
+    },
+    "xg": null,
+    "harman50": null
+  },
+  "data_quality": {
+    "fixture_identity": "MATCHED_BY_EXPLICIT_ALIAS_AND_DATE_ACROSS_TWO_SOURCES",
+    "historical_xg": "NOT_USED_SOURCE_AND_POINT_IN_TIME_CLEARANCE_REQUIRED",
+    "form_history_source": "CANONICAL_WORKBOOK_PLUS_OPEN_MATCHDAY_COMPLETED_RESULTS",
+    "form_history_merge": {
+      "result_files_read": 5,
+      "recent_completed_rows_added": 173,
+      "conflicting_duplicate_rows": []
+    },
+    "team_history_freshness": {
+      "fresh": true,
+      "max_age_days": 14,
+      "home": {
+        "last_match_date": "2026-12-12",
+        "age_days": 4
+      },
+      "away": {
+        "last_match_date": "2026-12-13",
+        "age_days": 3
+      }
+    },
+    "form_history_max_age_days": 14,
+    "confirmed_lineups": "NOT_AVAILABLE",
+    "injuries_suspensions": "NOT_AVAILABLE",
+    "bookmaker_odds": "NOT_AVAILABLE",
+    "referee_cards": "NOT_AVAILABLE",
+    "same_day_history": "EXCLUDED",
+    "model_scope": "FORM_ONLY_UNTIL_XG_SOURCE_IS_POINT_IN_TIME_AND_RIGHTS_CLEARED",
+    "same_day_history_excluded": true
+  },
+  "locked_at_utc": "2026-12-16T18:11:00.575336+00:00",
+  "record_sha256": "f56e214930e205c7ec9d68b34bdaf0ae63aefee9c7f950d79d3a21b24f9637e8"
+}

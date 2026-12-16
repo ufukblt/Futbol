@@ -1,8 +1,191 @@
 {
   "status": "OK",
-  "created": 0,
-  "skipped": 373,
-  "created_records": [],
+  "created": 26,
+  "skipped": 363,
+  "created_records": [
+    {
+      "forecast_id": "esp-1-401882693",
+      "event_id": "401882693",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882696",
+      "event_id": "401882696",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882695",
+      "event_id": "401882695",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882694",
+      "event_id": "401882694",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882692",
+      "event_id": "401882692",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882691",
+      "event_id": "401882691",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882690",
+      "event_id": "401882690",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882689",
+      "event_id": "401882689",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882688",
+      "event_id": "401882688",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "esp-1-401882687",
+      "event_id": "401882687",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875116",
+      "event_id": "401875116",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875073",
+      "event_id": "401875073",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874985",
+      "event_id": "401874985",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875125",
+      "event_id": "401875125",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875105",
+      "event_id": "401875105",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875041",
+      "event_id": "401875041",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874829",
+      "event_id": "401874829",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874998",
+      "event_id": "401874998",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401875027",
+      "event_id": "401875027",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "ita-1-401874833",
+      "event_id": "401874833",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876366",
+      "event_id": "401876366",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876356",
+      "event_id": "401876356",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876343",
+      "event_id": "401876343",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876337",
+      "event_id": "401876337",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876326",
+      "event_id": "401876326",
+      "models": [
+        "form"
+      ]
+    },
+    {
+      "forecast_id": "fra-1-401876317",
+      "event_id": "401876317",
+      "models": [
+        "form"
+      ]
+    }
+  ],
   "skipped_records": [
     {
       "event_id": "401879203",
@@ -498,10 +681,6 @@
     },
     {
       "event_id": "401882746",
-      "reason": "ALREADY_LOCKED"
-    },
-    {
-      "event_id": "401882742",
       "reason": "ALREADY_LOCKED"
     },
     {
@@ -1125,10 +1304,6 @@
       "reason": "ALREADY_LOCKED"
     },
     {
-      "event_id": "401875030",
-      "reason": "ALREADY_LOCKED"
-    },
-    {
       "event_id": "401874846",
       "reason": "ALREADY_LOCKED"
     },
@@ -1153,19 +1328,11 @@
       "reason": "ALREADY_LOCKED"
     },
     {
-      "event_id": "401875129",
-      "reason": "ALREADY_LOCKED"
-    },
-    {
       "event_id": "401874818",
       "reason": "ALREADY_LOCKED"
     },
     {
       "event_id": "401875132",
-      "reason": "ALREADY_LOCKED"
-    },
-    {
-      "event_id": "401875024",
       "reason": "ALREADY_LOCKED"
     },
     {
@@ -1303,8 +1470,8 @@
           "age_days": null
         },
         "away": {
-          "last_match_date": "2026-12-06",
-          "age_days": 9
+          "last_match_date": "2026-12-13",
+          "age_days": 3
         }
       }
     },
@@ -1315,22 +1482,6 @@
     {
       "event_id": "401876361",
       "reason": "ALREADY_LOCKED"
-    },
-    {
-      "event_id": "401876366",
-      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
-      "history_freshness": {
-        "fresh": false,
-        "max_age_days": 14,
-        "home": {
-          "last_match_date": "2026-12-12",
-          "age_days": 3
-        },
-        "away": {
-          "last_match_date": "2026-11-29",
-          "age_days": 16
-        }
-      }
     },
     {
       "event_id": "401876365",
@@ -1360,7 +1511,7 @@
         "max_age_days": 14,
         "home": {
           "last_match_date": "2026-12-11",
-          "age_days": 4
+          "age_days": 5
         },
         "away": {
           "last_match_date": null,
@@ -1389,22 +1540,6 @@
       "reason": "ALREADY_LOCKED"
     },
     {
-      "event_id": "401876356",
-      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
-      "history_freshness": {
-        "fresh": false,
-        "max_age_days": 14,
-        "home": {
-          "last_match_date": "2026-11-29",
-          "age_days": 16
-        },
-        "away": {
-          "last_match_date": "2026-12-13",
-          "age_days": 2
-        }
-      }
-    },
-    {
       "event_id": "401876341",
       "reason": "STALE_OR_MISSING_TEAM_HISTORY",
       "history_freshness": {
@@ -1415,8 +1550,8 @@
           "age_days": null
         },
         "away": {
-          "last_match_date": "2026-12-05",
-          "age_days": 10
+          "last_match_date": "2026-12-13",
+          "age_days": 3
         }
       }
     },
@@ -1447,22 +1582,6 @@
     {
       "event_id": "401876345",
       "reason": "ALREADY_LOCKED"
-    },
-    {
-      "event_id": "401876343",
-      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
-      "history_freshness": {
-        "fresh": false,
-        "max_age_days": 14,
-        "home": {
-          "last_match_date": "2026-12-12",
-          "age_days": 3
-        },
-        "away": {
-          "last_match_date": "2026-11-29",
-          "age_days": 16
-        }
-      }
     },
     {
       "event_id": "401876339",
@@ -1499,28 +1618,12 @@
         "fresh": false,
         "max_age_days": 14,
         "home": {
-          "last_match_date": "2026-12-06",
-          "age_days": 9
+          "last_match_date": "2026-12-13",
+          "age_days": 3
         },
         "away": {
           "last_match_date": null,
           "age_days": null
-        }
-      }
-    },
-    {
-      "event_id": "401876337",
-      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
-      "history_freshness": {
-        "fresh": false,
-        "max_age_days": 14,
-        "home": {
-          "last_match_date": "2026-11-29",
-          "age_days": 16
-        },
-        "away": {
-          "last_match_date": "2026-12-13",
-          "age_days": 2
         }
       }
     },
@@ -1540,7 +1643,7 @@
         },
         "away": {
           "last_match_date": "2026-12-13",
-          "age_days": 2
+          "age_days": 3
         }
       }
     },
@@ -1565,22 +1668,6 @@
       "reason": "ALREADY_LOCKED"
     },
     {
-      "event_id": "401876326",
-      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
-      "history_freshness": {
-        "fresh": false,
-        "max_age_days": 14,
-        "home": {
-          "last_match_date": "2026-12-06",
-          "age_days": 9
-        },
-        "away": {
-          "last_match_date": "2026-11-29",
-          "age_days": 16
-        }
-      }
-    },
-    {
       "event_id": "401876322",
       "reason": "ALREADY_LOCKED"
     },
@@ -1597,22 +1684,6 @@
       "reason": "ALREADY_LOCKED"
     },
     {
-      "event_id": "401876317",
-      "reason": "STALE_OR_MISSING_TEAM_HISTORY",
-      "history_freshness": {
-        "fresh": false,
-        "max_age_days": 14,
-        "home": {
-          "last_match_date": "2026-11-29",
-          "age_days": 16
-        },
-        "away": {
-          "last_match_date": "2026-12-12",
-          "age_days": 3
-        }
-      }
-    },
-    {
       "event_id": "401876316",
       "reason": "ALREADY_LOCKED"
     },
@@ -1624,7 +1695,7 @@
         "max_age_days": 14,
         "home": {
           "last_match_date": "2026-12-12",
-          "age_days": 3
+          "age_days": 4
         },
         "away": {
           "last_match_date": null,
@@ -1643,7 +1714,7 @@
   ],
   "history_merge": {
     "result_files_read": 5,
-    "recent_completed_rows_added": 160,
+    "recent_completed_rows_added": 173,
     "conflicting_duplicate_rows": []
   }
 }
