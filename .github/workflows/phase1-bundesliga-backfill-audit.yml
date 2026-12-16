@@ -113,13 +113,14 @@ jobs:
       - name: Validate XGMind prior-only xG and Harman on 2026/27 targets
         run: |
           set -euo pipefail
-          python research_validation.py \
+          python research_validation_xgmind_static_prior.py \
             --workbook "$RUNNER_TEMP/xgmind_qa.xlsx" \
             --min-league-window 20 \
             --evaluation-from 2026-07-01 \
             --evaluation-to 2027-06-30 \
+            --out "$RUNNER_TEMP/xgmind_static_prior_three_window_validation.json" \
             | tee "$RUNNER_TEMP/xgmind-three-window-summary.json"
-          cp research_outputs/three_window_validation.json "$RUNNER_TEMP/xgmind_three_window_validation.json"
+          cp "$RUNNER_TEMP/xgmind_static_prior_three_window_validation.json" "$RUNNER_TEMP/xgmind_three_window_validation.json"
 
       - name: Publish sanitized Phase 1 diagnostics
         if: always()
@@ -156,13 +157,14 @@ jobs:
               for w in d.get("windows",[]):
                   counts={lg:{m:w.get("by_league",{}).get(lg,{}).get(m,{}).get("matches",0) for m in ("form","xg","harman50")} for lg in ("Premier League","La Liga","Bundesliga","Serie A","Ligue 1")}
                   lines.append(f"- Window {w['window']}: {json.dumps(counts,ensure_ascii=False)}; model_gates={w.get('model_window_minimums_met')}")
-              lines.append(f"- Overall metrics: {json.dumps(d.get('overall_canonical_metrics',{}),ensure_ascii=False)}")
+              lines.append(f"- Overall metrics: {json.dumps(d.get('overall_canonical_metrics',d.get('overall',{})),ensure_ascii=False)}")
               lines.append(f"- Release gates: {json.dumps(d.get('release_gate',{}),ensure_ascii=False)}")
           summarize_validation("three_window_validation.json","OpenFootball Form-history QA (xG remains missing in prior rows)")
           xm=out/"xgmind_qa.manifest.json"
           if xm.exists():
               md=json.loads(xm.read_text())
               lines.append(f"- XGMind 2025/26 rows appended: {md.get('historical_rows_appended')}; by league={md.get('appended_by_league')}")
+              lines.append(f"- Prior history scope: {md.get('prior_history_scope')}")
               lines.append(f"- Current 2026/27 xG cleared from XGMind QA copy: rows={md.get('current_season_rows_with_any_xg_cleared')}, values={md.get('current_season_xg_values_cleared')}")
               lines.append(f"- Teams without 3 prior XGMind xG matches: {json.dumps(md.get('current_teams_without_three_prior_xg_matches',{}),ensure_ascii=False)}")
               lines.append("- XGMind license: CC BY 4.0; DOI 10.7910/DVN/IJ84J8; upstream raw-data provenance remains a production-clearance caveat.")
