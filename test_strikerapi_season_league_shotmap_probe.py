@@ -62,6 +62,18 @@ class StrikerApiPerGamePitShotmapTests(unittest.TestCase):
             self.assertTrue(all(x[1]["include_shots"] is True for x in shot_calls))
             self.assertGreaterEqual(balance["value"], 300)
 
+    def test_already_ingested_game_ids_are_skipped_before_paid_shotmap_calls(self):
+        caller, calls, _ = self.make_caller()
+        excluded = {f"{slug}-{i}" for slug in ("bundesliga","soccer","laliga","seriea","ligue1")
+                    for i in range(3)}
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = collect("key", Path(tmp), max_credits=200, reserve_credits=300,
+                              season=2026, max_games_per_league=3,
+                              caller=caller, exclude_game_ids=excluded)
+            self.assertEqual(len([x for x in calls if x[0] == "get_shot_map"]), 0)
+            self.assertTrue(all(x["selected_games"] == 0
+                                for x in summary["league_stats"].values()))
+
     def test_partial_or_unknown_list_coverage_is_not_requested(self):
         caller, calls, _ = self.make_caller(coverage="partial")
         with tempfile.TemporaryDirectory() as tmp:
