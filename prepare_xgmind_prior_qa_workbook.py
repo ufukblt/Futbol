@@ -29,6 +29,24 @@ HISTORY_FROM = date(2025, 7, 1)
 HISTORY_TO = date(2026, 7, 1)
 EVALUATION_FROM = date(2026, 7, 1)
 
+# Exact source-name crosswalk for 2025/26 XGMind rows to 2026/27 canonical
+# team keys. Newly promoted clubs deliberately have no prior-season alias.
+XGMIND_SOURCE_ALIASES = {
+    ("Premier League", "Tottenham"): "Spurs",
+    ("La Liga", "Atletico Madrid"): "Atletico de Madrid",
+    ("La Liga", "Celta Vigo"): "Celta",
+    ("La Liga", "Alaves"): "Deportivo Alaves",
+    ("Bundesliga", "Bayer Leverkusen"): "Bayer 04 Leverkusen",
+    ("Bundesliga", "Bayern München"): "Bayern Munchen",
+    ("Bundesliga", "1899 Hoffenheim"): "TSG Hoffenheim",
+    ("Serie A", "AS Roma"): "Roma",
+    ("Ligue 1", "Angers"): "Angers SCO",
+    ("Ligue 1", "Lille"): "LOSC Lille",
+    ("Ligue 1", "Lyon"): "Olympique Lyonnais",
+    ("Ligue 1", "Marseille"): "Olympique Marseille",
+    ("Ligue 1", "Estac Troyes"): "Troyes",
+}
+
 
 def read_aliases(workbook: Path) -> dict:
     wb=load_workbook(workbook,read_only=True,data_only=True)
@@ -57,6 +75,7 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
             evaluation_from:date=EVALUATION_FROM) -> dict:
     canonical_before=hashlib.sha256(workbook.read_bytes()).hexdigest()
     aliases=read_aliases(workbook)
+    aliases.update(XGMIND_SOURCE_ALIASES)
     loaded=load_matches(workbook)
     targets=[r for r in loaded if r["date"]>=evaluation_from]
     current_teams={league:set() for league in LEAGUES}
@@ -140,6 +159,32 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
     source_col=next((headers.index(x) for x in ("Veri Kaynağı","Kaynak","Source") if x in headers),None)
     season_col=next((headers.index(x) for x in ("Sezon","Season") if x in headers),None)
 
+    # Add only the exact XGMind source-name mappings to this disposable QA copy.
+    # The canonical workbook and its alias registry remain untouched.
+    if "Takim_Adi_Denetimi" in wb.sheetnames:
+        alias_ws=wb["Takim_Adi_Denetimi"]
+    else:
+        alias_ws=wb.create_sheet("Takim_Adi_Denetimi")
+        alias_ws.append(["Lig","Kaynak takım adı","Standart eşleşme anahtarı"])
+    alias_values=list(alias_ws.iter_rows(values_only=True))
+    alias_header={str(v).strip():i for i,v in enumerate(alias_values[0]) if v is not None} if alias_values else {}
+    required_alias=("Lig","Kaynak takım adı","Standart eşleşme anahtarı")
+    if not all(k in alias_header for k in required_alias):
+        raise ValueError("Takim_Adi_Denetimi is missing required alias columns")
+    existing_aliases={(str(row[alias_header["Lig"]]),str(row[alias_header["Kaynak takım adı"]]))
+                      for row in alias_values[1:] if row[alias_header["Lig"]] is not None
+                      and row[alias_header["Kaynak takım adı"]] is not None}
+    aliases_added=[]
+    for (league,source_name),standard_name in sorted(XGMIND_SOURCE_ALIASES.items()):
+        if (league,source_name) in existing_aliases:
+            continue
+        values=[None]*len(alias_header)
+        values[alias_header["Lig"]]=league
+        values[alias_header["Kaynak takım adı"]]=source_name
+        values[alias_header["Standart eşleşme anahtarı"]]=standard_name
+        alias_ws.append(values)
+        aliases_added.append({"league":league,"source_name":source_name,"canonical_key":normalize_name(standard_name)})
+
     cleared_rows=0
     cleared_values=0
     for rownum in range(2,ws.max_row+1):
@@ -192,6 +237,7 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
         "evaluation_period":{"from":evaluation_from.isoformat(),"to":"2027-06-30"},
         "source_2025_26_counts":dict(all_source_counts),
         "historical_rows_appended":len(raw),
+        "xgmind_source_aliases_added_to_qa_copy":aliases_added,
         "prior_history_scope":"Complete five-league XGMind 2025/26 cohort; all teams retained for unbiased league xG baselines.",
         "appended_by_league":dict(appended_by_league),
         "current_season_rows_with_any_xg_cleared":cleared_rows,
