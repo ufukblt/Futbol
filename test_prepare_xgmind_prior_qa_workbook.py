@@ -76,6 +76,36 @@ class PrepareXgmindPriorQaTests(unittest.TestCase):
             self.assertTrue(all(row[6]==1.35 and row[7]==0.72 for row in appended))
             original.close();qa.close()
 
+    def test_xgmind_source_alias_is_added_to_qa_copy_and_resolves_prior_team(self):
+        from offline_model_engine import load_matches
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)/"canonical.xlsx";history=Path(tmp)/"xgmind.csv";output=Path(tmp)/"xgmind_qa.xlsx"
+            self.make_workbook(source);self.make_dataset(history)
+            wb=load_workbook(source)
+            ws=wb["Mac_Duzeyi"]
+            for row in range(2,ws.max_row+1):
+                if ws.cell(row,1).value=="Premier League":
+                    if ws.cell(row,3).value=="Premier League Team 00":
+                        ws.cell(row,3).value="Spurs"
+                    if ws.cell(row,4).value=="Premier League Team 00":
+                        ws.cell(row,4).value="Spurs"
+            wb.save(source);wb.close()
+            rows=list(csv.DictReader(history.open(encoding="utf-8-sig")))
+            for row in rows:
+                if row["home_team"]=="Premier League Team 00":
+                    row["home_team"]="Tottenham"
+                if row["away_team"]=="Premier League Team 00":
+                    row["away_team"]="Tottenham"
+            with history.open("w",encoding="utf-8",newline="") as f:
+                writer=csv.DictWriter(f,fieldnames=rows[0].keys());writer.writeheader();writer.writerows(rows)
+            manifest=prepare(source,history,output)
+            self.assertTrue(any(x["source_name"]=="Tottenham" and x["canonical_key"]=="spurs"
+                                for x in manifest["xgmind_source_aliases_added_to_qa_copy"]))
+            loaded=load_matches(output)
+            prior=[r for r in loaded if r["date"]<date(2026,7,1) and r["league"]=="Premier League"]
+            self.assertTrue(any(r["home_key"]=="spurs" or r["away_key"]=="spurs" for r in prior))
+            self.assertEqual(manifest["canonical_sha256_before"],manifest["canonical_sha256_after"])
+
     def test_rejects_unexpected_source_provider(self):
         with tempfile.TemporaryDirectory() as tmp:
             source=Path(tmp)/"canonical.xlsx";history=Path(tmp)/"xgmind.csv";output=Path(tmp)/"xgmind_qa.xlsx"
