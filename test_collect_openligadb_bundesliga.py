@@ -52,7 +52,7 @@ class BundesligaSupplementTests(unittest.TestCase):
         rows = openligadb_final_rows([
             openliga_match(),
             openliga_match(match_id=2, finished=False),
-            {**openliga_match(match_id=3), "MatchResults": []},
+            {**openliga_match(match_id=3), "matchResults": []},
         ])
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["home_goals"], rows[0]["away_goals"]), (5, 1))
