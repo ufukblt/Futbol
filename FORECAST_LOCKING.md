@@ -6,7 +6,6 @@ After kickoff, `forecast_locker.py audit FORECAST_ID actual.json` writes a separ
 
 This is a local/offline persistence utility. It does not fetch live information, does not automatically certify data quality, and does not lock a draft merely because the draft exists.
 
-
 ## Current pre-kickoff eligibility guard (V71)
 
 The automatic prospective path now has a stricter gate:
@@ -19,4 +18,16 @@ The automatic prospective path now has a stricter gate:
 - The lock includes hashes for the private canonical workbook, Open-Matchday snapshot manifest, ESPN snapshot manifest and fixture reconciliation.
 - A lock can be written only when the source manifests are no more than 12 hours old and are not future-dated.
 
-The canonical workbook is intentionally not committed to the public repository. The daily workflow therefore continues to skip lock creation until a secure private runner-side delivery path is configured. A skipped run is not counted as a forecast lock.
+## Updated operational status (2026-12-16)
+
+The earlier note that lock creation was skipped because the private workbook was unavailable is superseded.
+
+- The private canonical workbook is delivered through the Supabase private-model-fetch Edge Function using GitHub OIDC. Daily run 49895954587 fetched it only into runner temporary storage and verified the exact approved SHA-256: `20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2`. It was not committed or uploaded as an artifact.
+- The Form-only prospective path is active. Current read-only database counts: 390 Form-only locks, with 72 Bundesliga, 79 La Liga, 47 Ligue 1, 101 Premier League and 91 Serie A. Each league has at least 20 distinct fixture locks.
+- All 390 Form rows passed timestamp-order, hash-format, three-source-snapshot and Form-only scope checks. The local public lock-file audit passed 390/390 SHA-256 recomputations.
+- The latest daily run created no additional lock because eligible fixtures were already locked; this is not a skipped-workbook run.
+- The 48-hour kickoff horizon is specific to the PitchAPI full-model lock path and its `football-forecast-lock-ingest` function. The separate Form-only path has no 48-hour maximum; it requires fresh source snapshots, a recent lock submission, and `input_cutoff <= created_at <= locked_at < kickoff`. Do not discard valid Form-only locks merely because kickoff was more than 48 hours away.
+
+The 9 PitchAPI full-model records remain separate from the 390 Form-only records. Their original payload hashes cannot be reconstructed from database-normalized timestamps; the forward payload verifier is in place, and historic rows must not be rewritten.
+
+Phase 1 remains OPEN / HOLD: the prospective Form lock count is now sufficient, but outcome audits, current-season Bundesliga date-cluster validation, point-in-time xG, provider rights, and remaining source/restore gates are still open.
