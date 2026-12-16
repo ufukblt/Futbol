@@ -1,0 +1,108 @@
+name: Private StrikerAPI lineup and availability snapshots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "strikerapi_lineup_availability_probe.py"
+      - "test_strikerapi_lineup_availability_probe.py"
+      - "supabase/functions/strikerapi-private-ingest/index.ts"
+      - "supabase/migrations/20261217100000_strikerapi_private_lineup_availability_snapshots.sql"
+      - ".github/workflows/private-strikerapi-lineup-availability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: private-strikerapi-lineup-availability
+  cancel-in-progress: false
+
+jobs:
+  private-snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install collector dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Run mocked credit and timestamp tests
+        run: python -m unittest -v test_strikerapi_lineup_availability_probe.py
+
+      - name: Check whether StrikerAPI secret is configured
+        id: key
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          if [ -n "${STRIKERAPI_API_KEY:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "STRIKERAPI_LINEUP_HOLD: STRIKERAPI_API_KEY is not configured; no provider calls were made."
+          fi
+
+      - name: Collect five-league lineup and availability snapshots
+        if: steps.key.outputs.available == 'true'
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          set -euo pipefail
+          python strikerapi_lineup_availability_probe.py \
+            --out "$RUNNER_TEMP/strikerapi_lineup_probe" \
+            --max-credits 100 \
+            --reserve-credits 300 \
+            --max-lineups 8 \
+            --lineup-window-minutes 120
+
+      - name: Persist private snapshots through GitHub OIDC
+        if: steps.key.outputs.available == 'true'
+        env:
+          INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/strikerapi-private-ingest
+        run: |
+          set -euo pipefail
+          PAYLOAD="$RUNNER_TEMP/strikerapi_lineup_probe/ingest_payload.json"
+          test -s "$PAYLOAD"
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-strikerapi-lineup-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary "@$PAYLOAD" "$INGEST_URL" \
+            | tee "$RUNNER_TEMP/strikerapi_ingest_result.json"
+
+      - name: Publish sanitized collection summary
+        if: always() && steps.key.outputs.available == 'true'
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"strikerapi_lineup_probe"
+          summary=root/"summary.json"
+          lines=["## Private StrikerAPI lineup and availability probe",""]
+          if summary.exists():
+              d=json.loads(summary.read_text())
+              for key in ("estimated_credits_used","provider_credits_remaining","stop_reason",
+                          "snapshot_count","endpoint_counts","league_schedule_counts",
+                          "lineup_candidates_in_window"):
+                  lines.append(f"- {key}: {d.get(key)}")
+              lines.append("- Raw player payloads: persisted privately in Supabase; not printed or uploaded.")
+          else:
+              lines.append("- Collector summary not available; inspect the failed step.")
+          result=Path(os.environ["RUNNER_TEMP"])/"strikerapi_ingest_result.json"
+          if result.exists():
+              d=json.loads(result.read_text())
+              lines.append(f"- Database ingest: {d.get('status')}; inserted={d.get('snapshots_inserted')}; duplicates={d.get('duplicates_ignored')}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write("\n".join(lines)+"\n")
+          PY
+
+      - name: Remove local raw payloads
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/strikerapi_lineup_probe" "$RUNNER_TEMP/strikerapi_ingest_result.json"
