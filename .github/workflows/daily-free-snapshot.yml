@@ -160,31 +160,44 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
+          from datetime import datetime, timezone
           root=Path("forecast_locks")
-          records=[]
+          now=datetime.now(timezone.utc)
+          fresh=[]
+          stale=0
+          invalid=0
           for path in sorted(root.glob("*.json")):
               if path.name == "latest_run.json":
                   continue
               record=json.loads(path.read_text(encoding="utf-8"))
-              if record.get("predictions",{}).get("form") is not None:
-                  records.append(record)
-          out=Path("$RUNNER_TEMP")
-          # Environment variables are expanded by the shell only; use the actual runner temp path.
-          import os
+              if record.get("predictions",{}).get("form") is None:
+                  continue
+              try:
+                  locked=datetime.fromisoformat(record["locked_at_utc"].replace("Z","+00:00"))
+                  if locked.tzinfo is None:
+                      raise ValueError("timezone missing")
+              except Exception:
+                  invalid+=1
+                  continue
+              age=(now-locked.astimezone(timezone.utc)).total_seconds()
+              if age < -120 or age > 23*60*60:
+                  stale+=1
+                  continue
+              fresh.append(record)
           out=Path(os.environ["RUNNER_TEMP"])
-          for start in range(0,len(records),50):
-              batch=records[start:start+50]
+          for start in range(0,len(fresh),50):
+              batch=fresh[start:start+50]
               payload={"schema":"form-forecast-locks-v1","locks":batch}
               (out/f"form-lock-batch-{start//50:03d}.json").write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
-          print(f"FORM_LOCKS_PREPARED: {len(records)} records in {(len(records)+49)//50} batches")
+          print(f"FORM_LOCKS_PREPARED: {len(fresh)} fresh records in {(len(fresh)+49)//50} batches; stale_skipped={stale}; invalid_timestamp_skipped={invalid}")
           PY
           OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-form-forecast-lock-ingest")"
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
           for payload in "$RUNNER_TEMP"/form-lock-batch-*.json; do
             [ -f "$payload" ] || continue
-            curl --fail-with-body -fsS -X POST -H "Authorization: Bearer $OIDC_TOKEN" -H "Content-Type: application/json" --data-binary "@$payload" "$LOCK_INGEST_URL"
+            curl --fail-with-body -sS -X POST -H "Authorization: Bearer $OIDC_TOKEN" -H "Content-Type: application/json" --data-binary "@$payload" "$LOCK_INGEST_URL"
             echo
           done
           rm -f "$RUNNER_TEMP"/form-lock-batch-*.json
