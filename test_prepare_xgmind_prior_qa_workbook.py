@@ -103,7 +103,7 @@ class PrepareXgmindPriorQaTests(unittest.TestCase):
                                 for x in manifest["xgmind_source_aliases_added_to_qa_copy"]))
             qa_wb=load_workbook(output,data_only=True)
             alias_rows=list(qa_wb["Takim_Adi_Denetimi"].iter_rows(values_only=True))
-            self.assertIn(("Premier League","Tottenham","Spurs"), alias_rows)
+            self.assertIn(("Premier League","Tottenham","spurs"), alias_rows)
             qa_wb.close()
             loaded=load_matches(output)
             source_rows=[r for r in loaded if r["league"]=="Premier League" and
