@@ -64,19 +64,31 @@ def chronological_windows(details, expected_leagues, minimum=20):
                 "reason":"INSUFFICIENT_MATCHES_OR_DISTINCT_DATES"}
             continue
         candidates=[]
+        unconstrained=[]
         for i in range(1,len(date_groups)-1):
             for j in range(i+1,len(date_groups)):
-                parts=[date_groups[:i],date_groups[i:j],date_groups[j:]]
-                sizes=tuple(sum(len(group) for group in part) for part in parts)
-                if min(sizes)<minimum:
-                    continue
+                grouped=[date_groups[:i],date_groups[i:j],date_groups[j:]]
+                sizes=tuple(sum(len(group) for group in part) for part in grouped)
                 target=n/WINDOWS
                 imbalance=sum((size-target)**2 for size in sizes)
+                unconstrained.append((min(sizes),imbalance,i,j,sizes))
+                if min(sizes)<minimum:
+                    continue
                 candidates.append((imbalance,i,j,sizes))
         if not candidates:
             by_league[lg]=[[],[],[]]
-            diagnostics[lg]={"total_matches":n,"distinct_match_dates":len(date_groups),
-                "required_total":WINDOWS*minimum,"reason":"DATE_CLUSTER_CONSTRAINT_PREVENTS_MINIMUM"}
+            best=max(unconstrained,key=lambda x:(x[0],-x[1],-x[2],-x[3])) if unconstrained else None
+            diag={"total_matches":n,"distinct_match_dates":len(date_groups),
+                "required_total":WINDOWS*minimum,"reason":"DATE_CLUSTER_CONSTRAINT_PREVENTS_MINIMUM",
+                "date_cluster_sizes":[len(group) for group in date_groups]}
+            if best:
+                diag["best_unconstrained_partition"]={
+                    "window_match_counts":list(best[4]),
+                    "minimum_window_matches":best[0],
+                    "per_window_deficit":[max(0,minimum-size) for size in best[4]],
+                    "boundary_dates":[date_groups[best[2]-1][0]["date"],date_groups[best[3]-1][0]["date"]],
+                    "same_day_boundary_splits":False}
+            diagnostics[lg]=diag
             continue
         _,i,j,sizes=min(candidates,key=lambda x:(x[0],x[1],x[2]))
         grouped_parts=[date_groups[:i],date_groups[i:j],date_groups[j:]]
