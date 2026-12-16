@@ -29,6 +29,8 @@ def build(csv_path: Path, manifest_path: Path, out: Path, now=None):
         raise ValueError("OpenFootball manifest must be the pinned five-league CC0 cohort")
     csv_raw = csv_path.read_bytes()
     csv_hash = hashlib.sha256(csv_raw).hexdigest()
+    if csv_hash != manifest.get("csv_sha256"):
+        raise ValueError("OpenFootball CSV hash does not match source manifest")
     with csv_path.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
     required = {"date", "league", "home", "away", "home_goals", "away_goals", "season"}
