@@ -67,6 +67,8 @@ jobs:
 
       - name: Publish sanitized collection summary
         if: always()
+        env:
+          STRIKERAPI_KEY_AVAILABLE: ${{ steps.key.outputs.available }}
         run: |
           python - <<'PY'
           import json, os
@@ -83,7 +85,7 @@ jobs:
               lines.append(f"- results_by_league: {d.get('results_by_league')}")
               lines.append(f"- fixtures_by_league: {d.get('fixtures_by_league')}")
               lines.append("- Open-Matchday/ESPN/PitchAPI/xG providers used: no")
-          elif os.environ.get("STRIKERAPI_API_KEY"):
+          elif os.environ.get("STRIKERAPI_KEY_AVAILABLE") == "true":
               lines.append("- Collector did not produce a summary; inspect the failed step.")
           else:
               lines.append("- STRIKERAPI_API_KEY is not configured; no provider calls were made.")
