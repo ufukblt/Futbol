@@ -16,7 +16,7 @@ class ProspectivePipelineTests(unittest.TestCase):
         ws.append(["Premier League","B","b","test"])
         wb.save(path)
 
-    def test_create_lock_requires_two_fresh_sources_and_records_missing_fields(self):
+    def test_legacy_lock_route_is_held_until_rights_cleared_sources_are_used(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); now=datetime(2026,12,9,16,tzinfo=timezone.utc)
             workbook=root/"source.xlsx"; self.make_workbook(workbook)
@@ -35,10 +35,10 @@ class ProspectivePipelineTests(unittest.TestCase):
                  patch("create_prospective_locks.predict",return_value=prediction):
                 result=create_locks(workbook,root/"rec.json",root/"espn.json",root/"open.json",
                                     now=now,lock_root=root/"locks")
-            self.assertEqual(result["created"],1)
-            locked=json.loads((root/"locks"/"eng-1-e1.json").read_text())
-            self.assertEqual(locked["data_quality"]["confirmed_lineups"],"NOT_AVAILABLE")
-            self.assertIn("harman50",locked["predictions"])
+            self.assertEqual(result["status"],"HELD")
+            self.assertEqual(result["created"],0)
+            self.assertEqual(result["reason"],"RIGHTS_HOLD_OPEN_MATCHDAY_NONCOMMERCIAL_AND_ESPN_RIGHTS_UNVERIFIED")
+            self.assertFalse((root/"locks"/"eng-1-e1.json").exists())
 
     def test_missing_workbook_does_not_create_locks(self):
         with tempfile.TemporaryDirectory() as d:
@@ -67,7 +67,7 @@ class ProspectivePipelineTests(unittest.TestCase):
             self.assertEqual(locked["predictions"]["form"]["score"],"1-0")
 
 
-    def test_partial_model_lock_preserves_unavailable_tracks_as_null(self):
+    def test_legacy_partial_model_route_is_held_until_rights_cleared_sources_are_used(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); now=datetime(2026,12,9,16,tzinfo=timezone.utc)
             workbook=root/"source.xlsx"; self.make_workbook(workbook)
@@ -80,11 +80,10 @@ class ProspectivePipelineTests(unittest.TestCase):
             history=[{"league":"Premier League","home":"A","away":"B","home_key":"a","away_key":"b","date":now.date()-timedelta(days=1),"hg":1,"ag":0,"hxg":None,"axg":None}]
             with patch("create_prospective_locks.load_matches",return_value=history), patch("create_prospective_locks.predict",side_effect=[{"score":"1-0"},None]):
                 result=create_locks(workbook,root/"rec.json",root/"espn.json",root/"open.json",now=now,lock_root=root/"locks")
-            self.assertEqual(result["created"],1)
-            locked=json.loads((root/"locks"/"eng-1-e2.json").read_text())
-            self.assertEqual(locked["predictions"]["form"]["score"],"1-0")
-            self.assertIsNone(locked["predictions"]["xg"])
-            self.assertIsNone(locked["predictions"]["harman50"])
+            self.assertEqual(result["status"],"HELD")
+            self.assertEqual(result["created"],0)
+            self.assertEqual(result["reason"],"RIGHTS_HOLD_OPEN_MATCHDAY_NONCOMMERCIAL_AND_ESPN_RIGHTS_UNVERIFIED")
+            self.assertFalse((root/"locks"/"eng-1-e2.json").exists())
 
 if __name__=="__main__":
     unittest.main()
