@@ -4,7 +4,7 @@
 from __future__ import annotations
 import argparse, json, math, random
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from offline_model_engine import load_matches, evaluate
 
@@ -43,6 +43,40 @@ def validate_unique_matches(rows):
             raise ValueError(f"duplicate match key: {k}")
         seen.add(k)
     return len(seen)
+
+
+def filter_details_to_period(details, start=None, end=None):
+    """Filter evaluation targets after the full chronological history has been scored."""
+    filtered = {}
+    for model, rows in details.items():
+        selected = []
+        for row in rows:
+            day = date.fromisoformat(str(row["date"])[:10])
+            if start is not None and day < start:
+                continue
+            if end is not None and day > end:
+                continue
+            selected.append(row)
+        filtered[model] = selected
+    return filtered
+
+
+def summarize_details(details):
+    """Recompute overall metrics from the filtered evaluation targets."""
+    summary = {}
+    for model, rows in details.items():
+        n = len(rows)
+        summary[model] = {
+            "matches": n,
+            "log_loss": round(mean(rows, "log_loss"), 6) if n else None,
+            "brier": round(mean(rows, "brier"), 6) if n else None,
+            "accuracy_1x2_pct": round(100 * sum(bool(x["correct_1x2"]) for x in rows) / n, 2) if n else None,
+            "exact_pct": round(100 * sum(bool(x["exact"]) for x in rows) / n, 2) if n else None,
+            "top3_exact_pct": round(100 * sum(bool(x["top3_hit"]) for x in rows) / n, 2) if n else None,
+            "mean_top1_score_probability": round(mean(rows, "top1_score_probability"), 6) if n else None,
+            "within1_pct": round(100 * sum(bool(x["within1"]) for x in rows) / n, 2) if n else None,
+        }
+    return summary
 
 def chronological_windows(details, expected_leagues, minimum=20):
     """Build three chronological windows without splitting same-day fixtures."""
@@ -163,10 +197,19 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--workbook",default=str(DEFAULT_WORKBOOK))
     ap.add_argument("--min-league-window",type=int,default=20)
+    ap.add_argument("--evaluation-from",default=None,help="Filter evaluation targets from this date; earlier rows remain training history.")
+    ap.add_argument("--evaluation-to",default=None,help="Filter evaluation targets through this date; later rows remain excluded.")
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
     validate_unique_matches([{"date":r["date"].isoformat(),"league":r["league"],"home":r["home"],"away":r["away"]} for r in rows])
     summary,details=evaluate(rows)
+    evaluation_from=date.fromisoformat(args.evaluation_from) if args.evaluation_from else None
+    evaluation_to=date.fromisoformat(args.evaluation_to) if args.evaluation_to else None
+    if evaluation_from and evaluation_to and evaluation_from>evaluation_to:
+        raise ValueError("--evaluation-from must not be after --evaluation-to")
+    if evaluation_from or evaluation_to:
+        details=filter_details_to_period(details,evaluation_from,evaluation_to)
+        summary=summarize_details(details)
     expected_leagues=["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]
     chunks,partition_feasible,partition_info=chronological_windows(details,expected_leagues,args.min_league_window)
     windows=[]
@@ -190,6 +233,7 @@ def main():
       "created_at_utc":datetime.now(timezone.utc).isoformat(),
       "source_workbook":Path(args.workbook).name,
       "scope":"Retrospective chronological windows only; not prospective validation.",
+      "evaluation_period":{"from":evaluation_from.isoformat() if evaluation_from else None,"to":evaluation_to.isoformat() if evaluation_to else None,"earlier_rows_retained_as_history":bool(evaluation_from or evaluation_to)},
       "method":{"windows":WINDOWS,"split":"Three contiguous chronological blocks using indivisible match-date clusters; all fixtures on a date remain in one window. If date-cluster constraints cannot meet the per-league minimum, validation fails rather than splitting a date.",
         "bootstrap_iterations":BOOTSTRAPS,"bootstrap_seed":SEED,"paired_delta":"challenger minus Form; negative is better",
         "minimum_league_window_matches":args.min_league_window,"partition":partition_info},
