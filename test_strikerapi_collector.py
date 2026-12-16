@@ -68,9 +68,9 @@ class StrikerCollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
             csvp.write_text(
-                "game_id,league,home_team_id,away_team_id\\n"
-                "123,Premier League,H1,A1\\n"
-                "124,Premier League,H1,A2\\n",
+                "game_id,league,home_team_id,away_team_id\n"
+                "123,Premier League,H1,A1\n"
+                "124,Premier League,H1,A2\n",
                 encoding="utf-8"
             )
             with patch.object(sc,"post",return_value=({"data":{"players":[]}},200,{})) as mocked:
@@ -85,9 +85,9 @@ class StrikerCollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             csvp=Path(tmp)/"games.csv"
             csvp.write_text(
-                "game_id,league,home_team_id,away_team_id\\n"
-                "123,Premier League,H1,A1\\n"
-                "124,Premier League,H1,A2\\n",
+                "game_id,league,home_team_id,away_team_id\n"
+                "123,Premier League,H1,A1\n"
+                "124,Premier League,H1,A2\n",
                 encoding="utf-8"
             )
             with patch.object(sc,"post",return_value=({"data":{"players":[]}},200,{})) as mocked:
