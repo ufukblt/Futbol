@@ -15,6 +15,8 @@ name: Daily five-league free snapshot
       - "bsd_collector.py"
       - "build_source_quality_report.py"
       - "audit_completed_forecasts.py"
+      - "prepare_form_audit_batches.py"
+      - "supabase/functions/form-forecast-audit-ingest/index.ts"
       - "create_prospective_locks.py"
       - "lock_xgmind_drafts.py"
       - "evaluate_xgmind_scorecard.py"
@@ -102,6 +104,25 @@ jobs:
         run: python build_source_quality_report.py --fixtures normalized_data/normalized_fixtures.csv --observations normalized_data/normalized_observations.csv --expected normalized_data/expected_source_field_matrix.csv --out normalized_data/source_quality_report.json
       - name: Audit completed matches against prior immutable locks
         run: python audit_completed_forecasts.py
+      - name: Prepare hash-verified Form-only post-match audit batches
+        run: python prepare_form_audit_batches.py --out "$RUNNER_TEMP/form_audit_batches"
+      - name: Sync append-only Form post-match audits to Supabase through GitHub OIDC
+        env:
+          AUDIT_INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/form-forecast-audit-ingest
+        run: |
+          set -euo pipefail
+          if ! compgen -G "$RUNNER_TEMP/form_audit_batches/form-audit-batch-*.json" > /dev/null; then
+            echo "FORM_AUDIT_SYNC: no new Form-only audit payloads to send."
+            exit 0
+          fi
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-form-forecast-audit-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          for payload in "$RUNNER_TEMP"/form_audit_batches/form-audit-batch-*.json; do
+            [ -f "$payload" ] || continue
+            curl --fail-with-body -sS -X POST -H "Authorization: Bearer $OIDC_TOKEN" -H "Content-Type: application/json" --data-binary "@$payload" "$AUDIT_INGEST_URL"
+            echo
+          done
+          rm -f "$RUNNER_TEMP"/form_audit_batches/form-audit-batch-*.json
       - name: Fetch canonical model from private Supabase Storage using GitHub OIDC
         id: private_model
         env:
