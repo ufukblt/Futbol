@@ -14,13 +14,13 @@ from collect_openligadb_bundesliga import (
 def openliga_match(match_id=1, day="2026-08-28", home="FC Bayern München",
                    away="VfB Stuttgart", hg=5, ag=1, finished=True):
     return {
-        "MatchID": match_id,
-        "MatchDateTimeUTC": day + "T18:30:00Z",
-        "MatchIsFinished": finished,
-        "Team1": {"TeamName": home},
-        "Team2": {"TeamName": away},
-        "MatchResults": [{"ResultTypeID": 1, "PointsTeam1": 2, "PointsTeam2": 0},
-                         {"ResultTypeID": 2, "PointsTeam1": hg, "PointsTeam2": ag}],
+        "matchID": match_id,
+        "matchDateTimeUTC": day + "T18:30:00Z",
+        "matchIsFinished": finished,
+        "team1": {"teamName": home},
+        "team2": {"teamName": away},
+        "matchResults": [{"resultTypeID": 1, "pointsTeam1": 2, "pointsTeam2": 0},
+                         {"resultTypeID": 2, "pointsTeam1": hg, "pointsTeam2": ag}],
     }
 
 
@@ -52,11 +52,22 @@ class BundesligaSupplementTests(unittest.TestCase):
         rows = openligadb_final_rows([
             openliga_match(),
             openliga_match(match_id=2, finished=False),
-            {**openliga_match(match_id=3), "MatchResults": []},
+            {**openliga_match(match_id=3), "matchResults": []},
         ])
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["home_goals"], rows[0]["away_goals"]), (5, 1))
         self.assertEqual(rows[0]["license"], "ODbL-1.0")
+
+    def test_parser_accepts_legacy_pascal_case_schema(self):
+        row = openliga_match()
+        pascal = {
+            "MatchID": row["matchID"], "MatchDateTimeUTC": row["matchDateTimeUTC"],
+            "MatchIsFinished": row["matchIsFinished"],
+            "Team1": {"TeamName": row["team1"]["teamName"]},
+            "Team2": {"TeamName": row["team2"]["teamName"]},
+            "MatchResults": [{"ResultTypeID": 2, "PointsTeam1": 5, "PointsTeam2": 1}],
+        }
+        self.assertEqual(len(openligadb_final_rows([pascal])), 1)
 
     def test_openligadb_duplicate_ids_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "duplicated"):
