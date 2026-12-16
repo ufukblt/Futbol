@@ -182,7 +182,8 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
         teams_without_prior[league]=sorted(teams-covered)
     manifest={
         "schema":"phase1-xgmind-prior-xg-qa-v1",
-        "source_repository":"https://github.com/ddzyx/xgmind-football-xg-dataset",\n        "source_git_commit":"ce718ae2d35190af89f4364026cd234de239ba35",
+        "source_repository":"https://github.com/ddzyx/xgmind-football-xg-dataset",
+        "source_git_commit":"ce718ae2d35190af89f4364026cd234de239ba35",
         "source_file":"data/european_football_xg_matches.csv",
         "source_license":"CC BY 4.0",
         "source_doi":"10.7910/DVN/IJ84J8",
