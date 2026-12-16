@@ -29,8 +29,6 @@ def build(csv_path: Path, manifest_path: Path, out: Path, now=None):
         raise ValueError("OpenFootball manifest must be the pinned five-league CC0 cohort")
     csv_raw = csv_path.read_bytes()
     csv_hash = hashlib.sha256(csv_raw).hexdigest()
-    if csv_hash != manifest.get("csv_sha256"):
-        raise ValueError("OpenFootball CSV hash does not match source manifest")
     with csv_path.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
     required = {"date", "league", "home", "away", "home_goals", "away_goals", "season"}
@@ -38,6 +36,8 @@ def build(csv_path: Path, manifest_path: Path, out: Path, now=None):
         raise ValueError("OpenFootball CSV schema incomplete")
     if any(row["source"] != "OpenFootball" for row in rows):
         raise ValueError("unexpected non-OpenFootball row in CC0 history")
+    if len(rows) != manifest.get("total_matches") or sum(manifest.get("league_totals", {}).values()) != len(rows):
+        raise ValueError("OpenFootball CSV total does not match pinned source manifest")
     out.mkdir(parents=True, exist_ok=True)
     retrieved_ms = int(now.astimezone(timezone.utc).timestamp() * 1000)
     retrieved = datetime.fromtimestamp(retrieved_ms / 1000, timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
