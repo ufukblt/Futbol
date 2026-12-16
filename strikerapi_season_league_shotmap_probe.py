@@ -119,7 +119,7 @@ def shotmap_summary(payload, expected_game_id):
 
 
 def collect(api_key, out: Path, max_credits=200, reserve_credits=300,
-            season=2026, max_games_per_league=3, caller=post):
+            season=2026, max_games_per_league=3, caller=post, exclude_game_ids=None):
     if not api_key:
         raise ValueError("STRIKERAPI_API_KEY is required")
     if max_credits < 1 or reserve_credits < 0 or max_games_per_league < 0:
@@ -128,6 +128,7 @@ def collect(api_key, out: Path, max_credits=200, reserve_credits=300,
     snapshots, league_stats, errors = [], {}, []
     spent, remaining, stop_reason = 0, None, None
     budget_limit = max_credits
+    excluded = {str(x) for x in (exclude_game_ids or [])}
 
     def call(endpoint, league, identity, params):
         nonlocal spent, remaining, stop_reason
@@ -187,6 +188,7 @@ def collect(api_key, out: Path, max_credits=200, reserve_credits=300,
                                    "error": str(exc)})
                     stop_reason = "LIST_GAMES_SCHEMA_INVALID"
                     break
+                candidates = [game for game in candidates if game["game_id"] not in excluded]
                 chosen = candidates[:max_games_per_league]
                 stats = {
                     "completed_games_with_full_shot_coverage": len(candidates),
@@ -243,11 +245,18 @@ def main():
     parser.add_argument("--reserve-credits", type=int, default=300)
     parser.add_argument("--season", type=int, default=2026)
     parser.add_argument("--max-games-per-league", type=int, default=3)
+    parser.add_argument("--exclude-game-ids-file")
     args = parser.parse_args()
+    excluded = []
+    if args.exclude_game_ids_file:
+        index_payload = json.loads(Path(args.exclude_game_ids_file).read_text(encoding="utf-8"))
+        excluded = index_payload.get("identities", []) if isinstance(index_payload, dict) else index_payload
+        if not isinstance(excluded, list):
+            raise ValueError("exclude-game-ids file must contain an identities array")
     result = collect(
         os.environ.get("STRIKERAPI_API_KEY", ""), Path(args.out),
         args.max_credits, args.reserve_credits, args.season,
-        args.max_games_per_league,
+        args.max_games_per_league, exclude_game_ids=excluded,
     )
     if not result["league_stats"] and result["stop_reason"] != "PIT_CREDIT_RESERVE_PROTECTED":
         raise SystemExit(2)
