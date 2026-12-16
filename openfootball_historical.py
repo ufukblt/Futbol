@@ -46,14 +46,14 @@ def parse_source_text(text: str, league: str, season_start: int = 2025, season_l
                 ) from exc
             last_month=month
             continue
-        mm=MATCH_RE.match(raw)
-        if mm:
-            home,hg,ag,away=mm.groups()
-        else:
-            legacy=MATCH_RE_V.match(raw)
-            if not legacy:
-                continue
+        legacy=MATCH_RE_V.match(raw)
+        if legacy:
             home,away,hg,ag=legacy.groups()
+        else:
+            mm=MATCH_RE.match(raw)
+            if not mm:
+                continue
+            home,hg,ag,away=mm.groups()
         if current_date is None:
             raise ValueError(f"{league}: match before date at line {line_no}")
         home=home.strip(); away=away.strip()
