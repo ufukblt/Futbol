@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Form-only retrospective validation on the isolated OpenFootball results cohort."""
+"""Form-only retrospective validation on an isolated OpenFootball results cohort."""
 from __future__ import annotations
-import argparse,csv,json
+import argparse,csv,json,math
+from collections import defaultdict,deque
 from datetime import date
 from pathlib import Path
-from offline_model_engine import evaluate,normalize_name
+from offline_model_engine import normalize_name,summarize,brier,outcome
 from research_validation import chronological_windows,metric_block,match_key
 
 LEAGUES=["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]
+WINDOW=5
+MIN_HISTORY=3
+MIN_LAMBDA=0.15
+MAX_LAMBDA=4.0
 
 def load_results(path):
     rows=[]
@@ -26,9 +31,83 @@ def load_results(path):
     if missing: raise ValueError(f"missing target leagues: {missing}")
     return rows
 
+def evaluate_form_only(rows):
+    """Exact Form-engine semantics, computed in one chronological pass.
+
+    Every fixture on a date is scored against history strictly before that date.
+    Team last-five and league baselines are updated only after the whole date
+    cluster is scored, avoiding same-day leakage while keeping runtime linear.
+    """
+    by_date=defaultdict(list)
+    for row in rows:
+        by_date[row["date"]].append(row)
+    team_history=defaultdict(lambda:deque(maxlen=WINDOW))
+    league_totals=defaultdict(lambda:[0.0,0.0,0])
+    scored=[]
+    for match_date in sorted(by_date):
+        todays=sorted(by_date[match_date],key=lambda r:(r["league"],r["home"],r["away"]))
+        for target in todays:
+            league=target["league"]
+            total=league_totals[league]
+            if total[2] < 1:
+                continue
+            home_key=target.get("home_key",normalize_name(target["home"]))
+            away_key=target.get("away_key",normalize_name(target["away"]))
+            home_rows=team_history[(league,home_key)]
+            away_rows=team_history[(league,away_key)]
+            if len(home_rows)<MIN_HISTORY or len(away_rows)<MIN_HISTORY:
+                continue
+            home_base=total[0]/total[2]
+            away_base=total[1]/total[2]
+            if home_base<=0 or away_base<=0:
+                continue
+            home_for=sum(x[0] for x in home_rows)/len(home_rows)
+            home_against=sum(x[1] for x in home_rows)/len(home_rows)
+            away_for=sum(x[0] for x in away_rows)/len(away_rows)
+            away_against=sum(x[1] for x in away_rows)/len(away_rows)
+            lambda_home=min(4.0,max(0.15,home_for*away_against/home_base))
+            lambda_away=min(4.0,max(0.15,away_for*home_against/away_base))
+            prediction=summarize(lambda_home,lambda_away)
+            probabilities=[prediction["p_home"],prediction["p_draw"],prediction["p_away"]]
+            actual=outcome(target["hg"],target["ag"])
+            actual_score=f'{int(target["hg"])}-{int(target["ag"])}'
+            exact=prediction["score"]==actual_score
+            predicted_home,predicted_away=map(int,prediction["score"].split("-"))
+            top3_hit=actual_score in {x["score"] for x in prediction["top3"]}
+            scored.append({"date":match_date.isoformat(),"league":league,
+                "home":target["home"],"away":target["away"],"actual_score":actual_score,
+                "log_loss":-math.log(max(probabilities[actual],1e-12)),
+                "brier":brier(probabilities,actual),
+                "correct_1x2":max(range(3),key=probabilities.__getitem__)==actual,
+                "p_home":probabilities[0],"p_draw":probabilities[1],"p_away":probabilities[2],
+                "actual_outcome":actual,"exact":exact,"top3_hit":top3_hit,
+                "top1_score_probability":prediction["score_probability"],
+                "within1":abs(predicted_home-target["hg"])<=1 and abs(predicted_away-target["ag"])<=1})
+        # Update history only after every fixture for this date has been scored.
+        for target in todays:
+            league=target["league"]
+            home_key=target.get("home_key",normalize_name(target["home"]))
+            away_key=target.get("away_key",normalize_name(target["away"]))
+            hg,ag=target["hg"],target["ag"]
+            team_history[(league,home_key)].append((hg,ag))
+            team_history[(league,away_key)].append((ag,hg))
+            league_totals[league][0]+=hg
+            league_totals[league][1]+=ag
+            league_totals[league][2]+=1
+    n=len(scored)
+    summary={"form":{"matches":n,
+        "log_loss":round(sum(x["log_loss"] for x in scored)/n,6) if n else None,
+        "brier":round(sum(x["brier"] for x in scored)/n,6) if n else None,
+        "accuracy_1x2_pct":round(100*sum(bool(x["correct_1x2"]) for x in scored)/n,2) if n else None,
+        "exact_pct":round(100*sum(bool(x["exact"]) for x in scored)/n,2) if n else None,
+        "top3_exact_pct":round(100*sum(bool(x["top3_hit"]) for x in scored)/n,2) if n else None,
+        "mean_top1_score_probability":round(sum(x["top1_score_probability"] for x in scored)/n,6) if n else None,
+        "within1_pct":round(100*sum(bool(x["within1"]) for x in scored)/n,2) if n else None}}
+    return summary,{"form":scored}
+
 def validate(path,minimum=20):
     rows=load_results(path)
-    summary,details=evaluate(rows)
+    summary,details=evaluate_form_only(rows)
     form=details["form"]
     chunks,feasible,info=chronological_windows(details,LEAGUES,minimum)
     windows=[]
@@ -41,8 +120,8 @@ def validate(path,minimum=20):
         windows.append({"window":i,"by_league":by_league,
             "minimums_met":all(by_league[l]["matches"]>=minimum for l in LEAGUES)})
     passed=feasible and all(w["minimums_met"] for w in windows)
-    return {"schema":"openfootball-form-only-validation-v1","source_file":Path(path).name,
-        "matches_loaded":len(rows),"scope":"2025/26 OpenFootball scores only; Form model only; no xG/Harman; no canonical workbook writes",
+    return {"schema":"openfootball-form-only-validation-v2","source_file":Path(path).name,
+        "matches_loaded":len(rows),"scope":"OpenFootball scores only; Form model only; no xG/Harman; no canonical workbook writes",
         "overall_form":summary["form"],"partition":info,"windows":windows,
         "historical_three_window_gate":passed,"decision":"HISTORICAL_FORM_COHORT_PASS" if passed else "HOLD"}
 
