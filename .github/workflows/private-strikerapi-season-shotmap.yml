@@ -1,14 +1,6 @@
-name: Private StrikerAPI season-wide league PIT shot maps
+name: Private StrikerAPI per-game PIT shot maps
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "strikerapi_season_league_shotmap_probe.py"
-      - "test_strikerapi_season_league_shotmap_probe.py"
-      - "supabase/functions/strikerapi-private-ingest/index.ts"
-      - "supabase/migrations/20261217130000_allow_strikerapi_shotmap_private_snapshots.sql"
-      - ".github/workflows/private-strikerapi-season-shotmap.yml"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +22,7 @@ jobs:
           python-version: "3.12"
       - name: Install collector dependencies
         run: python -m pip install --disable-pip-version-check -r requirements.txt
-      - name: Test season-wide PIT shot-map collector
+      - name: Test per-game PIT shot-map collector
         run: python -m unittest -v test_strikerapi_season_league_shotmap_probe.py
       - name: Check StrikerAPI secret
         id: key
@@ -43,7 +35,27 @@ jobs:
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "No API key configured; no provider calls made."
           fi
-      - name: Collect league-wide 2025/26 PIT shot maps
+      - name: Fetch already-ingested shot-map game IDs privately
+        if: steps.key.outputs.available == 'true'
+        env:
+          INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/strikerapi-private-ingest
+        run: |
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-strikerapi-lineup-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          curl --fail-with-body -fsS -H "Authorization: Bearer $OIDC_TOKEN" \
+            "$INGEST_URL?endpoint=get_shot_map" \
+            -o "$RUNNER_TEMP/strikerapi_shotmap_index.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"strikerapi_shotmap_index.json"
+          d=json.loads(p.read_text())
+          if d.get("status")!="completed" or d.get("endpoint")!="get_shot_map" or not isinstance(d.get("identities"),list):
+              raise SystemExit("Private shot-map index response failed validation")
+          print(f"Previously ingested game IDs: {len(d['identities'])}")
+          PY
+      - name: Collect 2026/27 completed per-game PIT shot maps
         if: steps.key.outputs.available == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
@@ -51,9 +63,11 @@ jobs:
           set -euo pipefail
           python strikerapi_season_league_shotmap_probe.py \
             --out "$RUNNER_TEMP/strikerapi_season_shotmaps" \
-            --max-credits 51 \
-            --reserve-credits 8 \
-            --season 2025
+            --max-credits 200 \
+            --reserve-credits 300 \
+            --season 2026 \
+            --max-games-per-league 3 \
+            --exclude-game-ids-file "$RUNNER_TEMP/strikerapi_shotmap_index.json"
       - name: Persist private shot maps through GitHub OIDC
         if: steps.key.outputs.available == 'true'
         env:
@@ -76,7 +90,7 @@ jobs:
           import json, os
           from pathlib import Path
           root=Path(os.environ["RUNNER_TEMP"])/"strikerapi_season_shotmaps"
-          lines=["## Private StrikerAPI 2025/26 season shot-map coverage",""]
+          lines=["## Private StrikerAPI 2026/27 per-game PIT shot-map coverage",""]
           p=root/"summary.json"
           if p.exists():
               d=json.loads(p.read_text())
@@ -99,4 +113,4 @@ jobs:
           PY
       - name: Remove local raw shot payloads
         if: always()
-        run: rm -rf "$RUNNER_TEMP/strikerapi_season_shotmaps" "$RUNNER_TEMP/strikerapi_shotmap_ingest_result.json"
+        run: rm -rf "$RUNNER_TEMP/strikerapi_season_shotmaps" "$RUNNER_TEMP/strikerapi_shotmap_ingest_result.json" "$RUNNER_TEMP/strikerapi_shotmap_index.json"
