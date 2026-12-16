@@ -6,13 +6,14 @@ from collections import defaultdict,deque
 from datetime import date
 from pathlib import Path
 from offline_model_engine import normalize_name,summarize,brier,outcome
-from research_validation import chronological_windows,metric_block,match_key
+from research_validation import metric_block,match_key
 
 LEAGUES=["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]
 WINDOW=5
 MIN_HISTORY=3
 MIN_LAMBDA=0.15
 MAX_LAMBDA=4.0
+WINDOWS=3
 
 def load_results(path):
     rows=[]
@@ -31,6 +32,59 @@ def load_results(path):
     if missing: raise ValueError(f"missing target leagues: {missing}")
     return rows
 
+def chronological_windows(details, expected_leagues, minimum=20):
+    """Three contiguous date-cluster windows using prefix sums (O(D²), no date splits)."""
+    rows=details.get("form",[])
+    if not rows:
+        return [{lg:[] for lg in expected_leagues} for _ in range(WINDOWS)],False,{"strategy":"NO_DATES","minimum_per_league":minimum}
+    by_league={}
+    diagnostics={}
+    for league in expected_leagues:
+        league_rows=sorted((r for r in rows if r["league"]==league),key=lambda r:(r["date"],r["home"],r["away"]))
+        grouped=defaultdict(list)
+        for row in league_rows:
+            grouped[row["date"]].append(row)
+        dates=sorted(grouped)
+        date_groups=[grouped[d] for d in dates]
+        n=len(league_rows); dcount=len(date_groups)
+        if n<WINDOWS*minimum or dcount<WINDOWS:
+            by_league[league]=[[],[],[]]
+            diagnostics[league]={"total_matches":n,"distinct_match_dates":dcount,
+                "required_total":WINDOWS*minimum,"total_deficit":max(0,WINDOWS*minimum-n),
+                "reason":"INSUFFICIENT_MATCHES_OR_DISTINCT_DATES"}
+            continue
+        prefix=[0]
+        for group in date_groups:
+            prefix.append(prefix[-1]+len(group))
+        target=n/WINDOWS
+        best=None
+        for i in range(1,dcount-1):
+            for j in range(i+1,dcount):
+                sizes=(prefix[i],prefix[j]-prefix[i],prefix[dcount]-prefix[j])
+                if min(sizes)<minimum:
+                    continue
+                imbalance=sum((size-target)**2 for size in sizes)
+                candidate=(imbalance,i,j,sizes)
+                if best is None or candidate[:3]<best[:3]:
+                    best=candidate
+        if best is None:
+            by_league[league]=[[],[],[]]
+            diagnostics[league]={"total_matches":n,"distinct_match_dates":dcount,
+                "required_total":WINDOWS*minimum,"reason":"DATE_CLUSTER_CONSTRAINT_PREVENTS_MINIMUM"}
+            continue
+        _,i,j,sizes=best
+        grouped_parts=(date_groups[:i],date_groups[i:j],date_groups[j:])
+        parts=[[row for group in part for row in group] for part in grouped_parts]
+        by_league[league]=[[match_key(row) for row in part] for part in parts]
+        diagnostics[league]={"total_matches":n,"distinct_match_dates":dcount,
+            "window_match_counts":list(sizes),
+            "ranges":[[part[0]["date"],part[-1]["date"]] for part in parts],
+            "same_day_boundary_splits":[False,False]}
+    feasible=all(all(diagnostics[league].get("window_match_counts",[0,0,0])[k]>=minimum for k in range(WINDOWS)) for league in expected_leagues)
+    chunks=[{league:by_league[league][k] for league in expected_leagues} for k in range(WINDOWS)]
+    return chunks,feasible,{"strategy":"LEAGUE_SPECIFIC_DATE_CLUSTER_CONTIGUOUS_BALANCED" if feasible else "LEAGUE_SPECIFIC_DATE_CLUSTER_INSUFFICIENT_SAMPLE",
+        "minimum_per_league":minimum,"same_day_fixtures_split":False,"league_diagnostics":diagnostics}
+
 def evaluate_form_only(rows):
     """Exact Form-engine semantics, computed in one chronological pass.
 
@@ -39,34 +93,28 @@ def evaluate_form_only(rows):
     cluster is scored, avoiding same-day leakage while keeping runtime linear.
     """
     by_date=defaultdict(list)
-    for row in rows:
-        by_date[row["date"]].append(row)
+    for row in rows: by_date[row["date"]].append(row)
     team_history=defaultdict(lambda:deque(maxlen=WINDOW))
     league_totals=defaultdict(lambda:[0.0,0.0,0])
     scored=[]
     for match_date in sorted(by_date):
         todays=sorted(by_date[match_date],key=lambda r:(r["league"],r["home"],r["away"]))
         for target in todays:
-            league=target["league"]
-            total=league_totals[league]
-            if total[2] < 1:
-                continue
+            league=target["league"]; total=league_totals[league]
+            if total[2]<1: continue
             home_key=target.get("home_key",normalize_name(target["home"]))
             away_key=target.get("away_key",normalize_name(target["away"]))
             home_rows=team_history[(league,home_key)]
             away_rows=team_history[(league,away_key)]
-            if len(home_rows)<MIN_HISTORY or len(away_rows)<MIN_HISTORY:
-                continue
-            home_base=total[0]/total[2]
-            away_base=total[1]/total[2]
-            if home_base<=0 or away_base<=0:
-                continue
+            if len(home_rows)<MIN_HISTORY or len(away_rows)<MIN_HISTORY: continue
+            home_base=total[0]/total[2]; away_base=total[1]/total[2]
+            if home_base<=0 or away_base<=0: continue
             home_for=sum(x[0] for x in home_rows)/len(home_rows)
             home_against=sum(x[1] for x in home_rows)/len(home_rows)
             away_for=sum(x[0] for x in away_rows)/len(away_rows)
             away_against=sum(x[1] for x in away_rows)/len(away_rows)
-            lambda_home=min(4.0,max(0.15,home_for*away_against/home_base))
-            lambda_away=min(4.0,max(0.15,away_for*home_against/away_base))
+            lambda_home=min(MAX_LAMBDA,max(MIN_LAMBDA,home_for*away_against/home_base))
+            lambda_away=min(MAX_LAMBDA,max(MIN_LAMBDA,away_for*home_against/away_base))
             prediction=summarize(lambda_home,lambda_away)
             probabilities=[prediction["p_home"],prediction["p_draw"],prediction["p_away"]]
             actual=outcome(target["hg"],target["ag"])
@@ -83,7 +131,6 @@ def evaluate_form_only(rows):
                 "actual_outcome":actual,"exact":exact,"top3_hit":top3_hit,
                 "top1_score_probability":prediction["score_probability"],
                 "within1":abs(predicted_home-target["hg"])<=1 and abs(predicted_away-target["ag"])<=1})
-        # Update history only after every fixture for this date has been scored.
         for target in todays:
             league=target["league"]
             home_key=target.get("home_key",normalize_name(target["home"]))
