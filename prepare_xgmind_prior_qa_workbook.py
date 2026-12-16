@@ -68,7 +68,7 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
         raise ValueError(f"Current-season target teams missing from workbook: {missing_target_leagues}")
 
     fields={"match_id","match_date","league","country","home_team","away_team","home_score","away_score","xg_home","xg_away","data_provider"}
-    raw=[];seen_ids=set();seen_keys=set()
+    raw=[];seen_ids=set();seen_keys=set();seen_source_keys=set()
     with history_csv.open("r",encoding="utf-8-sig",newline="") as handle:
         reader=csv.DictReader(handle)
         if not fields.issubset(set(reader.fieldnames or [])):
@@ -89,6 +89,10 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
             home=row["home_team"].strip();away=row["away_team"].strip()
             home_key=normalize_name(aliases.get((league,home),home))
             away_key=normalize_name(aliases.get((league,away),away))
+            source_key=(day.isoformat(),league,home_key,away_key)
+            if source_key in seen_source_keys:
+                raise ValueError(f"Duplicate XGMind source match key: {source_key}")
+            seen_source_keys.add(source_key)
             if home_key not in current_teams[league] and away_key not in current_teams[league]:
                 continue
             key=(day.isoformat(),league,home_key,away_key)
@@ -178,7 +182,7 @@ def prepare(workbook:Path,history_csv:Path,output:Path,
         teams_without_prior[league]=sorted(teams-covered)
     manifest={
         "schema":"phase1-xgmind-prior-xg-qa-v1",
-        "source_repository":"https://github.com/ddzyx/xgmind-football-xg-dataset",
+        "source_repository":"https://github.com/ddzyx/xgmind-football-xg-dataset",\n        "source_git_commit":"ce718ae2d35190af89f4364026cd234de239ba35",
         "source_file":"data/european_football_xg_matches.csv",
         "source_license":"CC BY 4.0",
         "source_doi":"10.7910/DVN/IJ84J8",
