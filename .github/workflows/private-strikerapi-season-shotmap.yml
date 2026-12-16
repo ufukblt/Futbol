@@ -35,6 +35,26 @@ jobs:
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "No API key configured; no provider calls made."
           fi
+      - name: Fetch already-ingested shot-map game IDs privately
+        if: steps.key.outputs.available == 'true'
+        env:
+          INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/strikerapi-private-ingest
+        run: |
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-strikerapi-lineup-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          curl --fail-with-body -fsS -H "Authorization: Bearer $OIDC_TOKEN" \
+            "$INGEST_URL?endpoint=get_shot_map" \
+            -o "$RUNNER_TEMP/strikerapi_shotmap_index.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"strikerapi_shotmap_index.json"
+          d=json.loads(p.read_text())
+          if d.get("status")!="completed" or d.get("endpoint")!="get_shot_map" or not isinstance(d.get("identities"),list):
+              raise SystemExit("Private shot-map index response failed validation")
+          print(f"Previously ingested game IDs: {len(d['identities'])}")
+          PY
       - name: Collect 2026/27 completed per-game PIT shot maps
         if: steps.key.outputs.available == 'true'
         env:
@@ -91,4 +111,4 @@ jobs:
           PY
       - name: Remove local raw shot payloads
         if: always()
-        run: rm -rf "$RUNNER_TEMP/strikerapi_season_shotmaps" "$RUNNER_TEMP/strikerapi_shotmap_ingest_result.json"
+        run: rm -rf "$RUNNER_TEMP/strikerapi_season_shotmaps" "$RUNNER_TEMP/strikerapi_shotmap_ingest_result.json" "$RUNNER_TEMP/strikerapi_shotmap_index.json"
