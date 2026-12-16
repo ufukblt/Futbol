@@ -2,7 +2,7 @@ import csv, json, tempfile, unittest
 from datetime import date
 from pathlib import Path
 from openpyxl import Workbook
-from create_prospective_locks import merge_recent_open_matchday_results, history_before_fixture
+from create_prospective_locks import merge_recent_open_matchday_results, history_before_fixture, create_locks
 from offline_model_engine import team_history_freshness
 from datetime import datetime, timezone
 
@@ -54,6 +54,20 @@ class RecentFormHistoryTests(unittest.TestCase):
         self.assertTrue(at_cutoff["fresh"])
         self.assertFalse(at_future_kickoff["fresh"])
         self.assertEqual(at_cutoff["home"]["age_days"],5)
+
+    def test_legacy_noncommercial_unverified_source_route_is_held(self):
+        result=create_locks(
+            workbook=Path("/does/not/exist.xlsx"),
+            reconciliation_path=Path("/does/not/exist-reconciliation.json"),
+            espn_path=Path("/does/not/exist-espn.json"),
+            open_manifest_path=Path("/does/not/exist-open.json"),
+            now=datetime(2026,12,17,tzinfo=timezone.utc),
+        )
+        self.assertEqual(result["status"],"HELD")
+        self.assertEqual(result["created"],0)
+        self.assertEqual(result["created_records"],[])
+        self.assertFalse(result["commercial_lock_creation_enabled"])
+        self.assertTrue(result["historical_locks_preserved"])
 
     def test_same_day_history_is_excluded(self):
         rows=[{"date":date(2026,12,12)},{"date":date(2026,12,13)}]
