@@ -100,7 +100,7 @@ jobs:
           set -euo pipefail
           curl -fsSL \
             "https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/ce718ae2d35190af89f4364026cd234de239ba35/data/european_football_xg_matches.csv" \
-            -o "$RUNNER_TEMP/xgmind_2025_26.csv"
+            -o "$RUNNER_TEMP/xgmind_2025_26.csv" "$RUNNER_TEMP/xgmind_qa.manifest.json" "$RUNNER_TEMP/xgmind_three_window_validation.json"
           sha256sum "$RUNNER_TEMP/xgmind_2025_26.csv"
 
       - name: Build isolated XGMind 2025/26 xG prior QA copy
@@ -169,12 +169,12 @@ jobs:
               lines.append(f"- Teams without 3 prior XGMind xG matches: {json.dumps(md.get('current_teams_without_three_prior_xg_matches',{}),ensure_ascii=False)}")
               lines.append("- XGMind license: CC BY 4.0; DOI 10.7910/DVN/IJ84J8; upstream raw-data provenance remains a production-clearance caveat.")
           summarize_validation("xgmind_three_window_validation.json","XGMind 2025/26 prior-only xG QA (current-season XGMind xG excluded)")
-          lines += ["", "Canonical workbook is never modified. Added rows have missing xG and are Form-only QA candidates; no model is promoted."]
+          lines += ["", "Canonical workbook is never modified. OpenFootball/ESPN supplemental rows are Form-only; XGMind prior-season xG is a separate QA track. No model is promoted."]
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
               f.write("\n".join(lines)+"\n")
           PY
 
-      - name: Retain only ODbL source payload and sanitized reports
+      - name: Retain source datasets and sanitized reports with attribution
         if: success()
         uses: actions/upload-artifact@v4
         with:
