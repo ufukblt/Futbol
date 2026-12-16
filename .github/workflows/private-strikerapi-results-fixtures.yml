@@ -1,0 +1,106 @@
+name: Private StrikerAPI rights-cleared results and fixtures
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: private-strikerapi-results-fixtures
+  cancel-in-progress: false
+
+jobs:
+  collect-and-ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install collector dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Check StrikerAPI secret
+        id: key
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          if [ -n "$STRIKERAPI_API_KEY" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Collect five-league current-season results and next 60-day fixtures
+        if: steps.key.outputs.available == 'true'
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          set -euo pipefail
+          python strikerapi_results_fixtures_collector.py \
+            --out "$RUNNER_TEMP/strikerapi_results_fixtures" \
+            --max-credits 200 \
+            --reserve-credits 300 \
+            --season 2026 \
+            --limit 200 \
+            --future-days 60 \
+            | tee "$RUNNER_TEMP/strikerapi_results_fixtures_summary.json"
+
+      - name: Persist raw provider snapshots privately using GitHub OIDC
+        if: steps.key.outputs.available == 'true'
+        env:
+          INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/strikerapi-private-ingest
+        run: |
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-strikerapi-lineup-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @"$RUNNER_TEMP/strikerapi_results_fixtures/ingest_payload.json" \
+            "$INGEST_URL" | tee "$RUNNER_TEMP/strikerapi_results_fixtures_ingest_result.json"
+
+      - name: Publish sanitized collection summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          lines=["## StrikerAPI rights-cleared results and fixtures", ""]
+          p=root/"strikerapi_results_fixtures_summary.json"
+          if p.exists():
+              d=json.loads(p.read_text())
+              for key in ("season","snapshot_count","results_count","fixtures_count",
+                          "estimated_credits_used","provider_credits_remaining",
+                          "reserve_credits","stop_reason"):
+                  lines.append(f"- {key}: {d.get(key)}")
+              lines.append(f"- results_by_league: {d.get('results_by_league')}")
+              lines.append(f"- fixtures_by_league: {d.get('fixtures_by_league')}")
+              lines.append("- Open-Matchday/ESPN/PitchAPI/xG providers used: no")
+          elif os.environ.get("STRIKERAPI_API_KEY"):
+              lines.append("- Collector did not produce a summary; inspect the failed step.")
+          else:
+              lines.append("- STRIKERAPI_API_KEY is not configured; no provider calls were made.")
+          q=root/"strikerapi_results_fixtures_ingest_result.json"
+          if q.exists():
+              try:
+                  d=json.loads(q.read_text())
+                  lines.append(f"- private_ingest: {d.get('status')}; inserted={d.get('snapshots_inserted')}; duplicates={d.get('duplicates_ignored')}")
+              except Exception:
+                  lines.append("- private_ingest response could not be parsed.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write("\n".join(lines)+"\n")
+          PY
+
+      - name: Remove private provider payloads from runner
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/strikerapi_results_fixtures"
+          rm -f "$RUNNER_TEMP/strikerapi_results_fixtures_summary.json"
+          rm -f "$RUNNER_TEMP/strikerapi_results_fixtures_ingest_result.json"
