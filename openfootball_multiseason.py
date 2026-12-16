@@ -3,7 +3,8 @@
 
 Results-only historical cohort. It is isolated from provider xG namespaces and
 the canonical workbook. Each upstream file and the normalized CSV are SHA-256
-hashed; any missing season, parse failure, or duplicate match key fails closed.
+hashed; any missing season, parse failure, unexpected match count, or duplicate
+match key fails closed.
 """
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from openfootball_historical import fetch_bytes, parse_source_text
@@ -24,6 +26,7 @@ SOURCES = {
     "Serie A": ("openfootball/italy", "a2397b0ffd9cbbb609c77950f9e496de28f4db99", "1-seriea.txt"),
     "Ligue 1": ("openfootball/europe", "63df627f3c87ce71708f016522ea236cf74332c3", None),
 }
+MATCHES_HEADER_RE = re.compile(r"^\s*#\s*Matches\s+(\d+)\s*$", re.IGNORECASE | re.MULTILINE)
 
 def season_label(start: int) -> str:
     return f"{start}-{str(start + 1)[-2:]}"
@@ -35,9 +38,25 @@ def source_path(league: str, start: int) -> str:
     filename = SOURCES[league][2]
     return f"france/{season}_fr1.txt" if league == "Ligue 1" else f"{season}/{filename}"
 
+def expected_match_count(league: str, start: int) -> int:
+    """Expected completed league results; Ligue 1 2019/20 ended early."""
+    if league not in SOURCES or start < FIRST_SEASON or start > LAST_SEASON:
+        raise ValueError(f"unsupported league-season: {league} {start}")
+    if league == "Bundesliga":
+        return 306
+    if league in ("Premier League", "La Liga", "Serie A"):
+        return 380
+    if start == 2019:
+        return 279
+    return 306 if start >= 2023 else 380
+
+def declared_match_count(raw_text: str) -> int | None:
+    match = MATCHES_HEADER_RE.search(raw_text)
+    return int(match.group(1)) if match else None
+
 def collect(out_dir: Path, fetcher=fetch_bytes, first_season: int = FIRST_SEASON,
             last_season: int = LAST_SEASON) -> dict:
-    if first_season < 2014 or last_season > 2025 or first_season > last_season:
+    if first_season < FIRST_SEASON or last_season > LAST_SEASON or first_season > last_season:
         raise ValueError("season range must be within 2014/15–2025/26")
     all_rows = []
     source_manifest = {}
@@ -50,16 +69,30 @@ def collect(out_dir: Path, fetcher=fetch_bytes, first_season: int = FIRST_SEASON
             path = source_path(league, start)
             url = f"https://raw.githubusercontent.com/{repo}/{commit}/{path}"
             raw = fetcher(url)
+            raw_text = raw.decode("utf-8-sig")
             digest = hashlib.sha256(raw).hexdigest()
             rows = parse_source_text(
-                raw.decode("utf-8-sig"), league,
-                season_start=start, season_label=season,
+                raw_text, league, season_start=start, season_label=season,
             )
+            expected = expected_match_count(league, start)
+            declared = declared_match_count(raw_text)
+            if len(rows) != expected:
+                raise ValueError(
+                    f"{league} {season}: expected {expected} completed results, parsed {len(rows)}"
+                )
+            if declared is not None and declared < expected:
+                raise ValueError(
+                    f"{league} {season}: source header declares {declared} fixtures, "
+                    f"but {expected} completed results were expected"
+                )
             all_rows.extend(rows)
             league_season_counts[league][season] = len(rows)
             source_manifest[league][season] = {
                 "repository": repo, "commit": commit, "path": path, "url": url,
                 "sha256": digest, "bytes": len(raw), "matches": len(rows),
+                "expected_completed_matches": expected,
+                "declared_scheduled_matches": declared,
+                "coverage_status": "SHORTENED_SEASON_COMPLETE" if expected < (declared or expected) else "COMPLETE",
                 "date_min": min(row["date"] for row in rows),
                 "date_max": max(row["date"] for row in rows),
             }
