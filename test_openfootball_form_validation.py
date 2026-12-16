@@ -1,7 +1,9 @@
 import csv,tempfile,unittest
 from datetime import date,timedelta
 from pathlib import Path
-from validate_openfootball_form_history import validate,LEAGUES
+from offline_model_engine import evaluate
+from research_validation import chronological_windows as reference_chronological_windows
+from validate_openfootball_form_history import validate,LEAGUES,evaluate_form_only,chronological_windows
 
 class OpenFootballFormValidationTests(unittest.TestCase):
     def test_five_league_fixture_cohort_partitions_without_same_day_splits(self):
@@ -26,5 +28,35 @@ class OpenFootballFormValidationTests(unittest.TestCase):
                 w=csv.writer(f);w.writerow(["date","league","home","away","home_goals","away_goals"])
                 w.writerow(["2025-08-01","Premier League","A","B",1,0])
             with self.assertRaises(ValueError): validate(p)
+
+    def test_fast_form_evaluation_matches_existing_engine(self):
+        rows=[]
+        pairings=[[("A","B"),("C","D")],[("A","C"),("B","D")],[("A","D"),("B","C")]]
+        for league in LEAGUES:
+            for day in range(15):
+                match_date=date(2025,8,1)+timedelta(days=day)
+                for index,(home,away) in enumerate(pairings[day%3]):
+                    hg=(day+index)%4
+                    ag=(day+2*index)%3
+                    rows.append({"date":match_date,"league":league,"home":home,"away":away,
+                        "home_key":home.lower(),"away_key":away.lower(),"hg":hg,"ag":ag,
+                        "hxg":None,"axg":None})
+        rows.sort(key=lambda x:(x["date"],x["league"],x["home"],x["away"]))
+        expected_summary,expected_details=evaluate(rows)
+        actual_summary,actual_details=evaluate_form_only(rows)
+        self.assertEqual(actual_summary["form"],expected_summary["form"])
+        self.assertEqual(actual_details["form"],expected_details["form"])
+
+    def test_prefix_sum_partitioner_matches_reference_and_keeps_dates_intact(self):
+        form=[]
+        for league in LEAGUES:
+            for day in range(90):
+                match_date=(date(2025,8,1)+timedelta(days=day)).isoformat()
+                form.append({"date":match_date,"league":league,"home":f"{league} A","away":f"{league} B"})
+                form.append({"date":match_date,"league":league,"home":f"{league} C","away":f"{league} D"})
+        details={"form":form}
+        expected=reference_chronological_windows(details,LEAGUES,minimum=5)
+        actual=chronological_windows(details,LEAGUES,minimum=5)
+        self.assertEqual(actual,expected)
 
 if __name__=="__main__": unittest.main()

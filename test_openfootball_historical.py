@@ -15,6 +15,21 @@ Sat Jan 3
         self.assertEqual(rows[1]["date"],"2026-01-03")
         self.assertEqual((rows[0]["home_goals"],rows[0]["away_goals"]),(2,1))
 
+    def test_parses_legacy_v_delimited_matches_with_optional_time(self):
+        source = """= Deutsche Bundesliga 2014/15
+Fri Aug 22 2014
+  20:30  Bayern München  v VfL Wolfsburg  2-1 (1-0)
+Sat Aug 23
+  15:30  1899 Hoffenheim  v FC Augsburg  2-0 (2-0)
+          Hannover 96  v FC Schalke 04  2-1 (0-0)
+"""
+        rows=parse_source_text(source,"Bundesliga",season_start=2014,season_label="2014-15")
+        self.assertEqual(len(rows),3)
+        self.assertEqual([r["date"] for r in rows],["2014-08-22","2014-08-23","2014-08-23"])
+        self.assertEqual(rows[2]["home"],"Hannover 96")
+        self.assertEqual(rows[2]["away"],"FC Schalke 04")
+        self.assertEqual(rows[0]["season"],"2014-15")
+
     def test_ignores_unplayed_fixtures(self):
         source = """= Test League
 Fri Aug 22 2025

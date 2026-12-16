@@ -18,11 +18,14 @@ SOURCES = {
     "Ligue 1": ("openfootball/europe", "63df627f3c87ce71708f016522ea236cf74332c3", "france/2025-26_fr1.txt"),
 }
 DATE_RE = re.compile(r"^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) (\d{1,2})(?: (\d{4}))?$")
-MATCH_RE = re.compile(r"^\s*\d{1,2}:\d{2}\s+(.+?)\s+(\d{1,2})-(\d{1,2})(?:\s+\([^)]*\))?\s+(.+?)\s*$")
+TIME_PREFIX = r"(?:\d{1,2}:\d{2}\s+)?"
+MATCH_RE = re.compile(r"^\s*" + TIME_PREFIX + r"(.+?)\s+(\d{1,2})-(\d{1,2})(?:\s+\([^)]*\))?\s+(.+?)\s*$")
+MATCH_RE_V = re.compile(r"^\s*" + TIME_PREFIX + r"(.+?)\s+v\s+(.+?)\s+(\d{1,2})-(\d{1,2})(?:\s+\([^)]*\))?\s*$")
 MONTHS = {m:i for i,m in enumerate(("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"),1)}
 
-def parse_source_text(text: str, league: str, season_start: int = 2025):
+def parse_source_text(text: str, league: str, season_start: int = 2025, season_label: str | None = None):
     rows=[]; current_date=None; current_year=season_start; last_month=None
+    label = season_label or SEASON
     for line_no,line in enumerate(text.splitlines(),1):
         raw=line.rstrip()
         dm=DATE_RE.match(raw.strip())
@@ -30,22 +33,35 @@ def parse_source_text(text: str, league: str, season_start: int = 2025):
             month=MONTHS[dm.group(1)]; day=int(dm.group(2))
             if dm.group(3):
                 current_year=int(dm.group(3))
-            elif last_month is not None and month < last_month:
-                current_year += 1
-            current_date=date(current_year,month,day)
+            elif last_month is not None and last_month >= 7 and month <= 6 and current_year <= season_start:
+                # Only Aug–Dec -> Jan–Jun is a season-year rollover. A postponed
+                # fixture listed out of order (e.g. Apr then Feb) stays in-year.
+                current_year=season_start+1
+            try:
+                current_date=date(current_year,month,day)
+            except ValueError as exc:
+                raise ValueError(
+                    f"{league}: invalid date at line {line_no}: {raw.strip()} "
+                    f"(resolved year={current_year})"
+                ) from exc
             last_month=month
             continue
-        mm=MATCH_RE.match(raw)
-        if mm:
-            if current_date is None:
-                raise ValueError(f"{league}: match before date at line {line_no}")
-            home, hg, ag, away = mm.groups()
-            home=home.strip(); away=away.strip()
-            if not home or not away or home.casefold()==away.casefold():
-                raise ValueError(f"{league}: invalid teams at line {line_no}")
-            rows.append({"date":current_date.isoformat(),"league":league,
-                         "home":home,"away":away,"home_goals":int(hg),"away_goals":int(ag),
-                         "source":"OpenFootball","season":SEASON})
+        legacy=MATCH_RE_V.match(raw)
+        if legacy:
+            home,away,hg,ag=legacy.groups()
+        else:
+            mm=MATCH_RE.match(raw)
+            if not mm:
+                continue
+            home,hg,ag,away=mm.groups()
+        if current_date is None:
+            raise ValueError(f"{league}: match before date at line {line_no}")
+        home=home.strip(); away=away.strip()
+        if not home or not away or home.casefold()==away.casefold():
+            raise ValueError(f"{league}: invalid teams at line {line_no}")
+        rows.append({"date":current_date.isoformat(),"league":league,
+                     "home":home,"away":away,"home_goals":int(hg),"away_goals":int(ag),
+                     "source":"OpenFootball","season":label})
     keys=[(r["date"],r["league"],r["home"],r["away"]) for r in rows]
     if len(keys)!=len(set(keys)):
         raise ValueError(f"{league}: duplicate fixture keys")
