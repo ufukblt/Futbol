@@ -2,7 +2,8 @@ import csv,tempfile,unittest
 from datetime import date,timedelta
 from pathlib import Path
 from offline_model_engine import evaluate
-from validate_openfootball_form_history import validate,LEAGUES,evaluate_form_only
+from research_validation import chronological_windows as reference_chronological_windows
+from validate_openfootball_form_history import validate,LEAGUES,evaluate_form_only,chronological_windows
 
 class OpenFootballFormValidationTests(unittest.TestCase):
     def test_five_league_fixture_cohort_partitions_without_same_day_splits(self):
@@ -45,5 +46,17 @@ class OpenFootballFormValidationTests(unittest.TestCase):
         actual_summary,actual_details=evaluate_form_only(rows)
         self.assertEqual(actual_summary["form"],expected_summary["form"])
         self.assertEqual(actual_details["form"],expected_details["form"])
+
+    def test_prefix_sum_partitioner_matches_reference_and_keeps_dates_intact(self):
+        form=[]
+        for league in LEAGUES:
+            for day in range(90):
+                match_date=(date(2025,8,1)+timedelta(days=day)).isoformat()
+                form.append({"date":match_date,"league":league,"home":f"{league} A","away":f"{league} B"})
+                form.append({"date":match_date,"league":league,"home":f"{league} C","away":f"{league} D"})
+        details={"form":form}
+        expected=reference_chronological_windows(details,LEAGUES,minimum=5)
+        actual=chronological_windows(details,LEAGUES,minimum=5)
+        self.assertEqual(actual,expected)
 
 if __name__=="__main__": unittest.main()
