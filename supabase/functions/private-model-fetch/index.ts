@@ -7,7 +7,7 @@ const EXPECTED_REPO = "ufukblt/Futbol";
 const EXPECTED_REF = "refs/heads/main";
 const EXPECTED_WORKFLOW = "ufukblt/Futbol/.github/workflows/daily-free-snapshot.yml@refs/heads/main";
 const BUCKET = "private-model-vault";
-const OBJECT = "canonical/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx";
+const OBJECT = "Untitled folder/2026_27_Futbol_Model_Merkezi_v11_ZAMAN_DUYARLI_TAKIM_GUCU.xlsx";
 const EXPECTED_BYTES = 827342;
 const EXPECTED_SHA256 = "20d12d701f64a0117461baedb4227410a090c152de518a07169cceed56e936d2";
 
