@@ -57,7 +57,7 @@ class OpenFootballPrivateSnapshotsTests(unittest.TestCase):
                 self.assertLess(snapshot["payload_bytes"], 1_000_000)
             for item in result["snapshots"]:
                 self.assertRegex(item["source_snapshot_id"],
-                                 r"^openfootball_results:2014_15_to_2025_26:\\d{13}:[0-9a-f]{64}$")
+                                 r"^openfootball_results:2014_15_to_2025_26:\d{13}:[0-9a-f]{64}$")
 
     def test_manifest_row_count_mismatch_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
