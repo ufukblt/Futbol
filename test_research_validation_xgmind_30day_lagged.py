@@ -29,12 +29,12 @@ class XGMindThirtyDayLaggedTests(unittest.TestCase):
         for day,h,a,hg,ag,hxg,axg in prior:
             d=date.fromisoformat(day)
             base={"date":d,"league":"Premier League","home":h,"away":a,
-                  "home_key":h,"away_key":a,"hg":hg,"ag":ag}
+                  "home_key":h.lower(),"away_key":a.lower(),"hg":hg,"ag":ag}
             self.form.append(base)
             self.xg.append({**base,"hxg":hxg,"axg":axg,
                             "xg_available_date":d+timedelta(days=30)})
         self.target={"date":date(2026,8,1),"league":"Premier League",
-                     "home":"A","away":"B","home_key":"A","away_key":"B",
+                     "home":"A","away":"B","home_key":"a","away_key":"b",
                      "hg":1,"ag":0,"hxg":999.0,"axg":999.0}
         self.form.append(self.target)
 
