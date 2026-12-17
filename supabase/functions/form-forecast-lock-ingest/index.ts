@@ -175,7 +175,7 @@ Deno.serve(async(req:Request)=>{
       });
     }
     if(rows.length===0) return out(200,{submitted:0,created:0,duplicates:0,status:"NO_NEW_LOCKS"});
-    const write=await fetch(base+"/rest/v1/football_forecast_locks?on_conflict=forecast_id",{
+    const write=await fetch(base+"/rest/v1/football_forecast_locks?on_conflict=forecast_id&select=forecast_id",{
       method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",
       prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify(rows)
     });
