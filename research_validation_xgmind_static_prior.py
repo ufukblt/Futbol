@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 from offline_model_engine import (
-    load_matches, predict, summarize, outcome, brier, normalize_name,
+    load_matches, predict, summarize, outcome, brier, normalize_name, MIN_HISTORY,
 )
 from research_validation import (
     chronological_windows, metric_block, bootstrap_delta,
@@ -34,6 +35,33 @@ def evaluate_static_prior(rows, evaluation_from=DEFAULT_EVALUATION_FROM):
         league: [r for r in rows if r["league"] == league and r["date"] < evaluation_from]
         for league in LEAGUES
     }
+    target_teams = {league: set() for league in LEAGUES}
+    for row in targets:
+        if row["league"] in target_teams:
+            target_teams[row["league"]].update((
+                row.get("home_key", normalize_name(row["home"])),
+                row.get("away_key", normalize_name(row["away"])),
+            ))
+    xg_prior_coverage = {}
+    for league in LEAGUES:
+        counts = Counter()
+        complete = [r for r in prior_by_league[league]
+                    if r.get("hxg") is not None and r.get("axg") is not None]
+        for row in complete:
+            counts[row.get("home_key", normalize_name(row["home"]))] += 1
+            counts[row.get("away_key", normalize_name(row["away"]))] += 1
+        covered = sorted(team for team in target_teams[league]
+                         if counts[team] >= MIN_HISTORY)
+        missing = sorted(team for team in target_teams[league]
+                         if counts[team] < MIN_HISTORY)
+        xg_prior_coverage[league] = {
+            "prior_matches": len(prior_by_league[league]),
+            "prior_matches_with_both_xg": len(complete),
+            "target_teams": len(target_teams[league]),
+            "target_teams_with_min_history": len(covered),
+            "target_teams_below_min_history": missing,
+            "minimum_team_history": MIN_HISTORY,
+        }
     details = {"form": [], "xg": [], "harman50": []}
     for target in targets:
         hist = [r for r in rows if r["date"] < target["date"]]
@@ -163,6 +191,7 @@ def build_report(workbook: Path, minimum: int, evaluation_from: date, evaluation
             "same_day_clusters_indivisible": True,
             "partition": partition,
         },
+        "xg_prior_coverage_by_league": xg_prior_coverage,
         "overall": summarize_details(details),
         "windows": windows,
         "paired_comparisons": comparisons,
