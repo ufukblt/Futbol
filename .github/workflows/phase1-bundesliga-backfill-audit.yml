@@ -223,6 +223,6 @@ jobs:
       - name: Remove private workbook and runner-local QA copies
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/canonical_model.xlsx" "$RUNNER_TEMP/bundesliga_qa.xlsx" "$RUNNER_TEMP/bundesliga_qa_with_history.xlsx" "$RUNNER_TEMP/xgmind_qa.xlsx" "$RUNNER_TEMP/xgmind_qa.manifest.json" "$RUNNER_TEMP/xgmind_three_window_validation.json"
+          rm -f "$RUNNER_TEMP/canonical_model.xlsx" "$RUNNER_TEMP/bundesliga_qa.xlsx" "$RUNNER_TEMP/bundesliga_qa_with_history.xlsx" "$RUNNER_TEMP/xgmind_qa.xlsx" "$RUNNER_TEMP/xgmind_qa.manifest.json" "$RUNNER_TEMP/xgmind_three_window_validation.json" "$RUNNER_TEMP/xgmind_30day_lagged_three_window_validation.json"
           rm -f "$RUNNER_TEMP/bundesliga_backfill_summary.json" "$RUNNER_TEMP/three-window-summary.json" "$RUNNER_TEMP/xgmind-three-window-summary.json" "$RUNNER_TEMP/xgmind-30day-lagged-summary.json" "$RUNNER_TEMP/xgmind_2025_26.csv"
           rm -rf "$RUNNER_TEMP/bundesliga_backfill" "$RUNNER_TEMP/openfootball_2025_26"
