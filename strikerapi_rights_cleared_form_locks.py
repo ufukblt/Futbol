@@ -428,6 +428,7 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
         all_locks.extend(created)
         skipped_by_league[league] = dict(skipped)
 
+    # Large multi-snapshot posts returned HTTP 503; separate idempotent posts isolate retries.
     # Send each source snapshot as a small independent OIDC request. This keeps
     # Supabase edge/PostgREST request and response bodies bounded; inserts are
     # idempotent, so retrying a partial batch is safe.
