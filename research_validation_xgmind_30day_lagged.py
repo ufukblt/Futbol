@@ -139,7 +139,6 @@ def load_xgmind_history(csv_path:Path, aliases:dict, crosscheck:dict, evaluation
         "accepted_rows_by_league":{lg:counts[(lg,"prior_accepted")]+counts[(lg,"current_accepted")] for lg in LEAGUES},
         "accepted_prior_rows_by_league":dict(prior_crosscheck),
         "accepted_current_rows_by_league":dict(current_crosscheck),
-        "crosscheck_sources":{k:v for k,v in crosscheck_meta.items()},
         "quarantined":dict(quarantined),"accepted_rows":len(accepted),
         "availability_rule":"XGMind's documented 30-day lag; match_date + 30 days must be strictly earlier than target kickoff date. No record-level captured_at is supplied, so this is a conservative provider-lag QA proxy, not PIT proof.",
         "data_provider":"https://xgmind.com","source_license":"CC BY 4.0 dataset-level claim; upstream rights chain unverified",
