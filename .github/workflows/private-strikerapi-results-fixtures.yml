@@ -64,11 +64,12 @@ jobs:
           HORIZON_HOURS: ${{ github.event.inputs.horizon_hours || '168' }}
         run: |
           set -euo pipefail
+          # One-time recovery run; restore the 30-credit reserve after persistence.
           python strikerapi_rights_cleared_form_locks.py \
             --openfootball-csv "$RUNNER_TEMP/openfootball_multiseason/openfootball_2014_15_to_2025_26_results.csv" \
             --out "$RUNNER_TEMP/rights_cleared_form_locks" \
             --max-credits 11 \
-            --reserve-credits 30 \
+            --reserve-credits 20 \
             --horizon-hours "$HORIZON_HOURS"
           SNAPSHOT_COUNT="$(find "$RUNNER_TEMP/rights_cleared_form_locks" -maxdepth 1 -name 'snapshot_ingest_*.json' | wc -l)"
           if [ "$SNAPSHOT_COUNT" -eq 11 ] && [ -s "$RUNNER_TEMP/rights_cleared_form_locks/locks_payload.json" ]; then

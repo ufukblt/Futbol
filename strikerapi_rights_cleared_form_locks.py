@@ -343,7 +343,8 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
     status_snapshot = make_snapshot("get_data_status", None, "all_datasets", {}, status_payload, status_code, status_headers)
     snapshots.append(status_snapshot)
     spent += COSTS["get_data_status"]
-    remaining = credits_remaining(status_headers)
+    reported_remaining = credits_remaining(status_headers)
+    remaining = None if reported_remaining is None else max(0, reported_remaining - COSTS["get_data_status"])
     if remaining is None:
         summary = {"schema": "strikerapi-openfootball-form-locks-v1", "status": "STOPPED_CREDIT_HEADER_MISSING",
                    "credits_spent": spent, "credits_remaining": None, "locks_created": 0}
@@ -375,9 +376,9 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
         after = credits_remaining(headers)
         if after is None:
             raise RuntimeError("CREDIT_HEADER_MISSING_AFTER_LIST_GAMES")
-        if after > remaining:
-            raise RuntimeError("UNEXPECTED_CREDIT_BALANCE_INCREASE")
-        remaining = after
+        # Provider headers may repeat a cached balance or include refunds; never
+        # let them replenish the conservative local budget.
+        remaining = min(after, remaining - COSTS["list_games"])
         spent += COSTS["list_games"]
         identity = f"2026_{slug}_all"
         snapshot = make_snapshot("list_games", league, identity, params, payload, status_code, headers)
@@ -428,6 +429,7 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
         all_locks.extend(created)
         skipped_by_league[league] = dict(skipped)
 
+    # Large multi-snapshot posts returned HTTP 503; separate idempotent posts isolate retries.
     # Send each source snapshot as a small independent OIDC request. This keeps
     # Supabase edge/PostgREST request and response bodies bounded; inserts are
     # idempotent, so retrying a partial batch is safe.
