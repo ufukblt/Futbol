@@ -456,7 +456,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--openfootball-csv", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--max-credits", type=int, default=21)
+    parser.add_argument("--max-credits", type=int, default=11)
     parser.add_argument("--reserve-credits", type=int, default=30)
     parser.add_argument("--horizon-hours", type=int, default=168)
     args = parser.parse_args()
