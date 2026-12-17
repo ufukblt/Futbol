@@ -91,17 +91,17 @@ async function verifySources(lock:any,base:string,key:string,cache:Map<string,Pr
      String(fixture.away?.team_id||"")!==String(lock.data_quality.provider_away_team_id||""))
     throw new Error("TARGET_FIXTURE_MISMATCH");
 
-  const om=open[0].match(/^openfootball_results:2014_15_to_2025_26:(\d{13}):([0-9a-f]{64})$/);
+  const om=open[0].match(/^openfootball_results:2025_26:(\d{13}):([0-9a-f]{64})$/);
   if(!om) throw new Error("OPENFOOTBALL_SOURCE_ID_INVALID");
   const oms=Number(om[1]), omhash=om[2];
   if(!Number.isSafeInteger(oms)) throw new Error("OPENFOOTBALL_TIME_INVALID");
-  if(!cache.has(open[0])) cache.set(open[0],loadSnapshot(base,key,"openfootball_results",lock.league,"2014_15_to_2025_26",oms,omhash));
+  if(!cache.has(open[0])) cache.set(open[0],loadSnapshot(base,key,"openfootball_results",lock.league,"2025_26",oms,omhash));
   const os=await cache.get(open[0]);
   if(Date.parse(os.retrieved)>Date.parse(lock.input_cutoff_utc)||Date.parse(os.retrieved)>Date.parse(lock.created_at_utc))
     throw new Error("OPENFOOTBALL_AFTER_CUTOFF");
   const p=os.payload;
   if(p?.schema!=="openfootball-cc0-league-results-v1"||p?.license!=="CC0-1.0"||
-     p?.identity!=="2014_15_to_2025_26"||p?.league!==lock.league||
+     p?.identity!=="2025_26"||p?.league!==lock.league||
      !Array.isArray(p?.results)||p.results.length===0||
      p.results.some((r:any)=>r.source!=="OpenFootball"||r.league!==lock.league||String(r.date)>"2026-06-30"))
     throw new Error("OPENFOOTBALL_CC0_PAYLOAD_INVALID");
@@ -175,7 +175,7 @@ Deno.serve(async(req:Request)=>{
       });
     }
     if(rows.length===0) return out(200,{submitted:0,created:0,duplicates:0,status:"NO_NEW_LOCKS"});
-    const write=await fetch(base+"/rest/v1/football_forecast_locks?on_conflict=forecast_id",{
+    const write=await fetch(base+"/rest/v1/football_forecast_locks?on_conflict=forecast_id&select=forecast_id",{
       method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",
       prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify(rows)
     });
