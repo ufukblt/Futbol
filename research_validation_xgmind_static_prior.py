@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 from offline_model_engine import (
-    load_matches, predict, summarize, outcome, brier, normalize_name,
+    load_matches, predict, summarize, outcome, brier, normalize_name, MIN_HISTORY,
 )
 from research_validation import (
     chronological_windows, metric_block, bootstrap_delta,
@@ -76,6 +77,36 @@ def evaluate_static_prior(rows, evaluation_from=DEFAULT_EVALUATION_FROM):
     return details
 
 
+def build_xg_prior_coverage(rows, evaluation_from):
+    targets = [r for r in rows if r["date"] >= evaluation_from]
+    target_teams = {league: set() for league in LEAGUES}
+    for row in targets:
+        if row["league"] in target_teams:
+            target_teams[row["league"]].update((
+                row.get("home_key", normalize_name(row["home"])),
+                row.get("away_key", normalize_name(row["away"])),
+            ))
+    coverage = {}
+    for league in LEAGUES:
+        prior = [r for r in rows if r["league"] == league and r["date"] < evaluation_from]
+        counts = Counter()
+        complete = [r for r in prior if r.get("hxg") is not None and r.get("axg") is not None]
+        for row in complete:
+            counts[row.get("home_key", normalize_name(row["home"]))] += 1
+            counts[row.get("away_key", normalize_name(row["away"]))] += 1
+        covered = sorted(team for team in target_teams[league] if counts[team] >= MIN_HISTORY)
+        missing = sorted(team for team in target_teams[league] if counts[team] < MIN_HISTORY)
+        coverage[league] = {
+            "prior_matches": len(prior),
+            "prior_matches_with_both_xg": len(complete),
+            "target_teams": len(target_teams[league]),
+            "target_teams_with_min_history": len(covered),
+            "target_teams_below_min_history": missing,
+            "minimum_team_history": MIN_HISTORY,
+        }
+    return coverage
+
+
 def build_report(workbook: Path, minimum: int, evaluation_from: date, evaluation_to: date | None):
     rows = load_matches(workbook)
     target_rows = [r for r in rows if r["date"] >= evaluation_from and
@@ -85,6 +116,7 @@ def build_report(workbook: Path, minimum: int, evaluation_from: date, evaluation
     # Evaluate only the requested target period; retain earlier history as training.
     if evaluation_to is not None:
         rows = [r for r in rows if r["date"] <= evaluation_to]
+    xg_prior_coverage = build_xg_prior_coverage(rows, evaluation_from)
     details = evaluate_static_prior(rows, evaluation_from)
     if evaluation_to is not None:
         details = {model: [r for r in values
@@ -163,6 +195,8 @@ def build_report(workbook: Path, minimum: int, evaluation_from: date, evaluation
             "same_day_clusters_indivisible": True,
             "partition": partition,
         },
+        "xg_prior_coverage_by_league": xg_prior_coverage,
+        "xg_prior_coverage_by_league": xg_prior_coverage,
         "overall": summarize_details(details),
         "windows": windows,
         "paired_comparisons": comparisons,

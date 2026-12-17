@@ -171,6 +171,10 @@ jobs:
               lines.append(f"- Teams without 3 prior XGMind xG matches: {json.dumps(md.get('current_teams_without_three_prior_xg_matches',{}),ensure_ascii=False)}")
               lines.append("- XGMind license: CC BY 4.0; DOI 10.7910/DVN/IJ84J8; upstream raw-data provenance remains a production-clearance caveat.")
           summarize_validation("xgmind_three_window_validation.json","XGMind 2025/26 prior-only xG QA (current-season XGMind xG excluded)")
+          xp=out/"xgmind_three_window_validation.json"
+          if xp.exists():
+              xd=json.loads(xp.read_text())
+              lines.append(f"- XGMind prior team coverage by league: {json.dumps(xd.get('xg_prior_coverage_by_league',{}),ensure_ascii=False)}")
           lines += ["", "Canonical workbook is never modified. OpenFootball/ESPN supplemental rows are Form-only; XGMind prior-season xG is a separate QA track. No model is promoted."]
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
               f.write("\n".join(lines)+"\n")
