@@ -376,9 +376,8 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
         after = credits_remaining(headers)
         if after is None:
             raise RuntimeError("CREDIT_HEADER_MISSING_AFTER_LIST_GAMES")
-        if after > remaining:
-            raise RuntimeError("UNEXPECTED_CREDIT_BALANCE_INCREASE")
-        # Provider headers may repeat a cached balance; decrement documented cost locally.
+        # Provider headers may repeat a cached balance or include refunds; never
+        # let them replenish the conservative local budget.
         remaining = min(after, remaining - COSTS["list_games"])
         spent += COSTS["list_games"]
         identity = f"2026_{slug}_all"
