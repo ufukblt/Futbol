@@ -40,8 +40,8 @@ jobs:
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "No API key configured; no provider request made."
           fi
-      - name: Estimate league-wide 2025/26 Bundesliga shot-map query
+      - name: Estimate whole-league 2026/27 by-match coverage without retrieving shots
         if: steps.key.outputs.available == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
-        run: python strikerapi_shotmap_scope_estimate.py --league Bundesliga --season 2025
+        run: python strikerapi_shotmap_scope_estimate.py --all-leagues --season 2026
