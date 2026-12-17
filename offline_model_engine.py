@@ -246,14 +246,17 @@ def brier(probs,actual):
 
 def outcome(h,a): return 0 if h>a else (1 if h==a else 2)
 
-def evaluate(rows):
+def evaluate(rows,xg_history_cutoff=None):
+    """Evaluate Form and xG separately; optional cutoff freezes xG history at a pre-season date."""
+    cutoff=parse_day(xg_history_cutoff) if xg_history_cutoff is not None else None
     models=("form","xg","harman50")
     scored={m:[] for m in models}
     for i,target in enumerate(rows):
         # Exclude same-day matches to prevent leakage.
         hist=[r for r in rows[:i] if r["date"]<target["date"]]
         pf=predict(hist,target["league"],target.get("home_key",normalize_name(target["home"])),target.get("away_key",normalize_name(target["away"])),"form")
-        px=predict(hist,target["league"],target.get("home_key",normalize_name(target["home"])),target.get("away_key",normalize_name(target["away"])),"xg")
+        xg_hist=[r for r in hist if cutoff is None or r["date"]<cutoff]
+        px=predict(xg_hist,target["league"],target.get("home_key",normalize_name(target["home"])),target.get("away_key",normalize_name(target["away"])),"xg")
         preds={"form":pf,"xg":px}
         if pf and px:
             preds["harman50"]=summarize((pf["lambda_home"]+px["lambda_home"])/2,
