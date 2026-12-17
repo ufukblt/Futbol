@@ -83,8 +83,9 @@ class RightsClearedFormLocksTests(unittest.TestCase):
             self.assertEqual(result["credits_remaining"],49)
             self.assertGreaterEqual(balance["value"],30)
             self.assertEqual(sum(1 for e,_ in calls if e=="list_games"),5)
-            ingest=json.loads((out/"ingest_payload.json").read_text())
-            self.assertEqual(len(ingest["snapshots"]),11)
+            snapshot_files=sorted(out.glob("snapshot_ingest_*.json"))
+            self.assertEqual(len(snapshot_files),11)
+            self.assertTrue(all(len(json.loads(p.read_text())["snapshots"])==1 for p in snapshot_files))
             locks=json.loads((out/"locks_payload.json").read_text())["locks"]
             self.assertEqual(len(locks),5)
             for item in locks:
