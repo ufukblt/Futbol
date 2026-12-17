@@ -1,7 +1,12 @@
+import csv
+import tempfile
 import unittest
 from datetime import date, timedelta
+from pathlib import Path
 
-from research_validation_xgmind_30day_lagged import evaluate_lagged
+from research_validation_xgmind_30day_lagged import (
+    evaluate_lagged, load_crosscheck_rows, load_xgmind_history,
+)
 
 
 class XGMindThirtyDayLaggedTests(unittest.TestCase):
@@ -34,8 +39,6 @@ class XGMindThirtyDayLaggedTests(unittest.TestCase):
         self.form.append(self.target)
 
     def test_xg_history_only_uses_rows_past_30_day_publication_delay(self):
-        # These recent rows occurred only 20 days before the target and must
-        # not enter the xG history, even though the raw xG values are present.
         d=date(2026,7,12)
         recent={"date":d,"league":"Premier League","home":"A","away":"B",
                 "home_key":"A","away_key":"B","hg":5,"ag":0,"hxg":9.0,"axg":0.0,
@@ -56,6 +59,34 @@ class XGMindThirtyDayLaggedTests(unittest.TestCase):
         same_day={**self.target,"date":d,"xg_available_date":date(2026,7,1)}
         details=evaluate_lagged(self.form,self.xg+[same_day],date(2026,7,1),d)
         self.assertEqual(len(details["xg"]),1)
+
+    def test_xgmind_rows_crosscheck_prior_with_full_openfootball_and_current_with_workbook(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            openfootball=Path(tmp)/"openfootball.csv"
+            xgmind=Path(tmp)/"xgmind.csv"
+            with openfootball.open("w",encoding="utf-8",newline="") as f:
+                w=csv.DictWriter(f,fieldnames=["date","league","home","away","home_goals","away_goals"])
+                w.writeheader()
+                w.writerow({"date":"2025-08-01","league":"Premier League","home":"A","away":"B","home_goals":2,"away_goals":0})
+            fields=["match_id","match_date","league","country","home_team","away_team",
+                    "home_score","away_score","xg_home","xg_away","data_provider"]
+            with xgmind.open("w",encoding="utf-8",newline="") as f:
+                w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
+                w.writerow({"match_id":"old1","match_date":"2025-08-01","league":"Premier League","country":"England",
+                    "home_team":"A","away_team":"B","home_score":2,"away_score":0,"xg_home":1.2,"xg_away":0.4,"data_provider":"https://xgmind.com"})
+                w.writerow({"match_id":"new1","match_date":"2026-08-01","league":"Premier League","country":"England",
+                    "home_team":"A","away_team":"B","home_score":1,"away_score":0,"xg_home":1.1,"xg_away":0.3,"data_provider":"https://xgmind.com"})
+                w.writerow({"match_id":"bad1","match_date":"2025-08-02","league":"Premier League","country":"England",
+                    "home_team":"A","away_team":"B","home_score":9,"away_score":0,"xg_home":2.0,"xg_away":0.2,"data_provider":"https://xgmind.com"})
+            aliases={}
+            crosscheck,meta=load_crosscheck_rows(openfootball,[self.target],aliases,date(2026,7,1))
+            accepted,audit=load_xgmind_history(xgmind,aliases,crosscheck,date(2026,7,1))
+            self.assertEqual(len(accepted),2)
+            self.assertEqual({r["source_match_id"] for r in accepted},{"old1","new1"})
+            self.assertEqual(audit["accepted_rows"],2)
+            self.assertEqual(audit["quarantined"]["SCORE_MISMATCH"],1)
+            self.assertEqual(meta["openfootball_rows"],1)
+            self.assertEqual(meta["current_workbook_rows"],1)
 
 
 if __name__=="__main__":
