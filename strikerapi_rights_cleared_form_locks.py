@@ -428,11 +428,17 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
         all_locks.extend(created)
         skipped_by_league[league] = dict(skipped)
 
-    ingest = {"schema": "strikerapi-private-snapshots-v1", "snapshots": [
-        {k: v for k, v in s.items() if k != "credits_remaining"} for s in snapshots
-    ]}
+    # Send each source snapshot as a small independent OIDC request. This keeps
+    # Supabase edge/PostgREST request and response bodies bounded; inserts are
+    # idempotent, so retrying a partial batch is safe.
+    for index, snapshot in enumerate(snapshots):
+        one = {"schema": "strikerapi-private-snapshots-v1", "snapshots": [
+            {k: v for k, v in snapshot.items() if k != "credits_remaining"}
+        ]}
+        league_slug = (snapshot.get("league") or "all").lower().replace(" ", "_")
+        filename = f"snapshot_ingest_{index:02d}_{snapshot['endpoint']}_{league_slug}.json"
+        (out / filename).write_text(json.dumps(one, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     lock_payload = {"schema": "form-forecast-locks-v1", "locks": all_locks}
-    (out / "ingest_payload.json").write_text(json.dumps(ingest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / "locks_payload.json").write_text(json.dumps(lock_payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     summary = {
         "schema": "strikerapi-openfootball-form-locks-v1",
