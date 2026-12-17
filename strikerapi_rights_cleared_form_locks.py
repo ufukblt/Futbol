@@ -29,7 +29,7 @@ LEAGUES = {
     "Serie A": "seriea",
     "Ligue 1": "ligue1",
 }
-OPENFOOTBALL_IDENTITY = "2014_15_to_2025_26"
+OPENFOOTBALL_IDENTITY = "2025_26"
 MODEL_VERSION = "form-v2-strikerapi-openfootball-cc0"
 MODEL_SCOPE = "FORM_ONLY_STRIKERAPI_OPENFOOTBALL_CC0_RIGHTS_CLEARED"
 COSTS = {"get_data_status": 1, "list_games": 2, "openfootball_results": 0}
@@ -107,6 +107,8 @@ def openfootball_payloads(csv_path: Path) -> dict[str, dict]:
             day = date.fromisoformat(row["date"][:10])
             if day > date(2026, 6, 30):
                 raise ValueError("OpenFootball prior-results CSV contains a post-2025/26 row")
+            if row["season"] != "2025-26":
+                continue
             if row["source"] != "OpenFootball":
                 raise ValueError("Unexpected non-OpenFootball source row")
             hg, ag = int(row["home_goals"]), int(row["away_goals"])
@@ -122,7 +124,10 @@ def openfootball_payloads(csv_path: Path) -> dict[str, dict]:
                 "away_goals": ag,
                 "season": row["season"],
             })
+    expected_counts = {"Premier League": 380, "La Liga": 380, "Bundesliga": 306, "Serie A": 380, "Ligue 1": 306}
     for league, rows in payloads.items():
+        if len(rows) != expected_counts[league]:
+            raise ValueError(f"Unexpected OpenFootball 2025/26 count for {league}: {len(rows)}")
         if not rows:
             raise ValueError(f"OpenFootball prior results missing for {league}")
         keys = [(r["date"], r["home"], r["away"]) for r in rows]
@@ -294,7 +299,7 @@ def create_locks_for_league(league: str, fixtures: list[dict], history: list[dic
                 "fixture_identity": "STRIKERAPI_LIST_GAMES_EXACT_GAME_ID",
                 "provider_home_team_id": fx["home_team_id"],
                 "provider_away_team_id": fx["away_team_id"],
-                "form_history_source": "STRIKERAPI_2026_LEAGUE_FINALS_PLUS_OPENFOOTBALL_CC0_2014_15_TO_2025_26",
+                "form_history_source": "STRIKERAPI_2026_LEAGUE_FINALS_PLUS_OPENFOOTBALL_CC0_2025_26",
                 "form_history_matches_before_fixture": len(hist),
                 "home_history_matches": sum(1 for r in hist if r["league"] == league and (r["home_key"] == fx["home_key"] or r["away_key"] == fx["home_key"])),
                 "away_history_matches": sum(1 for r in hist if r["league"] == league and (r["home_key"] == fx["away_key"] or r["away_key"] == fx["away_key"])),
