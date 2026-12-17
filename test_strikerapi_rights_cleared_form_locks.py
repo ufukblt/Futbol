@@ -48,7 +48,7 @@ class RightsClearedFormLocksTests(unittest.TestCase):
             "away":{"team_id":f"{league[:2]}1","name":names[1],"score":None},
         }]
 
-    def fake_caller(self, start_balance=60, paginated=False):
+    def fake_caller(self, start_balance=60, paginated=False, stale_headers=False):
         balance={"value":start_balance}
         calls=[]
         now=datetime.now(timezone.utc)
@@ -66,7 +66,8 @@ class RightsClearedFormLocksTests(unittest.TestCase):
                     "Serie A":"seriea","Ligue 1":"ligue1"}.items() if v==params["league"])
                 games=self.games(league,now,"final")+self.games(league,now,"scheduled")
                 data={"games":games,"count":len(games),"next_offset":0 if paginated else None}
-                return {"data":data},200,{"X-Credits-Remaining":str(balance["value"])}
+                reported=balance["value"] + (COSTS[endpoint] if stale_headers else 0)
+                return {"data":data},200,{"X-Credits-Remaining":str(reported)}
             raise AssertionError(f"unexpected endpoint {endpoint}")
         return caller,calls,balance,now
 
@@ -80,7 +81,7 @@ class RightsClearedFormLocksTests(unittest.TestCase):
             self.assertEqual(result["locks_created"],5)
             self.assertEqual(result["snapshots_prepared"],11)
             self.assertEqual(result["estimated_credits_spent"],11)
-            self.assertEqual(result["credits_remaining"],49)
+            self.assertEqual(result["credits_remaining"],48)
             self.assertGreaterEqual(balance["value"],30)
             self.assertEqual(sum(1 for e,_ in calls if e=="list_games"),5)
             snapshot_files=sorted(out.glob("snapshot_ingest_*.json"))
@@ -98,6 +99,16 @@ class RightsClearedFormLocksTests(unittest.TestCase):
                 self.assertEqual(len(lock["source_snapshot_ids"]),2)
                 self.assertTrue(item["canonical_json"])
                 self.assertEqual(lock["source_event_id"].split(":")[0],"strikerapi-2026")
+
+    def test_stale_credit_headers_do_not_replenish_local_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path=Path(tmp)/"openfootball.csv";out=Path(tmp)/"out"
+            self.make_openfootball_csv(csv_path)
+            caller,calls,balance,_=self.fake_caller(stale_headers=True)
+            result=collect("key",csv_path,out,max_credits=11,reserve_credits=30,caller=caller)
+            self.assertEqual(result["status"],"READY")
+            self.assertEqual(result["credits_remaining"],48)
+            self.assertEqual(balance["value"],49)
 
     def test_stops_before_list_games_when_reserve_would_be_breached(self):
         with tempfile.TemporaryDirectory() as tmp:
