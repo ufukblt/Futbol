@@ -105,19 +105,6 @@ jobs:
           curl --fail --location --silent --show-error --retry 3 --retry-delay 1 "https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/ce718ae2d35190af89f4364026cd234de239ba35/data/european_football_xg_matches.csv" -o "$RUNNER_TEMP/xgmind_2025_26.csv"
           sha256sum "$RUNNER_TEMP/xgmind_2025_26.csv"
 
-      - name: Validate rolling XGMind xG with strict 30-day availability cutoff
-        run: |
-          set -euo pipefail
-          python research_validation_xgmind_30day_lagged.py \
-            --workbook "$RUNNER_TEMP/bundesliga_qa_with_history.xlsx" \
-            --history-csv "$RUNNER_TEMP/xgmind_2025_26.csv" \
-            --min-league-window 20 \
-            --evaluation-from 2026-07-01 \
-            --evaluation-to 2027-06-30 \
-            --out "$RUNNER_TEMP/xgmind_30day_lagged_three_window_validation.json" \
-            | tee "$RUNNER_TEMP/xgmind-30day-lagged-summary.json"
-
-
       - name: Build isolated XGMind 2025/26 xG prior QA copy
         run: |
           set -euo pipefail
@@ -126,6 +113,21 @@ jobs:
             --history-csv "$RUNNER_TEMP/xgmind_2025_26.csv" \
             --out "$RUNNER_TEMP/xgmind_qa.xlsx" \
             --evaluation-from 2026-07-01
+
+      - name: Validate rolling XGMind xG with strict 30-day availability cutoff
+        run: |
+          set -euo pipefail
+          python research_validation_xgmind_30day_lagged.py \
+            --workbook "$RUNNER_TEMP/bundesliga_qa_with_history.xlsx" \
+            --history-csv "$RUNNER_TEMP/xgmind_2025_26.csv" \
+            --openfootball-csv "$RUNNER_TEMP/openfootball_2025_26/openfootball_2025_26_results.csv" \
+            --alias-workbook "$RUNNER_TEMP/xgmind_qa.xlsx" \
+            --min-league-window 20 \
+            --evaluation-from 2026-07-01 \
+            --evaluation-to 2027-06-30 \
+            --out "$RUNNER_TEMP/xgmind_30day_lagged_three_window_validation.json" \
+            | tee "$RUNNER_TEMP/xgmind-30day-lagged-summary.json"
+
 
       - name: Validate XGMind prior-only xG and Harman on 2026/27 targets
         run: |
@@ -137,7 +139,7 @@ jobs:
             --evaluation-to 2027-06-30 \
             --out "$RUNNER_TEMP/xgmind_static_prior_three_window_validation.json" \
             | tee "$RUNNER_TEMP/xgmind-three-window-summary.json"
-          cp "$RUNNER_TEMP/xgmind_static_prior_three_window_validation.json" "$RUNNER_TEMP/xgmind_three_window_validation.json" "$RUNNER_TEMP/xgmind_30day_lagged_three_window_validation.json"
+          cp "$RUNNER_TEMP/xgmind_static_prior_three_window_validation.json" "$RUNNER_TEMP/xgmind_three_window_validation.json"
 
       - name: Publish sanitized Phase 1 diagnostics
         if: always()
