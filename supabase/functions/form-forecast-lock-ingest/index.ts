@@ -61,36 +61,29 @@ async function loadSnapshot(base:string,key:string,endpoint:string,league:string
 
 async function verifySources(lock:any,base:string,key:string,cache:Map<string,Promise<any>>) {
   const ids=lock.source_snapshot_ids as string[];
-  if(!Array.isArray(ids)||ids.length!==3) throw new Error("SOURCE_COUNT_NOT_THREE");
+  if(!Array.isArray(ids)||ids.length!==2) throw new Error("SOURCE_COUNT_NOT_TWO");
   const striker=ids.filter(x=>x.startsWith("strikerapi_list_games:"));
   const open=ids.filter(x=>x.startsWith("openfootball_results:"));
-  if(striker.length!==2||open.length!==1) throw new Error("SOURCE_TYPES_INVALID");
+  if(striker.length!==1||open.length!==1) throw new Error("SOURCE_TYPES_INVALID");
   const slug=SLUGS[lock.league];
-  const expected=["2026_"+slug+"_final","2026_"+slug+"_scheduled"];
-  const loaded:any[]=[];
-  for(const id of striker) {
-    const m=id.match(/^strikerapi_list_games:([A-Za-z0-9_-]+):(\d{13}):([0-9a-f]{64})$/);
-    if(!m||!expected.includes(m[1])) throw new Error("STRIKERAPI_SOURCE_ID_INVALID");
-    const identity=m[1], ms=Number(m[2]), digest=m[3];
-    if(!Number.isSafeInteger(ms)) throw new Error("STRIKERAPI_SOURCE_TIME_INVALID");
-    if(!cache.has(id)) cache.set(id,loadSnapshot(base,key,"list_games",lock.league,identity,ms,digest));
-    const s=await cache.get(id);
-    const status=identity.endsWith("_final")?"final":"scheduled";
-    if(s.row.request_params?.season!==2026||s.row.request_params?.stage!=="league"||s.row.request_params?.status!==status)
-      throw new Error("STRIKERAPI_REQUEST_PARAMS_INVALID");
-    if(Date.parse(s.retrieved)>Date.parse(lock.input_cutoff_utc)||Date.parse(s.retrieved)>Date.parse(lock.created_at_utc))
-      throw new Error("STRIKERAPI_SNAPSHOT_AFTER_CUTOFF");
-    const games=s.payload?.data?.games;
-    if(!Array.isArray(games)) throw new Error("STRIKERAPI_GAMES_MISSING");
-    loaded.push({identity,games});
-  }
-  const finals=loaded.find(x=>x.identity.endsWith("_final"));
-  const scheduled=loaded.find(x=>x.identity.endsWith("_scheduled"));
-  if(!finals||!scheduled||!finals.games.some((g:any)=>String(g.status).toLowerCase()==="final"))
+  const m=striker[0].match(/^strikerapi_list_games:([A-Za-z0-9_-]+):(\d{13}):([0-9a-f]{64})$/);
+  if(!m||m[1]!=="2026_"+slug+"_all") throw new Error("STRIKERAPI_SOURCE_ID_INVALID");
+  const identity=m[1], ms=Number(m[2]), digest=m[3];
+  if(!Number.isSafeInteger(ms)) throw new Error("STRIKERAPI_SOURCE_TIME_INVALID");
+  if(!cache.has(striker[0])) cache.set(striker[0],loadSnapshot(base,key,"list_games",lock.league,identity,ms,digest));
+  const s=await cache.get(striker[0]);
+  if(s.row.request_params?.season!==2026||s.row.request_params?.stage!=="league"||
+     s.row.request_params?.league!==slug||s.row.request_params?.status!==undefined)
+    throw new Error("STRIKERAPI_REQUEST_PARAMS_INVALID");
+  if(Date.parse(s.retrieved)>Date.parse(lock.input_cutoff_utc)||Date.parse(s.retrieved)>Date.parse(lock.created_at_utc))
+    throw new Error("STRIKERAPI_SNAPSHOT_AFTER_CUTOFF");
+  const games=s.payload?.data?.games;
+  if(!Array.isArray(games)) throw new Error("STRIKERAPI_GAMES_MISSING");
+  if(!games.some((g:any)=>String(g.status).toLowerCase()==="final"))
     throw new Error("STRIKERAPI_FINAL_RESULTS_MISSING");
   const eventId=String(lock.source_event_id||"").replace(/^strikerapi-2026:/,"");
   if(!eventId||eventId===lock.source_event_id) throw new Error("STRIKERAPI_EVENT_ID_INVALID");
-  const fixture=scheduled.games.find((g:any)=>String(g.game_id)===eventId);
+  const fixture=games.find((g:any)=>String(g.game_id)===eventId);
   if(!fixture||String(fixture.status).toLowerCase()!=="scheduled"||
      iso(fixture.starts_at)!==iso(lock.kickoff_utc)||
      String(fixture.home?.name||"")!==lock.home||String(fixture.away?.name||"")!==lock.away||
@@ -147,7 +140,7 @@ Deno.serve(async(req:Request)=>{
          !(Date.parse(cutoff)<=Date.parse(created)&&Date.parse(created)<=Date.parse(locked)&&Date.parse(locked)<Date.parse(kickoff))||
          Date.parse(locked)>Date.now()+120000||Date.now()-Date.parse(locked)>24*60*60*1000||
          typeof lock.model_version!=="string"||!validForm(p.form)||p.xg!==null||p.harman50!==null||
-         !Array.isArray(snaps)||snaps.length<3||!snaps.every((s:unknown)=>typeof s==="string"&&/:[0-9a-f]{64}$/.test(s))||
+         !Array.isArray(snaps)||snaps.length<2||!snaps.every((s:unknown)=>typeof s==="string"&&/:[0-9a-f]{64}$/.test(s))||
          typeof lock.record_sha256!=="string"||!/^[0-9a-f]{64}$/.test(lock.record_sha256)||
          !lock.data_quality||lock.data_quality.same_day_history_excluded!==true)
         return out(422,{error:"LOCK_VALIDATION_FAILED",forecast_id:String(lock.forecast_id||"")});
@@ -170,6 +163,7 @@ Deno.serve(async(req:Request)=>{
           return out(422,{error:"RIGHTS_CLEARED_SOURCE_VALIDATION_FAILED",forecast_id:lock.forecast_id,detail:String(e).slice(0,300)});
         }
       } else if(scope===LEGACY_SCOPE) {
+        if(snaps.length<3) return out(422,{error:"LEGACY_SOURCE_COUNT_INVALID",forecast_id:lock.forecast_id});
         if(workflow!==LEGACY_WORKFLOW) return out(403,{error:"LEGACY_LOCK_WORKFLOW_NOT_AUTHORIZED"});
       } else return out(422,{error:"UNKNOWN_MODEL_SCOPE",forecast_id:lock.forecast_id});
 
