@@ -19,7 +19,7 @@ on:
         default: "168"
         type: string
   schedule:
-    - cron: "15 6 * * 1"
+    - cron: "15 6 1 * *"
 
 permissions:
   contents: read
