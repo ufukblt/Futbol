@@ -128,7 +128,7 @@ Deno.serve(async (req: Request) => {
       "content-type": "application/json",
       prefer: "resolution=ignore-duplicates,return=representation"
     };
-    const writeUrl = url + "/rest/v1/strikerapi_private_snapshots?on_conflict=endpoint,identity,retrieved_at_utc,payload_sha256";
+    const writeUrl = url + "/rest/v1/strikerapi_private_snapshots?on_conflict=endpoint,identity,retrieved_at_utc,payload_sha256&select=endpoint,identity,retrieved_at_utc,payload_sha256";
     const written = await fetch(writeUrl, { method: "POST", headers, body: JSON.stringify(rows) });
     if (!written.ok) return response(502, { error: "PRIVATE_SNAPSHOT_WRITE_FAILED", detail: (await written.text()).slice(0, 500) });
     const inserted = await written.json();
