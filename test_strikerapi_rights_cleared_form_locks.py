@@ -13,13 +13,17 @@ from strikerapi_rights_cleared_form_locks import (
 class RightsClearedFormLocksTests(unittest.TestCase):
     def make_openfootball_csv(self, path):
         fields=["date","league","home","away","home_goals","away_goals","source","season"]
+        expected={"Premier League":380,"La Liga":380,"Bundesliga":306,"Serie A":380,"Ligue 1":306}
         with path.open("w",encoding="utf-8",newline="") as f:
             w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
-            for league in ["Premier League","La Liga","Bundesliga","Serie A","Ligue 1"]:
-                w.writerow({"date":"2025-08-01","league":league,"home":"Old A","away":"Old B",
-                            "home_goals":2,"away_goals":1,"source":"OpenFootball","season":"2025-26"})
-                w.writerow({"date":"2025-08-08","league":league,"home":"Old C","away":"Old D",
-                            "home_goals":1,"away_goals":1,"source":"OpenFootball","season":"2025-26"})
+            for league,count in expected.items():
+                teams=18 if league in ("Bundesliga","Ligue 1") else 20
+                pairs=[(h,a) for h in range(teams) for a in range(teams) if h!=a]
+                for i,(home,away) in enumerate(pairs[:count]):
+                    day=(datetime(2025,8,1,tzinfo=timezone.utc)+timedelta(days=i%280)).date().isoformat()
+                    w.writerow({"date":day,"league":league,"home":f"{league} Team {home:02d}",
+                                "away":f"{league} Team {away:02d}","home_goals":1+(i%3),
+                                "away_goals":i%2,"source":"OpenFootball","season":"2025-26"})
 
     def games(self, league, now, status):
         names=["Alpha FC","Bravo FC","Charlie FC","Delta FC"]
