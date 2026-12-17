@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from research_validation_xgmind_static_prior import evaluate_static_prior
+from research_validation_xgmind_static_prior import evaluate_static_prior, build_xg_prior_coverage
 
 
 class XGMindStaticPriorTests(unittest.TestCase):
@@ -54,6 +54,16 @@ class XGMindStaticPriorTests(unittest.TestCase):
             [(r["date"], r["home"], r["away"], r["log_loss"]) for r in b["xg"]],
         )
         self.assertTrue(all(r["xg_prior_cutoff"] == "2026-07-01" for r in a["xg"]))
+
+    def test_prior_coverage_report_counts_target_teams_with_minimum_xg_history(self):
+        rows = self.make_rows()
+        coverage = build_xg_prior_coverage(rows, date(2026, 7, 1))
+        pl = coverage["Premier League"]
+        self.assertEqual(pl["prior_matches"], 9)
+        self.assertEqual(pl["prior_matches_with_both_xg"], 9)
+        self.assertEqual(pl["target_teams"], 4)
+        self.assertEqual(pl["target_teams_with_min_history"], 4)
+        self.assertEqual(pl["target_teams_below_min_history"], [])
 
     def test_static_prior_is_strictly_pre_season(self):
         rows = self.make_rows()
