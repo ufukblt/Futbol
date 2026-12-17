@@ -12,7 +12,7 @@ const EXPECTED_WORKFLOWS = new Set([
 ]);
 const LEAGUES = new Set(["Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1"]);
 const COSTS: Record<string, number> = {
-  get_data_status: 1, get_schedule: 2, get_availability: 10, get_lineups: 5, get_team_stats: 5, get_shot_map: 10
+  get_data_status: 1, list_games: 2, get_schedule: 2, get_availability: 10, get_lineups: 5, get_team_stats: 5, get_shot_map: 10
 };
 
 function response(status: number, body: Record<string, unknown>) {
@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
     });
     if (claims.repository !== EXPECTED_REPO || claims.ref !== EXPECTED_REF ||
         !EXPECTED_WORKFLOWS.has(String(claims.workflow_ref || "")) ||
-        !["push", "workflow_dispatch"].includes(String(claims.event_name || ""))) {
+        !["push", "workflow_dispatch", "schedule"].includes(String(claims.event_name || ""))) {
       return response(403, { error: "GITHUB_WORKFLOW_NOT_AUTHORIZED" });
     }
 

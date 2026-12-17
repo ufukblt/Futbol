@@ -1,0 +1,131 @@
+name: Rights-cleared StrikerAPI and OpenFootball Form locks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "strikerapi_rights_cleared_form_locks.py"
+      - "test_strikerapi_rights_cleared_form_locks.py"
+      - "strikerapi_collector.py"
+      - "openfootball_multiseason.py"
+      - "supabase/functions/strikerapi-private-ingest/index.ts"
+      - "supabase/functions/form-forecast-lock-ingest/index.ts"
+      - ".github/workflows/private-strikerapi-results-fixtures.yml"
+  workflow_dispatch:
+    inputs:
+      horizon_hours:
+        description: "Lock fixtures within this many hours (1-168)"
+        required: false
+        default: "168"
+        type: string
+  schedule:
+    - cron: "15 6 * * 1"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: rights-cleared-strikerapi-openfootball-form-locks
+  cancel-in-progress: false
+
+jobs:
+  collect-and-lock:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[strikerapi-results-fixtures-once]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Test rights-cleared Form lock builder
+        run: python -m unittest -v test_strikerapi_rights_cleared_form_locks.py
+      - name: Collect pinned OpenFootball CC0 history (2014/15-2025/26)
+        run: python openfootball_multiseason.py --out "$RUNNER_TEMP/openfootball_multiseason"
+      - name: Check StrikerAPI key
+        id: key
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+        run: |
+          if [ -n "${STRIKERAPI_API_KEY:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "STRIKERAPI_API_KEY is not configured; no provider calls made."
+          fi
+      - name: Collect rights-cleared fixtures/results and prepare immutable Form locks
+        id: collect
+        if: steps.key.outputs.available == 'true'
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+          HORIZON_HOURS: ${{ github.event.inputs.horizon_hours || '168' }}
+        run: |
+          set -euo pipefail
+          python strikerapi_rights_cleared_form_locks.py \
+            --openfootball-csv "$RUNNER_TEMP/openfootball_multiseason/openfootball_2014_15_to_2025_26_results.csv" \
+            --out "$RUNNER_TEMP/rights_cleared_form_locks" \
+            --max-credits 11 \
+            --reserve-credits 30 \
+            --horizon-hours "$HORIZON_HOURS"
+          if [ -s "$RUNNER_TEMP/rights_cleared_form_locks/ingest_payload.json" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Credit reserve protected or no complete provider snapshot; no locks submitted."
+          fi
+      - name: Persist private StrikerAPI and OpenFootball source snapshots
+        if: steps.collect.outputs.ready == 'true'
+        env:
+          INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/strikerapi-private-ingest
+        run: |
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-strikerapi-lineup-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary "@$RUNNER_TEMP/rights_cleared_form_locks/ingest_payload.json" \
+            "$INGEST_URL" | tee "$RUNNER_TEMP/strikerapi_snapshot_ingest_result.json"
+      - name: Persist immutable rights-cleared Form locks and source-rights audits
+        if: steps.collect.outputs.ready == 'true'
+        env:
+          LOCK_INGEST_URL: https://lkxrcrwvcloqdlwyvbdv.supabase.co/functions/v1/form-forecast-lock-ingest
+        run: |
+          set -euo pipefail
+          OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-form-forecast-lock-ingest")"
+          OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary "@$RUNNER_TEMP/rights_cleared_form_locks/locks_payload.json" \
+            "$LOCK_INGEST_URL" | tee "$RUNNER_TEMP/form_lock_ingest_result.json"
+      - name: Publish sanitized lock and credit summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"rights_cleared_form_locks"
+          lines=["## Rights-cleared Form lock pipeline",""]
+          p=root/"summary.json"
+          if p.exists():
+              d=json.loads(p.read_text())
+              for k in ("status","horizon_hours","estimated_credits_spent","credits_remaining","reserve_credits","fixtures_in_horizon_by_league","locks_created_by_league","locks_created","skipped_by_league","model_version","model_scope"):
+                  lines.append(f"- {k}: {json.dumps(d.get(k),ensure_ascii=False)}")
+          else:
+              lines.append("- No collection summary was produced.")
+          for name,label in (("strikerapi_snapshot_ingest_result.json","Private snapshot ingest"),
+                             ("form_lock_ingest_result.json","Immutable lock and rights-audit ingest")):
+              f=Path(os.environ["RUNNER_TEMP"])/name
+              if f.exists():
+                  try: lines.append(f"- {label}: {json.dumps(json.loads(f.read_text()),ensure_ascii=False)}")
+                  except Exception: lines.append(f"- {label}: response recorded but not parsed")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write("\n".join(lines)+"\n")
+          PY
+      - name: Remove temporary source and lock payloads
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/openfootball_multiseason" "$RUNNER_TEMP/rights_cleared_form_locks" "$RUNNER_TEMP/strikerapi_snapshot_ingest_result.json" "$RUNNER_TEMP/form_lock_ingest_result.json"
