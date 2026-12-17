@@ -54,7 +54,7 @@ class XGMindThirtyDayLaggedTests(unittest.TestCase):
     def test_same_day_xg_history_is_excluded(self):
         d=date(2026,8,1)
         same_day={**self.target,"date":d,"xg_available_date":date(2026,7,1)}
-        details=evaluate_lagged(self.form+[same_day],self.xg+[same_day],date(2026,7,1),d)
+        details=evaluate_lagged(self.form,self.xg+[same_day],date(2026,7,1),d)
         self.assertEqual(len(details["xg"]),1)
 
 
