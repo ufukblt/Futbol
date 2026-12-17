@@ -43,7 +43,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r requirements.txt
       - name: Test rights-cleared Form lock builder
         run: python -m unittest -v test_strikerapi_rights_cleared_form_locks.py
-      - name: Collect pinned OpenFootball CC0 history (2014/15-2025/26)
+      - name: Collect pinned OpenFootball CC0 archive (Form lock payload retains 2025/26 only)
         run: python openfootball_multiseason.py --out "$RUNNER_TEMP/openfootball_multiseason"
       - name: Check StrikerAPI key
         id: key
