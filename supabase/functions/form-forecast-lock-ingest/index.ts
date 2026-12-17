@@ -181,40 +181,12 @@ Deno.serve(async(req:Request)=>{
     });
     if(!write.ok) return out(502,{error:"FORECAST_LOCK_WRITE_FAILED",detail:(await write.text()).slice(0,500)});
     const inserted=await write.json();
-    const rightsRows=rows.flatMap(lock=>lock.source_snapshot_ids.map((id:string)=>{
-      const striker=id.startsWith("strikerapi_list_games:");
-      const open=id.startsWith("openfootball_results:");
-      if(!striker&&!open) throw new Error("RIGHTS_AUDIT_SOURCE_UNEXPECTED");
-      return {
-        forecast_id:lock.forecast_id,
-        source_name:striker?"strikerapi_list_games":"openfootball_results",
-        source_snapshot_id:id,
-        rights_status:striker
-          ?"STRIKERAPI_TERMS_ALLOW_OWN_MODEL_TRAINING_AND_COMMERCIAL_DERIVED_OUTPUTS"
-          :"CC0-1.0_PUBLIC_DOMAIN",
-        commercial_use_permitted:true,
-        decision:"ALLOW",
-        evidence:{
-          model_scope:RIGHTS_SCOPE,
-          provider_terms_url:striker?"https://strikerapi.com/docs/usage-rights":"https://github.com/openfootball/football.json",
-          license:open?"CC0-1.0":"StrikerAPI service terms",
-          raw_data_redistribution_allowed:open,
-          raw_data_redistribution_restriction:striker?"No raw dataset/feed/file/API redistribution":"CC0 public domain",
-          account_must_remain_open:striker,
-          local_gambling_law_compliance_required:striker,
-          league_rights_granted:false,
-          source_snapshot_id:id
-        },
-        audited_at_utc:new Date().toISOString()
-      };
-    }));
-    const rightsWrite=await fetch(base+"/rest/v1/forecast_lock_rights_audits?on_conflict=forecast_id,source_snapshot_id",{
-      method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",
-      prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify(rightsRows)
-    });
-    if(!rightsWrite.ok) return out(502,{error:"RIGHTS_AUDIT_WRITE_FAILED",detail:(await rightsWrite.text()).slice(0,500)});
+    // The football_forecast_locks AFTER INSERT trigger writes one immutable
+    // rights-audit row per source_snapshot_id, using the database's constrained
+    // CLEARED_STRIKERAPI / CLEARED_CC0 status vocabulary. Do not duplicate it here.
     return out(200,{submitted:rows.length,created:Array.isArray(inserted)?inserted.length:0,
       duplicates:rows.length-(Array.isArray(inserted)?inserted.length:0),
-      rights_audits_submitted:rightsRows.length,status:"APPEND_ONLY_FORM_LOCKS_AND_RIGHTS_AUDITS_STORED"});
+      rights_audit_writer:"DATABASE_AFTER_INSERT_TRIGGER",
+      status:"APPEND_ONLY_FORM_LOCKS_AND_TRIGGERED_RIGHTS_AUDITS_STORED"});
   } catch(e) { return out(401,{error:"GITHUB_OIDC_VERIFICATION_FAILED",detail:String(e).slice(0,300)}); }
 });
