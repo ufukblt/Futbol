@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   collect:
+    if: false # Deprecated: no-team shot-level requests are unsupported; by_match is coverage-only.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
