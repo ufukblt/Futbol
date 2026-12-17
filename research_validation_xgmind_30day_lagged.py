@@ -40,13 +40,48 @@ def key(row):
     return (row["date"].isoformat(),row["league"],row["home_key"],row["away_key"])
 
 
-def load_xgmind_history(csv_path:Path, aliases:dict, form_rows:list, evaluation_from:date):
-    source_hash=hashlib.sha256(csv_path.read_bytes()).hexdigest()
-    form_by_key={}
+def load_crosscheck_rows(openfootball_csv:Path, form_rows:list, aliases:dict, evaluation_from:date):
+    crosscheck={}
+    conflicts=0
+    with openfootball_csv.open("r",encoding="utf-8-sig",newline="") as handle:
+        for row in csv.DictReader(handle):
+            league=row.get("league")
+            if league not in LEAGUES: continue
+            day=date.fromisoformat(row["date"][:10])
+            home=str(row.get("home") or "").strip();away=str(row.get("away") or "").strip()
+            if not home or not away: continue
+            hk=normalize_name(aliases.get((league,home),home))
+            ak=normalize_name(aliases.get((league,away),away))
+            try: hg=int(row["home_goals"]);ag=int(row["away_goals"])
+            except (TypeError,ValueError): continue
+            k=(day.isoformat(),league,hk,ak)
+            value={"hg":hg,"ag":ag,"source":"OpenFootball"}
+            if k in crosscheck and (crosscheck[k]["hg"],crosscheck[k]["ag"])!=(hg,ag):
+                conflicts+=1
+                crosscheck.pop(k,None)
+            elif k not in crosscheck:
+                crosscheck[k]=value
+    # Current-season targets are checked against the canonical workbook rows;
+    # prior-season rows are checked against the full OpenFootball archive.
+    current=0
     for row in form_rows:
-        form_by_key[(row["date"].isoformat(),row["league"],row["home_key"],row["away_key"])]=row
+        if row["date"]<evaluation_from: continue
+        k=(row["date"].isoformat(),row["league"],row["home_key"],row["away_key"])
+        value={"hg":int(row["hg"]),"ag":int(row["ag"]),"source":"Canonical workbook"}
+        if k in crosscheck and (crosscheck[k]["hg"],crosscheck[k]["ag"])!=(value["hg"],value["ag"]):
+            conflicts+=1
+            crosscheck.pop(k,None)
+        else:
+            crosscheck[k]=value
+            current+=1
+    return crosscheck,{"openfootball_rows":sum(1 for k,v in crosscheck.items() if v["source"]=="OpenFootball"),
+                       "current_workbook_rows":current,"crosscheck_score_conflicts":conflicts}
+
+
+def load_xgmind_history(csv_path:Path, aliases:dict, crosscheck:dict, evaluation_from:date):
+    source_hash=hashlib.sha256(csv_path.read_bytes()).hexdigest()
     seen_ids=set();seen_keys=set();accepted=[];quarantined=Counter();counts=Counter()
-    current_crosscheck=Counter(); prior_crosscheck=Counter()
+    current_crosscheck=Counter();prior_crosscheck=Counter()
     snapshot_date=datetime.now(timezone.utc).date()
     with csv_path.open("r",encoding="utf-8-sig",newline="") as handle:
         reader=csv.DictReader(handle)
@@ -58,8 +93,7 @@ def load_xgmind_history(csv_path:Path, aliases:dict, form_rows:list, evaluation_
             if league not in LEAGUES or row["country"]!=LEAGUES[league]:
                 continue
             day=date.fromisoformat(row["match_date"][:10])
-            if day<date(2025,7,1) or day>=snapshot_date:
-                continue
+            if day<date(2025,7,1) or day>=snapshot_date: continue
             counts[(league,"source_rows")]+=1
             if row["data_provider"].rstrip("/")!="https://xgmind.com":
                 quarantined["UNEXPECTED_PROVIDER"]+=1;continue
@@ -83,9 +117,9 @@ def load_xgmind_history(csv_path:Path, aliases:dict, form_rows:list, evaluation_
                 quarantined["INVALID_NUMERIC"]+=1;continue
             if min(hxg,axg)<0:
                 quarantined["NEGATIVE_XG"]+=1;continue
-            match=form_by_key.get(k)
+            match=crosscheck.get(k)
             if match is None:
-                quarantined["NO_FORM_TRACK_MATCH_CROSSCHECK"]+=1;continue
+                quarantined["NO_INDEPENDENT_SCORE_CROSSCHECK"]+=1;continue
             if match["hg"]!=hg or match["ag"]!=ag:
                 quarantined["SCORE_MISMATCH"]+=1;continue
             period="prior" if day<evaluation_from else "current"
@@ -94,12 +128,9 @@ def load_xgmind_history(csv_path:Path, aliases:dict, form_rows:list, evaluation_
                 quarantined["NOT_YET_IN_30D_PUBLIC_ARCHIVE"]+=1;continue
             if period=="prior": prior_crosscheck[league]+=1
             else: current_crosscheck[league]+=1
-            accepted.append({
-                "date":day,"league":league,"home":home,"away":away,
-                "home_key":hk,"away_key":ak,"hg":hg,"ag":ag,
-                "hxg":hxg,"axg":axg,"xg_available_date":available,
-                "source_match_id":mid,"source_provider":"XGMind",
-            })
+            accepted.append({"date":day,"league":league,"home":home,"away":away,
+                "home_key":hk,"away_key":ak,"hg":hg,"ag":ag,"hxg":hxg,"axg":axg,
+                "xg_available_date":available,"source_match_id":mid,"source_provider":"XGMind"})
             counts[(league,period+"_accepted")]+=1
     accepted.sort(key=lambda r:(r["date"],r["league"],r["home_key"],r["away_key"]))
     return accepted,{
@@ -112,6 +143,7 @@ def load_xgmind_history(csv_path:Path, aliases:dict, form_rows:list, evaluation_
         "availability_rule":"XGMind's documented 30-day lag; match_date + 30 days must be strictly earlier than target kickoff date. No record-level captured_at is supplied, so this is a conservative provider-lag QA proxy, not PIT proof.",
         "data_provider":"https://xgmind.com","source_license":"CC BY 4.0 dataset-level claim; upstream rights chain unverified",
     }
+
 
 
 def evaluate_lagged(form_rows:list,xg_rows:list,evaluation_from:date,evaluation_to:date|None=None):
@@ -153,12 +185,14 @@ def evaluate_lagged(form_rows:list,xg_rows:list,evaluation_from:date,evaluation_
     return details
 
 
-def build_report(workbook:Path,history_csv:Path,minimum:int,evaluation_from:date,evaluation_to:date|None):
+def build_report(workbook:Path,history_csv:Path,openfootball_csv:Path,alias_workbook:Path|None,minimum:int,evaluation_from:date,evaluation_to:date|None):
     form_rows=load_matches(workbook)
     if evaluation_to is not None:
         form_rows=[r for r in form_rows if r["date"]<=evaluation_to]
-    aliases=read_aliases(workbook)
-    xg_rows,source_audit=load_xgmind_history(history_csv,aliases,form_rows,evaluation_from)
+    aliases=read_aliases(alias_workbook or workbook)
+    crosscheck,crosscheck_meta=load_crosscheck_rows(openfootball_csv,form_rows,aliases,evaluation_from)
+    xg_rows,source_audit=load_xgmind_history(history_csv,aliases,crosscheck,evaluation_from)
+    source_audit["crosscheck_meta"]=crosscheck_meta
     details=evaluate_lagged(form_rows,xg_rows,evaluation_from,evaluation_to)
     validate_unique_matches([{"date":r["date"],"league":r["league"],"home":r["home"],"away":r["away"]} for r in details["form"]])
     chunks,feasible,partition=chronological_windows(details,list(LEAGUES),minimum)
@@ -209,13 +243,15 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--workbook",required=True)
     p.add_argument("--history-csv",required=True)
+    p.add_argument("--openfootball-csv",required=True)
+    p.add_argument("--alias-workbook",default=None)
     p.add_argument("--min-league-window",type=int,default=20)
     p.add_argument("--evaluation-from",default="2026-07-01")
     p.add_argument("--evaluation-to",default="2027-06-30")
     p.add_argument("--out",default="research_outputs/xgmind_30day_lagged_three_window_validation.json")
     a=p.parse_args()
     end=date.fromisoformat(a.evaluation_to) if a.evaluation_to else None
-    report=build_report(Path(a.workbook),Path(a.history_csv),a.min_league_window,date.fromisoformat(a.evaluation_from),end)
+    report=build_report(Path(a.workbook),Path(a.history_csv),Path(a.openfootball_csv),Path(a.alias_workbook) if a.alias_workbook else None,a.min_league_window,date.fromisoformat(a.evaluation_from),end)
     out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"overall":report["overall"],"windows":[{"window":w["window"],"range":[w["start"],w["end"]],"by_league":{lg:{m:w["by_league"][lg][m]["matches"] for m in ("form","xg","harman50")} for lg in LEAGUES},"gates":w["model_window_minimums_met"]} for w in report["windows"]],"source_audit":report["xgmind_source_audit"],"release_gate":report["release_gate"]},ensure_ascii=False))
