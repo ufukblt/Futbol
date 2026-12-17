@@ -190,10 +190,10 @@ Deno.serve(async(req:Request)=>{
         source_name:striker?"strikerapi_list_games":"openfootball_results",
         source_snapshot_id:id,
         rights_status:striker
-          ?"STRIKERAPI_TERMS_ALLOW_OWN_MODEL_TRAINING_AND_COMMERCIAL_DERIVED_OUTPUTS"
-          :"CC0-1.0_PUBLIC_DOMAIN",
+          ?"CLEARED_STRIKERAPI"
+          :"CLEARED_CC0",
         commercial_use_permitted:true,
-        decision:"ALLOW",
+        decision:"INCLUDE_IN_RIGHTS_CLEARED_PHASE1_LOCK_COUNT",
         evidence:{
           model_scope:RIGHTS_SCOPE,
           provider_terms_url:striker?"https://strikerapi.com/docs/usage-rights":"https://github.com/openfootball/football.json",
