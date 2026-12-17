@@ -70,11 +70,12 @@ jobs:
             --max-credits 11 \
             --reserve-credits 30 \
             --horizon-hours "$HORIZON_HOURS"
-          if [ -s "$RUNNER_TEMP/rights_cleared_form_locks/ingest_payload.json" ]; then
+          SNAPSHOT_COUNT="$(find "$RUNNER_TEMP/rights_cleared_form_locks" -maxdepth 1 -name 'snapshot_ingest_*.json' | wc -l)"
+          if [ "$SNAPSHOT_COUNT" -eq 11 ] && [ -s "$RUNNER_TEMP/rights_cleared_form_locks/locks_payload.json" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Credit reserve protected or no complete provider snapshot; no locks submitted."
+            echo "Credit reserve protected or incomplete provider snapshot batch; no locks submitted."
           fi
       - name: Persist private StrikerAPI and OpenFootball source snapshots
         if: steps.collect.outputs.ready == 'true'
@@ -84,11 +85,31 @@ jobs:
           set -euo pipefail
           OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-strikerapi-lineup-ingest")"
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
-          curl --fail-with-body -sS -X POST \
-            -H "Authorization: Bearer $OIDC_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data-binary "@$RUNNER_TEMP/rights_cleared_form_locks/ingest_payload.json" \
-            "$INGEST_URL" | tee "$RUNNER_TEMP/strikerapi_snapshot_ingest_result.json"
+          ROOT="$RUNNER_TEMP/rights_cleared_form_locks"
+          for PAYLOAD in "$ROOT"/snapshot_ingest_*.json; do
+            NAME="$(basename "$PAYLOAD" .json)"
+            curl --fail-with-body --connect-timeout 10 --max-time 60 -sS -X POST \
+              -H "Authorization: Bearer $OIDC_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data-binary "@$PAYLOAD" "$INGEST_URL" \
+              > "$RUNNER_TEMP/${NAME}.response.json"
+          done
+          python - <<'PY'
+          import glob,json,os
+          files=sorted(glob.glob(os.path.join(os.environ["RUNNER_TEMP"],"snapshot_ingest_*.response.json")))
+          rows=[json.load(open(p,encoding="utf-8")) for p in files]
+          out={
+            "status":"completed" if len(rows)==11 and all(x.get("status")=="completed" for x in rows) else "partial",
+            "requests":len(rows),
+            "snapshots_submitted":sum(int(x.get("snapshots_submitted",0)) for x in rows),
+            "snapshots_inserted":sum(int(x.get("snapshots_inserted",0)) for x in rows),
+            "duplicates_ignored":sum(int(x.get("duplicates_ignored",0)) for x in rows)
+          }
+          with open(os.path.join(os.environ["RUNNER_TEMP"],"strikerapi_snapshot_ingest_result.json"),"w",encoding="utf-8") as f:
+              json.dump(out,f,ensure_ascii=False)
+          if out["status"]!="completed":
+              raise SystemExit("Private source snapshot batch incomplete")
+          PY
       - name: Persist immutable rights-cleared Form locks and source-rights audits
         if: steps.collect.outputs.ready == 'true'
         env:
@@ -97,7 +118,7 @@ jobs:
           set -euo pipefail
           OIDC_JSON="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-form-forecast-lock-ingest")"
           OIDC_TOKEN="$(python -c 'import json,sys; print(json.load(sys.stdin)["value"])' <<< "$OIDC_JSON")"
-          curl --fail-with-body -sS -X POST \
+          curl --fail-with-body --connect-timeout 10 --max-time 60 -sS -X POST \
             -H "Authorization: Bearer $OIDC_TOKEN" \
             -H "Content-Type: application/json" \
             --data-binary "@$RUNNER_TEMP/rights_cleared_form_locks/locks_payload.json" \
