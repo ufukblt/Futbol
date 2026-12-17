@@ -360,7 +360,7 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
             "league": slug, "season": 2026, "stage": "league",
             "from": "2026-07-01",
             "to": (now + timedelta(hours=horizon_hours)).date().isoformat(),
-            "limit": 500,
+            "limit": 200,
         }
         if remaining is None or remaining - COSTS["list_games"] < reserve_credits:
             raise RuntimeError("PIT_RESERVE_PROTECTED_DURING_FIXTURE_COLLECTION")

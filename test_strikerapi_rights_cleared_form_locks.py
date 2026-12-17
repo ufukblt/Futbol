@@ -55,6 +55,8 @@ class RightsClearedFormLocksTests(unittest.TestCase):
                 return {"data":{"datasets":[]}},200,{"X-Credits-Remaining":str(balance["value"])}
             if endpoint=="list_games":
                 balance["value"]-=COSTS[endpoint]
+                self.assertEqual(params["limit"],200)
+                self.assertNotIn("status",params)
                 league=next(k for k,v in {
                     "Premier League":"soccer","La Liga":"laliga","Bundesliga":"bundesliga",
                     "Serie A":"seriea","Ligue 1":"ligue1"}.items() if v==params["league"])
