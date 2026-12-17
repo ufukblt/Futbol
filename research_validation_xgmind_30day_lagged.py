@@ -89,11 +89,11 @@ def load_xgmind_history(csv_path:Path, aliases:dict, form_rows:list, evaluation_
             if match["hg"]!=hg or match["ag"]!=ag:
                 quarantined["SCORE_MISMATCH"]+=1;continue
             period="prior" if day<evaluation_from else "current"
-            if period=="prior": prior_crosscheck[league]+=1
-            else: current_crosscheck[league]+=1
             available=day+timedelta(days=30)
             if available>snapshot_date:
                 quarantined["NOT_YET_IN_30D_PUBLIC_ARCHIVE"]+=1;continue
+            if period=="prior": prior_crosscheck[league]+=1
+            else: current_crosscheck[league]+=1
             accepted.append({
                 "date":day,"league":league,"home":home,"away":away,
                 "home_key":hk,"away_key":ak,"hg":hg,"ag":ag,
