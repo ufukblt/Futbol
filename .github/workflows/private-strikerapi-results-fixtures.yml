@@ -67,7 +67,7 @@ jobs:
           python strikerapi_rights_cleared_form_locks.py \
             --openfootball-csv "$RUNNER_TEMP/openfootball_multiseason/openfootball_2014_15_to_2025_26_results.csv" \
             --out "$RUNNER_TEMP/rights_cleared_form_locks" \
-            --max-credits 21 \
+            --max-credits 11 \
             --reserve-credits 30 \
             --horizon-hours "$HORIZON_HOURS"
           if [ -s "$RUNNER_TEMP/rights_cleared_form_locks/ingest_payload.json" ]; then
