@@ -199,10 +199,11 @@ def main():
     ap.add_argument("--min-league-window",type=int,default=20)
     ap.add_argument("--evaluation-from",default=None,help="Filter evaluation targets from this date; earlier rows remain training history.")
     ap.add_argument("--evaluation-to",default=None,help="Filter evaluation targets through this date; later rows remain excluded.")
+    ap.add_argument("--xg-history-cutoff",default=None,help="Freeze xG model history strictly before this date; Form remains rolling. Use for a static pre-season xG prior QA track.")
     args=ap.parse_args()
     rows=load_matches(Path(args.workbook))
     validate_unique_matches([{"date":r["date"].isoformat(),"league":r["league"],"home":r["home"],"away":r["away"]} for r in rows])
-    summary,details=evaluate(rows)
+    summary,details=evaluate(rows,xg_history_cutoff=args.xg_history_cutoff)
     evaluation_from=date.fromisoformat(args.evaluation_from) if args.evaluation_from else None
     evaluation_to=date.fromisoformat(args.evaluation_to) if args.evaluation_to else None
     if evaluation_from and evaluation_to and evaluation_from>evaluation_to:
@@ -238,6 +239,7 @@ def main():
       "source_workbook":Path(args.workbook).name,
       "scope":"Retrospective chronological windows only; not prospective validation.",
       "evaluation_period":{"from":evaluation_from.isoformat() if evaluation_from else None,"to":evaluation_to.isoformat() if evaluation_to else None,"earlier_rows_retained_as_history":bool(evaluation_from or evaluation_to)},
+      "xg_history_policy":{"mode":"FROZEN_PRESEASON_PRIOR" if args.xg_history_cutoff else "ROLLING_CHRONOLOGICAL","cutoff_exclusive":args.xg_history_cutoff},
       "method":{"windows":WINDOWS,"split":"Three contiguous chronological blocks using indivisible match-date clusters; all fixtures on a date remain in one window. If date-cluster constraints cannot meet the per-league minimum, validation fails rather than splitting a date.",
         "bootstrap_iterations":BOOTSTRAPS,"bootstrap_seed":SEED,"paired_delta":"challenger minus Form; negative is better",
         "minimum_league_window_matches":args.min_league_window,"partition":partition_info},
