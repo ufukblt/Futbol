@@ -68,6 +68,7 @@ class XGMindThirtyDayLaggedTests(unittest.TestCase):
                 w=csv.DictWriter(f,fieldnames=["date","league","home","away","home_goals","away_goals"])
                 w.writeheader()
                 w.writerow({"date":"2025-08-01","league":"Premier League","home":"A","away":"B","home_goals":2,"away_goals":0})
+                w.writerow({"date":"2025-08-02","league":"Premier League","home":"A","away":"B","home_goals":1,"away_goals":0})
             fields=["match_id","match_date","league","country","home_team","away_team",
                     "home_score","away_score","xg_home","xg_away","data_provider"]
             with xgmind.open("w",encoding="utf-8",newline="") as f:
@@ -85,7 +86,7 @@ class XGMindThirtyDayLaggedTests(unittest.TestCase):
             self.assertEqual({r["source_match_id"] for r in accepted},{"old1","new1"})
             self.assertEqual(audit["accepted_rows"],2)
             self.assertEqual(audit["quarantined"]["SCORE_MISMATCH"],1)
-            self.assertEqual(meta["openfootball_rows"],1)
+            self.assertEqual(meta["openfootball_rows"],2)
             self.assertEqual(meta["current_workbook_rows"],1)
 
 
