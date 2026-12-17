@@ -150,3 +150,4 @@ jobs:
       - name: Remove temporary source and lock payloads
         if: always()
         run: rm -rf "$RUNNER_TEMP/openfootball_multiseason" "$RUNNER_TEMP/rights_cleared_form_locks" "$RUNNER_TEMP/strikerapi_snapshot_ingest_result.json" "$RUNNER_TEMP/form_lock_ingest_result.json"
+          rm -f "$RUNNER_TEMP"/snapshot_ingest_*.response.json
