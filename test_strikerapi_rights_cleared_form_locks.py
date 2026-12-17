@@ -58,7 +58,7 @@ class RightsClearedFormLocksTests(unittest.TestCase):
                 league=next(k for k,v in {
                     "Premier League":"soccer","La Liga":"laliga","Bundesliga":"bundesliga",
                     "Serie A":"seriea","Ligue 1":"ligue1"}.items() if v==params["league"])
-                games=self.games(league,now,params["status"])
+                games=self.games(league,now,"final")+self.games(league,now,"scheduled")
                 data={"games":games,"count":len(games),"next_offset":0 if paginated else None}
                 return {"data":data},200,{"X-Credits-Remaining":str(balance["value"])}
             raise AssertionError(f"unexpected endpoint {endpoint}")
@@ -69,16 +69,16 @@ class RightsClearedFormLocksTests(unittest.TestCase):
             csv_path=Path(tmp)/"openfootball.csv";out=Path(tmp)/"out"
             self.make_openfootball_csv(csv_path)
             caller,calls,balance,now=self.fake_caller()
-            result=collect("key",csv_path,out,max_credits=21,reserve_credits=30,horizon_hours=168,caller=caller)
+            result=collect("key",csv_path,out,max_credits=11,reserve_credits=30,horizon_hours=168,caller=caller)
             self.assertEqual(result["status"],"READY")
             self.assertEqual(result["locks_created"],5)
-            self.assertEqual(result["snapshots_prepared"],16)
-            self.assertEqual(result["estimated_credits_spent"],21)
-            self.assertEqual(result["credits_remaining"],39)
+            self.assertEqual(result["snapshots_prepared"],11)
+            self.assertEqual(result["estimated_credits_spent"],11)
+            self.assertEqual(result["credits_remaining"],49)
             self.assertGreaterEqual(balance["value"],30)
-            self.assertEqual(sum(1 for e,_ in calls if e=="list_games"),10)
+            self.assertEqual(sum(1 for e,_ in calls if e=="list_games"),5)
             ingest=json.loads((out/"ingest_payload.json").read_text())
-            self.assertEqual(len(ingest["snapshots"]),16)
+            self.assertEqual(len(ingest["snapshots"]),11)
             locks=json.loads((out/"locks_payload.json").read_text())["locks"]
             self.assertEqual(len(locks),5)
             for item in locks:
@@ -88,7 +88,7 @@ class RightsClearedFormLocksTests(unittest.TestCase):
                 self.assertTrue(lock["data_quality"]["same_day_history_excluded"])
                 self.assertIsNone(lock["predictions"]["xg"])
                 self.assertIsNone(lock["predictions"]["harman50"])
-                self.assertEqual(len(lock["source_snapshot_ids"]),3)
+                self.assertEqual(len(lock["source_snapshot_ids"]),2)
                 self.assertTrue(item["canonical_json"])
                 self.assertEqual(lock["source_event_id"].split(":")[0],"strikerapi-2026")
 
@@ -96,11 +96,11 @@ class RightsClearedFormLocksTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             csv_path=Path(tmp)/"openfootball.csv";out=Path(tmp)/"out"
             self.make_openfootball_csv(csv_path)
-            caller,calls,balance,_=self.fake_caller(start_balance=49)
-            result=collect("key",csv_path,out,max_credits=21,reserve_credits=30,caller=caller)
+            caller,calls,balance,_=self.fake_caller(start_balance=39)
+            result=collect("key",csv_path,out,max_credits=11,reserve_credits=30,caller=caller)
             self.assertEqual(result["status"],"STOPPED_RESERVE_PROTECTED")
             self.assertEqual([x[0] for x in calls],["get_data_status"])
-            self.assertEqual(balance["value"],48)
+            self.assertEqual(balance["value"],38)
             self.assertFalse((out/"locks_payload.json").exists())
 
     def test_fails_closed_if_list_games_requires_pagination(self):
