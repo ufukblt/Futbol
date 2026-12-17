@@ -319,14 +319,14 @@ def create_locks_for_league(league: str, fixtures: list[dict], history: list[dic
     return created, skipped
 
 
-def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int = 21,
+def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int = 11,
             reserve_credits: int = 30, horizon_hours: int = 168, caller=post) -> dict:
     if not api_key:
         raise ValueError("STRIKERAPI_API_KEY is required")
     if not 1 <= horizon_hours <= 168:
         raise ValueError("horizon_hours must be between 1 and 168")
-    if max_credits < 21 or reserve_credits < 0:
-        raise ValueError("budget must allow one status call plus ten list_games calls")
+    if max_credits < 11 or reserve_credits < 0:
+        raise ValueError("budget must allow one status call plus five list_games calls")
     out.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
     openfootball = openfootball_payloads(openfootball_csv)
@@ -345,10 +345,10 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
         (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(summary, ensure_ascii=False))
         return summary
-    if remaining < (10 * COSTS["list_games"] + reserve_credits):
+    if remaining < (5 * COSTS["list_games"] + reserve_credits):
         summary = {"schema": "strikerapi-openfootball-form-locks-v1", "status": "STOPPED_RESERVE_PROTECTED",
                    "credits_spent": spent, "credits_remaining": remaining,
-                   "required_remaining_for_run": 10 * COSTS["list_games"] + reserve_credits,
+                   "required_remaining_for_run": 5 * COSTS["list_games"] + reserve_credits,
                    "locks_created": 0}
         (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(summary, ensure_ascii=False))
@@ -356,35 +356,35 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
 
     api_payloads = {}
     for league, slug in LEAGUES.items():
-        api_payloads[league] = {}
-        for status in ("final", "scheduled"):
-            params = {
-                "league": slug, "season": 2026, "stage": "league", "status": status,
-                "from": "2026-07-01" if status == "final" else now.date().isoformat(),
-                "to": now.date().isoformat() if status == "final" else (now + timedelta(hours=horizon_hours)).date().isoformat(),
-                "limit": 500,
-            }
-            if remaining is None or remaining - COSTS["list_games"] < reserve_credits:
-                raise RuntimeError("PIT_RESERVE_PROTECTED_DURING_FIXTURE_COLLECTION")
-            payload, status_code, headers = caller("list_games", params, api_key)
-            if status_code != 200:
-                raise RuntimeError(f"list_games HTTP_{status_code} for {league}/{status}")
-            after = credits_remaining(headers)
-            if after is None:
-                raise RuntimeError("CREDIT_HEADER_MISSING_AFTER_LIST_GAMES")
-            if after > remaining:
-                raise RuntimeError("UNEXPECTED_CREDIT_BALANCE_INCREASE")
-            remaining = after
-            spent += COSTS["list_games"]
-            identity = f"2026_{slug}_{status}"
-            snapshot = make_snapshot("list_games", league, identity, params, payload, status_code, headers)
-            snapshots.append(snapshot)
-            data = extract_data(payload)
-            if data.get("next_offset") is not None:
-                raise RuntimeError(f"PAGINATION_REQUIRED_{league}_{status}")
-            if not isinstance(data.get("games"), list):
-                raise RuntimeError(f"GAMES_ARRAY_MISSING_{league}_{status}")
-            api_payloads[league][status] = payload
+        params = {
+            "league": slug, "season": 2026, "stage": "league",
+            "from": "2026-07-01",
+            "to": (now + timedelta(hours=horizon_hours)).date().isoformat(),
+            "limit": 500,
+        }
+        if remaining is None or remaining - COSTS["list_games"] < reserve_credits:
+            raise RuntimeError("PIT_RESERVE_PROTECTED_DURING_FIXTURE_COLLECTION")
+        payload, status_code, headers = caller("list_games", params, api_key)
+        if status_code != 200:
+            raise RuntimeError(f"list_games HTTP_{status_code} for {league}")
+        after = credits_remaining(headers)
+        if after is None:
+            raise RuntimeError("CREDIT_HEADER_MISSING_AFTER_LIST_GAMES")
+        if after > remaining:
+            raise RuntimeError("UNEXPECTED_CREDIT_BALANCE_INCREASE")
+        remaining = after
+        spent += COSTS["list_games"]
+        identity = f"2026_{slug}_all"
+        snapshot = make_snapshot("list_games", league, identity, params, payload, status_code, headers)
+        snapshots.append(snapshot)
+        data = extract_data(payload)
+        if data.get("next_offset") is not None:
+            raise RuntimeError(f"PAGINATION_REQUIRED_{league}")
+        if not isinstance(data.get("games"), list):
+            raise RuntimeError(f"GAMES_ARRAY_MISSING_{league}")
+        if not any(str(g.get("status", "")).casefold() == "final" for g in data["games"] if isinstance(g, dict)):
+            raise RuntimeError(f"FINAL_RESULTS_MISSING_{league}")
+        api_payloads[league] = payload
 
     for league, results in openfootball.items():
         snapshots.append(make_openfootball_snapshot(league, results))
@@ -396,11 +396,9 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
     }
     snapshot_ids = {}
     for league, slug in LEAGUES.items():
-        ids = []
-        for status in ("final", "scheduled"):
-            snap = next(s for s in snapshots if s["endpoint"] == "list_games" and s["league"] == league and s["identity"] == f"2026_{slug}_{status}")
-            ms = int(parse_utc(snap["retrieved_at_utc"]).timestamp() * 1000)
-            ids.append(f"strikerapi_list_games:{snap['identity']}:{ms}:{snap['payload_sha256']}")
+        striker_snap = next(s for s in snapshots if s["endpoint"] == "list_games" and s["league"] == league)
+        ms = int(parse_utc(striker_snap["retrieved_at_utc"]).timestamp() * 1000)
+        ids = [f"strikerapi_list_games:{striker_snap['identity']}:{ms}:{striker_snap['payload_sha256']}"]
         open_snap = next(s for s in snapshots if s["endpoint"] == "openfootball_results" and s["league"] == league)
         ms = int(parse_utc(open_snap["retrieved_at_utc"]).timestamp() * 1000)
         ids.append(f"openfootball_results:{OPENFOOTBALL_IDENTITY}:{ms}:{open_snap['payload_sha256']}")
@@ -412,12 +410,11 @@ def collect(api_key: str, openfootball_csv: Path, out: Path, *, max_credits: int
     skipped_by_league = {}
     fixtures_by_league = {}
     for league in LEAGUES:
-        fixtures = scheduled_games(api_payloads[league]["scheduled"], league, lock_now, horizon_hours)
+        fixtures = scheduled_games(api_payloads[league], league, lock_now, horizon_hours)
         fixtures_by_league[league] = len(fixtures)
-        history = build_history(openfootball[league], api_payloads[league]["final"], league)
+        history = build_history(openfootball[league], api_payloads[league], league)
         times = [
-            snapshot_times[(league, f"2026_{LEAGUES[league]}_final")],
-            snapshot_times[(league, f"2026_{LEAGUES[league]}_scheduled")],
+            snapshot_times[(league, f"2026_{LEAGUES[league]}_all")],
             parse_utc(next(s for s in snapshots if s["endpoint"] == "openfootball_results" and s["league"] == league)["retrieved_at_utc"]),
         ]
         created, skipped = create_locks_for_league(
