@@ -1,6 +1,25 @@
 {
-  "created": 0,
-  "skipped": 0,
-  "created_forecast_ids": [],
-  "skipped_records": []
+  "created": 1,
+  "skipped": 2,
+  "created_forecast_ids": [
+    "ita-1-401875016"
+  ],
+  "skipped_records": [
+    {
+      "forecast_id": "ger-1-401884700",
+      "source_event_id": "401884700",
+      "kickoff_utc": "2026-12-18T19:30:00+00:00",
+      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
+      "event_status": "STATUS_IN_PROGRESS",
+      "event_state": "in"
+    },
+    {
+      "forecast_id": "ita-1-401874996",
+      "source_event_id": "401874996",
+      "kickoff_utc": "2026-12-18T19:45:00+00:00",
+      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
+      "event_status": "STATUS_IN_PROGRESS",
+      "event_state": "in"
+    }
+  ]
 }
