@@ -1,78 +1,15 @@
 {
   "schema": "pitchapi-private-pipeline-summary-v1",
-  "run_id": "50064209701",
+  "run_id": "50300666065",
   "run_attempt": "1",
-  "created_at_utc": "2026-12-17T13:30:48.382291+00:00",
-  "history_merge": {
-    "history_rows_accepted": 394,
-    "current_rows_accepted": 0,
-    "merged_unique_matches": 394,
-    "duplicate_match_ids_collapsed": 0,
-    "payload_hash_conflict_match_ids": 0,
-    "payload_hash_conflicts": [],
-    "rejected_rows_by_reason": {},
-    "source": "private_supabase_history_plus_current_pitchapi_collector"
-  },
-  "history_fetch": {
-    "history_matches": 394,
-    "source_window": {
-      "from_date": "2026-06-20",
-      "to_date": "2026-12-17",
-      "origin": "private_supabase_history"
-    }
-  },
-  "fixture_reconciliation": {
-    "reconciliation_created_at_utc": "2026-12-17T13:30:44.006544+00:00",
-    "records": 394,
-    "matched": 389,
-    "unmatched": 5,
-    "upcoming_matched": 389
-  },
-  "feature_build": {
-    "status": "FEATURES_READY",
-    "reconciliation_records": 394,
-    "upcoming_matched_fixtures": 241,
-    "cross_source_reconciled_fixtures": 212,
-    "team_id_unresolved": 29,
-    "fixture_rejections": 177,
-    "team_strength_rows": 163,
-    "feature_rejections": 0,
-    "rejection_reasons": {
-      "KICKOFF_DELTA_OUT_OF_TOLERANCE": 148,
-      "EXACT_PROVIDER_TEAM_ID_UNRESOLVED": 29
-    },
-    "feature_window_last_n": 5,
-    "minimum_games": 3,
-    "source": "pitchapi_only",
-    "point_in_time_rule": "completed kickoff < target kickoff AND observed_at_utc <= input_cutoff_utc",
-    "fixture_source": "two-source exact reconciliation",
-    "private_output_only": true
-  },
-  "model_draft": {
-    "history_source_type": "pitchapi_only",
-    "draft_fixtures": 212,
-    "ready": 35,
-    "pitchapi_xg_eligible": 212,
-    "form_ready": 212,
-    "pitchapi_xg_ready": 212,
-    "harman50_ready": 212
-  },
-  "lock_creation": {
-    "created": 5,
-    "skipped": 207,
-    "skip_reasons": {
-      "OUTSIDE_LOCK_WINDOW": 207
-    },
-    "max_hours_to_kickoff": 48,
-    "lock_model": "pitchapi-free-form-xg-harman50-v1"
-  },
-  "lock_storage": {
-    "created": 5,
-    "duplicates": 0,
-    "submitted": 5,
-    "skipped": 207,
-    "status": "APPEND_ONLY_LOCKS_STORED"
-  },
+  "created_at_utc": "2026-12-18T13:02:00.864594+00:00",
+  "history_merge": null,
+  "history_fetch": null,
+  "fixture_reconciliation": null,
+  "feature_build": null,
+  "model_draft": null,
+  "lock_creation": null,
+  "lock_storage": null,
   "post_match_audit": null,
   "raw_payloads_persisted": false,
   "forecast_values_persisted_in_public_repo": false
