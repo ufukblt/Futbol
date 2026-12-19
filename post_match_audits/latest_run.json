@@ -1,74 +1,35 @@
 {
-  "created": 3,
-  "skipped": 8,
+  "created": 12,
+  "skipped": 2,
   "created_forecast_ids": [
-    "eng-1-401879203",
-    "esp-1-401882758",
-    "ita-1-401874973"
+    "eng-1-401878740",
+    "eng-1-401879199",
+    "eng-1-401879200",
+    "eng-1-401879201",
+    "esp-1-401882757",
+    "esp-1-401882760",
+    "ger-1-401884692",
+    "ger-1-401884695",
+    "ger-1-401884696",
+    "ger-1-401884698",
+    "ger-1-401884699",
+    "ita-1-401875044"
   ],
   "skipped_records": [
     {
-      "forecast_id": "eng-1-401878740",
-      "source_event_id": "401878740",
-      "kickoff_utc": "2026-12-19T15:00:00+00:00",
+      "forecast_id": "esp-1-401882762",
+      "source_event_id": "401882762",
+      "kickoff_utc": "2026-12-19T20:00:00+00:00",
       "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_HALFTIME",
+      "event_status": "STATUS_FIRST_HALF",
       "event_state": "in"
     },
     {
-      "forecast_id": "eng-1-401879199",
-      "source_event_id": "401879199",
-      "kickoff_utc": "2026-12-19T15:00:00+00:00",
-      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_HALFTIME",
-      "event_state": "in"
-    },
-    {
-      "forecast_id": "eng-1-401879201",
-      "source_event_id": "401879201",
-      "kickoff_utc": "2026-12-19T15:00:00+00:00",
-      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_HALFTIME",
-      "event_state": "in"
-    },
-    {
-      "forecast_id": "esp-1-401882757",
-      "source_event_id": "401882757",
-      "kickoff_utc": "2026-12-19T15:15:00+00:00",
+      "forecast_id": "ita-1-401874813",
+      "source_event_id": "401874813",
+      "kickoff_utc": "2026-12-19T19:45:00+00:00",
       "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
       "event_status": "STATUS_IN_PROGRESS",
-      "event_state": "in"
-    },
-    {
-      "forecast_id": "ger-1-401884692",
-      "source_event_id": "401884692",
-      "kickoff_utc": "2026-12-19T14:30:00+00:00",
-      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_SECOND_HALF",
-      "event_state": "in"
-    },
-    {
-      "forecast_id": "ger-1-401884695",
-      "source_event_id": "401884695",
-      "kickoff_utc": "2026-12-19T14:30:00+00:00",
-      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_SECOND_HALF",
-      "event_state": "in"
-    },
-    {
-      "forecast_id": "ger-1-401884696",
-      "source_event_id": "401884696",
-      "kickoff_utc": "2026-12-19T14:30:00+00:00",
-      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_SECOND_HALF",
-      "event_state": "in"
-    },
-    {
-      "forecast_id": "ger-1-401884698",
-      "source_event_id": "401884698",
-      "kickoff_utc": "2026-12-19T14:30:00+00:00",
-      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_SECOND_HALF",
       "event_state": "in"
     }
   ]

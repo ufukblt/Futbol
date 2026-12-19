@@ -1,0 +1,14 @@
+{
+  "forecast_id": "esp-1-401882757",
+  "locked_record_sha256": "bd44d4d3da824ab52ba944bd61d3cc1e5bab86ec58f7b729d648c415df79cfa2",
+  "actual_result": {
+    "home": 0,
+    "away": 2,
+    "source": "ESPN",
+    "source_event_id": "401882757",
+    "source_snapshot_created_at_utc": "2026-12-19T20:23:10.485741+00:00"
+  },
+  "audited_at_utc": "2026-12-19T20:24:06.025151+00:00",
+  "note": "Audit only. Locked prediction is not modified.",
+  "audit_sha256": "f1199931b35f8e930b338799eb5efe372adf224de483f3c1bfdd83b8178812c9"
+}
