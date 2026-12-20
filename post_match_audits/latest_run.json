@@ -1,36 +1,9 @@
 {
-  "created": 12,
-  "skipped": 2,
+  "created": 2,
+  "skipped": 0,
   "created_forecast_ids": [
-    "eng-1-401878740",
-    "eng-1-401879199",
-    "eng-1-401879200",
-    "eng-1-401879201",
-    "esp-1-401882757",
-    "esp-1-401882760",
-    "ger-1-401884692",
-    "ger-1-401884695",
-    "ger-1-401884696",
-    "ger-1-401884698",
-    "ger-1-401884699",
-    "ita-1-401875044"
+    "esp-1-401882762",
+    "ita-1-401874813"
   ],
-  "skipped_records": [
-    {
-      "forecast_id": "esp-1-401882762",
-      "source_event_id": "401882762",
-      "kickoff_utc": "2026-12-19T20:00:00+00:00",
-      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_FIRST_HALF",
-      "event_state": "in"
-    },
-    {
-      "forecast_id": "ita-1-401874813",
-      "source_event_id": "401874813",
-      "kickoff_utc": "2026-12-19T19:45:00+00:00",
-      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
-      "event_status": "STATUS_IN_PROGRESS",
-      "event_state": "in"
-    }
-  ]
+  "skipped_records": []
 }
