@@ -1,6 +1,31 @@
 {
-  "created": 0,
-  "skipped": 0,
-  "created_forecast_ids": [],
-  "skipped_records": []
+  "created": 7,
+  "skipped": 2,
+  "created_forecast_ids": [
+    "eng-1-401878738",
+    "eng-1-401878739",
+    "eng-1-401879198",
+    "esp-1-401882759",
+    "ita-1-401874785",
+    "ita-1-401874836",
+    "ita-1-401875118"
+  ],
+  "skipped_records": [
+    {
+      "forecast_id": "esp-1-401882764",
+      "source_event_id": "401882764",
+      "kickoff_utc": "2026-12-20T15:15:00+00:00",
+      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
+      "event_status": "STATUS_HALFTIME",
+      "event_state": "in"
+    },
+    {
+      "forecast_id": "ger-1-401884697",
+      "source_event_id": "401884697",
+      "kickoff_utc": "2026-12-20T14:30:00+00:00",
+      "reason": "PAST_KICKOFF_EVENT_NOT_COMPLETED",
+      "event_status": "STATUS_SECOND_HALF",
+      "event_state": "in"
+    }
+  ]
 }

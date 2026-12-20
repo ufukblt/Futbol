@@ -3,10 +3,10 @@
   "sources": {
     "open_matchday": {
       "status": "PRESENT",
-      "manifest_sha256": "3068259a7dc940665ea83504edd0ca3297b401f5d40ba50d29d87dcc88e3260b",
+      "manifest_sha256": "3c56753979b47193de2aa3da2db1f5f464d63eca9c58ab18a287b20f0f3fa5ab",
       "schema": "futbol-free-snapshot-v1",
       "source": "open-matchday",
-      "created_at_utc": "2026-12-20T10:57:14.693021+00:00",
+      "created_at_utc": "2026-12-20T16:14:46.777699+00:00",
       "season": "2026/27",
       "counts": {
         "expected_files": 15,
@@ -38,10 +38,10 @@
     },
     "espn_scoreboard": {
       "status": "PRESENT",
-      "manifest_sha256": "2c787aa62658a37f50e982c9f3bbe6c0590954a0bbaa1da5be8e1b590a47dcf1",
+      "manifest_sha256": "080e2e3c7a70dbd0aa92560c0de802f7f9be9c5b805c249714e6d22f14b4475a",
       "schema": "futbol-espn-scoreboard-v1",
       "source": "ESPN public site scoreboard API",
-      "created_at_utc": "2026-12-20T10:57:16.610482+00:00",
+      "created_at_utc": "2026-12-20T16:14:48.923729+00:00",
       "season": "2026/27",
       "counts": {
         "requests_expected": 340,
@@ -73,22 +73,22 @@
     },
     "espn_summaries": {
       "status": "PRESENT",
-      "manifest_sha256": "605d61748bf28032ceb34dcf556120ade4bbab1dec97b2f3c1671974ff1f1ab4",
+      "manifest_sha256": "57d3731151a61fb5ea0945b9ee16004c41e94abec8b2d776e2e90e9026879f88",
       "schema": "espn-event-summary-audit-v1",
       "source": "ESPN public soccer event summary",
-      "created_at_utc": "2026-12-20T10:57:44.464368+00:00",
+      "created_at_utc": "2026-12-20T16:15:45.308931+00:00",
       "counts": {
-        "events_selected": 19,
-        "fetched": 19,
+        "events_selected": 17,
+        "fetched": 17,
         "unavailable": 0
       },
       "policy": "Raw summary retained. Section presence is not proof of a confirmed starting XI or reliable injury status. Inspect source timestamps and event-specific content before model use."
     },
     "fixture_reconciliation": {
       "status": "PRESENT",
-      "manifest_sha256": "ca6209ed1947f4c8abd0e5a44e3568e1d3ad505dcac808862d0d23f6ddf5bcfe",
+      "manifest_sha256": "133340a9ecc4502cef790943045fa568c0a5e2d25769e7a8cdb62c7378266fad",
       "schema": "fixture-reconciliation-v1",
-      "created_at_utc": "2026-12-20T10:57:46.309029+00:00",
+      "created_at_utc": "2026-12-20T16:15:48.650102+00:00",
       "counts": {
         "MATCHED": 373,
         "TEAM_PAIR_UNMATCHED": 1
@@ -97,33 +97,34 @@
     },
     "adapter": {
       "status": "PRESENT",
-      "manifest_sha256": "54b69dd9baae5320d90daa092e442bbf32481c1f16d2a36f704350f8072567e0",
+      "manifest_sha256": "494841fbe2ccc24e7c311fb839022dacb4b71d15321e88912269c5fffd5ce7ab",
       "schema": "normalized-source-adapter-run-v1",
       "policy": "No fuzzy joins; no inference; source IDs remain separate; ESPN match only from existing MATCHED reconciliation; xG/injuries/odds remain absent until source adapters provide verified records; confirmed lineups are added only by the strict ESPN pre-kickoff extractor.",
       "fixture_count": 1752
     },
     "lineups": {
       "status": "PRESENT",
-      "manifest_sha256": "72cc3bf4b0f1a742fe3459c9184ea4a27249b77d957857aa917b8c35d5377fd9",
+      "manifest_sha256": "90e0645d792b4edf7be48697a7a31e3a890e36d4baf385ac61a58f68d9f84369",
       "policy": "No roster-to-lineup inference; both sides must have exactly 11 unique starters before kickoff.",
       "skipped_reasons": {
-        "INCOMPLETE_TEAM_ROSTERS": 16,
-        "CONFIRMED": 1,
+        "NOT_PRE_KICKOFF": 7,
+        "CONFIRMED": 2,
+        "INCOMPLETE_TEAM_ROSTERS": 6,
         "OUTSIDE_CONFIRMATION_WINDOW": 2
       }
     },
     "injuries": {
       "status": "PRESENT",
-      "manifest_sha256": "26e91a485860c2c38c8883153c270617c94f011c8849232e5823805b29a4def2",
+      "manifest_sha256": "cb3d03a35ae76fe5cf40c9a873fc8d57f3729b353cd7f81342236d7782908e19",
       "schema": "espn-team-injury-feed-audit-v1",
-      "retrieved_at_utc": "2026-12-20T10:57:47.930503Z",
+      "retrieved_at_utc": "2026-12-20T16:15:50.519763Z",
       "policy": "Only explicit player injury records become observations. Empty, unsupported and failed team responses remain UNKNOWN.",
       "league_status": {
         "Premier League": {
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "f9128ae62154145901a7037846dc404c3595491d51a4ae7f0bb3a5e91dff8ed5",
+          "sha256": "03019c46332ecf2c714ca079ac6f8437c786d003cad78a43d8d309db73a865c0",
           "top_level_keys": [
             "injuries",
             "season",
@@ -142,7 +143,7 @@
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "3d98daf24495a9068d60be44cd137b8bc78590cb47c54a12d3a0b188925ea24e",
+          "sha256": "0f66c50ad8de9a5c4f704506a885a8cc9cfd4238c80c0d796aa62be1a0a983f9",
           "top_level_keys": [
             "injuries",
             "season",
@@ -161,7 +162,7 @@
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "dd17c8c71a7556836e65ed53adeee9ae00bff98feca149e0ae3e3aa04cfe98a8",
+          "sha256": "349b5b9872b3aee81f9b003e1999004ae0771002db3cfcbe754d8cd7b443330e",
           "top_level_keys": [
             "injuries",
             "season",
@@ -180,7 +181,7 @@
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "504b226096496f5c68d3f6caa96bdf3e62407f094511a3546db72db0f9ceda01",
+          "sha256": "9cc102e1cb90ccb78e6548e07591c520987784989551c9f42b1b27ab648701e0",
           "top_level_keys": [
             "injuries",
             "season",
@@ -199,7 +200,7 @@
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "87cd29335985784a23362f82b4be735e6c90d09a976016959e11674b16d8f7c4",
+          "sha256": "814e30174587d46e65f3e32e41f8b6bd4f5b70254963ce67307b2c44db241080",
           "top_level_keys": [
             "injuries",
             "season",
@@ -218,10 +219,10 @@
     },
     "field_quality": {
       "status": "PRESENT",
-      "manifest_sha256": "c275683e77e87c136bf6ab48dc7dd9b49d2b02d66baf6ab434d0e22abedf0352",
+      "manifest_sha256": "b4f287a3000e7bc4fa7fde981a053ccf757eb8ded76ff9b2ccad7e46ee0348dd",
       "schema": "normalized-source-quality-report-v1",
       "fixture_count": 1752,
-      "observation_rows": 12397,
+      "observation_rows": 12650,
       "orphan_observation_rows": 0,
       "field_groups": [
         {
@@ -229,10 +230,10 @@
           "source": "espn",
           "field": "confirmed_lineup",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 0,
+          "matches_with_value": 1,
           "total_league_fixture_count": 306,
-          "coverage_pct": 0.0,
-          "freshness_status": "UNKNOWN"
+          "coverage_pct": 1.52,
+          "freshness_status": "FRESH"
         },
         {
           "league": "Bundesliga",
@@ -299,9 +300,9 @@
           "source": "open-matchday",
           "field": "away_corners",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -309,9 +310,9 @@
           "source": "open-matchday",
           "field": "away_fouls",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -329,9 +330,9 @@
           "source": "open-matchday",
           "field": "away_red_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -339,9 +340,9 @@
           "source": "open-matchday",
           "field": "away_shots",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -349,9 +350,9 @@
           "source": "open-matchday",
           "field": "away_shots_on_target",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -359,9 +360,9 @@
           "source": "open-matchday",
           "field": "away_yellow_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -379,9 +380,9 @@
           "source": "open-matchday",
           "field": "home_corners",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -389,9 +390,9 @@
           "source": "open-matchday",
           "field": "home_fouls",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -409,9 +410,9 @@
           "source": "open-matchday",
           "field": "home_red_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -419,9 +420,9 @@
           "source": "open-matchday",
           "field": "home_shots",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -429,9 +430,9 @@
           "source": "open-matchday",
           "field": "home_shots_on_target",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -439,9 +440,9 @@
           "source": "open-matchday",
           "field": "home_yellow_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 117,
+          "matches_with_value": 123,
           "total_league_fixture_count": 306,
-          "coverage_pct": 95.12,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -629,9 +630,9 @@
           "source": "open-matchday",
           "field": "away_corners",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -639,9 +640,9 @@
           "source": "open-matchday",
           "field": "away_fouls",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -659,9 +660,9 @@
           "source": "open-matchday",
           "field": "away_red_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -669,9 +670,9 @@
           "source": "open-matchday",
           "field": "away_shots",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -679,9 +680,9 @@
           "source": "open-matchday",
           "field": "away_shots_on_target",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -689,9 +690,9 @@
           "source": "open-matchday",
           "field": "away_yellow_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -709,9 +710,9 @@
           "source": "open-matchday",
           "field": "home_corners",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -719,9 +720,9 @@
           "source": "open-matchday",
           "field": "home_fouls",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -739,9 +740,9 @@
           "source": "open-matchday",
           "field": "home_red_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -749,9 +750,9 @@
           "source": "open-matchday",
           "field": "home_shots",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -759,9 +760,9 @@
           "source": "open-matchday",
           "field": "home_shots_on_target",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -769,9 +770,9 @@
           "source": "open-matchday",
           "field": "home_yellow_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 161,
+          "matches_with_value": 166,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.99,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1216,343 +1217,343 @@
         },
         {
           "league": "Premier League",
-          "source": "espn",
-          "field": "confirmed_lineup",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 0,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 0.0,
-          "freshness_status": "UNKNOWN"
-        },
-        {
-          "league": "Premier League",
-          "source": "espn",
-          "field": "espn_event_id",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 95,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 100.0,
-          "freshness_status": "UNKNOWN"
-        },
-        {
-          "league": "Premier League",
-          "source": "espn",
-          "field": "espn_kickoff_utc",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 95,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 100.0,
-          "freshness_status": "UNKNOWN"
-        },
-        {
-          "league": "Premier League",
-          "source": "espn",
-          "field": "injury",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 0,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 0.0,
-          "freshness_status": "UNKNOWN"
-        },
-        {
-          "league": "Premier League",
-          "source": "manual",
-          "field": "injury",
-          "scope_status": "MANUAL_SOURCE_MISSING",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "MANUAL_SOURCE_MISSING"
-        },
-        {
-          "league": "Premier League",
-          "source": "manual",
-          "field": "probable_lineup",
-          "scope_status": "MANUAL_SOURCE_MISSING",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "MANUAL_SOURCE_MISSING"
-        },
-        {
-          "league": "Premier League",
-          "source": "manual",
-          "field": "suspension",
-          "scope_status": "MANUAL_SOURCE_MISSING",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "MANUAL_SOURCE_MISSING"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "away_corners",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "away_fouls",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "away_goals",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 155,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 100.0,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "away_red_cards",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "away_shots",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "away_shots_on_target",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "away_yellow_cards",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "fixture",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 380,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 100.0,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "home_corners",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "home_fouls",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "home_goals",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 155,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 100.0,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "home_red_cards",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "home_shots",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "home_shots_on_target",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "open-matchday",
-          "field": "home_yellow_cards",
-          "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
-          "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
-          "freshness_status": "FRESH"
-        },
-        {
-          "league": "Premier League",
-          "source": "pitchapi",
-          "field": "big_chances",
-          "scope_status": "SEPARATE_PRIVATE_STORE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "SEPARATE_PRIVATE_STORE"
-        },
-        {
-          "league": "Premier League",
-          "source": "pitchapi",
-          "field": "confirmed_lineup",
-          "scope_status": "SEPARATE_PRIVATE_STORE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "SEPARATE_PRIVATE_STORE"
-        },
-        {
-          "league": "Premier League",
-          "source": "pitchapi",
-          "field": "probable_lineup",
-          "scope_status": "SEPARATE_PRIVATE_STORE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "SEPARATE_PRIVATE_STORE"
-        },
-        {
-          "league": "Premier League",
-          "source": "pitchapi",
-          "field": "shots",
-          "scope_status": "SEPARATE_PRIVATE_STORE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "SEPARATE_PRIVATE_STORE"
-        },
-        {
-          "league": "Premier League",
-          "source": "pitchapi",
-          "field": "shots_on_target",
-          "scope_status": "SEPARATE_PRIVATE_STORE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "SEPARATE_PRIVATE_STORE"
-        },
-        {
-          "league": "Premier League",
-          "source": "pitchapi",
-          "field": "xg",
-          "scope_status": "SEPARATE_PRIVATE_STORE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "SEPARATE_PRIVATE_STORE"
-        },
-        {
-          "league": "Premier League",
-          "source": "pitchapi",
-          "field": "xga",
-          "scope_status": "SEPARATE_PRIVATE_STORE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "SEPARATE_PRIVATE_STORE"
-        },
-        {
-          "league": "Premier League",
-          "source": "strikerapi",
-          "field": "availability",
-          "scope_status": "DISABLED_OPTIONAL_SOURCE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "DISABLED_OPTIONAL_SOURCE"
-        },
-        {
-          "league": "Premier League",
-          "source": "strikerapi",
-          "field": "lineup",
-          "scope_status": "DISABLED_OPTIONAL_SOURCE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "DISABLED_OPTIONAL_SOURCE"
-        },
-        {
-          "league": "Premier League",
-          "source": "strikerapi",
-          "field": "odds",
-          "scope_status": "DISABLED_OPTIONAL_SOURCE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "DISABLED_OPTIONAL_SOURCE"
-        },
-        {
-          "league": "Premier League",
-          "source": "strikerapi",
-          "field": "odds_movement",
-          "scope_status": "DISABLED_OPTIONAL_SOURCE",
-          "matches_with_value": null,
-          "total_league_fixture_count": 380,
-          "coverage_pct": null,
-          "freshness_status": "DISABLED_OPTIONAL_SOURCE"
-        },
-        {
-          "league": "Serie A",
           "source": "espn",
           "field": "confirmed_lineup",
           "scope_status": "IN_NORMALIZED_CSV",
           "matches_with_value": 1,
           "total_league_fixture_count": 380,
-          "coverage_pct": 1.18,
+          "coverage_pct": 1.05,
           "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "espn",
+          "field": "espn_event_id",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 95,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "UNKNOWN"
+        },
+        {
+          "league": "Premier League",
+          "source": "espn",
+          "field": "espn_kickoff_utc",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 95,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "UNKNOWN"
+        },
+        {
+          "league": "Premier League",
+          "source": "espn",
+          "field": "injury",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 0,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 0.0,
+          "freshness_status": "UNKNOWN"
+        },
+        {
+          "league": "Premier League",
+          "source": "manual",
+          "field": "injury",
+          "scope_status": "MANUAL_SOURCE_MISSING",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "MANUAL_SOURCE_MISSING"
+        },
+        {
+          "league": "Premier League",
+          "source": "manual",
+          "field": "probable_lineup",
+          "scope_status": "MANUAL_SOURCE_MISSING",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "MANUAL_SOURCE_MISSING"
+        },
+        {
+          "league": "Premier League",
+          "source": "manual",
+          "field": "suspension",
+          "scope_status": "MANUAL_SOURCE_MISSING",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "MANUAL_SOURCE_MISSING"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "away_corners",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "away_fouls",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "away_goals",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "away_red_cards",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "away_shots",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "away_shots_on_target",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "away_yellow_cards",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "fixture",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 380,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "home_corners",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "home_fouls",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "home_goals",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "home_red_cards",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "home_shots",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "home_shots_on_target",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "open-matchday",
+          "field": "home_yellow_cards",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 155,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 100.0,
+          "freshness_status": "FRESH"
+        },
+        {
+          "league": "Premier League",
+          "source": "pitchapi",
+          "field": "big_chances",
+          "scope_status": "SEPARATE_PRIVATE_STORE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "SEPARATE_PRIVATE_STORE"
+        },
+        {
+          "league": "Premier League",
+          "source": "pitchapi",
+          "field": "confirmed_lineup",
+          "scope_status": "SEPARATE_PRIVATE_STORE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "SEPARATE_PRIVATE_STORE"
+        },
+        {
+          "league": "Premier League",
+          "source": "pitchapi",
+          "field": "probable_lineup",
+          "scope_status": "SEPARATE_PRIVATE_STORE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "SEPARATE_PRIVATE_STORE"
+        },
+        {
+          "league": "Premier League",
+          "source": "pitchapi",
+          "field": "shots",
+          "scope_status": "SEPARATE_PRIVATE_STORE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "SEPARATE_PRIVATE_STORE"
+        },
+        {
+          "league": "Premier League",
+          "source": "pitchapi",
+          "field": "shots_on_target",
+          "scope_status": "SEPARATE_PRIVATE_STORE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "SEPARATE_PRIVATE_STORE"
+        },
+        {
+          "league": "Premier League",
+          "source": "pitchapi",
+          "field": "xg",
+          "scope_status": "SEPARATE_PRIVATE_STORE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "SEPARATE_PRIVATE_STORE"
+        },
+        {
+          "league": "Premier League",
+          "source": "pitchapi",
+          "field": "xga",
+          "scope_status": "SEPARATE_PRIVATE_STORE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "SEPARATE_PRIVATE_STORE"
+        },
+        {
+          "league": "Premier League",
+          "source": "strikerapi",
+          "field": "availability",
+          "scope_status": "DISABLED_OPTIONAL_SOURCE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "DISABLED_OPTIONAL_SOURCE"
+        },
+        {
+          "league": "Premier League",
+          "source": "strikerapi",
+          "field": "lineup",
+          "scope_status": "DISABLED_OPTIONAL_SOURCE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "DISABLED_OPTIONAL_SOURCE"
+        },
+        {
+          "league": "Premier League",
+          "source": "strikerapi",
+          "field": "odds",
+          "scope_status": "DISABLED_OPTIONAL_SOURCE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "DISABLED_OPTIONAL_SOURCE"
+        },
+        {
+          "league": "Premier League",
+          "source": "strikerapi",
+          "field": "odds_movement",
+          "scope_status": "DISABLED_OPTIONAL_SOURCE",
+          "matches_with_value": null,
+          "total_league_fixture_count": 380,
+          "coverage_pct": null,
+          "freshness_status": "DISABLED_OPTIONAL_SOURCE"
+        },
+        {
+          "league": "Serie A",
+          "source": "espn",
+          "field": "confirmed_lineup",
+          "scope_status": "IN_NORMALIZED_CSV",
+          "matches_with_value": 0,
+          "total_league_fixture_count": 380,
+          "coverage_pct": 0.0,
+          "freshness_status": "UNKNOWN"
         },
         {
           "league": "Serie A",
@@ -1619,9 +1620,9 @@
           "source": "open-matchday",
           "field": "away_corners",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1629,9 +1630,9 @@
           "source": "open-matchday",
           "field": "away_fouls",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1649,9 +1650,9 @@
           "source": "open-matchday",
           "field": "away_red_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1659,9 +1660,9 @@
           "source": "open-matchday",
           "field": "away_shots",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1669,9 +1670,9 @@
           "source": "open-matchday",
           "field": "away_shots_on_target",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1679,9 +1680,9 @@
           "source": "open-matchday",
           "field": "away_yellow_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1699,9 +1700,9 @@
           "source": "open-matchday",
           "field": "home_corners",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1709,9 +1710,9 @@
           "source": "open-matchday",
           "field": "home_fouls",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1729,9 +1730,9 @@
           "source": "open-matchday",
           "field": "home_red_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1739,9 +1740,9 @@
           "source": "open-matchday",
           "field": "home_shots",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1749,9 +1750,9 @@
           "source": "open-matchday",
           "field": "home_shots_on_target",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
@@ -1759,9 +1760,9 @@
           "source": "open-matchday",
           "field": "home_yellow_cards",
           "scope_status": "IN_NORMALIZED_CSV",
-          "matches_with_value": 150,
+          "matches_with_value": 155,
           "total_league_fixture_count": 380,
-          "coverage_pct": 96.77,
+          "coverage_pct": 100.0,
           "freshness_status": "FRESH"
         },
         {
