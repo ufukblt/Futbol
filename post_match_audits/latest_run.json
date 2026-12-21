@@ -1,9 +1,6 @@
 {
-  "created": 2,
+  "created": 0,
   "skipped": 0,
-  "created_forecast_ids": [
-    "esp-1-401882763",
-    "ita-1-401874777"
-  ],
+  "created_forecast_ids": [],
   "skipped_records": []
 }
