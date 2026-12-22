@@ -1,9 +1,25 @@
 {
-  "created": 2,
-  "skipped": 0,
-  "created_forecast_ids": [
-    "eng-1-401879202",
-    "esp-1-401882765"
-  ],
-  "skipped_records": []
+  "created": 0,
+  "skipped": 3,
+  "created_forecast_ids": [],
+  "skipped_records": [
+    {
+      "forecast_id": "eng-1-401879205",
+      "source_event_id": "401879205",
+      "kickoff_utc": "2026-12-14T20:00:00+00:00",
+      "reason": "PAST_KICKOFF_EVENT_NOT_IN_SNAPSHOT"
+    },
+    {
+      "forecast_id": "esp-1-401882772",
+      "source_event_id": "401882772",
+      "kickoff_utc": "2026-12-14T20:00:00+00:00",
+      "reason": "PAST_KICKOFF_EVENT_NOT_IN_SNAPSHOT"
+    },
+    {
+      "forecast_id": "ita-1-401874783",
+      "source_event_id": "401874783",
+      "kickoff_utc": "2026-12-14T19:45:00+00:00",
+      "reason": "PAST_KICKOFF_EVENT_NOT_IN_SNAPSHOT"
+    }
+  ]
 }
