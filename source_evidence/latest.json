@@ -3,10 +3,10 @@
   "sources": {
     "open_matchday": {
       "status": "PRESENT",
-      "manifest_sha256": "38ca2c059873f1ed811f2a34e8d7df72d17b798806c104f4f9a4aa1d81e941c6",
+      "manifest_sha256": "c43ce564dcac17fc54bbd0198033d3c8d70676184c6e367c7f4b7dae1119c713",
       "schema": "futbol-free-snapshot-v1",
       "source": "open-matchday",
-      "created_at_utc": "2026-12-25T12:26:17.441878+00:00",
+      "created_at_utc": "2026-12-25T22:00:00.784644+00:00",
       "season": "2026/27",
       "counts": {
         "expected_files": 15,
@@ -38,10 +38,10 @@
     },
     "espn_scoreboard": {
       "status": "PRESENT",
-      "manifest_sha256": "18a31f5b588d04853d4e9855ccacb3212340a863d0939fa736475d5dd8cb4a5c",
+      "manifest_sha256": "2bbeda8e9fbaa15ccfe69330995a067ecd0a603e06baafc80f8021ad805c50a0",
       "schema": "futbol-espn-scoreboard-v1",
       "source": "ESPN public site scoreboard API",
-      "created_at_utc": "2026-12-25T12:26:17.955324+00:00",
+      "created_at_utc": "2026-12-25T22:00:02.382556+00:00",
       "season": "2026/27",
       "counts": {
         "requests_expected": 340,
@@ -73,10 +73,10 @@
     },
     "espn_summaries": {
       "status": "PRESENT",
-      "manifest_sha256": "cad94f28952d121a4b78a3d8016be4222f008d846e0d8842d559baf5ffc0a4b7",
+      "manifest_sha256": "d022e1166308be948486cd20f4db1e588eb5c3d3e7f8e7f40546a4dab6203ea7",
       "schema": "espn-event-summary-audit-v1",
       "source": "ESPN public soccer event summary",
-      "created_at_utc": "2026-12-25T12:26:33.567238+00:00",
+      "created_at_utc": "2026-12-25T22:01:00.441806+00:00",
       "counts": {
         "events_selected": 10,
         "fetched": 10,
@@ -86,9 +86,9 @@
     },
     "fixture_reconciliation": {
       "status": "PRESENT",
-      "manifest_sha256": "730bb5b853e63dc42f874939dbbdd003b86bde89dcd59ab7d24e9816c276ac2e",
+      "manifest_sha256": "cf1db7d14e6d3a9c2f5187a8aa412fa2a73582c94be60a0f317392a1cd30d4a3",
       "schema": "fixture-reconciliation-v1",
-      "created_at_utc": "2026-12-25T12:26:33.998920+00:00",
+      "created_at_utc": "2026-12-25T22:01:02.625441+00:00",
       "counts": {
         "MATCHED": 402,
         "TEAM_PAIR_UNMATCHED": 1
@@ -97,7 +97,7 @@
     },
     "adapter": {
       "status": "PRESENT",
-      "manifest_sha256": "ad0f459ddcf6eb923527d961022db1b160d681a2f05e9741b8b4dac682f31c3f",
+      "manifest_sha256": "d51692d5f382100620f9214235549a96417febdde8eba934b4515ca9a2908712",
       "schema": "normalized-source-adapter-run-v1",
       "policy": "No fuzzy joins; no inference; source IDs remain separate; ESPN match only from existing MATCHED reconciliation; xG/injuries/odds remain absent until source adapters provide verified records; confirmed lineups are added only by the strict ESPN pre-kickoff extractor.",
       "fixture_count": 1752
@@ -112,16 +112,16 @@
     },
     "injuries": {
       "status": "PRESENT",
-      "manifest_sha256": "f4dc3ddcf583451ea6c4731402034376aecfafc853983c99a6bb77b1245b1aa9",
+      "manifest_sha256": "5d86dee833384257ed29b48845f51c7325735fb5dc472dc14b33cecdcbcc3cb5",
       "schema": "espn-team-injury-feed-audit-v1",
-      "retrieved_at_utc": "2026-12-25T12:26:35.550751Z",
+      "retrieved_at_utc": "2026-12-25T22:01:04.146625Z",
       "policy": "Only explicit player injury records become observations. Empty, unsupported and failed team responses remain UNKNOWN.",
       "league_status": {
         "Premier League": {
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "b5fb837eef91f8df91fcd9ce101e52915fda0c42a1498380f5d4c8adc0b6b39c",
+          "sha256": "361e85f5a99f9963cfef67600ff575da3ce22524a7eee001c404688d64099d88",
           "top_level_keys": [
             "injuries",
             "season",
@@ -140,7 +140,7 @@
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "3ea6fed8ca649902821b31eeca1f90e3d2b0e8df85432cbc722b49998269cad7",
+          "sha256": "c4d122f18411c2c35ddad1f714e263b6193e134f4ee195c2eebfbe097079434e",
           "top_level_keys": [
             "injuries",
             "season",
@@ -159,7 +159,7 @@
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "c8dd8588ee1aa006af8166b76bd12bb94f0ddb7a9de6a1ac952a818ab5536a45",
+          "sha256": "53e063617f0ec2500d7b7e6b3286c9fe4bd24dd2cfdf3f9b33a57b0394af859b",
           "top_level_keys": [
             "injuries",
             "season",
@@ -178,7 +178,7 @@
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "2dd0f4a2b748ca6767925d568f192a4af659d76bb5678852e3a19b10cfdbe523",
+          "sha256": "b9552d2cc36d32382a0db431a49c8631795956ebc6a9bcf51b7148378725e5bb",
           "top_level_keys": [
             "injuries",
             "season",
@@ -197,7 +197,7 @@
           "status": "EMPTY_UNVERIFIED",
           "team_groups": 0,
           "explicit_injury_records": 0,
-          "sha256": "06ad0cb1d3d9883ba3c0ec95716acdf1d665025e0e2965180c83d8360f4af2a5",
+          "sha256": "8abad27c367ff3ca14c3984f85a3629a110b6eef44c0d0da96912949dd72cf34",
           "top_level_keys": [
             "injuries",
             "season",
@@ -216,7 +216,7 @@
     },
     "field_quality": {
       "status": "PRESENT",
-      "manifest_sha256": "31fcdce7ebeb48bacfc2e395f3d01471b55f0a4577b758079c00b3cf3af81b3e",
+      "manifest_sha256": "f3edc65cb27faeb5501ed0a33ae8282bffa57aef998f5b9619305501282c68b7",
       "schema": "normalized-source-quality-report-v1",
       "fixture_count": 1752,
       "observation_rows": 12972,
