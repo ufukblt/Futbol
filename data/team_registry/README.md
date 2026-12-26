@@ -36,7 +36,7 @@ Each current-season club has:
 - Premier League: https://www.premierleague.com/en/news/4365156
 - La Liga: https://www.laliga.com/en-US/laliga-easports/clubs
 - Bundesliga: https://www.bundesliga.com/en/bundesliga/clubs
-- Serie A: FIGC National Licence participation list: https://www.figc-cru.com/comunicati_files/f146967c46ec00eb3ea474258b2444aa.pdf
+- Serie A: official Lega Serie A 2026/27 club statistics: https://en.legaseriea.it/serie-a/statistiche/clubs
 - Ligue 1: https://ligue1.com/en/competitions/ligue1mcdonalds/standings?season=2026
 
 ## Files
