@@ -19,12 +19,12 @@ Added:
 - `team_identity_registry.py`: strict league/source-scoped alias resolution; global team IDs are separate from league IDs; season membership is a separate relation; no fuzzy matching; missing/ambiguous records fail closed; same-team home/away fixtures are rejected.
 - `data/team_identity/league_registry.csv`: five stable league IDs.
 - `data/team_identity/team_registry.csv`, `team_aliases.csv`, `team_membership.csv`: 96 official 2026/27 team records, 96 source-scoped official aliases and 96 season memberships across the five leagues.
-- `test_team_identity_registry.py`: twelve isolated tests.
+- `test_team_identity_registry.py`: fourteen isolated tests.
 - Updated the existing Python regression workflow to include the new test file.
 
 Validation: an isolated local test harness covering the fourteen committed test cases and the 96-row seed data passed 14/14. The tests cover five-league counts, same-name cross-league isolation, validity windows, timezone-aware provenance timestamps, duplicate/ambiguous aliases and multi-season identity continuity. A GitHub Actions run for the PR was not returned by the available run lookup at checkpoint time; therefore CI status is **NOT YET VERIFIED**.
 
-Important limitation: team, alias and membership ledgers are header-only. No team IDs or memberships were fabricated from conflicting or unverified cached standings. The registry is a working foundation, not completion of the five-league team roster gate. Official team records, source aliases and promotion/relegation history still need evidence-backed population.
+Important limitation: 96 current-season clubs and memberships are sourced from official league pages, but prior-season promotion/relegation history is not yet populated. Provider-specific aliases (ESPN, OpenLigaDB, PitchAPI, XGMind and 11footy) are not inferred from display-name similarity and still require separate source-feed evidence. This is a verified 2026/27 baseline, not yet a complete historical identity system.
 
 ## 2. Bundesliga historical reconciliation
 
@@ -88,7 +88,7 @@ The 100-lock gate is **NOT MET**. Duplicate submissions, historical locks, predi
 
 ## 8. Current blockers
 
-1. Populate and validate all 2026/27 team records, source aliases and season memberships from official, timestamped sources; retain unresolved names as UNVERIFIED.
+1. Add and validate provider-specific aliases and prior-season promotion/relegation memberships from each provider's own feed and official season evidence; retain unresolved names as UNVERIFIED.
 2. Independently audit the six quarantined historical PitchAPI locks; do not reactivate automatically.
 3. Obtain written PitchAPI betting-integration and upstream data-rights clarification.
 4. Establish XGMind upstream provenance and record-level capture-time evidence, or keep it excluded from production.
