@@ -476,4 +476,4 @@ jobs:
 # OIDC-secured PitchAPI to Supabase ingestion; no Supabase key stored in GitHub.
 
 # V7 paginated history reader live verification checkpoint.
-# Controlled one-time recovery probe marker; no runtime logic changed.
+# Controlled code-path verification marker; only bounded daily collection runs.
