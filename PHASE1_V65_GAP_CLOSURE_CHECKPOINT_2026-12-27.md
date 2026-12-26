@@ -121,6 +121,15 @@ The three-window historical Form cohort now passes. Final Phase 1 acceptance sti
 - No user secret or paid provider is used.
 - The legacy StrikerAPI workflow's monthly schedule was removed on this branch and all provider calls now require the explicit repository variable ENABLE_STRIKERAPI_PAID_CALLS=true. The main branch remains unchanged until PR #63 is merged; its existing monthly schedule is therefore still active until then.
 
+## Bundesliga historical identity candidates
+
+The multi-season OpenFootball inventory surfaced 24 distinct Bundesliga source-name variants that were not covered by the current-season alias set. A fail-closed curated candidate set has now been added:
+- 13 additional country-scoped canonical team IDs for historical clubs absent from the 2026/27 roster (all status UNVERIFIED);
+- 22 exact Bundesliga source-name aliases, including alternate spellings and historic club labels (all status UNVERIFIED);
+- malformed parser strings such as combined fixture text and the literal "[awarded]" are deliberately not mapped.
+
+These are candidate identities only. They do not assert official historical membership, promotion/relegation dates, or full-season participation. The historical inventory builder now surfaces UNVERIFIED_ALIAS_CANDIDATE separately from unique verified alias candidates; it never writes a canonical ID for a historical row until independent season-specific evidence is available.
+
 ## Historical team/season inventory — new implementation
 
 A new read-only build step, `build_historical_team_inventory.py`, now runs after the pinned 60-file OpenFootball 2014/15–2025/26 collection in Python regression CI. It creates a separate `historical_team_season_inventory.csv` inside the ephemeral multi-season artifact.
