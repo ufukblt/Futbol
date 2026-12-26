@@ -1,0 +1,55 @@
+name: Phase 1 historical team membership candidates
+
+on:
+  pull_request:
+    paths:
+      - "openfootball_multiseason.py"
+      - "openfootball_historical.py"
+      - "scripts/build_historical_team_membership_candidates.py"
+      - "test_historical_team_membership_candidates.py"
+      - "data/team_registry/**"
+      - ".github/workflows/phase1-historical-team-membership-candidates.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-historical-team-membership-candidates
+  cancel-in-progress: false
+
+jobs:
+  build-candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test historical candidate builder
+        run: python -m unittest -v test_historical_team_membership_candidates.py
+      - name: Collect pinned OpenFootball CC0 multi-season results
+        run: python openfootball_multiseason.py --out "$RUNNER_TEMP/openfootball_multiseason"
+      - name: Build unverified historical team-season candidate inventory
+        run: |
+          python scripts/build_historical_team_membership_candidates.py \
+            --csv "$RUNNER_TEMP/openfootball_multiseason/openfootball_2014_15_to_2025_26_results.csv" \
+            --manifest "$RUNNER_TEMP/openfootball_multiseason/manifest.json" \
+            --current-teams data/team_registry/teams.csv \
+            --current-aliases data/team_registry/team_aliases.csv \
+            --out-csv "$RUNNER_TEMP/historical_team_membership_candidates.csv" \
+            --out-summary "$RUNNER_TEMP/historical_team_membership_candidates.json"
+      - name: Retain candidate inventory and source manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-historical-team-membership-candidates-2014-15-to-2025-26
+          path: |
+            ${{ runner.temp }}/historical_team_membership_candidates.csv
+            ${{ runner.temp }}/historical_team_membership_candidates.json
+            ${{ runner.temp }}/openfootball_multiseason/manifest.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Remove runner-local source data
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/openfootball_multiseason" "$RUNNER_TEMP/historical_team_membership_candidates.csv" "$RUNNER_TEMP/historical_team_membership_candidates.json"
