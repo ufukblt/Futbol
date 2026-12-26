@@ -27,7 +27,7 @@ on:
     # 06:15 Europe/Istanbul (UTC+3)
     - cron: '15 3 * * *'
 permissions:
-  contents: write
+  contents: read
   id-token: write
 concurrency:
   group: pitchapi-free-xg-ingestion
@@ -208,7 +208,8 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Normalized match-level xG coverage\\n\\n\x60\x60\x60json\\n'+json.dumps(summary,indent=2)+'\\n\x60\x60\x60\\n')
           print(json.dumps(summary))
-          if not d.get('matches_normalized') and not pathlib.Path('/tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW').exists() and not pathlib.Path('/tmp/pitchapi_live_probe/NO_COMPLETED_MATCHES_IN_WINDOW').exists():
+          no_match_window=(root/'NO_MATCHES_IN_WINDOW').exists() or (root/'NO_COMPLETED_MATCHES_IN_WINDOW').exists()
+          if not d.get('matches_normalized') and not no_match_window:
               raise SystemExit('Matches collected but no complete match-level xG records passed strict normalization.')
           PY
 
@@ -427,7 +428,7 @@ jobs:
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
                   f.write('\\n## Append-only post-match audit\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
           PY
-      - name: Persist sanitized aggregate pipeline status
+      - name: Build sanitized aggregate pipeline status
         if: always()
         run: |
           set -euo pipefail
@@ -461,35 +462,16 @@ jobs:
             'raw_payloads_persisted':False,
             'forecast_values_persisted_in_public_repo':False
           }
-          Path('reports/pitchapi_live_pipeline_summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
-          print(json.dumps({k:v for k,v in summary.items() if k not in ('created_at_utc',)},ensure_ascii=False))
+          Path('reports/pitchapi_live_pipeline_summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False)+'\\n',encoding='utf-8')
+          print(json.dumps({k:v for k,v in summary.items() if k!='created_at_utc'},ensure_ascii=False))
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/pitchapi_live_pipeline_summary.json
-          if git diff --cached --quiet; then
-            echo "No aggregate pipeline summary changes."
-          else
-            git commit -m "Add sanitized PitchAPI pipeline status"
-            pushed=false
-            for attempt in 1 2 3; do
-              git fetch origin main
-              if ! git rebase origin/main; then
-                git rebase --abort || true
-                echo "WARNING: sanitized report rebase conflict; run summary remains in GitHub Actions logs."
-                break
-              fi
-              if git push origin HEAD:main; then
-                pushed=true
-                break
-              fi
-              echo "WARNING: concurrent main update during report push (attempt $attempt/3)."
-              sleep 2
-            done
-            if [ "$pushed" != true ]; then
-              echo "WARNING: sanitized report could not be committed after retries; pipeline data processing result is unchanged."
-            fi
-          fi
+      - name: Retain sanitized aggregate as a short-lived Actions artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pitchapi-sanitized-pipeline-summary-${{ github.run_id }}
+          path: reports/pitchapi_live_pipeline_summary.json
+          retention-days: 30
 
       - name: Remove temporary raw provider payloads
         if: always()
