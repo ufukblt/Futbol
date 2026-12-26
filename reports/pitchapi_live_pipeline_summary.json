@@ -1,8 +1,8 @@
 {
   "schema": "pitchapi-private-pipeline-summary-v1",
-  "run_id": "51878488729",
+  "run_id": "51882454135",
   "run_attempt": "1",
-  "created_at_utc": "2026-12-26T01:38:41.093158+00:00",
+  "created_at_utc": "2026-12-26T02:16:12.969948+00:00",
   "history_merge": {
     "history_rows_accepted": 447,
     "current_rows_accepted": 43,
@@ -22,7 +22,7 @@
     }
   },
   "fixture_reconciliation": {
-    "reconciliation_created_at_utc": "2026-12-26T01:38:25.599672+00:00",
+    "reconciliation_created_at_utc": "2026-12-26T02:15:54.097130+00:00",
     "records": 403,
     "matched": 402,
     "unmatched": 1,
@@ -323,8 +323,8 @@
         "away": "Málaga CF",
         "kickoff_delta_minutes": 1305,
         "espn_kickoff_utc": "2027-01-10T15:15:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882736",
@@ -335,8 +335,8 @@
         "away": "Real Sociedad",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882734",
@@ -347,8 +347,8 @@
         "away": "Valencia CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882733",
@@ -359,8 +359,8 @@
         "away": "Elche CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882732",
@@ -371,8 +371,8 @@
         "away": "Athletic Club",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882731",
@@ -383,8 +383,8 @@
         "away": "RCD Espanyol de Barcelona",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882730",
@@ -395,8 +395,8 @@
         "away": "Real Madrid",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882729",
@@ -407,8 +407,8 @@
         "away": "CA Osasuna",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882728",
@@ -419,8 +419,8 @@
         "away": "Sevilla FC",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882735",
@@ -431,8 +431,8 @@
         "away": "RC Deportivo",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882727",
@@ -443,8 +443,8 @@
         "away": "Deportivo Alavés",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-17T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882725",
@@ -455,8 +455,8 @@
         "away": "Levante UD",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882726",
@@ -467,8 +467,8 @@
         "away": "FC Barcelona",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882723",
@@ -479,8 +479,8 @@
         "away": "Rayo Vallecano",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882721",
@@ -491,8 +491,8 @@
         "away": "CA Osasuna",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882720",
@@ -503,8 +503,8 @@
         "away": "Celta",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882724",
@@ -515,8 +515,8 @@
         "away": "Atlético de Madrid",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882722",
@@ -527,8 +527,8 @@
         "away": "Villarreal CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882719",
@@ -539,8 +539,8 @@
         "away": "Real Betis",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882718",
@@ -551,8 +551,8 @@
         "away": "Málaga CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882717",
@@ -563,8 +563,8 @@
         "away": "Sevilla FC",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-24T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882716",
@@ -575,8 +575,8 @@
         "away": "RCD Espanyol de Barcelona",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882710",
@@ -587,8 +587,8 @@
         "away": "RC Deportivo",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882714",
@@ -599,8 +599,8 @@
         "away": "Getafe CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882713",
@@ -611,8 +611,8 @@
         "away": "Valencia CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882712",
@@ -623,8 +623,8 @@
         "away": "Real Sociedad",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882711",
@@ -635,8 +635,8 @@
         "away": "Deportivo Alavés",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882709",
@@ -647,8 +647,8 @@
         "away": "Real Madrid",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882715",
@@ -659,8 +659,8 @@
         "away": "Elche CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882708",
@@ -671,8 +671,8 @@
         "away": "Athletic Club",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882707",
@@ -683,8 +683,8 @@
         "away": "R. Racing Club",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-01-31T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882705",
@@ -695,8 +695,8 @@
         "away": "CA Osasuna",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-07T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882706",
@@ -707,8 +707,8 @@
         "away": "Celta",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-07T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882702",
@@ -719,8 +719,8 @@
         "away": "Levante UD",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-07T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882699",
@@ -731,8 +731,8 @@
         "away": "Villarreal CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-07T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882703",
@@ -743,8 +743,8 @@
         "away": "Málaga CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-07T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882701",
@@ -755,8 +755,8 @@
         "away": "Rayo Vallecano",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-07T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882704",
@@ -767,8 +767,8 @@
         "away": "Sevilla FC",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-07T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882697",
@@ -779,8 +779,8 @@
         "away": "R. Racing Club",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-07T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882693",
@@ -791,8 +791,8 @@
         "away": "Atlético de Madrid",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882696",
@@ -803,8 +803,8 @@
         "away": "Rayo Vallecano",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882695",
@@ -815,8 +815,8 @@
         "away": "RC Deportivo",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882694",
@@ -827,8 +827,8 @@
         "away": "Málaga CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882692",
@@ -839,8 +839,8 @@
         "away": "Getafe CF",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882691",
@@ -851,8 +851,8 @@
         "away": "Athletic Club",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882690",
@@ -863,8 +863,8 @@
         "away": "Real Betis",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882689",
@@ -875,8 +875,8 @@
         "away": "RCD Espanyol de Barcelona",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882688",
@@ -887,8 +887,8 @@
         "away": "Deportivo Alavés",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882687",
@@ -899,8 +899,8 @@
         "away": "FC Barcelona",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-14T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       },
       {
         "event_id": "401882685",
@@ -911,8 +911,8 @@
         "away": "Celta",
         "kickoff_delta_minutes": 1200,
         "espn_kickoff_utc": "2027-02-21T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T01:37:34.763416+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T01:37:35.568551+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T02:14:50.382407+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T02:14:52.291366+00:00"
       }
     ],
     "fixture_rejections": 154,
@@ -950,7 +950,13 @@
     "lock_model": "pitchapi-free-form-xg-harman50-v1"
   },
   "lock_storage": null,
-  "post_match_audit": null,
+  "post_match_audit": {
+    "status": "AUDIT_COMPLETED",
+    "created": 34,
+    "duplicates": 0,
+    "submitted_matches": 43,
+    "matched_completed_locks": 34
+  },
   "raw_payloads_persisted": false,
   "forecast_values_persisted_in_public_repo": false
 }
