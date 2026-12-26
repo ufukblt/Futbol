@@ -50,7 +50,12 @@ jobs:
           # One-time post-reset verification uses the same bounded daily window.
           # Daily schedule stays inside the free-tier quota. A historical backfill is
           # explicit/manual and must provide both dates, avoiding repeated 60-day pulls.
-          if [ -n "${PITCHAPI_FROM_DATE:-}" ] || [ -n "${PITCHAPI_TO_DATE:-}" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && python -c 'import json,os,sys; d=json.load(open(os.environ["GITHUB_EVENT_PATH"])); sys.exit(0 if "[pitchapi-backfill-once]" in d.get("head_commit",{}).get("message","") else 1)'; then
+            # One-time, explicitly authorized recovery window. This branch marker is
+            # used only on the repair merge; regular scheduled runs remain daily.
+            FROM_DATE="2026-12-14"
+            TO_DATE="2026-12-25"
+          elif [ -n "${PITCHAPI_FROM_DATE:-}" ] || [ -n "${PITCHAPI_TO_DATE:-}" ]; then
             if [ -z "${PITCHAPI_FROM_DATE:-}" ] || [ -z "${PITCHAPI_TO_DATE:-}" ]; then
               echo "Both from_date and to_date are required for a manual backfill." >&2
               exit 1
