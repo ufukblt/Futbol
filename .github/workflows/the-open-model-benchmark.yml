@@ -2,6 +2,11 @@ name: The Open Model — manual benchmark audit
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/the_open_model_*.py"
+      - "THE_OPEN_MODEL_BENCHMARK_V1_2026-12-27.md"
+      - ".github/workflows/the-open-model-benchmark.yml"
 
 permissions:
   contents: read
