@@ -81,7 +81,10 @@ def adapt(matches_path:Path,reconciliation_path:Path,out_dir:Path,now=None):
         kickoff=parse_utc(fx.get("espn_kickoff_utc"))
         if fx.get("status")!="MATCHED" or league is None or not fx.get("espn_event_id") or not kickoff or kickoff<=now: continue
         delta=fx.get("kickoff_delta_minutes")
-        if delta is None or abs(float(delta))>5:
+        time_status=fx.get("kickoff_time_status")
+        placeholder_time=time_status=="UNVERIFIED_PLACEHOLDER" and fx.get("open_time")=="01:00"
+        verified_time=delta is not None and abs(float(delta))<=5
+        if not (placeholder_time or verified_time):
             rejected.append({"event_id":str(fx.get("espn_event_id")),"reason":"KICKOFF_DELTA_OUT_OF_TOLERANCE"}); continue
         eid=str(fx["espn_event_id"])
         if eid in seen: rejected.append({"event_id":eid,"reason":"DUPLICATE_EVENT_ID"}); continue
@@ -104,7 +107,7 @@ def adapt(matches_path:Path,reconciliation_path:Path,out_dir:Path,now=None):
           "espn_event_id":str(fx["espn_event_id"]),"fixture_reconciliation_sha256":rec_hash})
     fixture_path=out_dir/"upcoming_reconciled_fixtures.csv"
     fields=["fixture_id","league","date","home","away","open_home","open_away","home_team_id","away_team_id",
-            "kickoff_utc","input_cutoff_utc","espn_event_id","fixture_reconciliation_sha256"]
+            "kickoff_utc","input_cutoff_utc","kickoff_time_validation","espn_event_id","fixture_reconciliation_sha256"]
     with fixture_path.open("w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(fixture_rows)
     model_path=out_dir/"pitchapi_team_strength_inputs.json"
