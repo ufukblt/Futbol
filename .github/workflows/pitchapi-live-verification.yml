@@ -496,3 +496,5 @@ jobs:
         run: rm -rf /tmp/pitchapi_live_probe offline_outputs data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data
 
 # OIDC-secured PitchAPI to Supabase ingestion; no Supabase key stored in GitHub.
+
+# V7 paginated history reader live verification checkpoint.
