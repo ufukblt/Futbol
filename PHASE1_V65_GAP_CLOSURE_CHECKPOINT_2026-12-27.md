@@ -160,7 +160,7 @@ A read-only build step now runs after the pinned 60-file OpenFootball 2014/15–
 
 ## 06:15 Istanbul PitchAPI transfer schedule
 
-The workflow is configured with cron `15 3 * * *`, equivalent to 06:15 Europe/Istanbul. At the audit time 2026-12-27 01:34 Istanbul, the next 06:15 run had not yet occurred. The latest observed scheduled PitchAPI run was 2026-12-25 17:03 Istanbul and failed before lock storage; the pipeline summary showed 0 new locks, 0 ready xG features, 29 unresolved team IDs, and 496 stale feature rejections. No 06:15 transfer completion is claimed. The V65 branch fixes the workflow's undefined `root` reference and ensures no-match/no-completed-match windows skip the hash audit rather than treating an empty lock payload as a successful verification. Static guard tests are included.
+The workflow is configured with cron `15 3 * * *`, equivalent to 06:15 Europe/Istanbul. At the audit time 2026-12-27 01:48:52 Europe/Istanbul (UTC+3), the next 06:15 run had not yet occurred. The latest observed scheduled PitchAPI run was 2026-12-25 17:03 Istanbul and failed before lock storage; the pipeline summary showed 0 new locks, 0 ready xG features, 29 unresolved team IDs, and 496 stale feature rejections. No 06:15 transfer completion is claimed. The V65 branch fixes the workflow's undefined `root` reference and ensures no-match/no-completed-match windows skip the hash audit rather than treating an empty lock payload as a successful verification. Static guard tests are included.
 
 ## Remaining Phase 1 gates
 
