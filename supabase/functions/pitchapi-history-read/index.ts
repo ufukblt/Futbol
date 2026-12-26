@@ -214,7 +214,7 @@ Deno.serve(async (req: Request) => {
             unknown_team_or_invalid_xg_rows: otherTeamCount,
             valid,
           },
-          older_versions_with_exact_shot_details: versionAudit.slice(0,-1).filter(v => v.shot_details_available).length,
+          older_versions_with_exact_shot_details: versionAudit.filter(v => (v.shot_payload_sha256 !== latestHash || v.match_payload_sha256 !== String(latest.match_payload_sha256 || "")) && v.shot_details_available).length,
         };
         revisionResolutions.push(audit);
         if (!valid) unresolvedConflicts.push(id);
