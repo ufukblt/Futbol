@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse, csv, hashlib, json, re, time, urllib.error, urllib.request
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote, urlparse
 
 SEASON = "2025-26"
 SOURCES = {
@@ -70,9 +71,10 @@ def parse_source_text(text: str, league: str, season_start: int = 2025, season_l
     return rows
 
 def fetch_bytes(url: str, retries: int = 4, sleeper=None) -> bytes:
-    """Fetch pinned source bytes with bounded retry for transient upstream failures."""
+    """Fetch pinned source bytes; use authenticated GitHub Contents API after transient raw-CDN failures."""
     sleeper = sleeper or time.sleep
     request=urllib.request.Request(url,headers={"User-Agent":"Futbol-Phase1-Research/1.0"})
+    last_error = None
     for attempt in range(retries + 1):
         try:
             with urllib.request.urlopen(request,timeout=30) as response:
@@ -80,12 +82,47 @@ def fetch_bytes(url: str, retries: int = 4, sleeper=None) -> bytes:
                     raise RuntimeError(f"HTTP {response.status}: {url}")
                 return response.read()
         except urllib.error.HTTPError as exc:
-            if exc.code not in (408,429,500,502,503,504) or attempt >= retries:
+            last_error = exc
+            if exc.code not in (408,429,500,502,503,504):
                 raise
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            if attempt >= retries:
-                raise
-        sleeper(min(2 ** attempt, 16))
+            if attempt < retries:
+                sleeper(min(2 ** attempt, 16))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            last_error = exc
+            if attempt < retries:
+                sleeper(min(2 ** attempt, 16))
+
+    # Raw CDN 503s can occur independently of GitHub's Contents API. The
+    # authenticated fallback is pinned to the same commit and exact file path.
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    parsed = urlparse(url)
+    parts = parsed.path.strip("/").split("/")
+    if token and parsed.netloc == "raw.githubusercontent.com" and len(parts) >= 4:
+        owner, repo, ref = parts[:3]
+        path = "/".join(parts[3:])
+        api_url = (
+            f"https://api.github.com/repos/{owner}/{repo}/contents/"
+            f"{quote(path, safe='/')}?ref={quote(ref, safe='')}"
+        )
+        api_request = urllib.request.Request(api_url, headers={
+            "User-Agent": "Futbol-Phase1-Research/1.0",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Authorization": f"Bearer {token}",
+        })
+        try:
+            with urllib.request.urlopen(api_request, timeout=30) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            if payload.get("encoding") != "base64" or not isinstance(payload.get("content"), str):
+                raise ValueError("GitHub Contents API returned an unsupported content encoding")
+            return base64.b64decode(payload["content"])
+        except Exception as api_error:
+            raise RuntimeError(
+                f"Raw CDN failed and pinned GitHub API fallback failed for {url}: {api_error}"
+            ) from api_error
+
+    if last_error is not None:
+        raise last_error
     raise RuntimeError(f"Retry budget exhausted: {url}")
 
 def collect(out_dir: Path, fetcher=fetch_bytes):
