@@ -94,9 +94,10 @@ def merge(current_path: Path, history_path: Path):
                 version_map = versions.setdefault(key, {})
                 for version in (previous, {"row": row, "source": source_name}):
                     version_row = version["row"]
-                    version_hash = version_row["shot_payload_sha256"]
-                    version_map.setdefault(version_hash, {
-                        "shot_payload_sha256": version_hash,
+                    version_key = f'{version_row["shot_payload_sha256"]}:{version_row["match_payload_sha256"]}'
+                    version_map.setdefault(version_key, {
+                        "shot_payload_sha256": version_row["shot_payload_sha256"],
+                        "match_payload_sha256": version_row["match_payload_sha256"],
                         "source": version["source"],
                         "observed_at_utc": version_row["observed_at_utc"],
                     })
@@ -106,20 +107,19 @@ def merge(current_path: Path, history_path: Path):
                 if observed == old_observed and source_name == "history":
                     continue
             chosen[key] = {"row": row, "source": source_name}
-    merged = [v["row"] for v in chosen.values()]
+    conflict_ids = {match_id for match_id, version_map in versions.items() if len(version_map) > 1}
+    # Fail closed: never select one side of a changed provider payload without
+    # a provider revision chain. Conflicted matches stay out of feature history.
+    merged = [v["row"] for match_id, v in chosen.items() if match_id not in conflict_ids]
     merged.sort(key=lambda r: (r["date"], r["league"], r["home_team"], r["away_team"], r["match_id"]))
     conflict_details = []
     for match_id, version_map in versions.items():
         if len(version_map) <= 1:
             continue
-        selected = chosen.get(match_id, {})
-        selected_row = selected.get("row", {})
         conflict_details.append({
             "match_id": match_id,
             "versions": sorted(version_map.values(), key=lambda x: x["observed_at_utc"]),
-            "selected_shot_payload_sha256": selected_row.get("shot_payload_sha256"),
-            "selected_observed_at_utc": selected_row.get("observed_at_utc"),
-            "selected_source": selected.get("source"),
+            "decision": "QUARANTINED_NO_VERSION_SELECTED",
         })
     conflicts = len(conflict_details)
     payload = {
@@ -128,13 +128,13 @@ def merge(current_path: Path, history_path: Path):
         "source_window": {
             "history": history.get("source_window"),
             "current": current.get("source_window"),
-            "merge_rule": "latest observed_at_utc per provider match_id; current wins ties",
+            "merge_rule": "fail closed: exclude any match_id with differing shot or match payload hashes; no version selected",
         },
         "matches_normalized": len(merged),
-        "matches_rejected": sum(rejected.values()),
+        "matches_rejected": sum(rejected.values()) + len(conflict_ids),
         "matches": merged,
         "shots": [],
-        "rejections": [],
+        "rejections": [{"match_id": match_id, "reason": "PAYLOAD_HASH_CONFLICT_QUARANTINED"} for match_id in sorted(conflict_ids)],
         "merge_summary": {
             "history_rows_accepted": source_counts["history"],
             "current_rows_accepted": source_counts["current"],
@@ -142,6 +142,8 @@ def merge(current_path: Path, history_path: Path):
             "duplicate_match_ids_collapsed": source_counts["history"] + source_counts["current"] - len(merged),
             "payload_hash_conflict_match_ids": conflicts,
             "payload_hash_conflicts": conflict_details,
+            "quarantined_match_count": len(conflict_ids),
+            "quarantined_match_ids": sorted(conflict_ids),
             "rejected_rows_by_reason": rejected,
             "source": "private_supabase_history_plus_current_pitchapi_collector",
         },
