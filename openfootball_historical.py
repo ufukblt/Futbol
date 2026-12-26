@@ -11,12 +11,15 @@ from pathlib import Path
 from urllib.parse import quote, urlparse
 
 SEASON = "2025-26"
+# Each snapshot was committed after the 2025/26 final matchday and before
+# the first 2026/27 target kickoff (2026-08-15); these are valid preseason
+# results inputs for the 2026/27 Form prior, not later December revisions.
 SOURCES = {
-    "Premier League": ("openfootball/england", "6e4993ec11ef5f5951ad0d6406f2c98eafa57c34", "2025-26/1-premierleague.txt"),
-    "La Liga": ("openfootball/espana", "2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd", "2025-26/1-liga.txt"),
-    "Bundesliga": ("openfootball/deutschland", "c34532ab6950aa0089ef1c736ffdb8c818c3356f", "2025-26/1-bundesliga.txt"),
-    "Serie A": ("openfootball/italy", "a2397b0ffd9cbbb609c77950f9e496de28f4db99", "2025-26/1-seriea.txt"),
-    "Ligue 1": ("openfootball/europe", "63df627f3c87ce71708f016522ea236cf74332c3", "france/2025-26_fr1.txt"),
+    "Premier League": ("openfootball/england", "097ab4fec5531e9642caed416b1e4bdbc295241d", "2025-26/1-premierleague.txt", "2026-05-25T15:51:50Z"),
+    "La Liga": ("openfootball/espana", "095e1671476b151aadbe68a2440e8ed7a035ecfd", "2025-26/1-liga.txt", "2026-05-25T15:51:53Z"),
+    "Bundesliga": ("openfootball/deutschland", "ac0ccaded6c0b1565369741e3c6321adf924640a", "2025-26/1-bundesliga.txt", "2026-05-25T15:51:57Z"),
+    "Serie A": ("openfootball/italy", "ad96c72c630c6e05507ae50930c80404256150d1", "2025-26/1-seriea.txt", "2026-05-25T15:52:01Z"),
+    "Ligue 1": ("openfootball/europe", "71be48fe5d21c544f826fc3169c678c3d64d9b97", "france/2025-26_fr1.txt", "2026-05-25T15:52:04Z"),
 }
 DATE_RE = re.compile(r"^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) (\d{1,2})(?: (\d{4}))?$")
 TIME_PREFIX = r"(?:\d{1,2}:\d{2}\s+)?"
@@ -129,13 +132,14 @@ def collect(out_dir: Path, fetcher=fetch_bytes):
     all_rows=[]; manifest={"schema":"openfootball-results-cohort-v1","season":SEASON,
         "license":"CC0-1.0","data_scope":"completed domestic league scores only; no xG, lineups, injuries or odds",
         "sources":{}}
-    for league,(repo,commit,path) in SOURCES.items():
+    for league,(repo,commit,path,commit_at) in SOURCES.items():
         url=f"https://raw.githubusercontent.com/{repo}/{commit}/{path}"
         raw=fetcher(url); digest=hashlib.sha256(raw).hexdigest()
         rows=parse_source_text(raw.decode("utf-8-sig"),league)
         all_rows.extend(rows)
         manifest["sources"][league]={"repository":repo,"commit":commit,"path":path,
             "url":url,"sha256":digest,"bytes":len(raw),"matches":len(rows),
+            "source_commit_at_utc":commit_at,
             "date_min":min(r["date"] for r in rows),"date_max":max(r["date"] for r in rows)}
     keys=[(r["date"],r["league"],r["home"],r["away"]) for r in all_rows]
     if len(keys)!=len(set(keys)):
