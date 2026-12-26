@@ -61,7 +61,6 @@ Deno.serve(async (req: Request) => {
       match_status: "in.(finished,ended,full_time)",
       league_id: "in.(" + ALLOWED_LEAGUE_IDS.join(",") + ")",
       order: "match_date.asc,kickoff_utc.asc,id.asc",
-      limit: "500",
     });
     const headers = { apikey: serviceKey, authorization: "Bearer " + serviceKey, accept: "application/json" };
     // The canonical table contains the older archive; append-only snapshots hold
