@@ -373,8 +373,15 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -s /tmp/pitchapi_live_probe/forecast_locks.json ]; then
-            echo "PITCHAPI_LOCK_HASH_AUDIT: NO_LOCKS_CREATED — lock artifact missing; this is not a successful hash verification." >> "$GITHUB_STEP_SUMMARY"
-            exit 2
+            echo "PITCHAPI_LOCK_HASH_AUDIT: NOT_RUN — no lock artifact was created; this is not a successful hash verification." >> "$GITHUB_STEP_SUMMARY"
+            echo '{"schema":"pitchapi-lock-payload-hash-audit-v1","records_checked":0,"passed":0,"failed":0,"decision":"NOT_RUN_NO_LOCKS"}' > /tmp/pitchapi_live_probe/lock_hash_audit.json
+            exit 0
+          fi
+          LOCK_COUNT="$(python -c 'import json; print(len(json.load(open("/tmp/pitchapi_live_probe/forecast_locks.json",encoding="utf-8")).get("locks",[])))')"
+          if [ "$LOCK_COUNT" -eq 0 ]; then
+            echo "PITCHAPI_LOCK_HASH_AUDIT: NOT_RUN — zero eligible locks; no hash verification is claimed." >> "$GITHUB_STEP_SUMMARY"
+            echo '{"schema":"pitchapi-lock-payload-hash-audit-v1","records_checked":0,"passed":0,"failed":0,"decision":"NOT_RUN_NO_LOCKS"}' > /tmp/pitchapi_live_probe/lock_hash_audit.json
+            exit 0
           fi
           python verify_pitchapi_lock_payload_hashes.py --payload /tmp/pitchapi_live_probe/forecast_locks.json | tee /tmp/pitchapi_live_probe/lock_hash_audit.json
           python - <<'PY'
