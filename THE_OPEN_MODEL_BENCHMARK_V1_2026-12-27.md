@@ -12,7 +12,7 @@ Code licence: MIT. Published prediction data licence: CC BY 4.0. Required attrib
 ## What is being adopted
 - Use the published prediction ledger as a frozen, independently timestamped 1X2 benchmark.
 - Preserve each downloaded CSV snapshot with retrieval timestamp and SHA-256.
-- Validate every row's kickoff and lock date; same-day date-only locks are rejected unless their commit timestamp can be independently verified.
+- Verify each `lockedOn` snapshot file's GitHub commit timestamp via the read-only GitHub API, then require the commit timestamp to be strictly earlier than kickoff. Same-day locks are not accepted on date-only evidence.
 - Reconcile final score with result and reported correct flag before scoring.
 - Calculate 1X2 top-pick accuracy, multiclass Brier score and log loss, including league-level breakdowns and Wilson confidence intervals.
 - Keep raw snapshots and audit reports in local run output; do not upload provider data to Supabase or public repository.
@@ -26,7 +26,9 @@ Code licence: MIT. Published prediction data licence: CC BY 4.0. Required attrib
 - `scripts/fetch-fixtures.mjs` requires an API-Football key, and the package's `prebuild` script does not invoke this fixture refresh script. The checked-in `data/fixtures-2026.json` therefore needs its own freshness audit before live use.
 - The source's `fetch-results-free.mjs` uses football-data.co.uk CSVs and fuzzy team matching plus nearest-date fixture mapping. This can be useful to understand its pipeline, but we will not ingest that upstream data into our model because its AI/data-training rights are not cleared under our project rules.
 - Public ClubElo file is a current snapshot, not a historical as-of rating for each match. Never use today's Elo ratings to backtest old matches; that would introduce look-ahead bias.
-- The website's own public record reports 224/442 top picks correct (about 50.7%). Treat this as a source claim until our CSV snapshot and row-level audit reproduce it.
+- Preliminary independent row-level scan of the public GitHub ledger `public/data/predictions.csv` (repository commit `ec5e86105fba418b4c01809f12d13604c3ab1743`, updated 2026-12-26): 480 rows, 442 settled, 38 pending; 224/442 correct (50.68%), multiclass Brier 0.60149, log loss 1.00891. This reproduces the published headline, but the automated all-date snapshot-commit verification workflow has not yet been run.
+- Preliminary per-league results from those 442 settled rows: Premier League 44/100 (44.00%; Brier 0.64817, log loss 1.07156); La Liga 55/108 (50.93%; 0.56990, 0.96422); Bundesliga 38/72 (52.78%; 0.59740, 1.00010); Serie A 52/90 (57.78%; 0.56037, 0.95128); Ligue 1 35/72 (48.61%; 0.63956, 1.06978). Wilson 95% intervals are wide: overall 46.03–55.31%; per league PL 34.67–53.77%, La Liga 41.63–60.16%, Bundesliga 41.40–63.87%, Serie A 47.46–67.46%, Ligue 1 37.43–59.93%. Treat per-league differences as descriptive, not proven.
+- The 2026-12-26 snapshot was committed at 10:32:21 UTC; the earliest match in that snapshot kicked off at 12:30 UTC. This verifies that day's same-day locks. The automated audit will check all 36 lock dates individually.
 - The repository's club backtest artifact (generated 2026-08-17) reports 3,362 matches over seasons 2023–2025: model accuracy 50.98%, Brier 0.6006, log loss 1.0048; closing-market benchmark on 5,256 matches: accuracy 54.0%, Brier 0.5743, log loss 0.966. The sample excludes teams outside the current top-five rosters, so promoted/relegated teams are under-represented. This indicates the model is a useful transparent baseline, not a demonstrated market-beating predictor.
 - The international World Cup backtest (913 matches, 763 evaluated) is a different population and must not be used as evidence of club-league performance.
 
@@ -50,7 +52,7 @@ Optional:
 python scripts/the_open_model_benchmark.py --out-dir /path/to/private/output
 ```
 
-A manual-only GitHub Actions workflow is included; it requires no API key and runs the unit tests plus ledger audit, uploading a 30-day audit artifact. No schedule is configured.
+A manual-only GitHub Actions workflow is included; it requires no sports-data API key and runs the unit tests plus ledger audit. It uses the standard read-only GitHub workflow token to verify the commit timestamp for each dated snapshot, then uploads a 30-day audit artifact. No schedule is configured.
 
 Outputs:
 - timestamped CSV snapshot named with its SHA-256 prefix;
@@ -71,4 +73,4 @@ Outputs:
 - No automated schedule.
 
 ## Current status
-`ADOPTED_AS_EXTERNAL_1X2_BENCHMARK; SCORE_ENGINE_PORTED; UNIT_TESTS_ADDED; MANUAL_AUDIT_WORKFLOW_ADDED; LIVE_LEDGER_AUDIT_PENDING; HISTORICAL_EXACT_SCORE_BACKTEST_BLOCKED_ON_AS_OF_ELO; PRODUCTION_NOT_APPROVED`.
+`ADOPTED_AS_EXTERNAL_1X2_BENCHMARK; PUBLIC_LEDGER_PRELIMINARY_SCAN_COMPLETE_480_ROWS_442_SETTLED; SCORE_ENGINE_PORTED; UNIT_TESTS_ADDED; MANUAL_COMMIT_TIMESTAMP_AUDIT_PENDING; HISTORICAL_EXACT_SCORE_BACKTEST_BLOCKED_ON_AS_OF_ELO; PRODUCTION_NOT_APPROVED`.
