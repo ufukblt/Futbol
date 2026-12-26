@@ -28,10 +28,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/the_open_model_benchmark.py --out-dir artifacts/the_open_model
+      - name: Reconstruct score grids from dated Elo snapshots
+        run: python scripts/the_open_model_elo_backtest.py --out-dir artifacts/the_open_model_elo
       - name: Upload audit snapshot
         uses: actions/upload-artifact@v4
         with:
           name: the-open-model-audit
           path: artifacts/the_open_model/
+            artifacts/the_open_model_elo/
           if-no-files-found: error
           retention-days: 30
