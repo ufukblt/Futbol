@@ -2,13 +2,14 @@
 
 ## Decision
 
-**Phase 1 remains HOLD. Phase 2 remains closed.** This checkpoint records a fresh repository and private-database audit, plus a new fail-closed canonical team identity foundation. It does not certify the five-league registry as populated or verified.
+**Phase 1 remains HOLD. Phase 2 remains closed.** This checkpoint records a fresh repository and private-database audit, a fail-closed identity resolver, and an evidence-backed 2026/27 first-team roster seed. It does not certify historical team memberships or source-specific aliases across all seasons.
 
 ## Repository safety
 
 - Main branch at audit start: b7a2351b227a99da013d9ced08d7b7c2583e12fd.
 - Work branch: phase1/v65-gap-closure.
 - PR #62 (The Open Model external benchmark) remains open, draft, unmerged and unchanged.
+- PR #63 is open and draft; all work remains isolated from main.
 - No main-branch writes, production model changes, coefficient changes, workbook replacement, Supabase migrations or database mutations were made.
 - The 529-match canonical archive was not touched.
 
@@ -35,14 +36,24 @@ Thus the numerical historical baseline is 39/100, but the five-league distributi
 
 No canonical team registry table exists in the current public schema. Provider-specific team IDs in PitchAPI/lock rows are not provider-independent IDs.
 
-This branch adds:
+This branch now contains:
 - canonical_team_registry.py — deterministic, league-independent team IDs from curated country + persistent canonical key;
 - exact provider-ID and explicit alias resolution only;
 - separate competition-season membership verification;
 - fail-closed UNVERIFIED handling for missing, ambiguous or unverified mappings;
-- CSV schema templates and regression tests.
+- 96 verified 2026/27 club identities, official roster aliases and season memberships;
+- 11 regression tests, including complete five-league 2026/27 roster coverage.
 
-The CSV templates are intentionally empty. This is an identity framework, not a completed roster. No team names or memberships are invented. Official evidence-backed population across the five leagues and relevant seasons remains open.
+| Competition | Canonical clubs | 2026/27 membership |
+|---|---:|---|
+| Premier League | 20 | Verified from official Premier League 2026/27 club list |
+| La Liga | 20 | Verified from official LALIGA 2026/27 club list |
+| Bundesliga | 18 | Verified from official Bundesliga 2026/27 club list |
+| Serie A | 20 | Verified from FIGC 2026/27 national participation licence list |
+| Ligue 1 | 18 | Verified from official Ligue 1 2026/27 standings |
+| **Total** | **96** | **Current season only** |
+
+The 2026/27 membership set is not a historical crosswalk. Earlier seasons, promotion/relegation timelines, and source-specific provider team IDs remain to be reconciled. Existing forecast locks have not been modified; their home/away names must be linked by a separate immutable identity audit before they can be counted as fully canonicalized.
 
 ## PitchAPI 60-day shot-xG re-audit
 
@@ -93,23 +104,26 @@ The latest documented Bundesliga reconciliation path is OpenLigaDB (ODbL 1.0) wi
 
 Existing three-window retrospective checks have passed date-cluster and minimum-per-league sample checks for separate Form, XG and Harman research variants. They do not close final acceptance because current-season source rights, XGMind point-in-time provenance, prospective locks and a common-cohort independent comparison remain unresolved.
 
-## New branch implementation
+## New branch implementation and CI
 
-- Added canonical identity resolver, CSV templates, documentation and a read-only GitHub Actions test workflow.
+- Added canonical identity resolver and populated 2026/27 official roster files.
+- Added a read-only GitHub Actions identity test workflow.
+- New identity workflow run 52016389328: success.
+- Existing Python regression workflow run 52016389250: success.
 - No database schema migration is applied.
 - No user secret or paid provider is used.
-- The registry must remain unpopulated until official season roster/membership evidence is collected and cross-checked.
 
 ## Remaining Phase 1 gates
 
-1. Populate and verify the canonical team registry and season memberships for all five leagues.
-2. Reconcile all 447 current 60-day match snapshots; recover/resolve the 97 exact-hash shot payload gaps.
-3. Complete Bundesliga historical fixture/result reconciliation and season-specific membership validation.
-4. Obtain the user's Football Charts API key through GitHub Actions Secrets, then verify five-league ingestion; do not request the key in chat.
-5. Build at least 61 additional eligible prospective Form-only locks, including at least 20 Ligue 1 locks and satisfying the minimum-per-league target, using only rights-cleared free sources. The existing 39 are the current baseline; no synthetic or retrospective locks count.
-6. Keep xG/Harman lock acceptance separate until a current PIT xG source is both operationally complete and rights-cleared.
-7. Improve confirmed-XI coverage to all five leagues and establish structured injury/availability evidence or keep those features explicitly UNKNOWN.
-8. Complete the final independent three-window walk-forward and common-match-cohort comparison with source rights and PIT controls.
-9. Preserve all old locks, six quarantine records, source snapshots, 529-match archive and model tracks.
+1. Add and verify historical season memberships and promotion/relegation timelines for the required seasons.
+2. Crosswalk provider-specific team IDs and lock-record team names to canonical IDs; create separate append-only identity audits for the 39 existing Form-v2 locks without modifying the original locks.
+3. Reconcile all 447 current 60-day match snapshots; recover/resolve the 97 exact-hash shot payload gaps.
+4. Complete Bundesliga historical fixture/result reconciliation and season-specific membership validation.
+5. Obtain the user's Football Charts API key through GitHub Actions Secrets, then verify five-league ingestion; do not request the key in chat.
+6. Build at least 61 additional eligible prospective Form-only locks, including at least 20 Ligue 1 locks and satisfying the minimum-per-league target, using only rights-cleared free sources. The existing 39 are the current baseline; no synthetic or retrospective locks count.
+7. Keep xG/Harman lock acceptance separate until a current PIT xG source is both operationally complete and rights-cleared.
+8. Improve confirmed-XI coverage to all five leagues and establish structured injury/availability evidence or keep those features explicitly UNKNOWN.
+9. Complete the final independent three-window walk-forward and common-match-cohort comparison with source rights and PIT controls.
+10. Preserve all old locks, six quarantine records, source snapshots, 529-match archive and model tracks.
 
 **Closeout decision: HOLD.** This checkpoint is not a Phase 1 completion certificate.
