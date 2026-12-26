@@ -21,7 +21,7 @@ if len(source_git_blob_sha)!=40 or any(c not in "0123456789abcdef" for c in sour
 SOURCE=f"https://raw.githubusercontent.com/{SOURCE_REPO}/{source_commit_sha}/{SOURCE_PATH}"
 raw=get(SOURCE)
 sha=hashlib.sha256(raw).hexdigest()
-computed_git_blob_sha=hashlib.sha1(b"blob "+str(len(raw)).encode("ascii")+b"\\0"+raw).hexdigest()
+computed_git_blob_sha=hashlib.sha1(b"blob "+str(len(raw)).encode("ascii")+b"\x00"+raw).hexdigest()
 if computed_git_blob_sha!=source_git_blob_sha:
     raise SystemExit(f"GIT_BLOB_SHA_MISMATCH:{computed_git_blob_sha}:{source_git_blob_sha}")
 text=raw.decode("utf-8-sig")
