@@ -57,6 +57,32 @@ class PitchAPIHistoryMergeTests(unittest.TestCase):
         self.assertEqual(conflict["decision"], "QUARANTINED_NO_VERSION_SELECTED")
         self.assertEqual(len(conflict["versions"]), 2)
 
+    def test_history_reader_quarantine_is_not_reintroduced_by_current_window(self):
+        conflict_row = row(match_id="m1")
+        safe_row = row(match_id="m2")
+        history_payload = {
+            "schema": "pitchapi-match-team-xg-v1",
+            "matches": [conflict_row],
+            "rejections": [{
+                "match_id": "m1",
+                "reason": "PAYLOAD_HASH_CONFLICT_QUARANTINED",
+                "conflicting_versions": [
+                    {"shot_payload_sha256": "a" * 64, "match_payload_sha256": "b" * 64},
+                    {"shot_payload_sha256": "c" * 64, "match_payload_sha256": "b" * 64},
+                ],
+            }],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            current = Path(td) / "current.json"
+            history = Path(td) / "history.json"
+            current.write_text(json.dumps({"schema": "pitchapi-match-team-xg-v1", "matches": [conflict_row, safe_row]}), encoding="utf-8")
+            history.write_text(json.dumps(history_payload), encoding="utf-8")
+            result = merge(current, history)
+        self.assertEqual([x["match_id"] for x in result["matches"]], ["m2"])
+        self.assertEqual(result["merge_summary"]["quarantined_match_ids"], ["m1"])
+        self.assertEqual(result["merge_summary"]["payload_hash_conflict_match_ids"], 1)
+        self.assertEqual(result["rejections"][0]["reason"], "PAYLOAD_HASH_CONFLICT_QUARANTINED")
+
     def test_match_summary_hash_change_also_quarantines_even_when_shot_hash_matches(self):
         older = row(observed=datetime.now(timezone.utc) - timedelta(hours=2))
         newer = row(observed=datetime.now(timezone.utc) - timedelta(hours=1), shot_hash="a" * 64, match_hash="d" * 64)
