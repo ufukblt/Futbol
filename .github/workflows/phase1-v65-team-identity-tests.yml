@@ -9,7 +9,9 @@ on:
       - "scripts/football_charts_form_ingest.py"
       - "test_football_charts_form_ingest.py"
       - ".github/workflows/private-strikerapi-results-fixtures.yml"
-      - "test_workflow_no_strikerapi_auto_schedule.py"
+      - "test_workflow_no_strikerapi_auto_schedule.py test_pitchapi_live_workflow_guards.py"
+      - ".github/workflows/pitchapi-live-verification.yml"
+      - "test_pitchapi_live_workflow_guards.py"
       - ".github/workflows/football-charts-form-ingest.yml"
       - ".github/workflows/phase1-v65-team-identity-tests.yml"
   workflow_dispatch:
