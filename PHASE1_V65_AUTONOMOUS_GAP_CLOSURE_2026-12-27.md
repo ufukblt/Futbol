@@ -68,6 +68,13 @@ The repository's 2026-12-26 source-rights register records:
 - No structured injury table/feed was recorded.
 - Squad absence/availability signals are not to be relabelled as confirmed injuries.
 
+Source alternatives checked in the main-branch rights register:
+- Highlightly: official documentation lists all five leagues and confirmed-XI timing, but its Terms §7.1.6 prohibit betting/gambling use; excluded unless an explicit written waiver is obtained.
+- LeagueSpy: five-league probable-XI coverage is listed, but plans are paid/on request and model-training, betting and storage rights are not cleared; not a free dependency.
+- API-Football Free: its reviewed free tier lacks 2026/27 coverage (documented seasons 2022–2024); excluded for the current season.
+- ESPN: endpoint coverage is useful for independent cross-checks, but public-endpoint/upstream rights are UNVERIFIED; no production features or lock creation.
+- PitchAPI: current partial coverage only; internal research pending betting-use clarification and no structured injury feed.
+
 The five-league confirmed-lineup and injury acceptance gate remains open.
 
 ## 6. Prospective locks
