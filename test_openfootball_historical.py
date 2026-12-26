@@ -1,4 +1,6 @@
 import unittest
+import base64
+import json
 from unittest.mock import patch
 from urllib.error import HTTPError
 from io import BytesIO
@@ -13,6 +15,24 @@ class OpenFootballHistoricalTests(unittest.TestCase):
              patch("openfootball_historical.time.sleep") as sleeper:
             self.assertEqual(fetch_bytes("https://example.test"),b"verified")
             sleeper.assert_called_once_with(1)
+
+    def test_fetch_uses_pinned_github_api_after_raw_cdn_503(self):
+        api_payload = {
+            "encoding": "base64",
+            "content": base64.b64encode(b"pinned-source-bytes").decode("ascii"),
+        }
+        api_response = BytesIO(json.dumps(api_payload).encode("utf-8"))
+        api_response.status = 200
+        raw_url = "https://raw.githubusercontent.com/openfootball/england/abcdef1234567890/2025-26/1-premierleague.txt"
+        with patch.dict("os.environ", {"GITHUB_TOKEN": "test-token"}), \
+             patch("openfootball_historical.urllib.request.urlopen",
+                   side_effect=[HTTPError(raw_url,503,"busy",{},None),api_response]) as mocked, \
+             patch("openfootball_historical.time.sleep"):
+            self.assertEqual(fetch_bytes(raw_url, retries=0), b"pinned-source-bytes")
+        self.assertEqual(mocked.call_count, 2)
+        self.assertIn("api.github.com/repos/openfootball/england/contents/2025-26/1-premierleague.txt", mocked.call_args_list[1].args[0].full_url)
+        self.assertIn("ref=abcdef1234567890", mocked.call_args_list[1].args[0].full_url)
+        self.assertEqual(mocked.call_args_list[1].args[0].get_header("Authorization"), "Bearer test-token")
 
     def test_fetch_does_not_retry_permanent_404(self):
         with patch("openfootball_historical.urllib.request.urlopen",
