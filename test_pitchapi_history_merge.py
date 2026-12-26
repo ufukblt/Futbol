@@ -38,7 +38,7 @@ def row(match_id="m1", observed=None, shot_hash=None, match_hash=None):
     }
 
 class PitchAPIHistoryMergeTests(unittest.TestCase):
-    def test_latest_observation_wins_and_hash_conflict_is_reported(self):
+    def test_hash_conflict_is_quarantined_without_selecting_a_version(self):
         older = row(observed=datetime.now(timezone.utc) - timedelta(hours=2))
         newer = row(observed=datetime.now(timezone.utc) - timedelta(hours=1), shot_hash="c" * 64, match_hash="d" * 64)
         with tempfile.TemporaryDirectory() as td:
@@ -47,13 +47,40 @@ class PitchAPIHistoryMergeTests(unittest.TestCase):
             current.write_text(json.dumps({"schema": "pitchapi-match-team-xg-v1", "matches": [newer]}), encoding="utf-8")
             history.write_text(json.dumps({"schema": "pitchapi-match-team-xg-v1", "matches": [older]}), encoding="utf-8")
             result = merge(current, history)
-        self.assertEqual(result["matches_normalized"], 1)
-        self.assertEqual(result["matches"][0]["shot_payload_sha256"], "c" * 64)
+        self.assertEqual(result["matches_normalized"], 0)
+        self.assertEqual(result["matches_rejected"], 1)
+        self.assertEqual(result["matches"], [])
         self.assertEqual(result["merge_summary"]["payload_hash_conflict_match_ids"], 1)
+        self.assertEqual(result["merge_summary"]["quarantined_match_count"], 1)
         conflict = result["merge_summary"]["payload_hash_conflicts"][0]
         self.assertEqual(conflict["match_id"], "m1")
-        self.assertEqual(conflict["selected_shot_payload_sha256"], "c" * 64)
+        self.assertEqual(conflict["decision"], "QUARANTINED_NO_VERSION_SELECTED")
         self.assertEqual(len(conflict["versions"]), 2)
+
+    def test_match_summary_hash_change_also_quarantines_even_when_shot_hash_matches(self):
+        older = row(observed=datetime.now(timezone.utc) - timedelta(hours=2))
+        newer = row(observed=datetime.now(timezone.utc) - timedelta(hours=1), shot_hash="a" * 64, match_hash="d" * 64)
+        with tempfile.TemporaryDirectory() as td:
+            current = Path(td) / "current.json"
+            history = Path(td) / "history.json"
+            current.write_text(json.dumps({"schema": "pitchapi-match-team-xg-v1", "matches": [newer]}), encoding="utf-8")
+            history.write_text(json.dumps({"schema": "pitchapi-match-team-xg-v1", "matches": [older]}), encoding="utf-8")
+            result = merge(current, history)
+        self.assertEqual(result["matches_normalized"], 0)
+        self.assertEqual(result["merge_summary"]["quarantined_match_count"], 1)
+
+    def test_identical_source_hashes_collapse_without_conflict(self):
+        older = row(observed=datetime.now(timezone.utc) - timedelta(hours=2))
+        newer = row(observed=datetime.now(timezone.utc) - timedelta(hours=1))
+        with tempfile.TemporaryDirectory() as td:
+            current = Path(td) / "current.json"
+            history = Path(td) / "history.json"
+            current.write_text(json.dumps({"schema": "pitchapi-match-team-xg-v1", "matches": [newer]}), encoding="utf-8")
+            history.write_text(json.dumps({"schema": "pitchapi-match-team-xg-v1", "matches": [older]}), encoding="utf-8")
+            result = merge(current, history)
+        self.assertEqual(result["matches_normalized"], 1)
+        self.assertEqual(result["merge_summary"]["payload_hash_conflict_match_ids"], 0)
+        self.assertEqual(result["matches"][0]["shot_payload_sha256"], "a" * 64)
 
     def test_future_observation_is_rejected(self):
         future = row(observed=datetime.now(timezone.utc) + timedelta(hours=1))
