@@ -123,9 +123,11 @@ def adapt(matches_path:Path,reconciliation_path:Path,out_dir:Path,now=None):
             delta_by_league[league]+=1
             if len(delta_samples)<50:
                 delta_samples.append({"event_id":str(fx.get("espn_event_id") or ""),
-                    "league":league,"home":fx.get("open_home"),"away":fx.get("open_away"),
+                    "league":league,"open_date":fx.get("open_date"),"open_time":fx.get("open_time"),
+                    "home":fx.get("open_home"),"away":fx.get("open_away"),
                     "kickoff_delta_minutes":delta,"espn_kickoff_utc":fx.get("espn_kickoff_utc"),
-                    "provider_kickoff_utc":fx.get("provider_kickoff_utc")})
+                    "open_matchday_retrieved_at_utc":rec.get("open_matchday_retrieved_at_utc"),
+                    "espn_retrieved_at_utc":rec.get("espn_retrieved_at_utc")})
     return {"status":"FEATURES_READY" if model.get("team_strength") else "NO_ELIGIBLE_FEATURES",
       "reconciliation_records":len(rec.get("records",[])),"upcoming_matched_fixtures":len(upcoming),
       "cross_source_reconciled_fixtures":len(fixture_rows),
