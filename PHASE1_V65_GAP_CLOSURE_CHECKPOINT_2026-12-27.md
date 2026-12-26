@@ -1,0 +1,115 @@
+# V65 Phase 1 gap-closure checkpoint — 2026-12-27
+
+## Decision
+
+**Phase 1 remains HOLD. Phase 2 remains closed.** This checkpoint records a fresh repository and private-database audit, plus a new fail-closed canonical team identity foundation. It does not certify the five-league registry as populated or verified.
+
+## Repository safety
+
+- Main branch at audit start: b7a2351b227a99da013d9ced08d7b7c2583e12fd.
+- Work branch: phase1/v65-gap-closure.
+- PR #62 (The Open Model external benchmark) remains open, draft, unmerged and unchanged.
+- No main-branch writes, production model changes, coefficient changes, workbook replacement, Supabase migrations or database mutations were made.
+- The 529-match canonical archive was not touched.
+
+## Fresh lock inventory
+
+Read-only Supabase aggregation returned 479 total forecast locks:
+
+| Model track | Count | Rights / acceptance interpretation |
+|---|---:|---|
+| form-v1-last5-chronological-freshness-guard | 390 | Timestamp and hash-format checks pass; excluded from rights-cleared count because original ESPN/Open-Matchday/workbook provenance remains unresolved or non-commercial. |
+| form-v2-strikerapi-openfootball-cc0 | 39 | Rights-cleared Form-only historical prospective locks according to the existing V173/V176 audit; 9 Bundesliga, 10 La Liga, 10 Premier League, 10 Serie A, 0 Ligue 1. No new StrikerAPI calls are authorized. |
+| pitchapi-free-form-xg-harman50-v1 | 50 | Kept separate; PitchAPI rights remain internal-only/unverified and six integrity quarantines remain. Not counted as rights-cleared. |
+
+The 39 Form-v2 locks were independently re-counted:
+- 39/39 distinct fixture keys.
+- 39/39 satisfy input_cutoff <= locked_at < kickoff.
+- 39/39 have 64-character lowercase SHA-256 record hashes.
+- 0/39 contain canonical home_team_id and away_team_id values in the lock table.
+- Ligue 1 has no Form-v2 lock.
+
+Thus the numerical historical baseline is 39/100, but the five-league distribution and canonical team-ID crosswalk still block the gate. The 390 Form-v1 locks and 50 PitchAPI locks are not added to that count.
+
+## Team identity
+
+No canonical team registry table exists in the current public schema. Provider-specific team IDs in PitchAPI/lock rows are not provider-independent IDs.
+
+This branch adds:
+- canonical_team_registry.py — deterministic, league-independent team IDs from curated country + persistent canonical key;
+- exact provider-ID and explicit alias resolution only;
+- separate competition-season membership verification;
+- fail-closed UNVERIFIED handling for missing, ambiguous or unverified mappings;
+- CSV schema templates and regression tests.
+
+The CSV templates are intentionally empty. This is an identity framework, not a completed roster. No team names or memberships are invented. Official evidence-backed population across the five leagues and relevant seasons remains open.
+
+## PitchAPI 60-day shot-xG re-audit
+
+Read-only latest-snapshot query (60-day window ending 2026-12-27 Istanbul time) found 447 distinct match snapshots:
+
+| League | Latest match snapshots | Exact shot payloads with parity |
+|---|---:|---:|
+| Bundesliga | 81 | 63 |
+| La Liga | 94 | 73 |
+| Ligue 1 | 72 | 54 |
+| Premier League | 100 | 80 |
+| Serie A | 100 | 80 |
+| **Total** | **447** | **350** |
+
+For the 350 matches with matching exact-hash shot payloads:
+- 350/350 shot-count parity;
+- 350/350 home/away xG-sum parity;
+- 10,138 unique shot rows;
+- zero null or negative xG values among recovered shot rows;
+- zero hash-format failures.
+
+**New blocker:** 97/447 latest match snapshots have no corresponding shot rows for the exact selected shot_payload_sha256, despite the match snapshot's xg_complete flag being true and non-zero shot totals. These 97 are not certified as shot-xG complete and must remain excluded until the exact payloads are recovered or an append-only audit proves another explanation. Do not overwrite old snapshots. This does not invalidate the earlier V173 pass for its 350 accepted matches; it shows the current 447-match snapshot population is broader than that accepted cohort.
+
+## Lineups and injuries
+
+Current read-only database counts:
+- 412 immutable PitchAPI lineup snapshots;
+- 53 distinct fixtures;
+- 7 distinct CONFIRMED_BOTH fixtures;
+- confirmed by league: La Liga 3, Premier League 2, Serie A 2, Bundesliga 0, Ligue 1 0;
+- predicted lineups remain separate and do not count as confirmed;
+- no structured, rights-cleared injury/availability/suspension table is present.
+
+No absence is inferred from missing reports. API-Football Free, Highlightly, ESPN unofficial endpoints and FotMob/SofaScore scraping remain excluded or research-only under the V174 rights decision. StrikerAPI remains no-new-calls due the user's cost constraint. Official league/club match centres are a manual evidence fallback only.
+
+## Sources and ingestion
+
+- Football Charts: private-use Form source rights were cleared in V177; isolated append-only pipeline is deployed. The Actions secret is not connected; current snapshot table row count is 0. No live ingestion has run.
+- Football-Data.org: V178 documentation-only probe; key not connected, live probe not run, and private model-training/storage/betting-derived use requires written clarification.
+- XGMind: 6,767 candidate-clean rows remain in private storage; 917 foreign-competition rows remain quarantined. Upstream source provenance and record-level point-in-time evidence remain unresolved; research-only.
+- 11footy: keep separate under CC BY-NC 4.0; no commercial promotion.
+- OpenPlay: release asset/mirror and WhoScored upstream rights remain unresolved; no production ingestion.
+- PitchAPI: internal-only/unverified betting integration rights remain unresolved.
+
+## Bundesliga and walk-forward
+
+The latest documented Bundesliga reconciliation path is OpenLigaDB (ODbL 1.0) with ESPN as an independent exact fixture/score cross-check, used only in a temporary QA copy. The prior audit verified 80 exact matches and left 37 unresolved; 20 verified missing rows were appended only to a temporary copy, not the canonical workbook. This is progress, not complete historical validation.
+
+Existing three-window retrospective checks have passed date-cluster and minimum-per-league sample checks for separate Form, XG and Harman research variants. They do not close final acceptance because current-season source rights, XGMind point-in-time provenance, prospective locks and a common-cohort independent comparison remain unresolved.
+
+## New branch implementation
+
+- Added canonical identity resolver, CSV templates, documentation and a read-only GitHub Actions test workflow.
+- No database schema migration is applied.
+- No user secret or paid provider is used.
+- The registry must remain unpopulated until official season roster/membership evidence is collected and cross-checked.
+
+## Remaining Phase 1 gates
+
+1. Populate and verify the canonical team registry and season memberships for all five leagues.
+2. Reconcile all 447 current 60-day match snapshots; recover/resolve the 97 exact-hash shot payload gaps.
+3. Complete Bundesliga historical fixture/result reconciliation and season-specific membership validation.
+4. Obtain the user's Football Charts API key through GitHub Actions Secrets, then verify five-league ingestion; do not request the key in chat.
+5. Build at least 61 additional eligible prospective Form-only locks, including at least 20 Ligue 1 locks and satisfying the minimum-per-league target, using only rights-cleared free sources. The existing 39 are the current baseline; no synthetic or retrospective locks count.
+6. Keep xG/Harman lock acceptance separate until a current PIT xG source is both operationally complete and rights-cleared.
+7. Improve confirmed-XI coverage to all five leagues and establish structured injury/availability evidence or keep those features explicitly UNKNOWN.
+8. Complete the final independent three-window walk-forward and common-match-cohort comparison with source rights and PIT controls.
+9. Preserve all old locks, six quarantine records, source snapshots, 529-match archive and model tracks.
+
+**Closeout decision: HOLD.** This checkpoint is not a Phase 1 completion certificate.
