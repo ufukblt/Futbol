@@ -100,9 +100,11 @@ No absence is inferred from missing reports. API-Football Free, Highlightly, ESP
 
 ## Bundesliga and walk-forward
 
-The latest documented Bundesliga reconciliation path is OpenLigaDB (ODbL 1.0) with ESPN as an independent exact fixture/score cross-check, used only in a temporary QA copy. The prior audit verified 80 exact matches and left 37 unresolved; 20 verified missing rows were appended only to a temporary copy, not the canonical workbook. This is progress, not complete historical validation.
+The latest OpenFootball multi-season run (Actions run 52017128821) retrieved 21,589 fixtures/results across 60 season files from 2014/15 through 2025/26. The Form-only validation used 21,042 eligible results and passed three contiguous chronological date-cluster windows across all five leagues. Bundesliga contributed 3,581 eligible matches across windows of 1,193 / 1,195 / 1,193; same-day fixtures were not split across windows. This closes the historical Form-cohort volume and three-window gate, but it is not an official-source exact-match reconciliation.
 
-Existing three-window retrospective checks have passed date-cluster and minimum-per-league sample checks for separate Form, XG and Harman research variants. They do not close final acceptance because current-season source rights, XGMind point-in-time provenance, prospective locks and a common-cohort independent comparison remain unresolved.
+The independent Bundesliga reconciliation path remains OpenLigaDB (ODbL 1.0) with ESPN as an exact fixture/score cross-check, used only in a temporary QA copy. The prior audit verified 80 exact matches and left 37 unresolved; 20 verified missing rows were appended only to a temporary copy, not the canonical workbook. Those 37 unresolved records remain an open blocker for the official cross-check.
+
+The three-window historical Form cohort now passes. Final Phase 1 acceptance still requires source rights and point-in-time provenance, the prospective lock gate, provider-specific team ID crosswalks, and a common-cohort independent comparison.
 
 ## New branch implementation and CI
 
@@ -112,6 +114,7 @@ Existing three-window retrospective checks have passed date-cluster and minimum-
 - Existing Python regression workflow run 52017128821: success, including current and multi-season OpenFootball five-league validation.
 - No database schema migration is applied.
 - No user secret or paid provider is used.
+- The legacy StrikerAPI workflow's monthly schedule was removed on this branch and all provider calls now require the explicit repository variable ENABLE_STRIKERAPI_PAID_CALLS=true. The main branch remains unchanged until PR #63 is merged; its existing monthly schedule is therefore still active until then.
 
 ## Remaining Phase 1 gates
 
