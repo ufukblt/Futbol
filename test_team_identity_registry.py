@@ -117,6 +117,15 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         self.assertTrue(all(row["team_id"].startswith("team:") for row in registry.teams))
         self.assertFalse(any(row["league_id"] in row["team_id"] for row in registry.memberships))
 
+    def test_same_source_alias_in_two_leagues_is_separately_scoped(self):
+        team_eng = dict(self.team, team_id="team:eng:united", canonical_name="United FC")
+        team_esp = dict(self.team, team_id="team:esp:united", country_code="ESP", canonical_name="United FC")
+        alias_eng = dict(self.alias, alias="United", team_id="team:eng:united")
+        alias_esp = dict(self.alias, alias="United", team_id="team:esp:united", league_id="league:esp:la-liga")
+        registry = self.build(self.root, [team_eng, team_esp], [alias_eng, alias_esp])
+        self.assertEqual(registry.resolve("league:eng:premier-league", "fixture-source-a", "United").team_id, "team:eng:united")
+        self.assertEqual(registry.resolve("league:esp:la-liga", "fixture-source-a", "United").team_id, "team:esp:united")
+
 
 if __name__ == "__main__":
     unittest.main()
