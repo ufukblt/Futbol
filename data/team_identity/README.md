@@ -1,12 +1,32 @@
 # Canonical team identity registry (V65)
 
-This directory defines the five competition identifiers and the separate global team, source-alias, and season-membership ledgers.
+This directory stores the five competition identifiers and separate global team, source-alias, and season-membership ledgers.
 
-- `league_registry.csv`: stable competition IDs, independent of team IDs.
-- `team_registry.csv`: global canonical team IDs. A team ID must not contain a league ID; promotion/relegation does not change it.
-- `team_aliases.csv`: exact source-scoped aliases, with validity dates and evidence provenance.
-- `team_membership.csv`: season-scoped competition membership and promotion/relegation history.
+- `league_registry.csv`: five stable competition IDs, independent of team IDs.
+- `team_registry.csv`: 96 global canonical team IDs for the 2026/27 participants. A team ID includes country and club slug, never a league ID; promotion/relegation does not change it.
+- `team_aliases.csv`: 96 exact official-list aliases, scoped by source and league.
+- `team_membership.csv`: 96 verified 2026/27 season memberships. This is a current-season baseline, not a complete multi-season promotion/relegation history.
 
-The team, alias, and membership ledgers intentionally contain headers only at initial creation. No current-season team list has been populated from unverified cached fixture names. A row is eligible only with an explicit evidence URL and timezone-aware observation timestamp. An empty or ambiguous mapping resolves to `UNVERIFIED`; fuzzy matching is prohibited. Populate these ledgers only from official league/club or independently reconciled competition records. Do not import source payloads or private user workbooks into this public repository.
+## Evidence
 
-Run the isolated registry tests with `python -m unittest -v test_team_identity_registry.py`.
+All club names and 2026/27 competition memberships were captured from official league pages on 2026-12-27 02:14:50 Europe/Istanbul (UTC+3). Source URLs are recorded on each team, alias and membership row.
+
+- Premier League: https://www.premierleague.com/en/news/4365156
+- LaLiga: https://www.laliga.com/en-NL/laliga-easports/clubs
+- Bundesliga: https://www.bundesliga.com/en/bundesliga/clubs
+- Serie A: https://en.legaseriea.it/serie-a/statistiche/clubs
+- Ligue 1: https://ligue1.com/fr/competitions/ligue1mcdonalds/standings
+
+The official source spelling is preserved as the source alias. Provider-specific ESPN, OpenLigaDB, PitchAPI, XGMind and 11footy aliases are not inferred from display-name similarity; add them only after inspecting the provider's own feed and recording a separate source ID. Historical memberships for earlier seasons remain to be populated from official season evidence.
+
+## Resolution rules
+
+- Missing, conflicting or ambiguous aliases resolve to `UNVERIFIED`.
+- Fuzzy matching is prohibited.
+- Alias and membership validity dates are enforced when resolving a fixture with its match date.
+- Evidence timestamps must be timezone-aware ISO-8601 values.
+- Duplicate team IDs and duplicate alias records fail closed.
+- A fixture with the same canonical home and away team is rejected.
+- No provider payloads, player data, private workbooks or API keys are stored here.
+
+Run the isolated tests with `python -m unittest -v test_team_identity_registry.py`.
