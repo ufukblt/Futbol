@@ -13,6 +13,14 @@ class PitchAPILiveWorkflowGuardTests(unittest.TestCase):
         self.assertIn("root=pathlib.Path('/tmp/pitchapi_live_probe')", workflow)
         self.assertIn("if not d.get('matches_normalized') and not no_match_window:", workflow)
 
+    def test_workflow_cannot_write_to_main_and_uses_sanitized_artifact(self):
+        workflow = (Path(__file__).parent / ".github/workflows/pitchapi-live-verification.yml").read_text(encoding="utf-8")
+        self.assertIn("contents: read", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("git push origin HEAD:main", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("pitchapi-sanitized-pipeline-summary-", workflow)
+
     def test_hash_audit_does_not_pass_empty_lock_payload(self):
         workflow = (Path(__file__).parent / ".github/workflows/pitchapi-live-verification.yml").read_text(encoding="utf-8")
         self.assertIn("LOCK_COUNT", workflow)
