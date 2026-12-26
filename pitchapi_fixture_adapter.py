@@ -107,10 +107,34 @@ def adapt(matches_path:Path,reconciliation_path:Path,out_dir:Path,now=None):
     model_path.write_text(json.dumps(model,ensure_ascii=False,indent=2),encoding="utf-8")
     reasons=Counter(x.get("reason","UNKNOWN") for x in rejected)
     reasons.update(x.get("reason","UNKNOWN") for x in model.get("rejections",[]))
+    unresolved=[x for x in rejected if x.get("reason")=="EXACT_PROVIDER_TEAM_ID_UNRESOLVED"]
+    unresolved_by_league=Counter()
+    for x in unresolved:
+        fx=next((r for r in rec.get("records",[]) if str(r.get("espn_event_id"))==x.get("event_id")), {})
+        league=LEAGUES.get(str(fx.get("league") or "").casefold(),"UNKNOWN")
+        unresolved_by_league[league]+=1
+    kickoff_rejections=[x for x in rejected if x.get("reason")=="KICKOFF_DELTA_OUT_OF_TOLERANCE"]
+    delta_by_league=Counter()
+    delta_samples=[]
+    for fx in rec.get("records",[]):
+        league=LEAGUES.get(str(fx.get("league") or "").casefold(),"UNKNOWN")
+        delta=fx.get("kickoff_delta_minutes")
+        if fx.get("status")=="MATCHED" and delta is not None and abs(float(delta))>5:
+            delta_by_league[league]+=1
+            if len(delta_samples)<50:
+                delta_samples.append({"event_id":str(fx.get("espn_event_id") or ""),
+                    "league":league,"home":fx.get("open_home"),"away":fx.get("open_away"),
+                    "kickoff_delta_minutes":delta,"espn_kickoff_utc":fx.get("espn_kickoff_utc"),
+                    "provider_kickoff_utc":fx.get("provider_kickoff_utc")})
     return {"status":"FEATURES_READY" if model.get("team_strength") else "NO_ELIGIBLE_FEATURES",
       "reconciliation_records":len(rec.get("records",[])),"upcoming_matched_fixtures":len(upcoming),
       "cross_source_reconciled_fixtures":len(fixture_rows),
-      "team_id_unresolved":sum(1 for x in rejected if x.get("reason")=="EXACT_PROVIDER_TEAM_ID_UNRESOLVED"),
+      "team_id_unresolved":len(unresolved),
+      "team_id_unresolved_by_league":dict(unresolved_by_league),
+      "team_id_unresolved_samples":unresolved[:50],
+      "kickoff_delta_rejections":len(kickoff_rejections),
+      "kickoff_delta_rejections_by_league":dict(delta_by_league),
+      "kickoff_delta_rejection_samples":delta_samples,
       "fixture_rejections":len(rejected),"team_strength_rows":len(model.get("team_strength",[])),
       "feature_rejections":len(model.get("rejections",[])),"rejection_reasons":dict(reasons),
       "feature_window_last_n":model.get("window_last_n"),"minimum_games":model.get("minimum_games"),
