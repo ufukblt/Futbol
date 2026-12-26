@@ -34,7 +34,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: the-open-model-audit
-          path: artifacts/the_open_model/
+          path: |
+            artifacts/the_open_model/
             artifacts/the_open_model_elo/
           if-no-files-found: error
           retention-days: 30
