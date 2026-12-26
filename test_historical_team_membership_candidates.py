@@ -33,13 +33,36 @@ class HistoricalTeamMembershipCandidateTests(unittest.TestCase):
             arsenal = next(r for r in candidates if r["source_team_name"] == "Arsenal")
             self.assertEqual(arsenal["candidate_status"], "UNVERIFIED")
             self.assertEqual(arsenal["canonical_team_id"], "")
-            self.assertEqual(arsenal["suggested_current_team_id"], "T1")
+            self.assertEqual(arsenal["suggested_team_id"], "T1")
             self.assertEqual(summary["verified_canonical_assignments"], 0)
             self.assertEqual(summary["candidate_rows"], 4)
             out_csv, out_json = root / "out.csv", root / "out.json"
             write_candidates(candidates, summary, out_csv, out_json)
             self.assertTrue(out_csv.exists())
             self.assertEqual(json.loads(out_json.read_text())["status"], "CANDIDATES_ONLY_UNVERIFIED")
+
+    def test_unverified_historical_alias_is_candidate_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            csv_path, manifest_path = root / "matches.csv", root / "manifest.json"
+            teams_path, aliases_path = root / "teams.csv", root / "aliases.csv"
+            with csv_path.open("w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["date", "league", "home", "away", "home_goals", "away_goals", "source", "season"])
+                w.writerow(["2018-08-01", "Bundesliga", "Hannover 96", "Bayern München", 1, 0, "OpenFootball", "2018-19"])
+            source = {"repository":"openfootball/deutschland","commit":"a"*40,
+                      "path":"2018-19/1-bundesliga.txt","url":"https://example.test/source",
+                      "sha256":"b"*64,"coverage_status":"COMPLETE"}
+            manifest_path.write_text(json.dumps({"license":"CC0-1.0","sources":{"Bundesliga":{"2018-19":source}}}),encoding="utf-8")
+            teams_path.write_text("team_id,country_code,canonical_key,canonical_name,status,evidence_url,verified_at_utc\nT1,DE,hannover-96,Hannover 96,UNVERIFIED,x,\nT2,DE,fc-bayern-munchen,FC Bayern München,VERIFIED,x,now\n",encoding="utf-8")
+            aliases_path.write_text("provider,league_code,provider_team_id,alias,team_id,status,evidence_url,verified_at_utc\nopenfootball-historical,BL,,Hannover 96,T1,UNVERIFIED,x,\nofficial,BL,,Bayern München,T2,UNVERIFIED,x,\n",encoding="utf-8")
+            candidates, summary = build_candidates(csv_path, manifest_path, teams_path, aliases_path)
+            hannover = next(r for r in candidates if r["source_team_name"] == "Hannover 96")
+            self.assertEqual(hannover["candidate_status"], "UNVERIFIED")
+            self.assertEqual(hannover["canonical_team_id"], "")
+            self.assertEqual(hannover["suggested_team_id"], "T1")
+            self.assertEqual(hannover["suggestion_reason"], "EXACT_ALIAS_CANDIDATE_UNVERIFIED")
+            self.assertEqual(summary["verified_canonical_assignments"], 0)
 
     def test_non_cc0_manifest_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
