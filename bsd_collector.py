@@ -91,6 +91,15 @@ def object_data(payload):
     return data if isinstance(data, dict) else payload
 
 
+def get_season_id(obj):
+    if not isinstance(obj, dict):
+        return None
+    for key in ("season_id", "current_season_id", "id"):
+        value = obj.get(key)
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return None
+
 def get_id(obj):
     if not isinstance(obj, dict):
         return None
@@ -180,7 +189,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     continue
                 season_payload = fetch(f"season_{canonical}", f"/leagues/{league_id}/season/")
                 season = object_data(season_payload)
-                season_id = get_id(season)
+                season_id = get_season_id(season)
                 if not season_id:
                     manifest["leagues"][canonical] = {"status": "MISSING_CURRENT_SEASON_ID", "league_id": league_id}
                     continue
@@ -203,7 +212,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     events.sort(key=lambda e: str(e.get("date") or e.get("start_time") or e.get("kickoff") or ""), reverse=True)
                 manifest["leagues"][canonical] = {
                     "status": "MATCHED", "league_id": league_id,
-                    "season_id": season_id, "events_returned": len(events),
+                    "season_id": season_id, "season_details": {k: season.get(k) for k in ("id", "season_id", "current_season_id", "name", "year", "start_date", "end_date", "is_current") if k in season}, "events_returned": len(events),
                     "status_filter_mode": "SERVER_UPCOMING" if status == "upcoming" else "CLIENT_SIDE_STATUS",
                 }
                 for event in events:
