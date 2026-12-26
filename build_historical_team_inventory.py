@@ -23,7 +23,7 @@ def build_inventory(results: list[dict[str, str]], aliases: list[dict[str, str]]
         league = (row.get("league_code") or "").strip()
         name = normalize_alias(row.get("alias", ""))
         team_id = (row.get("team_id") or "").strip()
-        if league and name and team_id and (row.get("status") or "").upper() == "VERIFIED":
+        if league and name and team_id and (row.get("status") or "").upper() in {"VERIFIED", "UNVERIFIED"}:
             alias_index[(league, name)].add(team_id)
 
     counts: dict[tuple[str, str, str], dict[str, int]] = defaultdict(lambda: {"home": 0, "away": 0})
@@ -44,6 +44,9 @@ def build_inventory(results: list[dict[str, str]], aliases: list[dict[str, str]]
         candidates = alias_index.get((code, normalize_alias(team)), set())
         candidate_id = next(iter(candidates)) if len(candidates) == 1 else ""
         candidate_status = "UNIQUE_ALIAS_CANDIDATE" if candidate_id else ("AMBIGUOUS_ALIAS" if candidates else "NO_ALIAS")
+        matching_alias_statuses = { (a.get("status") or "").upper() for a in aliases if (a.get("league_code") or "").strip() == code and normalize_alias(a.get("alias", "")) == normalize_alias(team) and (a.get("team_id") or "").strip() == candidate_id }
+        if candidate_id and "UNVERIFIED" in matching_alias_statuses:
+            candidate_status = "UNVERIFIED_ALIAS_CANDIDATE"
         # A current-season alias is not proof of historical identity. Keep the
         # canonical ID blank until a season-specific independent cross-check.
         resolved = ""
@@ -92,6 +95,7 @@ def main() -> int:
         "historical_team_season_rows": len(rows),
         "canonical_identity_resolved": 0,
         "unique_alias_candidates": sum(r["candidate_identity_status"] == "UNIQUE_ALIAS_CANDIDATE" for r in rows),
+        "unverified_alias_candidates": sum(r["candidate_identity_status"] == "UNVERIFIED_ALIAS_CANDIDATE" for r in rows),
         "ambiguous_aliases": sum(r["candidate_identity_status"] == "AMBIGUOUS_ALIAS" for r in rows),
         "no_alias_candidates": sum(r["candidate_identity_status"] == "NO_ALIAS" for r in rows),
         "canonical_identity_unverified": len(rows),
