@@ -81,6 +81,7 @@ jobs:
         run: python collect_espn_injuries.py --root .
       - name: Probe BSD free five-league data (isolated source; raw payloads runner-local only)
         if: steps.bsd_key_check.outputs.available == 'true'
+        continue-on-error: true
         env:
           BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
         run: |
@@ -98,6 +99,7 @@ jobs:
           PY
       - name: Audit BSD completed-match shotmap xG coverage (free tier; separate provider track)
         if: steps.bsd_key_check.outputs.available == 'true'
+        continue-on-error: true
         env:
           BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
         run: |
