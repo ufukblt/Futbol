@@ -1,0 +1,4 @@
+SHA-256  FILE
+0c4630fb8dbaf72017c3545a879ab7ceb8e2d4c1d56bedb66285c5dbd1fb3bde  data/team_identity/team_registry.csv
+7e4001e19edeadcd35d654c65d700ae4783f0559408774ba35c4fe74d709bc2e  data/team_identity/team_aliases.csv
+db95df3f6d8492b122acfe6f0bf41eb552013ab68ed3d08da5b1c04fcd3318bb  data/team_identity/team_membership.csv
