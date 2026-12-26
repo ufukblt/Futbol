@@ -18,7 +18,7 @@ from canonical_team_registry import normalize_alias, read_csv
 
 LEAGUE_CODES = {"Premier League": "PL", "La Liga": "LL", "Bundesliga": "BL", "Serie A": "SA", "Ligue 1": "L1"}
 FIELDS = ["league_code", "league", "season", "source_team_name", "candidate_status",
-          "canonical_team_id", "suggested_current_team_id", "suggestion_reason",
+          "canonical_team_id", "suggested_team_id", "suggestion_reason",
           "source_license", "source_repository", "source_commit", "source_path",
           "source_sha256", "source_url"]
 
@@ -33,12 +33,16 @@ def build_candidates(csv_path: Path, manifest_path: Path,
     current_teams = read_csv(current_teams_path)
     current_aliases = read_csv(current_aliases_path)
     team_ids = {row["team_id"] for row in current_teams}
-    exact_current_aliases = {}
+    exact_aliases = defaultdict(set)
+    alias_statuses = defaultdict(set)
     for row in current_aliases:
         key = (row["league_code"], normalize_alias(row["alias"]))
-        if key in exact_current_aliases and exact_current_aliases[key] != row["team_id"]:
-            raise ValueError(f"Ambiguous current roster alias: {key}")
-        exact_current_aliases[key] = row["team_id"]
+        if row["team_id"] not in team_ids:
+            raise ValueError(f"Alias points to unknown team ID: {key}")
+        if row.get("status") not in {"VERIFIED", "UNVERIFIED"}:
+            continue
+        exact_aliases[key].add(row["team_id"])
+        alias_statuses[(key, row["team_id"])].add(row.get("status", "UNVERIFIED"))
     if not current_teams or not current_aliases:
         raise ValueError("Current-season canonical roster is empty")
 
@@ -67,14 +71,22 @@ def build_candidates(csv_path: Path, manifest_path: Path,
         if source.get("coverage_status") not in {"COMPLETE", "SHORTENED_SEASON_COMPLETE"}:
             raise ValueError(f"Unaccepted source coverage: {league} {season}")
         for name in sorted(names, key=lambda x: (normalize_alias(x), x.casefold())):
-            suggested = exact_current_aliases.get((league_code, normalize_alias(name)), "")
-            if suggested and suggested not in team_ids:
-                raise ValueError(f"Current alias points to unknown team ID: {name}")
+            alias_key = (league_code, normalize_alias(name))
+            alias_candidates = exact_aliases.get(alias_key, set())
+            suggested = next(iter(alias_candidates)) if len(alias_candidates) == 1 else ""
+            if len(alias_candidates) > 1:
+                suggestion_reason = "AMBIGUOUS_ALIAS_CANDIDATE"
+            elif not suggested:
+                suggestion_reason = "NO_ALIAS_CANDIDATE"
+            elif "UNVERIFIED" in alias_statuses[(alias_key, suggested)]:
+                suggestion_reason = "EXACT_ALIAS_CANDIDATE_UNVERIFIED"
+            else:
+                suggestion_reason = "EXACT_ALIAS_CANDIDATE_VERIFIED"
             candidates.append({
                 "league_code": league_code, "league": league, "season": season,
                 "source_team_name": name, "candidate_status": "UNVERIFIED",
-                "canonical_team_id": "", "suggested_current_team_id": suggested,
-                "suggestion_reason": "EXACT_NAME_MATCH_CURRENT_2026_27_ROSTER" if suggested else "NO_EXACT_CURRENT_ROSTER_MATCH",
+                "canonical_team_id": "", "suggested_team_id": suggested,
+                "suggestion_reason": suggestion_reason,
                 "source_license": "CC0-1.0", "source_repository": source.get("repository", ""),
                 "source_commit": source.get("commit", ""), "source_path": source.get("path", ""),
                 "source_sha256": digest, "source_url": source.get("url", ""),
@@ -87,7 +99,11 @@ def build_candidates(csv_path: Path, manifest_path: Path,
         "license": "CC0-1.0", "season_start": manifest.get("season_start"),
         "season_end": manifest.get("season_end"), "candidate_rows": len(candidates),
         "verified_canonical_assignments": 0,
-        "exact_current_roster_suggestions": sum(bool(r["suggested_current_team_id"]) for r in candidates),
+        "exact_alias_suggestions": sum(bool(r["suggested_team_id"]) for r in candidates),
+        "verified_alias_suggestions": sum(r["suggestion_reason"] == "EXACT_ALIAS_CANDIDATE_VERIFIED" for r in candidates),
+        "unverified_alias_suggestions": sum(r["suggestion_reason"] == "EXACT_ALIAS_CANDIDATE_UNVERIFIED" for r in candidates),
+        "ambiguous_alias_candidates": sum(r["suggestion_reason"] == "AMBIGUOUS_ALIAS_CANDIDATE" for r in candidates),
+        "no_alias_candidates": sum(r["suggestion_reason"] == "NO_ALIAS_CANDIDATE" for r in candidates),
         "by_league": {}, "by_league_season": {},
         "status": "CANDIDATES_ONLY_UNVERIFIED",
     }
