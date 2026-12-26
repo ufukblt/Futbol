@@ -69,8 +69,9 @@ def parse_source_text(text: str, league: str, season_start: int = 2025, season_l
         raise ValueError(f"{league}: no completed matches parsed")
     return rows
 
-def fetch_bytes(url: str, retries: int = 4, sleeper=time.sleep) -> bytes:
+def fetch_bytes(url: str, retries: int = 4, sleeper=None) -> bytes:
     """Fetch pinned source bytes with bounded retry for transient upstream failures."""
+    sleeper = sleeper or time.sleep
     request=urllib.request.Request(url,headers={"User-Agent":"Futbol-Phase1-Research/1.0"})
     for attempt in range(retries + 1):
         try:
