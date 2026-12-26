@@ -54,7 +54,7 @@ This branch now contains:
 | Ligue 1 | 18 | Verified from official Ligue 1 2026/27 standings |
 | **Total** | **96** | **Current season only** |
 
-The 2026/27 membership set is not a historical crosswalk. The alias registry currently contains 196 rows: 96 official 2026/27 roster aliases (VERIFIED), 78 exact Form-v2 lock-name crosswalk aliases (VERIFIED), and 22 OpenFootball historical Bundesliga aliases (UNVERIFIED).
+The 2026/27 membership set is not a historical crosswalk. The team registry contains 96 verified current-season teams plus 13 unverified historical Bundesliga candidate identities. The alias registry contains 196 rows: 96 official 2026/27 roster aliases (VERIFIED), 78 exact Form-v2 lock-name crosswalk aliases (VERIFIED), and 22 OpenFootball historical Bundesliga aliases (UNVERIFIED).
 
 A separate CC0 OpenFootball candidate inventory has been generated for 2014/15–2025/26: 1,179 team-season rows across 60 league-seasons (PL 240, LL 240, BL 218, SA 243, L1 238). The latest artifact reports 516 alias suggestions: 444 from VERIFIED aliases, 72 from UNVERIFIED aliases, 0 ambiguous; 663 candidates have no alias. All 1,179 candidate memberships remain UNVERIFIED, with blank canonical_team_id and zero verified historical assignments. Latest artifact: run 52018979714, artifact 17939965977 (90-day retention).
 
