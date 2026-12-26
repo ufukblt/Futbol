@@ -9,7 +9,7 @@ This directory stores the five competition identifiers and separate global team,
 
 ## Evidence
 
-All club names and 2026/27 competition memberships were captured from official league pages on 2026-12-27 02:14:50 Europe/Istanbul (UTC+3). Source URLs are recorded on each team, alias and membership row.
+All club names and 2026/27 competition memberships were captured from official league pages on 2026-12-27 02:14:50 Europe/Istanbul (UTC+3). The `observed_at_utc` field stores the equivalent UTC timestamp (2026-12-26T23:14:50Z); human-facing reports use Istanbul local time. Source URLs are recorded on each team, alias and membership row. SHA-256 hashes for all three ledgers are recorded in `SHA256SUMS.txt`.
 
 - Premier League: https://www.premierleague.com/en/news/4365156
 - LaLiga: https://www.laliga.com/en-NL/laliga-easports/clubs
