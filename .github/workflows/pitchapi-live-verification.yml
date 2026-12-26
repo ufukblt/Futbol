@@ -182,7 +182,6 @@ jobs:
             --out /tmp/pitchapi_live_probe/normalized_match_xg_history.json
 
       - name: Collect fresh free fixture sources for pre-match lock reconciliation
-        continue-on-error: true
         run: |
           set -euo pipefail
           python collect_free_data.py
@@ -204,7 +203,6 @@ jobs:
           print(json.dumps(summary))
           PY
       - name: Build point-in-time venue-specific xG features for upcoming fixtures
-        continue-on-error: true
         run: |
           set -euo pipefail
           mkdir -p /tmp/pitchapi_live_probe/features
@@ -228,7 +226,7 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Normalized match-level xG coverage\\n\\n\x60\x60\x60json\\n'+json.dumps(summary,indent=2)+'\\n\x60\x60\x60\\n')
           print(json.dumps(summary))
-          if not d.get('matches_normalized') and not (root/'NO_MATCHES_IN_WINDOW').exists():
+          if not d.get('matches_normalized') and not pathlib.Path('/tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW').exists():
               raise SystemExit('Matches collected but no complete match-level xG records passed strict normalization.')
           PY
 
@@ -369,8 +367,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -s /tmp/pitchapi_live_probe/forecast_locks.json ]; then
-            echo "PITCHAPI_LOCK_HASH_AUDIT: SKIPPED — no lock payload was produced." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            echo "PITCHAPI_LOCK_HASH_AUDIT: NO_LOCKS_CREATED — lock artifact missing; this is not a successful hash verification." >> "$GITHUB_STEP_SUMMARY"
+            exit 2
           fi
           python verify_pitchapi_lock_payload_hashes.py --payload /tmp/pitchapi_live_probe/forecast_locks.json | tee /tmp/pitchapi_live_probe/lock_hash_audit.json
           python - <<'PY'
