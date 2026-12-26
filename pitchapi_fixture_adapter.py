@@ -104,6 +104,7 @@ def adapt(matches_path:Path,reconciliation_path:Path,out_dir:Path,now=None):
           "open_home":fx.get("open_home"),"open_away":fx.get("open_away"),
           "home_team_id":hid,"away_team_id":aid,"kickoff_utc":kickoff.isoformat().replace("+00:00","Z"),
           "input_cutoff_utc":now.isoformat().replace("+00:00","Z"),
+          "kickoff_time_validation":"ESPN_TIME_SOURCE_OPEN_MATCHDAY_PLACEHOLDER" if placeholder_time else "TWO_SOURCE_TIME_WITHIN_5_MIN",
           "espn_event_id":str(fx["espn_event_id"]),"fixture_reconciliation_sha256":rec_hash})
     fixture_path=out_dir/"upcoming_reconciled_fixtures.csv"
     fields=["fixture_id","league","date","home","away","open_home","open_away","home_team_id","away_team_id",
