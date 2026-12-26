@@ -19,6 +19,25 @@ class PitchApiFixtureAdapterTests(unittest.TestCase):
         for left,right in pairs:
             self.assertEqual(adapter.team_key(left),adapter.team_key(right))
 
+    def test_ligue1_names_map_to_exact_historical_provider_names(self):
+        cases = {
+            "Stade Brestois 29": "Brest",
+            "ESTAC Troyes": "Troyes",
+            "AJ Auxerre": "Auxerre",
+            "Toulouse FC": "Toulouse",
+            "Angers SCO": "Angers",
+            "Le Mans FC": "Le Mans",
+            "RC Strasbourg Alsace": "Strasbourg",
+            "RC Lens": "Lens",
+            "Havre Athletic Club": "Le Havre",
+            "OGC Nice": "Nice",
+            "AS Monaco": "Monaco",
+            "Paris Saint-Germain": "Paris Saint-Germain",
+        }
+        for source_name, provider_name in cases.items():
+            with self.subTest(source_name=source_name):
+                self.assertEqual(adapter.team_key(source_name), adapter.team_key(provider_name))
+
     def test_exact_reconciliation_aliases_to_provider_team_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
