@@ -19,6 +19,7 @@ Added:
 - `team_identity_registry.py`: strict league/source-scoped alias resolution; global team IDs are separate from league IDs; season membership is a separate relation; no fuzzy matching; missing/ambiguous records fail closed; same-team home/away fixtures are rejected.
 - `data/team_identity/league_registry.csv`: five stable league IDs.
 - `data/team_identity/team_registry.csv`, `team_aliases.csv`, `team_membership.csv`: 96 official 2026/27 team records, 96 source-scoped official aliases and 96 season memberships across the five leagues.
+- `data/team_identity/SHA256SUMS.txt`: SHA-256 manifest for the three ledgers. The CSV `observed_at_utc` values are UTC; the capture time is reported as 2026-12-27 02:14:50 Europe/Istanbul.
 - `test_team_identity_registry.py`: fourteen isolated tests.
 - Updated the existing Python regression workflow to include the new test file.
 
