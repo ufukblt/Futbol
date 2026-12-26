@@ -7,6 +7,7 @@ on:
       - '.github/workflows/pitchapi-live-verification.yml'
       - 'pitchapi_fixture_adapter.py'
       - 'reconcile_fixtures.py'
+      - 'pitchapi_preflight.py'
   # One-time push execution is guarded by a commit-message marker; regular runs remain scheduled/manual.
 # V155 controlled verification: bounded daily window, private Supabase only, no raw public artifacts.
   workflow_dispatch:
@@ -73,40 +74,11 @@ jobs:
           python pitchapi_manifest_integrity.py --snapshot /tmp/pitchapi_live_probe
           python - <<'PY'
           import json, pathlib, collections, os
+          from pitchapi_preflight import summarize_shot_coverage
           root=pathlib.Path('/tmp/pitchapi_live_probe')
           m=json.loads((root/'manifest.json').read_text())
           rows=m.get('records',[])
-          shot_records=[r for r in rows if r.get('source_key','').endswith('/shots')]
-          xg_nonnull=0
-          shots_total=0
-          valid_shot_payloads=0
-          shot_endpoint_status=collections.Counter()
-          team_shots=collections.defaultdict(lambda: {'shots':0,'xg':0.0,'xg_nonnull':0})
-          for r in shot_records:
-              shot_endpoint_status[str(r.get('http_status'))]+=1
-              p=root/'raw'/(r['source_key'].replace('/','__').replace(':','_')+'.json')
-              if not p.exists(): continue
-              try: obj=json.loads(p.read_text())
-              except Exception: continue
-              data=obj.get('data') if isinstance(obj,dict) else None
-              periods=data.get('periods') if isinstance(data,dict) else None
-              if not isinstance(periods,list): continue
-              valid_shot_payloads+=1
-              for period in periods:
-                  arr=period.get('shots') if isinstance(period,dict) else None
-                  if not isinstance(arr,list): continue
-                  for shot in arr:
-                      if not isinstance(shot,dict): continue
-                      shots_total+=1
-                      tid=shot.get('team_id')
-                      xg=shot.get('expected_goals')
-                      if tid:
-                          team_shots[tid]['shots']+=1
-                      if xg is not None:
-                          xg_nonnull+=1
-                          if tid:
-                              team_shots[tid]['xg']+=float(xg)
-                              team_shots[tid]['xg_nonnull']+=1
+          coverage=summarize_shot_coverage(root,m)
           summary={
             'window_utc':m.get('window'),
             'matches_seen':m.get('matches_seen'),
@@ -114,32 +86,29 @@ jobs:
             'payload_count':len(rows),
             'http_status_counts':dict(collections.Counter(str(r.get('http_status')) for r in rows)),
             'provider_error_codes':dict(collections.Counter(str(r.get('collector_status')) for r in rows if r.get('collector_status'))),
-            'shots_endpoint_responses':len(shot_records),
-            'shots_endpoint_http_status_counts':dict(shot_endpoint_status),
-            'valid_period_grouped_shot_payloads':valid_shot_payloads,
-            'shots_returned':shots_total,
-            'shots_with_nonnull_expected_goals':xg_nonnull,
-            'teams_with_shot_data':len(team_shots),
+            **coverage,
             'data_shape_errors':len(m.get('data_shape_errors',[])),
             'collector_errors':len(m.get('errors',[])),
             'raw_payloads_published_or_committed':False
           }
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write('## PitchAPI live verification\n\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+              f.write('## PitchAPI live verification\\n\\n```json\\n'+json.dumps(summary,indent=2)+'\\n```\\n')
           print(json.dumps(summary))
           if not rows:
               raise SystemExit("No real provider payloads were collected.")
-          # An empty fixture window is not a provider schema failure.
           if int(m.get('matches_seen') or 0) == 0:
               pathlib.Path('/tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW').write_text('true\\n')
               print('NO_MATCHES_IN_WINDOW: current xG probe skipped; historical merge may continue.')
+          elif coverage['completed_matches_seen'] == 0:
+              pathlib.Path('/tmp/pitchapi_live_probe/NO_COMPLETED_MATCHES_IN_WINDOW').write_text('true\\n')
+              print('NO_COMPLETED_MATCHES_IN_WINDOW: only upcoming/uncompleted fixtures; historical merge may continue.')
           else:
-              if valid_shot_payloads == 0:
-                  raise SystemExit("Matches found but no valid period-grouped shot payloads; xG schema remains unverified.")
-              if shots_total == 0 or xg_nonnull == 0:
-                  raise SystemExit("Matches found but no non-null shot xG values; xG ingestion remains unverified.")
+              if coverage['valid_period_grouped_shot_payloads'] == 0:
+                  raise SystemExit("Completed matches found but no valid period-grouped shot payloads; xG schema remains unverified.")
+              if coverage['shots_returned'] == 0 or coverage['shots_with_nonnull_expected_goals'] == 0:
+                  raise SystemExit("Completed matches found but no non-null shot xG values; xG ingestion remains unverified.")
           PY
-          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ]; then
+          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ] || [ -f /tmp/pitchapi_live_probe/NO_COMPLETED_MATCHES_IN_WINDOW ]; then
             python - <<'PY'
           import json
           from datetime import datetime, timezone
@@ -147,7 +116,7 @@ jobs:
                    'created_at_utc':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),
                    'source_window':None,'matches_normalized':0,'matches_rejected':0,
                    'matches':[],'shots':[],'rejections':[],
-                   'collection_status':'NO_MATCHES_IN_WINDOW'}
+                   'collection_status':'NO_MATCHES_IN_WINDOW' if pathlib.Path('/tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW').exists() else 'NO_COMPLETED_MATCHES_IN_WINDOW'}
           json.dump(payload,open('/tmp/pitchapi_live_probe/normalized_match_xg.json','w'),indent=2)
           PY
           else
@@ -234,7 +203,7 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Normalized match-level xG coverage\\n\\n\x60\x60\x60json\\n'+json.dumps(summary,indent=2)+'\\n\x60\x60\x60\\n')
           print(json.dumps(summary))
-          if not d.get('matches_normalized') and not pathlib.Path('/tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW').exists():
+          if not d.get('matches_normalized') and not pathlib.Path('/tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW').exists() and not pathlib.Path('/tmp/pitchapi_live_probe/NO_COMPLETED_MATCHES_IN_WINDOW').exists():
               raise SystemExit('Matches collected but no complete match-level xG records passed strict normalization.')
           PY
 
