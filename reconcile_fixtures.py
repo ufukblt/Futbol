@@ -84,8 +84,8 @@ def main():
                     status="TEAM_PAIR_UNMATCHED"
                 time_delta=None
                 kickoff_time_status="UNAVAILABLE"
-                if chosen and row.get("time")=="01:00":
-                    # Repeated 01:00 across an entire future matchweek is a source placeholder,
+                if chosen and row.get("time") in {"00:00","01:00"}:
+                    # Repeated 00:00/01:00 future-round times are source placeholders,
                     # not a verified kickoff. Keep ESPN time as the time source; do not compare.
                     kickoff_time_status="UNVERIFIED_PLACEHOLDER"
                 elif chosen and row.get("time"):
@@ -109,7 +109,7 @@ def main():
     report={"schema":"fixture-reconciliation-v1","created_at_utc":now.isoformat(),
             "open_matchday_retrieved_at_utc":op.get("created_at_utc"),
             "espn_retrieved_at_utc":ep.get("created_at_utc"),
-            "method":"Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping. Repeated 01:00 future-round time is marked unverified placeholder, not converted into a kickoff.",
+            "method":"Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping. Repeated 00:00/01:00 future-round times are marked unverified placeholders, not converted into a kickoff.",
             "counts":counts,"total":len(records),"records":records}
     (OUT/f"{stamp}.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
