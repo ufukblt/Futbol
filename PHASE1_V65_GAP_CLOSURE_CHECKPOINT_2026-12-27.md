@@ -54,7 +54,9 @@ This branch now contains:
 | Ligue 1 | 18 | Verified from official Ligue 1 2026/27 standings |
 | **Total** | **96** | **Current season only** |
 
-The 2026/27 membership set is not a historical crosswalk. Earlier seasons, promotion/relegation timelines, and source-specific provider team IDs remain to be reconciled. Existing forecast locks have not been modified; their home/away names must be linked by a separate immutable identity audit before they can be counted as fully canonicalized.
+The 2026/27 membership set is not a historical crosswalk. A separate CC0 OpenFootball candidate inventory has now been generated for 2014/15–2025/26: 1,179 team-season rows across 60 league-seasons (PL 240, LL 240, BL 218, SA 243, L1 238). Of these, 444 have exact normalized name matches to a current 2026/27 roster alias; these are suggestions only. All 1,179 remain UNVERIFIED, with blank canonical_team_id and zero verified historical assignments. Artifact: run 52018476226, artifact 17939910205 (90-day retention).
+
+Earlier seasons, promotion/relegation timelines, and source-specific provider team IDs still need official season-by-season verification. Existing forecast locks have not been modified; their home/away names must be linked by a separate immutable identity audit before they can be counted as fully canonicalized.
 
 ## PitchAPI 60-day shot-xG re-audit
 
@@ -110,9 +112,11 @@ The three-window historical Form cohort now passes. Final Phase 1 acceptance sti
 ## New branch implementation and CI
 
 - Added canonical identity resolver and populated 2026/27 official roster files.
-- Added a read-only GitHub Actions identity test workflow.
+- Added a CC0-derived historical team-season candidate builder and artifact workflow (1,179 candidates; no automatic canonical assignments).
+- Added read-only GitHub Actions identity and historical candidate test workflows.
 - Identity + Football Charts safety workflow run 52017866415: success (18 tests; 96 teams, 96 official aliases and 96 season memberships; registry PASS; StrikerAPI no-schedule guard PASS).
 - Existing Python regression workflow run 52017866402: success, including current and multi-season OpenFootball five-league validation (21,042 eligible results; 3 chronological windows).
+- Historical membership candidate workflow run 52018476226: success; generated 1,179 CC0 candidate rows, 444 exact-name suggestions, zero verified historical canonical assignments.
 - No database schema migration is applied.
 - No user secret or paid provider is used.
 - The legacy StrikerAPI workflow's monthly schedule was removed on this branch and all provider calls now require the explicit repository variable ENABLE_STRIKERAPI_PAID_CALLS=true. The main branch remains unchanged until PR #63 is merged; its existing monthly schedule is therefore still active until then.
