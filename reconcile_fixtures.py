@@ -19,7 +19,7 @@ DAYS_AHEAD=60  # aligned with the 60-day ESPN scoreboard collection horizon
 # agree. Official: https://www.laliga.com/es-MA/partido/temporada-2026-2027-laliga-ea-sports-valencia-cf-malaga-cf-19
 # Earlier schedule notice: https://www.malagahoy.es/malaga_cf/horarios-tv-jornada-19-primera_0_2008752566.html
 KNOWN_STALE_FIXTURE_OVERRIDES = {
-    ("La Liga", "2027-01-09", "valencia cf", "malaga cf"): {
+    ("La Liga", "2027-01-09", "valenciacf", "malagacf"): {
         "status": "STALE_SOURCE_SUPERSEDED",
         "official_date": "2027-01-10",
         "official_time_local": "15:15",
