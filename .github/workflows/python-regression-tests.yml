@@ -21,6 +21,8 @@ jobs:
       - name: Prepare current Form-only audit batch (hash and timestamp verification)
         run: python prepare_form_audit_batches.py --out "$RUNNER_TEMP/form_audit_batches"
       - name: Verify pinned OpenFootball 2025/26 results (ephemeral)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python openfootball_historical.py --out "$RUNNER_TEMP/openfootball_2025_26"
       - name: Validate independent 2025/26 five-league Form history
         run: python validate_openfootball_form_history.py --csv "$RUNNER_TEMP/openfootball_2025_26/openfootball_2025_26_results.csv" --out "$RUNNER_TEMP/openfootball_2025_26/form_validation.json" --min-per-league-window 20
