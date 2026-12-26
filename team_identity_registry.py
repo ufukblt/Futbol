@@ -40,7 +40,8 @@ def _read_csv(path: Path, required: set[str]) -> list[dict[str, str]]:
     for number, row in enumerate(rows, start=2):
         if any(row.get(field) is None for field in required):
             raise RegistryError(f"MISSING_FIELD:{path.name}:{number}")
-        if any(not str(row.get(field, "")).strip() for field in required):
+        nonempty_required = required - {"valid_to"}
+        if any(not str(row.get(field, "")).strip() for field in nonempty_required):
             raise RegistryError(f"EMPTY_REQUIRED_FIELD:{path.name}:{number}")
     return rows
 
@@ -70,25 +71,37 @@ class TeamIdentityRegistry:
         _unique(self.teams, "team_id", "TEAM_ID")
         league_ids = {r["league_id"].strip() for r in self.leagues}
         team_ids = {r["team_id"].strip() for r in self.teams}
+        alias_rows_seen = set()
         for row in self.aliases:
             if row["league_id"] not in league_ids or row["team_id"] not in team_ids:
                 raise RegistryError("ALIAS_REFERENCES_UNKNOWN_LEAGUE_OR_TEAM")
-            if not normalize_alias(row["alias"]):
+            alias_key = normalize_alias(row["alias"])
+            if not alias_key:
                 raise RegistryError("EMPTY_NORMALIZED_ALIAS")
+            duplicate_key = (row["league_id"], row["source_id"], alias_key, row["team_id"],
+                             row["valid_from"], row["valid_to"])
+            if duplicate_key in alias_rows_seen:
+                raise RegistryError("DUPLICATE_ALIAS_RECORD")
+            alias_rows_seen.add(duplicate_key)
         for row in self.memberships:
             if row["league_id"] not in league_ids or row["team_id"] not in team_ids:
                 raise RegistryError("MEMBERSHIP_REFERENCES_UNKNOWN_LEAGUE_OR_TEAM")
         self._team_by_id = {r["team_id"].strip(): r for r in self.teams}
-        self._alias_index: dict[tuple[str, str, str], set[str]] = {}
+        self._alias_index: dict[tuple[str, str, str], list[dict[str, str]]] = {}
         for row in self.aliases:
             key = (row["league_id"].strip(), row["source_id"].strip(), normalize_alias(row["alias"]))
-            self._alias_index.setdefault(key, set()).add(row["team_id"].strip())
+            self._alias_index.setdefault(key, []).append(row)
 
-    def resolve(self, league_id: str, source_id: str, source_name: str, season: str | None = None) -> Resolution:
+    def resolve(self, league_id: str, source_id: str, source_name: str,
+                season: str | None = None) -> Resolution:
         key = (league_id, source_id, normalize_alias(source_name))
-        matches = self._alias_index.get(key, set())
-        if len(matches) == 0:
+        rows = self._alias_index.get(key, [])
+        if not rows:
             return Resolution("UNVERIFIED", reason="ALIAS_NOT_REGISTERED")
+        verified_rows = [r for r in rows if r["status"].upper() == "VERIFIED"]
+        if not verified_rows:
+            return Resolution("UNVERIFIED", reason="ALIAS_NOT_VERIFIED")
+        matches = {r["team_id"].strip() for r in verified_rows}
         if len(matches) != 1:
             return Resolution("UNVERIFIED", reason="AMBIGUOUS_ALIAS")
         team_id = next(iter(matches))
@@ -96,8 +109,9 @@ class TeamIdentityRegistry:
         if team.get("status", "").upper() != "VERIFIED":
             return Resolution("UNVERIFIED", reason="TEAM_RECORD_NOT_VERIFIED")
         if season is not None:
-            eligible = [m for m in self.memberships if m["team_id"] == team_id and m["league_id"] == league_id
-                        and m["season"] == season and m["status"].upper() == "VERIFIED"]
+            eligible = [m for m in self.memberships if m["team_id"] == team_id
+                        and m["league_id"] == league_id and m["season"] == season
+                        and m["status"].upper() == "VERIFIED"]
             if len(eligible) != 1:
                 return Resolution("UNVERIFIED", reason="SEASON_MEMBERSHIP_NOT_UNIQUELY_VERIFIED")
         return Resolution("VERIFIED", team_id=team_id, canonical_name=team["canonical_name"])
