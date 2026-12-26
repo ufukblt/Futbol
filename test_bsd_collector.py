@@ -96,7 +96,7 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(len(mocked.call_args_list), 35)
         event_calls = [call.args[0] for call in mocked.call_args_list if call.args[0].startswith("/events/?")]
         self.assertEqual(len(event_calls), 5)
-        self.assertTrue(all("status=finished" in url for url in event_calls))
+        self.assertTrue(all("status=" not in url for url in event_calls))
 
     def test_predicted_lineups_never_count_as_confirmed(self):
         lineup = {"data": {"lineup_status": "predicted",
