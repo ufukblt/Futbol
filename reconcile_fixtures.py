@@ -126,7 +126,7 @@ def main():
                         kickoff_time_status="VERIFIED_COMPARABLE"
                     except Exception:
                         kickoff_time_status="UNVERIFIED_PARSE_ERROR"
-                override=stale_fixture_override(rec.get("league"),row.get("date"),h,a) if chosen else None
+                override=stale_fixture_override(rec.get("league"),row.get("date"),h,a)
                 if override:
                     status=override["status"]
                     kickoff_time_status="STALE_OPENMATCHDAY_SCHEDULE"
