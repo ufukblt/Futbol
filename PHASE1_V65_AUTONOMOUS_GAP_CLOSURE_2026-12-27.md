@@ -23,7 +23,7 @@ Added:
 - `test_team_identity_registry.py`: fourteen isolated tests.
 - Updated the existing Python regression workflow to include the new test file.
 
-Validation: an isolated local test harness covering the fourteen committed test cases and the 96-row seed data passed 14/14. The tests cover five-league counts, same-name cross-league isolation, validity windows, timezone-aware provenance timestamps, duplicate/ambiguous aliases and multi-season identity continuity. A GitHub Actions run for the PR was not returned by the available run lookup at checkpoint time; therefore CI status is **NOT YET VERIFIED**.
+Validation: an isolated local test harness covering the fourteen committed test cases and the 96-row seed data passed 14/14. The tests cover five-league counts, same-name cross-league isolation, validity windows, timezone-aware provenance timestamps, duplicate/ambiguous aliases and multi-season identity continuity. GitHub Actions run #2084 executed the existing provider collector regression test step, including `test_team_identity_registry.py`, with **success**. The overall workflow remains `in_progress` in the historical OpenFootball multi-season collection/validation steps; final workflow conclusion is pending.
 
 Important limitation: 96 current-season clubs and memberships are sourced from official league pages, but prior-season promotion/relegation history is not yet populated. Provider-specific aliases (ESPN, OpenLigaDB, PitchAPI, XGMind and 11footy) are not inferred from display-name similarity and still require separate source-feed evidence. This is a verified 2026/27 baseline, not yet a complete historical identity system.
 
