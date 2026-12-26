@@ -302,7 +302,7 @@ jobs:
           Path("source_evidence/latest.json").write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({"source_manifests":len(evidence["sources"]),"hashes":{k:v.get("manifest_sha256") for k,v in evidence["sources"].items()}},ensure_ascii=False))
           PY
-      - name: Commit immutable forecast locks, post-match audits and hash-only source evidence
+      - name: Keep forecast locks private; commit hash-only source evidence
         run: |
           set -euo pipefail
           git config user.name 'futbol-data-bot'
@@ -317,12 +317,16 @@ jobs:
             git rm -r --cached --ignore-unmatch data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard >/dev/null 2>&1 || true
             rm -rf data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard
             find forecast_locks -type f -name 'xgmind-*.json' -delete 2>/dev/null || true
-            git add -A -- .gitignore source_evidence forecast_locks post_match_audits
+            # Forecast values and post-match audits stay in private Supabase only.
+            # Remove previously tracked copies from the public branch, but keep local files
+            # available to the preceding private-ingest steps in this runner.
+            git rm -r --cached --ignore-unmatch forecast_locks post_match_audits >/dev/null 2>&1 || true
+            git add -A -- .gitignore source_evidence
             if git diff --cached --quiet; then
               echo "No generated snapshot changes to commit."
               exit 0
             fi
-            git commit -m "data: daily five-league source snapshots $(date -u +%F)"
+            git commit -m "security: keep forecasts private; publish hash-only source evidence $(date -u +%F)"
             if git push; then
               exit 0
             fi
