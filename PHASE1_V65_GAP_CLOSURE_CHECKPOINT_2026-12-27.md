@@ -99,6 +99,16 @@ Added `PHASE1_V65_SOURCE_RIGHTS_AND_LINEUP_MATRIX_2026-12-27.md`, a five-league 
 
 No absence is inferred from missing reports. API-Football Free, Highlightly, ESPN unofficial endpoints and FotMob/SofaScore scraping remain excluded or research-only under the V174 rights decision. StrikerAPI remains no-new-calls due the user's cost constraint. Official league/club match centres are a manual evidence fallback only.
 
+## XGMind / 11footy / OpenPlay separation
+
+Fresh read-only Supabase checks:
+- XGMind current match table: 7,684 rows / 7,684 unique provider match IDs; 7,684/7,684 match-payload hash fields and source-snapshot hash fields are valid 64-character lowercase SHA-256 strings; 0 invalid fields.
+- XGMind snapshot history table: 99,221 rows across 7,684 matches; provider column contains only `xgmind_public_archive`; 99,221/99,221 source-snapshot hash fields are valid 64-character lowercase SHA-256 strings.
+- Candidate-clean: 6,767 rows. Quarantine: 917 rows, all `LEAGUE_COMPETITION_MISMATCH_KNOWN_FOREIGN_CLUB`.
+- This is a fresh field/hash-format and namespace check. The earlier full transfer audit recomputed and verified the 7,684 payload hashes; this read-only SQL did not recompute all historical payload bytes. No records were moved, merged, or modified.
+- 11footy remains a separate CC BY-NC 4.0 source and is not present in the XGMind provider namespace. No XGMind/11footy merge.
+- OpenPlay release/mirror, download hash and WhoScored upstream rights remain unresolved; no production ingestion.
+
 ## Sources and ingestion
 
 - Football Charts: official terms explicitly permit free-key personal/private projects, indefinite storage in the user's own database, pre-kickoff fixture/probability locks, private-model training and combining with other data such as CC0; attribution is required and raw responses/substantial extracts cannot be redistributed. Free key: current + previous season, 200 requests/day (100 until email confirmation), 60 requests/minute. The free tier has no xG, shots, lineups or injury data. Isolated append-only Form pipeline is deployed; Actions secret is not connected and the snapshot table has 0 rows. No live ingestion has run. The V65 branch now safely skips scheduled runs if the secret is absent, spaces league requests, retries transient GET errors, does not retry HTTP 429, rejects future kickoffs, and does not automatically retry the append-only POST.
