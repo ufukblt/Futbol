@@ -195,7 +195,8 @@ jobs:
           cat /tmp/pitchapi_live_probe/features/feature_build_summary.json >> "$GITHUB_STEP_SUMMARY"
           python - <<'PY'
           import json, pathlib, collections, os
-          p=pathlib.Path('/tmp/pitchapi_live_probe/normalized_match_xg.json')
+          root=pathlib.Path('/tmp/pitchapi_live_probe')
+          p=root/'normalized_match_xg.json'
           d=json.loads(p.read_text())
           reasons=collections.Counter(x.get('reason') for x in d.get('rejections',[]))
           diagnostic_samples=[{'match_id':x.get('match_id'),'reason':x.get('reason'),'payload_shape':x.get('payload_shape')} for x in d.get('rejections',[]) if x.get('reason')=='SHOT_SCHEMA_UNAVAILABLE'][:20]
