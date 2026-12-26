@@ -22,8 +22,13 @@ Code licence: MIT. Published prediction data licence: CC BY 4.0. Required attrib
 - Constants: home advantage +65 Elo; expected-goal mapping 1.35 + Elo difference / 400, clipped to 0.3–3.5.
 - Public prediction ledger provides 1X2 probabilities, lock date, teams, kickoff and final result; it does not provide per-score probabilities or expected goals for each match.
 - Public code's league roster file contains API-Football team IDs and logos. Its build pipeline attempts API-Football refresh but retains prior snapshots when the key is absent or refresh fails. Current data freshness and roster completeness must therefore be audited rather than assumed.
+- The public repository's `data/portal.json` snapshot inspected in this audit has `asOf=2026-09-09T08:21:20Z`; it is stale relative to 2026-12-27 and cannot support current lineups/injuries.
+- `scripts/fetch-fixtures.mjs` requires an API-Football key, and the package's `prebuild` script does not invoke this fixture refresh script. The checked-in `data/fixtures-2026.json` therefore needs its own freshness audit before live use.
+- The source's `fetch-results-free.mjs` uses football-data.co.uk CSVs and fuzzy team matching plus nearest-date fixture mapping. This can be useful to understand its pipeline, but we will not ingest that upstream data into our model because its AI/data-training rights are not cleared under our project rules.
 - Public ClubElo file is a current snapshot, not a historical as-of rating for each match. Never use today's Elo ratings to backtest old matches; that would introduce look-ahead bias.
-- The website's own public record reports 224/442 top picks correct (about 50.7%). Treat this as a source claim until our CSV snapshot and row-level audit reproduce it. Its club-model validation is a separate three-season top-five-league backtest and must be evaluated independently from its international World Cup backtest.
+- The website's own public record reports 224/442 top picks correct (about 50.7%). Treat this as a source claim until our CSV snapshot and row-level audit reproduce it.
+- The repository's club backtest artifact (generated 2026-08-17) reports 3,362 matches over seasons 2023–2025: model accuracy 50.98%, Brier 0.6006, log loss 1.0048; closing-market benchmark on 5,256 matches: accuracy 54.0%, Brier 0.5743, log loss 0.966. The sample excludes teams outside the current top-five rosters, so promoted/relegated teams are under-represented. This indicates the model is a useful transparent baseline, not a demonstrated market-beating predictor.
+- The international World Cup backtest (913 matches, 763 evaluated) is a different population and must not be used as evidence of club-league performance.
 
 ## Exact-score reproduction
 `scripts/the_open_model_score_engine.py` is a standard-library Python port of the public Dixon-Coles score-grid code. It is tested for normalization, probability bounds, ranking order, and home-advantage behaviour.
@@ -45,6 +50,8 @@ Optional:
 python scripts/the_open_model_benchmark.py --out-dir /path/to/private/output
 ```
 
+A manual-only GitHub Actions workflow is included; it requires no API key and runs the unit tests plus ledger audit, uploading a 30-day audit artifact. No schedule is configured.
+
 Outputs:
 - timestamped CSV snapshot named with its SHA-256 prefix;
 - JSON audit with lock validation, rejected rows, per-league counts and 1X2 metrics.
@@ -64,4 +71,4 @@ Outputs:
 - No automated schedule.
 
 ## Current status
-`ADOPTED_AS_EXTERNAL_1X2_BENCHMARK; SCORE_ENGINE_PORTED_AND_UNIT_TESTED; LIVE_LEDGER_AUDIT_PENDING; HISTORICAL_EXACT_SCORE_BACKTEST_BLOCKED_ON_AS_OF_ELO; PRODUCTION_NOT_APPROVED`.
+`ADOPTED_AS_EXTERNAL_1X2_BENCHMARK; SCORE_ENGINE_PORTED; UNIT_TESTS_ADDED; MANUAL_AUDIT_WORKFLOW_ADDED; LIVE_LEDGER_AUDIT_PENDING; HISTORICAL_EXACT_SCORE_BACKTEST_BLOCKED_ON_AS_OF_ELO; PRODUCTION_NOT_APPROVED`.
