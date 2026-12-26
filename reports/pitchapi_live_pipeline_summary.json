@@ -1,340 +1,17 @@
 {
   "schema": "pitchapi-private-pipeline-summary-v1",
-  "run_id": "51916524772",
+  "run_id": "51917394208",
   "run_attempt": "1",
-  "created_at_utc": "2026-12-26T07:43:53.578448+00:00",
+  "created_at_utc": "2026-12-26T07:47:32.453027+00:00",
   "history_merge": {
     "history_rows_accepted": 447,
-    "current_rows_accepted": 350,
+    "current_rows_accepted": 0,
     "merged_unique_matches": 447,
-    "duplicate_match_ids_collapsed": 350,
-    "payload_hash_conflict_match_ids": 18,
-    "payload_hash_conflicts": [
-      {
-        "match_id": "m_08g6fR",
-        "versions": [
-          {
-            "shot_payload_sha256": "93959e5969410e02142d48616b0bcd314946e7e04156bbb24517b0d5d2ba9c9f",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:53:07.606000Z"
-          },
-          {
-            "shot_payload_sha256": "f0da7af5510bcae74adc78ccc27d3d4e21d562dc476c133c2e13adee3bfba8b0",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:37:55.428479Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "f0da7af5510bcae74adc78ccc27d3d4e21d562dc476c133c2e13adee3bfba8b0",
-        "selected_observed_at_utc": "2026-12-26T07:37:55.428479Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_0i0ZRd",
-        "versions": [
-          {
-            "shot_payload_sha256": "cd83ee528825815c7ed5fd7a687f35b76bdcb0706c902007cc2fa231319a996d",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:53:09.564000Z"
-          },
-          {
-            "shot_payload_sha256": "cacb482dbdd00d75d8dab73cb7be663cde57ef637ea5c322bba87ba049f3d5b8",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:37:56.757035Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "cacb482dbdd00d75d8dab73cb7be663cde57ef637ea5c322bba87ba049f3d5b8",
-        "selected_observed_at_utc": "2026-12-26T07:37:56.757035Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_4b9xEU",
-        "versions": [
-          {
-            "shot_payload_sha256": "46e2c31c66160e8cf03ea11717265ce5bc943ea937384bb368664daaa09e4527",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:53:24.797000Z"
-          },
-          {
-            "shot_payload_sha256": "ff16a67ab9bd96085092c1f7a75037e9045bc7b8b93a72a40bef8b9ce89771fd",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:38:12.597223Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "ff16a67ab9bd96085092c1f7a75037e9045bc7b8b93a72a40bef8b9ce89771fd",
-        "selected_observed_at_utc": "2026-12-26T07:38:12.597223Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_30eKwT",
-        "versions": [
-          {
-            "shot_payload_sha256": "a169b6bd0d70c6fd3d6a9bf32eea60854edfce770c50acfa821ac2e766111159",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:53:50.626000Z"
-          },
-          {
-            "shot_payload_sha256": "55d83954a0d3a5fe0486cb0d7f68813bb6d0718aac5554d21707369d73a0e74e",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:38:38.766290Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "55d83954a0d3a5fe0486cb0d7f68813bb6d0718aac5554d21707369d73a0e74e",
-        "selected_observed_at_utc": "2026-12-26T07:38:38.766290Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_0mizTH",
-        "versions": [
-          {
-            "shot_payload_sha256": "c995e80d7564bbdbf47f2f79ede9bbe4825b4408291cbb65a6811610013e2af1",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:54:02.017000Z"
-          },
-          {
-            "shot_payload_sha256": "578a9acc3acc85814644c543e052c2ebc538eca6a331abf98e96616c7fa463b4",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:38:46.372519Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "578a9acc3acc85814644c543e052c2ebc538eca6a331abf98e96616c7fa463b4",
-        "selected_observed_at_utc": "2026-12-26T07:38:46.372519Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_1FwCGv",
-        "versions": [
-          {
-            "shot_payload_sha256": "607e4a9c4abfdb0065c3cd80e961d899010335405b529c5cc8ba5ce7731662a9",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:54:11.816000Z"
-          },
-          {
-            "shot_payload_sha256": "9528ca7393d7cf67fc665275e7763d51dc66c082531b12cea273549df9bea286",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:39:00.482591Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "9528ca7393d7cf67fc665275e7763d51dc66c082531b12cea273549df9bea286",
-        "selected_observed_at_utc": "2026-12-26T07:39:00.482591Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_3osflk",
-        "versions": [
-          {
-            "shot_payload_sha256": "c93a3db23f72a5a7a94459879f25aaaf78518c19bdabc107a9f40041a8e5be31",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:54:03.963000Z"
-          },
-          {
-            "shot_payload_sha256": "af6ea0d86a27d805213dc58df59342bf7ef3c17a1661fc8e8ba6f6407f185e7f",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:38:53.131294Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "af6ea0d86a27d805213dc58df59342bf7ef3c17a1661fc8e8ba6f6407f185e7f",
-        "selected_observed_at_utc": "2026-12-26T07:38:53.131294Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_1AvzJo",
-        "versions": [
-          {
-            "shot_payload_sha256": "c54e8d72920556b95d7cef2c3dd8bd9634574fe99579c2b9bde27ef78bda0ced",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:54:39.071000Z"
-          },
-          {
-            "shot_payload_sha256": "940196f1ce5aab50e3958c2eb426fdf74eb3ce16a976ad04668dc12ccfdbc22f",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:39:28.732784Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "940196f1ce5aab50e3958c2eb426fdf74eb3ce16a976ad04668dc12ccfdbc22f",
-        "selected_observed_at_utc": "2026-12-26T07:39:28.732784Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_2xAkEu",
-        "versions": [
-          {
-            "shot_payload_sha256": "108a96199c3d829d03891f287906d33994f099aab0a4be97d94bac3f7a8814dd",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:54:34.566000Z"
-          },
-          {
-            "shot_payload_sha256": "e4440466bd9468f6d1ffabb230160e6247e8c0aff4f4e3d181d3588a851edd94",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:39:24.135378Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "e4440466bd9468f6d1ffabb230160e6247e8c0aff4f4e3d181d3588a851edd94",
-        "selected_observed_at_utc": "2026-12-26T07:39:24.135378Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_3pvUaB",
-        "versions": [
-          {
-            "shot_payload_sha256": "e4c8be1912b26e355a02779527b4623ec9ebdcd892c5e0683f34b3ab4d3142b2",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:54:42.307000Z"
-          },
-          {
-            "shot_payload_sha256": "8db9d4d220237ddc0811cac3e4c2f1918dc49b8f4b00cf4ac90d3ab79bf000c6",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:39:32.037386Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "8db9d4d220237ddc0811cac3e4c2f1918dc49b8f4b00cf4ac90d3ab79bf000c6",
-        "selected_observed_at_utc": "2026-12-26T07:39:32.037386Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_2UeyHL",
-        "versions": [
-          {
-            "shot_payload_sha256": "06105911c46d96ef7740182cd3c02e67bc65c9f03dcdcb920670635a0c6a871d",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:54:59.733000Z"
-          },
-          {
-            "shot_payload_sha256": "64a1b7bade68ece59d4df832c37812ac5b78f2d04e4606c48990210d23f731fe",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:39:51.400319Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "64a1b7bade68ece59d4df832c37812ac5b78f2d04e4606c48990210d23f731fe",
-        "selected_observed_at_utc": "2026-12-26T07:39:51.400319Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_2M85c1",
-        "versions": [
-          {
-            "shot_payload_sha256": "5e1657814346e3c9ca211accb8b504ec5b332ba002dcea8177774f43cb9c85f5",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:55:11.044000Z"
-          },
-          {
-            "shot_payload_sha256": "1f20dfbbc247d89206332fa1c3ddcc6ac640b2b6eb2b360d8bf471c9b4cd108b",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:40:01.689156Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "1f20dfbbc247d89206332fa1c3ddcc6ac640b2b6eb2b360d8bf471c9b4cd108b",
-        "selected_observed_at_utc": "2026-12-26T07:40:01.689156Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_4fVjJA",
-        "versions": [
-          {
-            "shot_payload_sha256": "93a721eb7598ae27251ebbfa5d68fdeeceadf460b110cf2d69c15b6dc2048948",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:55:10.388000Z"
-          },
-          {
-            "shot_payload_sha256": "e85704218b233780cf1c78ed253895c49af73f5024ef4a2e8a71a4b545fbb4af",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:40:00.983132Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "e85704218b233780cf1c78ed253895c49af73f5024ef4a2e8a71a4b545fbb4af",
-        "selected_observed_at_utc": "2026-12-26T07:40:00.983132Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_3iTvoj",
-        "versions": [
-          {
-            "shot_payload_sha256": "fd2239f8d621c7d963b8eba512ff1458831c79e2be710b233060b4d3c3fc3226",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:55:18.277000Z"
-          },
-          {
-            "shot_payload_sha256": "8c9e7b8edac7ef88568e56c45af789c49f510c24b0a20e0d39fd4d78601e7567",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:40:09.292778Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "8c9e7b8edac7ef88568e56c45af789c49f510c24b0a20e0d39fd4d78601e7567",
-        "selected_observed_at_utc": "2026-12-26T07:40:09.292778Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_0fuQ35",
-        "versions": [
-          {
-            "shot_payload_sha256": "4b9388a9e588e36abb9bc23a25107c9702e01b711e7149eb0d8fe82b8552ac8d",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:55:25.672000Z"
-          },
-          {
-            "shot_payload_sha256": "b53e015e77367ba6d1ff2939e2ae483a7690715e40da7b81d83d687d7b9d21b3",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:40:16.917768Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "b53e015e77367ba6d1ff2939e2ae483a7690715e40da7b81d83d687d7b9d21b3",
-        "selected_observed_at_utc": "2026-12-26T07:40:16.917768Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_0ntmar",
-        "versions": [
-          {
-            "shot_payload_sha256": "b10d0db6e7c130708a96fa8bffc764b41cf22b49cb7c70749819689e9dfaee1f",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T20:55:45.023000Z"
-          },
-          {
-            "shot_payload_sha256": "6b39284c12c56f1be71b6be7ea01ec30f58a6e1592bb341b628e4c30d23f9278",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:40:37.240820Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "6b39284c12c56f1be71b6be7ea01ec30f58a6e1592bb341b628e4c30d23f9278",
-        "selected_observed_at_utc": "2026-12-26T07:40:37.240820Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_1FFcXp",
-        "versions": [
-          {
-            "shot_payload_sha256": "79f47c48aa73eb653445185789edcd7df6c75d28de9e99b9b3bc0f151c748362",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T21:04:32.298000Z"
-          },
-          {
-            "shot_payload_sha256": "0fe6e5a8a91267b94a8421486cb76c3d52dd13ad2cf492ad40e3d3168546718a",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:41:05.963479Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "0fe6e5a8a91267b94a8421486cb76c3d52dd13ad2cf492ad40e3d3168546718a",
-        "selected_observed_at_utc": "2026-12-26T07:41:05.963479Z",
-        "selected_source": "current"
-      },
-      {
-        "match_id": "m_4JNDaw",
-        "versions": [
-          {
-            "shot_payload_sha256": "00376788e00821b6900e775cdef8ebb781cd35d4c2a84bde35088cc745814f49",
-            "source": "history",
-            "observed_at_utc": "2026-12-13T21:04:29.599000Z"
-          },
-          {
-            "shot_payload_sha256": "2c94b6272a011a61d79bc1a92114aaadba7d6594bc130f767ba2f3c7e78e7121",
-            "source": "current",
-            "observed_at_utc": "2026-12-26T07:41:03.286288Z"
-          }
-        ],
-        "selected_shot_payload_sha256": "2c94b6272a011a61d79bc1a92114aaadba7d6594bc130f767ba2f3c7e78e7121",
-        "selected_observed_at_utc": "2026-12-26T07:41:03.286288Z",
-        "selected_source": "current"
-      }
-    ],
+    "duplicate_match_ids_collapsed": 0,
+    "payload_hash_conflict_match_ids": 0,
+    "payload_hash_conflicts": [],
+    "quarantined_match_count": 0,
+    "quarantined_match_ids": [],
     "rejected_rows_by_reason": {},
     "source": "private_supabase_history_plus_current_pitchapi_collector"
   },
@@ -347,7 +24,7 @@
     }
   },
   "fixture_reconciliation": {
-    "reconciliation_created_at_utc": "2026-12-26T07:43:13.837459+00:00",
+    "reconciliation_created_at_utc": "2026-12-26T07:47:30.700648+00:00",
     "records": 403,
     "matched": 402,
     "unmatched": 1,
@@ -375,8 +52,8 @@
         "away": "Málaga CF",
         "kickoff_delta_minutes": 1305,
         "espn_kickoff_utc": "2027-01-10T15:15:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T07:42:01.908559+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T07:42:03.542805+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T07:46:36.994308+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T07:46:37.542335+00:00"
       }
     ],
     "fixture_rejections": 1,
@@ -392,38 +69,10 @@
     "fixture_source": "two-source exact reconciliation",
     "private_output_only": true
   },
-  "model_draft": {
-    "history_source_type": "pitchapi_only",
-    "draft_fixtures": 401,
-    "ready": 39,
-    "pitchapi_xg_eligible": 401,
-    "form_ready": 401,
-    "pitchapi_xg_ready": 401,
-    "harman50_ready": 401
-  },
-  "lock_creation": {
-    "created": 10,
-    "skipped": 391,
-    "skip_reasons": {
-      "OUTSIDE_LOCK_WINDOW": 391
-    },
-    "max_hours_to_kickoff": 48,
-    "lock_model": "pitchapi-free-form-xg-harman50-v1"
-  },
-  "lock_storage": {
-    "created": 10,
-    "duplicates": 0,
-    "submitted": 10,
-    "skipped": 391,
-    "status": "APPEND_ONLY_LOCKS_STORED"
-  },
-  "post_match_audit": {
-    "status": "AUDIT_COMPLETED",
-    "created": 0,
-    "duplicates": 0,
-    "submitted_matches": 350,
-    "matched_completed_locks": 0
-  },
+  "model_draft": null,
+  "lock_creation": null,
+  "lock_storage": null,
+  "post_match_audit": null,
   "raw_payloads_persisted": false,
   "forecast_values_persisted_in_public_repo": false
 }
