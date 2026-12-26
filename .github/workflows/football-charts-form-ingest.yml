@@ -1,0 +1,36 @@
+name: Football Charts Form-only Results Ingest
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Provider publishes its daily refresh around 06:00 UTC.
+    # 06:25 UTC = 09:25 Europe/Istanbul.
+    - cron: "25 6 * * *"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: football-charts-form-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate required secret
+        env:
+          FOOTBALL_CHARTS_API_KEY: ${{ secrets.FOOTBALL_CHARTS_API_KEY }}
+        run: |
+          if [ -z "$FOOTBALL_CHARTS_API_KEY" ]; then
+            echo "::error::Add the free personal-use API key as repository secret FOOTBALL_CHARTS_API_KEY."
+            exit 1
+          fi
+      - name: Fetch and append five-league Form results
+        env:
+          FOOTBALL_CHARTS_API_KEY: ${{ secrets.FOOTBALL_CHARTS_API_KEY }}
+        run: python3 scripts/football_charts_form_ingest.py
