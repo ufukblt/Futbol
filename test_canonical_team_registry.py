@@ -89,8 +89,8 @@ class CanonicalTeamRegistryTests(unittest.TestCase):
         teams = read_csv(root / "data/team_registry/teams.csv")
         aliases = read_csv(root / "data/team_registry/team_aliases.csv")
         memberships = read_csv(root / "data/team_registry/team_season_memberships.csv")
-        self.assertEqual(len(teams), 96)
-        self.assertEqual(len(aliases), 174)
+        self.assertEqual(len(teams), 109)
+        self.assertEqual(len(aliases), 196)
         self.assertEqual(len(memberships), 96)
         counts = {}
         for row in memberships:
@@ -99,6 +99,11 @@ class CanonicalTeamRegistryTests(unittest.TestCase):
             self.assertEqual(row["status"], VERIFIED)
         self.assertEqual(counts, {"PL": 20, "LL": 20, "BL": 18, "SA": 20, "L1": 18})
         self.assertEqual(validate_registry(teams, aliases, memberships), [])
+        historical_candidates = [t for t in teams if t["status"] == UNVERIFIED]
+        self.assertEqual(len(historical_candidates), 13)
+        historical_aliases = [a for a in aliases if a["provider"] == "openfootball-historical"]
+        self.assertEqual(len(historical_aliases), 22)
+        self.assertTrue(all(a["status"] == UNVERIFIED for a in historical_aliases))
         # All 78 exact names observed in the Form-v2 lock cohort resolve only
         # within their league and 2026/27 membership; no fuzzy alias matching.
         lock_aliases = [a for a in aliases if a["provider"] == "form-v2-lock-name-crosswalk"]
