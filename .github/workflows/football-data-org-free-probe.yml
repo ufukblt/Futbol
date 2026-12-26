@@ -1,0 +1,32 @@
+name: Football-Data.org Free Read-only Probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      season_start_year:
+        description: "Season start year (2026 means 2026/27)"
+        required: true
+        default: "2026"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: football-data-org-free-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FOOTBALL_DATA_ORG_API_KEY: ${{ secrets.FOOTBALL_DATA_ORG_API_KEY }}
+      FOOTBALL_DATA_SEASON: ${{ inputs.season_start_year }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate probe logic
+        run: python3 scripts/football_data_org_free_probe.py --self-test
+      - name: Probe five leagues (aggregate output only)
+        run: python3 scripts/football_data_org_free_probe.py
