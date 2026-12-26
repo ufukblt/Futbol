@@ -12,7 +12,7 @@ import hashlib
 import json
 import math
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 URL = "https://theopenmodel.com/data/predictions.csv"
@@ -23,12 +23,31 @@ REQUIRED = {
 OUTCOMES = ("home", "draw", "away")
 
 
-def parse_time(value: str) -> datetime:
-    value = value.strip().replace("Z", "+00:00")
-    dt = datetime.fromisoformat(value)
+def parse_kickoff(value: str) -> datetime:
+    dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     if dt.tzinfo is None:
-        raise ValueError(f"timestamp lacks timezone: {value}")
+        raise ValueError("kickoff timestamp lacks timezone")
     return dt.astimezone(timezone.utc)
+
+
+def validate_lock(locked_value: str, kickoff: datetime) -> str:
+    value = locked_value.strip()
+    # The published schema documents lockedOn as a date. A prior UTC date
+    # proves a pre-kickoff lock; same-day dates require the source Git commit
+    # timestamp and cannot be promoted on date-only evidence.
+    try:
+        locked_dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        locked_dt = None
+    if locked_dt is not None and locked_dt.tzinfo is not None:
+        locked_utc = locked_dt.astimezone(timezone.utc)
+        if locked_utc >= kickoff:
+            raise ValueError("prediction lock is not strictly pre-kickoff")
+        return locked_utc.isoformat()
+    locked_date = date.fromisoformat(value[:10])
+    if locked_date >= kickoff.date():
+        raise ValueError("date-only lock is same-day or later; Git commit timestamp verification required")
+    return locked_date.isoformat() + " (date-only; strictly earlier UTC date)"
 
 
 def main() -> int:
@@ -43,29 +62,25 @@ def main() -> int:
         source_status = response.status
 
     digest = hashlib.sha256(raw).hexdigest()
-    text = raw.decode("utf-8-sig")
-    rows = list(csv.DictReader(text.splitlines()))
+    rows = list(csv.DictReader(raw.decode("utf-8-sig").splitlines()))
     headers = set(rows[0].keys()) if rows else set()
     missing = sorted(REQUIRED - headers)
     if missing:
         raise SystemExit(f"SCHEMA_UNVERIFIED: missing columns: {missing}")
 
-    checked = []
-    rejected = []
+    checked, rejected = [], []
     for i, row in enumerate(rows, start=2):
         try:
-            kickoff = parse_time(row["kickoff"])
-            locked = parse_time(row["lockedOn"])
+            kickoff = parse_kickoff(row["kickoff"])
+            lock_evidence = validate_lock(row["lockedOn"], kickoff)
             probs = [float(row["pHome"]), float(row["pDraw"]), float(row["pAway"])]
             if any(not math.isfinite(p) or p < 0 or p > 1 for p in probs):
                 raise ValueError("invalid probability")
             if abs(sum(probs) - 1.0) > 0.015:
                 raise ValueError("probabilities do not sum to 1")
-            if locked >= kickoff:
-                raise ValueError("prediction lock is not strictly pre-kickoff")
             item = dict(row)
             item["_kickoff_utc"] = kickoff.isoformat()
-            item["_locked_utc"] = locked.isoformat()
+            item["_lock_evidence"] = lock_evidence
             item["_probabilities"] = probs
             checked.append(item)
         except Exception as exc:
@@ -74,19 +89,14 @@ def main() -> int:
     settled = [r for r in checked if r["result"].strip().lower() in OUTCOMES]
     n = len(settled)
     accuracy = sum(r["modelPick"].strip().lower() == r["result"].strip().lower() for r in settled) / n if n else None
-    brier = None
-    logloss = None
+    brier = logloss = None
     if n:
-        brier_sum = 0.0
-        log_sum = 0.0
+        brier_sum = log_sum = 0.0
         for r in settled:
-            actual = r["result"].strip().lower()
-            p = r["_probabilities"]
+            actual, p = r["result"].strip().lower(), r["_probabilities"]
             brier_sum += sum((p[j] - (1.0 if OUTCOMES[j] == actual else 0.0)) ** 2 for j in range(3))
-            actual_p = p[OUTCOMES.index(actual)]
-            log_sum += -math.log(max(actual_p, 1e-15))
-        brier = brier_sum / n
-        logloss = log_sum / n
+            log_sum += -math.log(max(p[OUTCOMES.index(actual)], 1e-15))
+        brier, logloss = brier_sum / n, log_sum / n
 
     report = {
         "source": "The Open Model",
