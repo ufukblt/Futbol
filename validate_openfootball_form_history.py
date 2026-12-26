@@ -15,11 +15,24 @@ MIN_LAMBDA=0.15
 MAX_LAMBDA=4.0
 WINDOWS=3
 
-def load_results(path):
+def load_results(path, with_audit=False):
     rows=[]
+    source_rows=0
+    excluded_awarded=0
+    excluded_unverified_status=0
     with Path(path).open(encoding="utf-8-sig",newline="") as f:
-        for r in csv.DictReader(f):
+        reader=csv.DictReader(f)
+        has_status_column="result_status" in (reader.fieldnames or [])
+        for r in reader:
             if r.get("league") not in LEAGUES: continue
+            source_rows += 1
+            status=(r.get("result_status") or "").strip().upper()
+            if has_status_column and status == "AWARDED":
+                excluded_awarded += 1
+                continue
+            if has_status_column and status != "FINAL":
+                excluded_unverified_status += 1
+                continue
             rows.append({"date":date.fromisoformat(r["date"]),"league":r["league"],
                 "home":r["home"],"away":r["away"],"home_key":normalize_name(r["home"]),
                 "away_key":normalize_name(r["away"]),"hg":int(r["home_goals"]),
@@ -30,7 +43,10 @@ def load_results(path):
     found={r["league"] for r in rows}
     missing=sorted(set(LEAGUES)-found)
     if missing: raise ValueError(f"missing target leagues: {missing}")
-    return rows
+    audit={"source_rows":source_rows,"matches_loaded":len(rows),
+           "matches_excluded_awarded":excluded_awarded,
+           "matches_excluded_unverified_result_status":excluded_unverified_status}
+    return (rows,audit) if with_audit else rows
 
 def chronological_windows(details, expected_leagues, minimum=20):
     """Three contiguous date-cluster windows using prefix sums (O(D²), no date splits)."""
@@ -153,7 +169,7 @@ def evaluate_form_only(rows):
     return summary,{"form":scored}
 
 def validate(path,minimum=20):
-    rows=load_results(path)
+    rows,load_audit=load_results(path,with_audit=True)
     summary,details=evaluate_form_only(rows)
     form=details["form"]
     chunks,feasible,info=chronological_windows(details,LEAGUES,minimum)
@@ -168,7 +184,10 @@ def validate(path,minimum=20):
             "minimums_met":all(by_league[l]["matches"]>=minimum for l in LEAGUES)})
     passed=feasible and all(w["minimums_met"] for w in windows)
     return {"schema":"openfootball-form-only-validation-v2","source_file":Path(path).name,
-        "matches_loaded":len(rows),"scope":"OpenFootball scores only; Form model only; no xG/Harman; no canonical workbook writes",
+        "matches_loaded":len(rows),"source_rows":load_audit["source_rows"],
+        "matches_excluded_awarded":load_audit["matches_excluded_awarded"],
+        "matches_excluded_unverified_result_status":load_audit["matches_excluded_unverified_result_status"],
+        "scope":"OpenFootball scores only; Form model only; awarded/unverified results excluded; no xG/Harman; no canonical workbook writes",
         "overall_form":summary["form"],"partition":info,"windows":windows,
         "historical_three_window_gate":passed,"decision":"HISTORICAL_FORM_COHORT_PASS" if passed else "HOLD"}
 
