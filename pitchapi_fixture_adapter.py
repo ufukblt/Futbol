@@ -36,7 +36,12 @@ ALIASES={
  "internazionale":"inter","psg":"paris saint germain",
  "as monaco":"monaco","fc lorient":"lorient","losc lille":"lille",
  "olympique lyonnais":"lyon","olympique de marseille":"marseille",
- "stade rennais fc":"rennes"
+ "stade rennais fc":"rennes",
+ "stade brestois 29":"brest", "estac troyes":"troyes",
+ "aj auxerre":"auxerre", "toulouse fc":"toulouse",
+ "angers sco":"angers", "le mans fc":"le mans",
+ "rc strasbourg alsace":"strasbourg", "rc lens":"lens",
+ "havre athletic club":"le havre"
 }
 def parse_utc(v):
     if not v: return None
