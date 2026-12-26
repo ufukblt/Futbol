@@ -128,26 +128,35 @@ def choose_league(payload, canonical, aliases):
     return pool[0], "MATCHED"
 
 
-def collect(start: date, end: date, out: Path, api_key: str, max_events=40, delay=0.1):
+def collect(start: date, end: date, out: Path, api_key: str, max_events=40, delay=0.1, status="upcoming", max_events_per_league=None):
     if end < start:
         raise ValueError("--to must be on or after --from")
     if max_events < 1 or max_events > 200:
         raise ValueError("--max-events must be between 1 and 200")
+    if status not in {"upcoming", "finished", "all"}:
+        raise ValueError("--status must be upcoming, finished, or all")
+    if max_events_per_league is not None and (max_events_per_league < 1 or max_events_per_league > 50):
+        raise ValueError("--max-events-per-league must be between 1 and 50")
     out.mkdir(parents=True, exist_ok=True)
     manifest = {
         "schema": "bsd-private-probe-v1",
         "created_at_utc": utc_now(),
         "window_utc": {"from": start.isoformat(), "to": end.isoformat()},
+        "fixture_status_filter": status,
+        "max_events_per_league": max_events_per_league,
         "provider": "Bzzoiro Sports Data",
         "raw_data_policy": "Raw BSD responses are temporary runner-local only; never commit or publish them.",
         "leagues": {}, "records": [], "errors": [], "events_seen": 0,
         "event_details": 0, "stats_available": 0, "shotmaps_nonempty": 0,
         "lineups_confirmed_both_sides": 0, "lineups_predicted": 0,
         "lineups_missing_or_partial": 0, "odds_consensus_available": 0,
+        "shotmap_shots_returned": 0, "shotmap_shots_with_nonnull_xg": 0,
+        "shotmap_xg_field_counts": {}, "shotmap_first_item_keys": [],
         "unavailable_players_nonempty": 0, "http_429": False,
     }
     seen_event_ids = set()
     event_count = 0
+    events_seen_by_league = Counter()
 
     def fetch(key, path):
         stamp = utc_now()
@@ -177,7 +186,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                 event_params = urlencode({
                     "league_id": league_id, "season_id": season_id,
                     "date_from": start.isoformat(), "date_to": end.isoformat(),
-                    "status": "upcoming", "limit": 200, "offset": 0,
+                    "status": status, "limit": 200, "offset": 0,
                 })
                 ep = fetch(f"events_{canonical}", "/events/?" + event_params)
                 events = items(ep)
@@ -187,10 +196,12 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                 }
                 for event in events:
                     event_id = get_id(event)
-                    if not event_id or event_id in seen_event_ids or event_count >= max_events:
+                    if (not event_id or event_id in seen_event_ids or event_count >= max_events or
+                        (max_events_per_league is not None and events_seen_by_league[canonical] >= max_events_per_league)):
                         continue
                     seen_event_ids.add(event_id)
                     event_count += 1
+                    events_seen_by_league[canonical] += 1
                     manifest["events_seen"] += 1
                     try:
                         detail = fetch(f"event_{event_id}_detail", f"/events/{event_id}/")
@@ -206,6 +217,27 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                         shotmap = stats_obj.get("shotmap")
                         if isinstance(shotmap, list) and shotmap:
                             manifest["shotmaps_nonempty"] += 1
+                            manifest["shotmap_shots_returned"] += len(shotmap)
+                            if not manifest["shotmap_first_item_keys"] and isinstance(shotmap[0], dict):
+                                manifest["shotmap_first_item_keys"] = sorted(str(k) for k in shotmap[0].keys())
+                            xg_fields = ("xg", "expected_goals", "expectedGoals", "shot_xg", "xG")
+                            field_counts = Counter(manifest["shotmap_xg_field_counts"])
+                            for shot in shotmap:
+                                if not isinstance(shot, dict):
+                                    continue
+                                for field in xg_fields:
+                                    value = shot.get(field)
+                                    if value is None or isinstance(value, bool):
+                                        continue
+                                    try:
+                                        numeric = float(value)
+                                    except (TypeError, ValueError):
+                                        continue
+                                    if numeric >= 0:
+                                        field_counts[field] += 1
+                                        manifest["shotmap_shots_with_nonnull_xg"] += 1
+                                        break
+                            manifest["shotmap_xg_field_counts"] = dict(field_counts)
                         lineup = fetch(f"event_{event_id}_lineups", f"/events/{event_id}/lineups/")
                         lineup_obj = object_data(lineup)
                         status = str(lineup_obj.get("lineup_status") or "").casefold()
@@ -252,6 +284,8 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
     summary = {k: manifest[k] for k in (
         "created_at_utc", "completed_at_utc", "window_utc", "leagues",
         "events_seen", "event_details", "stats_available", "shotmaps_nonempty",
+        "shotmap_shots_returned", "shotmap_shots_with_nonnull_xg",
+        "shotmap_xg_field_counts", "shotmap_first_item_keys", "fixture_status_filter",
         "lineups_confirmed_both_sides", "lineups_predicted",
         "lineups_missing_or_partial", "odds_consensus_available",
         "unavailable_players_nonempty", "http_429", "acceptance",
@@ -269,13 +303,15 @@ def main():
     p.add_argument("--to", dest="end", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--max-events", type=int, default=40)
+    p.add_argument("--max-events-per-league", type=int, default=None)
+    p.add_argument("--status", choices=("upcoming", "finished", "all"), default="upcoming")
     p.add_argument("--delay", type=float, default=0.1)
     args = p.parse_args()
     key = os.environ.get("BSD_API_KEY", "").strip()
     if not key:
         raise SystemExit("BSD_API_KEY is required; never place it in repository files or chat.")
     result = collect(date.fromisoformat(args.start), date.fromisoformat(args.end),
-                     Path(args.out), key, args.max_events, args.delay)
+                     Path(args.out), key, args.max_events, args.delay, args.status, args.max_events_per_league)
     if result["http_429"]:
         raise SystemExit("BSD_RATE_LIMIT: stopped without retrying or exceeding provider limits.")
     if not result["acceptance"]["all_five_leagues_resolved"]:
