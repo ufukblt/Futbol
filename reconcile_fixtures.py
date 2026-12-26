@@ -26,6 +26,14 @@ KNOWN_STALE_FIXTURE_OVERRIDES = {
         "official_source_url": "https://www.laliga.com/es-MA/partido/temporada-2026-2027-laliga-ea-sports-valencia-cf-malaga-cf-19",
         "previous_schedule_source_url": "https://www.malagahoy.es/malaga_cf/horarios-tv-jornada-19-primera_0_2008752566.html",
         "note": "Open-Matchday Jan 9 18:30 is stale; official LaLiga page lists Jan 10 15:15. Excluded because timezone-normalized official kickoff is not independently reconciled to ESPN within the 5-minute tolerance."
+    },
+    ("Ligue 1", "2027-02-05", "parissaintgermain", "olympiquedemarseille"): {
+        "status": "STALE_SOURCE_SUPERSEDED",
+        "official_date": "2027-02-07",
+        "official_time_local": "20:45",
+        "official_source_url": "https://www.lfp.fr/assets/L1_MD_2627_CALENDRIER_SOMBRE_920e8f5afd.pdf#page=2",
+        "previous_schedule_source_url": "https://www.psg.fr/en/mens-football/fixtures/season/2026-27",
+        "note": "Open-Matchday Feb 5 record is stale; official LFP calendar and PSG fixture page list the Ligue 1 match on Feb 7. Excluded rather than guessing a corrected kickoff."
     }
 }
 
