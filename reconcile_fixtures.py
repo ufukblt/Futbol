@@ -2,6 +2,7 @@
 """Conservative fixture reconciliation using explicit league-scoped team aliases."""
 from __future__ import annotations
 import csv, json, unicodedata
+from collections import Counter
 from datetime import datetime, date, timedelta, timezone
 from pathlib import Path
 
@@ -104,16 +105,27 @@ def main():
                     "note":"Exact team-pair/date match. ESPN supplies kickoff when Open-Matchday time is an unverified placeholder; otherwise retain and review the source time delta."})
     counts={}
     for r in records: counts[r["status"]]=counts.get(r["status"],0)+1
+    kickoff_mismatches=[
+        r for r in records
+        if r["status"]=="MATCHED" and r["kickoff_delta_minutes"] is not None
+        and abs(r["kickoff_delta_minutes"])>5
+    ]
+    mismatch_by_league=dict(Counter(r["league"] for r in kickoff_mismatches))
+    mismatch_examples=[{
+        "league":r["league"],"date":r["open_date"],"home":r["open_home"],"away":r["open_away"],
+        "open_matchday_time":r["open_time"],"espn_kickoff_utc":r["espn_kickoff_utc"],
+        "delta_minutes":r["kickoff_delta_minutes"],"time_status":r["kickoff_time_status"],
+    } for r in kickoff_mismatches[:10]]
     OUT.mkdir(exist_ok=True)
     stamp=now.strftime("%Y%m%dT%H%M%SZ")
     report={"schema":"fixture-reconciliation-v1","created_at_utc":now.isoformat(),
             "open_matchday_retrieved_at_utc":op.get("created_at_utc"),
             "espn_retrieved_at_utc":ep.get("created_at_utc"),
             "method":"Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping. Repeated 00:00/01:00 future-round times are marked unverified placeholders, not converted into a kickoff.",
-            "counts":counts,"total":len(records),"records":records}
+            "counts":counts,"total":len(records),"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"kickoff_mismatch_examples":mismatch_examples,"records":records}
     (OUT/f"{stamp}.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({"total":len(records),"counts":counts},ensure_ascii=False))
+    print(json.dumps({"total":len(records),"counts":counts,"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"kickoff_mismatch_examples":mismatch_examples},ensure_ascii=False))
     return 0
 
 if __name__=="__main__": raise SystemExit(main())
