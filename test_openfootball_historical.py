@@ -4,9 +4,17 @@ import json
 from unittest.mock import patch
 from urllib.error import HTTPError
 from io import BytesIO
-from openfootball_historical import parse_source_text, fetch_bytes
+from openfootball_historical import parse_source_text, fetch_bytes, SOURCES
 
 class OpenFootballHistoricalTests(unittest.TestCase):
+    def test_2025_26_prior_snapshots_precede_2026_27_first_target_kickoff(self):
+        first_target = "2026-08-15T00:00:00Z"
+        self.assertEqual(set(SOURCES), {"Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1"})
+        for league, (_, commit, path, commit_at) in SOURCES.items():
+            self.assertTrue(commit)
+            self.assertIn("2025-26", path)
+            self.assertLess(commit_at, first_target, league)
+
     def test_fetch_retries_transient_503_then_succeeds(self):
         response=BytesIO(b"verified")
         response.status=200
