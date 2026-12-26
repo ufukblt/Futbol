@@ -247,7 +247,7 @@ jobs:
       - name: Ingest immutable per-shot xG rows
         run: |
           set -euo pipefail
-          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ]; then
+          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ] || [ -f /tmp/pitchapi_live_probe/NO_COMPLETED_MATCHES_IN_WINDOW ]; then
             echo "PITCHAPI_SHOT_XG_INGEST: SKIPPED — no current-window shot rows." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
