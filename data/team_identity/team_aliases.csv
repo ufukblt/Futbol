@@ -1,97 +1,97 @@
 league_id,source_id,alias,team_id,valid_from,valid_to,status,evidence_url,observed_at_utc
-league:eng:premier-league,official:premierleague,AFC Bournemouth,team:ENG:afc-bournemouth,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Arsenal,team:ENG:arsenal,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Aston Villa,team:ENG:aston-villa,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Brentford,team:ENG:brentford,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Brighton & Hove Albion,team:ENG:brighton-hove-albion,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Chelsea,team:ENG:chelsea,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Coventry City,team:ENG:coventry-city,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Crystal Palace,team:ENG:crystal-palace,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Everton,team:ENG:everton,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Fulham,team:ENG:fulham,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Hull City,team:ENG:hull-city,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Ipswich Town,team:ENG:ipswich-town,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Leeds United,team:ENG:leeds-united,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Liverpool,team:ENG:liverpool,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Manchester City,team:ENG:manchester-city,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Manchester United,team:ENG:manchester-united,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Newcastle United,team:ENG:newcastle-united,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Nottingham Forest,team:ENG:nottingham-forest,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Sunderland,team:ENG:sunderland,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:eng:premier-league,official:premierleague,Tottenham Hotspur,team:ENG:tottenham-hotspur,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Athletic Club,team:ESP:athletic-club,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Atlético de Madrid,team:ESP:atletico-de-madrid,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,CA Osasuna,team:ESP:ca-osasuna,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Celta,team:ESP:rc-celta,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Deportivo Alavés,team:ESP:deportivo-alaves,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Elche CF,team:ESP:elche-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,FC Barcelona,team:ESP:fc-barcelona,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Getafe CF,team:ESP:getafe-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Levante UD,team:ESP:levante-ud,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Málaga CF,team:ESP:malaga-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,R. Racing Club,team:ESP:racing-club,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Rayo Vallecano,team:ESP:rayo-vallecano,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,RC Deportivo,team:ESP:rc-deportivo,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,RCD Espanyol de Barcelona,team:ESP:rcd-espanyol,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Real Betis,team:ESP:real-betis,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Real Madrid,team:ESP:real-madrid,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Real Sociedad,team:ESP:real-sociedad,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Sevilla FC,team:ESP:sevilla-fc,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Valencia CF,team:ESP:valencia-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:esp:la-liga,official:laliga,Villarreal CF,team:ESP:villarreal-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,FC Bayern München,team:DEU:fc-bayern-munchen,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,Borussia Dortmund,team:DEU:borussia-dortmund,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,RB Leipzig,team:DEU:rb-leipzig,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,VfB Stuttgart,team:DEU:vfb-stuttgart,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,TSG Hoffenheim,team:DEU:tsg-hoffenheim,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,Bayer 04 Leverkusen,team:DEU:bayer-04-leverkusen,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,Sport-Club Freiburg,team:DEU:sc-freiburg,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,Eintracht Frankfurt,team:DEU:eintracht-frankfurt,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,FC Augsburg,team:DEU:fc-augsburg,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,1. FSV Mainz 05,team:DEU:mainz-05,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,1. FC Union Berlin,team:DEU:union-berlin,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,Borussia Mönchengladbach,team:DEU:borussia-monchengladbach,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,Hamburger SV,team:DEU:hamburger-sv,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,1. FC Köln,team:DEU:fc-koln,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,SV Werder Bremen,team:DEU:werder-bremen,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,FC Schalke 04,team:DEU:fc-schalke-04,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,SV Elversberg,team:DEU:sv-elversberg,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:deu:bundesliga,official:bundesliga,SC Paderborn 07,team:DEU:sc-paderborn-07,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Atalanta,team:ITA:atalanta,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Bologna,team:ITA:bologna,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Cagliari,team:ITA:cagliari,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Como,team:ITA:como,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Fiorentina,team:ITA:fiorentina,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Frosinone,team:ITA:frosinone,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Genoa,team:ITA:genoa,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Inter,team:ITA:inter,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Juventus,team:ITA:juventus,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Lazio,team:ITA:lazio,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Lecce,team:ITA:lecce,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Milan,team:ITA:milan,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Monza,team:ITA:monza,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Napoli,team:ITA:napoli,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Parma,team:ITA:parma,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Roma,team:ITA:roma,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Sassuolo,team:ITA:sassuolo,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Torino,team:ITA:torino,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Udinese,team:ITA:udinese,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:ita:serie-a,official:legaseriea,Venezia,team:ITA:venezia,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Angers SCO,team:FRA:angers-sco,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,AJ Auxerre,team:FRA:aj-auxerre,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Stade Brestois 29,team:FRA:stade-brestois-29,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Le Havre AC,team:FRA:le-havre-ac,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Le Mans FC,team:FRA:le-mans-fc,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,RC Lens,team:FRA:rc-lens,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,FC Lorient,team:FRA:fc-lorient,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,LOSC Lille,team:FRA:losc-lille,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Olympique Lyonnais,team:FRA:olympique-lyonnais,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Olympique de Marseille,team:FRA:olympique-de-marseille,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,AS Monaco,team:FRA:as-monaco,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,OGC Nice,team:FRA:ogc-nice,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Paris FC,team:FRA:paris-fc,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Paris Saint-Germain,team:FRA:paris-saint-germain,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Stade Rennais FC,team:FRA:stade-rennais-fc,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,RC Strasbourg Alsace,team:FRA:rc-strasbourg-alsace,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,Toulouse FC,team:FRA:toulouse-fc,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
-league:fra:ligue-1,official:ligue1,ESTAC Troyes,team:FRA:estac-troyes,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-27T02:14:50+03:00
+league:eng:premier-league,official:premierleague,AFC Bournemouth,team:ENG:afc-bournemouth,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Arsenal,team:ENG:arsenal,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Aston Villa,team:ENG:aston-villa,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Brentford,team:ENG:brentford,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Brighton & Hove Albion,team:ENG:brighton-hove-albion,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Chelsea,team:ENG:chelsea,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Coventry City,team:ENG:coventry-city,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Crystal Palace,team:ENG:crystal-palace,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Everton,team:ENG:everton,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Fulham,team:ENG:fulham,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Hull City,team:ENG:hull-city,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Ipswich Town,team:ENG:ipswich-town,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Leeds United,team:ENG:leeds-united,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Liverpool,team:ENG:liverpool,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Manchester City,team:ENG:manchester-city,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Manchester United,team:ENG:manchester-united,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Newcastle United,team:ENG:newcastle-united,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Nottingham Forest,team:ENG:nottingham-forest,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Sunderland,team:ENG:sunderland,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:eng:premier-league,official:premierleague,Tottenham Hotspur,team:ENG:tottenham-hotspur,2026-07-01,,VERIFIED,https://www.premierleague.com/en/news/4365156,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Athletic Club,team:ESP:athletic-club,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Atlético de Madrid,team:ESP:atletico-de-madrid,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,CA Osasuna,team:ESP:ca-osasuna,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Celta,team:ESP:rc-celta,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Deportivo Alavés,team:ESP:deportivo-alaves,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Elche CF,team:ESP:elche-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,FC Barcelona,team:ESP:fc-barcelona,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Getafe CF,team:ESP:getafe-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Levante UD,team:ESP:levante-ud,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Málaga CF,team:ESP:malaga-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,R. Racing Club,team:ESP:racing-club,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Rayo Vallecano,team:ESP:rayo-vallecano,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,RC Deportivo,team:ESP:rc-deportivo,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,RCD Espanyol de Barcelona,team:ESP:rcd-espanyol,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Real Betis,team:ESP:real-betis,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Real Madrid,team:ESP:real-madrid,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Real Sociedad,team:ESP:real-sociedad,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Sevilla FC,team:ESP:sevilla-fc,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Valencia CF,team:ESP:valencia-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:esp:la-liga,official:laliga,Villarreal CF,team:ESP:villarreal-cf,2026-07-01,,VERIFIED,https://www.laliga.com/en-NL/laliga-easports/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,FC Bayern München,team:DEU:fc-bayern-munchen,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,Borussia Dortmund,team:DEU:borussia-dortmund,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,RB Leipzig,team:DEU:rb-leipzig,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,VfB Stuttgart,team:DEU:vfb-stuttgart,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,TSG Hoffenheim,team:DEU:tsg-hoffenheim,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,Bayer 04 Leverkusen,team:DEU:bayer-04-leverkusen,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,Sport-Club Freiburg,team:DEU:sc-freiburg,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,Eintracht Frankfurt,team:DEU:eintracht-frankfurt,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,FC Augsburg,team:DEU:fc-augsburg,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,1. FSV Mainz 05,team:DEU:mainz-05,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,1. FC Union Berlin,team:DEU:union-berlin,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,Borussia Mönchengladbach,team:DEU:borussia-monchengladbach,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,Hamburger SV,team:DEU:hamburger-sv,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,1. FC Köln,team:DEU:fc-koln,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,SV Werder Bremen,team:DEU:werder-bremen,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,FC Schalke 04,team:DEU:fc-schalke-04,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,SV Elversberg,team:DEU:sv-elversberg,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:deu:bundesliga,official:bundesliga,SC Paderborn 07,team:DEU:sc-paderborn-07,2026-07-01,,VERIFIED,https://www.bundesliga.com/en/bundesliga/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Atalanta,team:ITA:atalanta,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Bologna,team:ITA:bologna,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Cagliari,team:ITA:cagliari,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Como,team:ITA:como,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Fiorentina,team:ITA:fiorentina,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Frosinone,team:ITA:frosinone,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Genoa,team:ITA:genoa,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Inter,team:ITA:inter,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Juventus,team:ITA:juventus,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Lazio,team:ITA:lazio,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Lecce,team:ITA:lecce,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Milan,team:ITA:milan,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Monza,team:ITA:monza,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Napoli,team:ITA:napoli,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Parma,team:ITA:parma,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Roma,team:ITA:roma,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Sassuolo,team:ITA:sassuolo,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Torino,team:ITA:torino,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Udinese,team:ITA:udinese,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:ita:serie-a,official:legaseriea,Venezia,team:ITA:venezia,2026-07-01,,VERIFIED,https://en.legaseriea.it/serie-a/statistiche/clubs,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Angers SCO,team:FRA:angers-sco,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,AJ Auxerre,team:FRA:aj-auxerre,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Stade Brestois 29,team:FRA:stade-brestois-29,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Le Havre AC,team:FRA:le-havre-ac,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Le Mans FC,team:FRA:le-mans-fc,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,RC Lens,team:FRA:rc-lens,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,FC Lorient,team:FRA:fc-lorient,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,LOSC Lille,team:FRA:losc-lille,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Olympique Lyonnais,team:FRA:olympique-lyonnais,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Olympique de Marseille,team:FRA:olympique-de-marseille,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,AS Monaco,team:FRA:as-monaco,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,OGC Nice,team:FRA:ogc-nice,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Paris FC,team:FRA:paris-fc,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Paris Saint-Germain,team:FRA:paris-saint-germain,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Stade Rennais FC,team:FRA:stade-rennais-fc,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,RC Strasbourg Alsace,team:FRA:rc-strasbourg-alsace,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,Toulouse FC,team:FRA:toulouse-fc,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
+league:fra:ligue-1,official:ligue1,ESTAC Troyes,team:FRA:estac-troyes,2026-07-01,,VERIFIED,https://ligue1.com/fr/competitions/ligue1mcdonalds/standings,2026-12-26T23:14:50Z
