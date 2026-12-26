@@ -110,7 +110,7 @@ jobs:
           PY
           if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ] || [ -f /tmp/pitchapi_live_probe/NO_COMPLETED_MATCHES_IN_WINDOW ]; then
             python - <<'PY'
-          import json
+          import json, pathlib
           from datetime import datetime, timezone
           payload={'schema':'pitchapi-match-team-xg-v1',
                    'created_at_utc':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),
