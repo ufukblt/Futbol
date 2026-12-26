@@ -110,8 +110,8 @@ The three-window historical Form cohort now passes. Final Phase 1 acceptance sti
 
 - Added canonical identity resolver and populated 2026/27 official roster files.
 - Added a read-only GitHub Actions identity test workflow.
-- Identity + Football Charts safety workflow run 52017128805: success (17 tests; 96 teams, 96 aliases and 96 season memberships; registry PASS).
-- Existing Python regression workflow run 52017128821: success, including current and multi-season OpenFootball five-league validation.
+- Identity + Football Charts safety workflow run 52017866415: success (18 tests; 96 teams, 96 official aliases and 96 season memberships; registry PASS; StrikerAPI no-schedule guard PASS).
+- Existing Python regression workflow run 52017866402: success, including current and multi-season OpenFootball five-league validation (21,042 eligible results; 3 chronological windows).
 - No database schema migration is applied.
 - No user secret or paid provider is used.
 - The legacy StrikerAPI workflow's monthly schedule was removed on this branch and all provider calls now require the explicit repository variable ENABLE_STRIKERAPI_PAID_CALLS=true. The main branch remains unchanged until PR #63 is merged; its existing monthly schedule is therefore still active until then.
