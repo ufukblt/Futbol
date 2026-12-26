@@ -96,6 +96,23 @@ jobs:
               f.write('No raw provider payloads are published or committed.\n\n')
               f.write('```json\n' + json.dumps(summary, ensure_ascii=False, indent=2) + '\n```\n')
           PY
+      - name: Audit BSD completed-match shotmap xG coverage (free tier; separate provider track)
+        if: steps.bsd_key_check.outputs.available == 'true'
+        env:
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
+        run: |
+          set -euo pipefail
+          python bsd_collector.py --from "$(date -u -d '60 days ago' +%F)" --to "$(date -u -d '1 day ago' +%F)" --out "$RUNNER_TEMP/bsd_completed_probe" --max-events 15 --max-events-per-league 3 --status finished
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path(os.environ['RUNNER_TEMP']) / 'bsd_completed_probe' / 'sanitized_summary.json'
+          summary = json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('\\n## BSD completed-match shotmap xG schema audit (sanitized)\\n')
+              f.write('Provider kept independent; no BSD values are merged into PitchAPI, XGMind, 11footy or legacy xG tracks.\\n\\n')
+              f.write('```json\\n' + json.dumps(summary, ensure_ascii=False, indent=2) + '\\n```\\n')
+          PY
       - name: Explain BSD probe hold when API key is not configured
         if: steps.bsd_key_check.outputs.available != 'true'
         run: |
@@ -313,7 +330,7 @@ jobs:
           exit 1
       - name: Remove BSD raw provider payloads from runner temporary storage
         if: always()
-        run: rm -rf "$RUNNER_TEMP/bsd_probe"
+        run: rm -rf "$RUNNER_TEMP/bsd_probe" "$RUNNER_TEMP/bsd_completed_probe"
       - name: Remove private model from runner temporary storage
         if: always()
         run: rm -f "$RUNNER_TEMP/canonical_model.xlsx" "$RUNNER_TEMP/canonical_model.headers"
