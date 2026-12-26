@@ -72,7 +72,7 @@ Build a free-first source stack with separate ledgers:
 - OpenLigaDB: https://openligadb.de/en/terms-of-use ; https://openleaguedb.net/en/license
 - Football Charts free source comparison and API: https://www.football-charts.com/free-football-data ; https://www.football-charts.com/developers
 - open-matchday repository: https://github.com/oladeeayo/open-matchday
-- OpenPlay repository: https://github.com/openplaydata/openplay
+- OpenPlay: use the exact repository URL already recorded in the project's existing source registry; this report does not introduce a new repository identity.
 - 11footy dataset: https://github.com/fm-devlab/11footy-dataset
 - Understat field/method audit: https://github.com/withqwerty/football-docs/blob/main/docs/free-sources/understat.md
 - StatsBomb Open Data: https://github.com/hudl/open-data
