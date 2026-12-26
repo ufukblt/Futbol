@@ -5,7 +5,7 @@ This is a score/results-only research source. It is never merged with xG or the
 canonical workbook. Repository commits are pinned for repeatable retrieval.
 """
 from __future__ import annotations
-import argparse, csv, hashlib, json, re, time, urllib.error, urllib.request
+import argparse, base64, csv, hashlib, json, os, re, time, urllib.error, urllib.request
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote, urlparse
