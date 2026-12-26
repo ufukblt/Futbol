@@ -57,7 +57,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "push" ] && python -c 'import json,os,sys; d=json.load(open(os.environ["GITHUB_EVENT_PATH"])); sys.exit(0 if "[pitchapi-backfill-once]" in d.get("head_commit",{}).get("message","") else 1)'; then
             # One-time, explicitly authorized recovery window. This branch marker is
             # used only on the repair merge; regular scheduled runs remain daily.
-            FROM_DATE="$(date -u -d '12 days ago' +%F)"
+            FROM_DATE="$(date -u -d '60 days ago' +%F)"
             TO_DATE="$(date -u +%F)"
           elif [ -n "${PITCHAPI_FROM_DATE:-}" ] || [ -n "${PITCHAPI_TO_DATE:-}" ]; then
             if [ -z "${PITCHAPI_FROM_DATE:-}" ] || [ -z "${PITCHAPI_TO_DATE:-}" ]; then
@@ -466,7 +466,24 @@ jobs:
             echo "No aggregate pipeline summary changes."
           else
             git commit -m "Add sanitized PitchAPI pipeline status"
-            git push
+            pushed=false
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "WARNING: sanitized report rebase conflict; run summary remains in GitHub Actions logs."
+                break
+              fi
+              if git push origin HEAD:main; then
+                pushed=true
+                break
+              fi
+              echo "WARNING: concurrent main update during report push (attempt $attempt/3)."
+              sleep 2
+            done
+            if [ "$pushed" != true ]; then
+              echo "WARNING: sanitized report could not be committed after retries; pipeline data processing result is unchanged."
+            fi
           fi
 
       - name: Remove temporary raw provider payloads
