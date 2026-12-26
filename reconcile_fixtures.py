@@ -83,18 +83,25 @@ def main():
                 elif any(e["league"]==rec.get("league") and (e["home_n"]==team_key(rec.get("league"),h) or e["away_n"]==team_key(rec.get("league"),h) or e["home_n"]==team_key(rec.get("league"),a) or e["away_n"]==team_key(rec.get("league"),a)) for e in espn_events):
                     status="TEAM_PAIR_UNMATCHED"
                 time_delta=None
-                if chosen and row.get("time"):
+                kickoff_time_status="UNAVAILABLE"
+                if chosen and row.get("time")=="01:00":
+                    # Repeated 01:00 across an entire future matchweek is a source placeholder,
+                    # not a verified kickoff. Keep ESPN time as the time source; do not compare.
+                    kickoff_time_status="UNVERIFIED_PLACEHOLDER"
+                elif chosen and row.get("time"):
                     try:
                         # Open-Matchday specifies fixed UTC+1 (CET-1 convention); convert to UTC.
                         local=datetime.fromisoformat(f"{row['date']}T{row['time']}:00").replace(tzinfo=timezone(timedelta(hours=1)))
                         time_delta=round((chosen["dt"]-local.astimezone(timezone.utc)).total_seconds()/60)
-                    except Exception: pass
+                        kickoff_time_status="VERIFIED_COMPARABLE"
+                    except Exception:
+                        kickoff_time_status="UNVERIFIED_PARSE_ERROR"
                 records.append({"league":rec.get("league"),"open_date":row.get("date"),"open_time":row.get("time"),
                     "open_home":h,"open_away":a,"status":status,
                     "espn_event_id":chosen.get("id") if chosen else None,
                     "espn_kickoff_utc":chosen["dt"].isoformat() if chosen else None,
-                    "kickoff_delta_minutes":time_delta,
-                    "note":"Name/date candidate only; review kickoff delta and source differences before any model use."})
+                    "kickoff_delta_minutes":time_delta,"kickoff_time_status":kickoff_time_status,
+                    "note":"Exact team-pair/date match. ESPN supplies kickoff when Open-Matchday time is an unverified placeholder; otherwise retain and review the source time delta."})
     counts={}
     for r in records: counts[r["status"]]=counts.get(r["status"],0)+1
     OUT.mkdir(exist_ok=True)
@@ -102,7 +109,7 @@ def main():
     report={"schema":"fixture-reconciliation-v1","created_at_utc":now.isoformat(),
             "open_matchday_retrieved_at_utc":op.get("created_at_utc"),
             "espn_retrieved_at_utc":ep.get("created_at_utc"),
-            "method":"Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping.",
+            "method":"Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping. Repeated 01:00 future-round time is marked unverified placeholder, not converted into a kickoff.",
             "counts":counts,"total":len(records),"records":records}
     (OUT/f"{stamp}.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
