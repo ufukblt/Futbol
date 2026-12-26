@@ -150,7 +150,7 @@ These are candidate identities only. They do not assert official historical memb
 
 ## Historical team/season inventory — new implementation
 
-A read-only build step now runs after the pinned 60-file OpenFootball 2014/15–2025/26 collection. The latest candidate artifact (Actions run 52019451738; artifact SHA-256 `92d01352c979ce4143bab671f256445950e14b99dac5efda63bf1d75646e36ee`) contains 1,170 league/season/team-name rows across 12 seasons and all five leagues.
+A read-only build step now runs after the pinned 60-file OpenFootball 2014/15–2025/26 collection. The latest candidate artifact (Actions run 52019451738; artifact CSV SHA-256 `8f1524abe8a2cf6b4ce999d8f33c2c0537343afa9be82d8f81e34e655ae048eb`; summary JSON SHA-256 `59f9cc65c45514bf5e189a7db0cfaf9f0526a82d1e0577b7a5bc0624845f2877`) contains 1,170 league/season/team-name rows across 12 seasons and all five leagues.
 
 - 516 exact alias suggestions: 444 from VERIFIED current-season aliases and 72 from UNVERIFIED historical aliases.
 - 654 rows have no alias candidate; 0 ambiguous aliases.
