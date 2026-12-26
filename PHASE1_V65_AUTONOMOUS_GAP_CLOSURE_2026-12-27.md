@@ -19,10 +19,10 @@ Added:
 - `team_identity_registry.py`: strict league/source-scoped alias resolution; global team IDs are separate from league IDs; season membership is a separate relation; no fuzzy matching; missing/ambiguous records fail closed; same-team home/away fixtures are rejected.
 - `data/team_identity/league_registry.csv`: five stable league IDs.
 - `data/team_identity/team_registry.csv`, `team_aliases.csv`, `team_membership.csv`: typed ledgers.
-- `test_team_identity_registry.py`: nine isolated tests.
+- `test_team_identity_registry.py`: twelve isolated tests.
 - Updated the existing Python regression workflow to include the new test file.
 
-Validation: an isolated local test harness covering the nine committed test cases passed 9/9. A GitHub Actions run for the PR was not returned by the available run lookup at checkpoint time; therefore CI status is **NOT YET VERIFIED**.
+Validation: an isolated local test harness covering the twelve committed test cases passed 12/12. The tests cover validity windows, timezone-aware provenance timestamps, duplicate/ambiguous aliases and multi-season identity continuity. A GitHub Actions run for the PR was not returned by the available run lookup at checkpoint time; therefore CI status is **NOT YET VERIFIED**.
 
 Important limitation: team, alias and membership ledgers are header-only. No team IDs or memberships were fabricated from conflicting or unverified cached standings. The registry is a working foundation, not completion of the five-league team roster gate. Official team records, source aliases and promotion/relegation history still need evidence-backed population.
 
