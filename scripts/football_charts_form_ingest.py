@@ -111,10 +111,6 @@ def main():
             if kickoff_dt.tzinfo is None:
                 raise SystemExit(f"NAIVE_KICKOFF:{league_code}:{match_id}")
             ht_home, ht_away = parse_optional_ht(match.get("ht_result"))
-            match["__parsed_home_goals"] = home_goals
-            match["__parsed_away_goals"] = away_goals
-            match["__parsed_ht_home_goals"] = ht_home
-            match["__parsed_ht_away_goals"] = ht_away
         league_batches.append({
             "league": league_name,
             "league_code": league_code,
