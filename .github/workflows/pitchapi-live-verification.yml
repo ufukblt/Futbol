@@ -9,6 +9,8 @@ on:
       - 'reconcile_fixtures.py'
       - 'pitchapi_preflight.py'
       - 'merge_pitchapi_history.py'
+      - 'test_pitchapi_history_merge.py'
+      - 'supabase/functions/pitchapi-history-read/index.ts'
   # One-time push execution is guarded by a commit-message marker; regular runs remain scheduled/manual.
 # V155 controlled verification: bounded daily window, private Supabase only, no raw public artifacts.
   workflow_dispatch:
