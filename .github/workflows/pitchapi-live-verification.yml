@@ -1,5 +1,6 @@
 name: PitchAPI verified xG ingestion
 # One-time controlled verification: use this commit marker to run the bounded daily window.
+# V5 live OIDC verification checkpoint: 2026-12-26; keep the bounded recovery guard intact.
 on:
   push:
     paths:
