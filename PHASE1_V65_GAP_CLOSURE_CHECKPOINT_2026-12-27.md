@@ -162,6 +162,24 @@ A read-only build step now runs after the pinned 60-file OpenFootball 2014/15–
 
 The workflow is configured with cron `15 3 * * *`, equivalent to 06:15 Europe/Istanbul. At the audit time 2026-12-27 01:48:52 Europe/Istanbul (UTC+3), the next 06:15 run had not yet occurred. The latest observed scheduled PitchAPI run was 2026-12-25 17:03 Istanbul and failed before lock storage; the pipeline summary showed 0 new locks, 0 ready xG features, 29 unresolved team IDs, and 496 stale feature rejections. No 06:15 transfer completion is claimed. The V65 branch fixes the workflow's undefined `root` reference and ensures no-match/no-completed-match windows skip the hash audit rather than treating an empty lock payload as a successful verification. Static guard tests are included.
 
+## GitHub Actions security sweep
+
+A scan of all 34 workflow YAML files found four workflow permission/write issues:
+- daily-free-snapshot.yml was scheduled four times daily and committed hash-only evidence directly to main. V65 changes it to contents:read and a 30-day Actions artifact.
+- pitchapi-live-verification.yml was scheduled daily at 06:15 Istanbul and committed a sanitized summary to main. V65 changes it to contents:read and artifact-only; also fixes its root/no-match bug.
+- openplay-release-audit.yml committed a sanitized aggregate to main on push/manual runs. V65 removes the commit/push and retains the report as an artifact.
+- phase1-11footy-release-audit.yml had contents:write despite no git push; V65 reduces it to contents:read.
+
+The only remaining workflow with direct main write on the V65 branch is phase1-sanitize-public-data.yml. It is an emergency security sanitizer that removes raw provider exports, XGMind scorecards, forecast locks and post-match audit values from public main; it is push/manual-only, not scheduled. It was deliberately preserved as a privacy safeguard rather than disabled without a replacement.
+
+Other scheduled workflows reviewed:
+- PitchAPI lineup snapshots: 06:45, 12:45, 18:45, 00:45 Istanbul; no direct main writes.
+- XGMind archive ingest: 06:17 Istanbul; separate provider namespace, no direct main writes.
+- Football Charts Form ingest: 09:25 Istanbul; safe skip without secret, no direct main writes.
+- StrikerAPI monthly workflow: main still has 09:15 Istanbul on day 1; V65 branch removes the schedule and requires ENABLE_STRIKERAPI_PAID_CALLS=true.
+
+All V65 workflow permission changes are branch-only. Main remains unchanged until PR #63 is reviewed/merged. Full scan notes are in PHASE1_V65_WORKFLOW_SECURITY_AUDIT_2026-12-27.md.
+
 ## Remaining Phase 1 gates
 
 1. Independently verify the 1,170 historical team/season candidates and promotion/relegation timelines; only the 96 2026/27 memberships are currently VERIFIED.
