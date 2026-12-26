@@ -42,8 +42,12 @@ def build_inventory(results: list[dict[str, str]], aliases: list[dict[str, str]]
     for (league, season, team), appearances in sorted(counts.items()):
         code = LEAGUE_CODES[league]
         candidates = alias_index.get((code, normalize_alias(team)), set())
-        resolved = next(iter(candidates)) if len(candidates) == 1 else ""
-        identity_status = "VERIFIED" if resolved else "UNVERIFIED"
+        candidate_id = next(iter(candidates)) if len(candidates) == 1 else ""
+        candidate_status = "UNIQUE_ALIAS_CANDIDATE" if candidate_id else ("AMBIGUOUS_ALIAS" if candidates else "NO_ALIAS")
+        # A current-season alias is not proof of historical identity. Keep the
+        # canonical ID blank until a season-specific independent cross-check.
+        resolved = ""
+        identity_status = "UNVERIFIED"
         output.append({
             "league": league,
             "league_code": code,
@@ -54,6 +58,8 @@ def build_inventory(results: list[dict[str, str]], aliases: list[dict[str, str]]
             "away_appearances": str(appearances["away"]),
             "total_appearances": str(appearances["home"] + appearances["away"]),
             "canonical_team_id": resolved,
+            "candidate_team_id": candidate_id,
+            "candidate_identity_status": candidate_status,
             "identity_status": identity_status,
             "membership_status": "UNVERIFIED",
             "membership_evidence": "OpenFootball CC0 results participation only; independent season roster cross-check required",
@@ -84,8 +90,11 @@ def main() -> int:
     print(json.dumps({
         "status": "PASS" if rows else "EMPTY",
         "historical_team_season_rows": len(rows),
-        "canonical_identity_resolved": sum(r["identity_status"] == "VERIFIED" for r in rows),
-        "canonical_identity_unverified": sum(r["identity_status"] != "VERIFIED" for r in rows),
+        "canonical_identity_resolved": 0,
+        "unique_alias_candidates": sum(r["candidate_identity_status"] == "UNIQUE_ALIAS_CANDIDATE" for r in rows),
+        "ambiguous_aliases": sum(r["candidate_identity_status"] == "AMBIGUOUS_ALIAS" for r in rows),
+        "no_alias_candidates": sum(r["candidate_identity_status"] == "NO_ALIAS" for r in rows),
+        "canonical_identity_unverified": len(rows),
         "historical_membership_verified": 0,
         "historical_membership_unverified": len(rows),
         "csv_sha256": hashlib.sha256(args.out.read_bytes()).hexdigest(),
