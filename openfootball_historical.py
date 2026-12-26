@@ -53,8 +53,8 @@ def parse_source_text(text: str, league: str, season_start: int = 2025, season_l
         # OpenFootball marks some awarded/forfeit results with a trailing
         # [awarded] token. Strip only that terminal marker before parsing so it
         # cannot be misread as a team name or merged into the home-team field.
-        awarded = bool(re.search(r"\\s+\\[awarded\\]\\s*$", raw, flags=re.IGNORECASE))
-        match_line = re.sub(r"\\s+\\[awarded\\]\\s*$", "", raw, flags=re.IGNORECASE)
+        awarded = bool(re.search(r"\s+\[awarded\]\s*$", raw, flags=re.IGNORECASE))
+        match_line = re.sub(r"\s+\[awarded\]\s*$", "", raw, flags=re.IGNORECASE)
         legacy=MATCH_RE_V.match(match_line)
         if legacy:
             home,away,hg,ag=legacy.groups()
