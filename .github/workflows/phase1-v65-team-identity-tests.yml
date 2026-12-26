@@ -11,6 +11,7 @@ on:
       - ".github/workflows/private-strikerapi-results-fixtures.yml"
       - "test_workflow_no_strikerapi_auto_schedule.py test_pitchapi_live_workflow_guards.py"
       - ".github/workflows/pitchapi-live-verification.yml"
+      - ".github/workflows/daily-free-snapshot.yml"
       - "test_pitchapi_live_workflow_guards.py"
       - ".github/workflows/football-charts-form-ingest.yml"
       - ".github/workflows/phase1-v65-team-identity-tests.yml"
