@@ -85,12 +85,17 @@ For the 350 matches with matching exact-hash shot payloads:
 ## Lineups and injuries
 
 Current read-only database counts:
-- 412 immutable PitchAPI lineup snapshots;
-- 53 distinct fixtures;
-- 7 distinct CONFIRMED_BOTH fixtures;
-- confirmed by league: La Liga 3, Premier League 2, Serie A 2, Bundesliga 0, Ligue 1 0;
+- 412 immutable PitchAPI lineup snapshots across 53 distinct fixtures and four leagues;
+- 7 distinct fixtures have both home and away sides marked confirmed;
+- Bundesliga: 73 snapshots / 9 fixtures, all predicted, 0 confirmed-both;
+- La Liga: 87 snapshots / 11 fixtures, 3 confirmed-both;
+- Premier League: 159 snapshots / 21 fixtures, 2 confirmed-both;
+- Serie A: 93 snapshots / 12 fixtures, 2 confirmed-both;
+- Ligue 1: 0 snapshots / 0 fixtures;
 - predicted lineups remain separate and do not count as confirmed;
 - no structured, rights-cleared injury/availability/suspension table is present.
+
+Added `PHASE1_V65_SOURCE_RIGHTS_AND_LINEUP_MATRIX_2026-12-27.md`, a five-league official-source matrix and rights assessment, plus `templates/manual_lineup_injury_evidence.csv` and a fail-closed validator. Official match-centre/team-sheet evidence is the free fallback; media/editorial probable XIs stay PREDICTED_LINEUP, injury reports remain CONFIRMED_INJURY only when the club/league explicitly confirms them, and unknowns stay UNKNOWN.
 
 No absence is inferred from missing reports. API-Football Free, Highlightly, ESPN unofficial endpoints and FotMob/SofaScore scraping remain excluded or research-only under the V174 rights decision. StrikerAPI remains no-new-calls due the user's cost constraint. Official league/club match centres are a manual evidence fallback only.
 
@@ -127,23 +132,25 @@ The historical 2014/15–2025/26 Form cohort passes three windows. If Phase 1 re
 
 The multi-season OpenFootball inventory surfaced 24 distinct Bundesliga source-name variants that were not covered by the current-season alias set. A fail-closed curated candidate set has now been added:
 - 13 additional country-scoped canonical team IDs for historical clubs absent from the 2026/27 roster (all status UNVERIFIED);
-- 22 exact Bundesliga source-name aliases, including alternate spellings and historic club labels (all status UNVERIFIED);
-- malformed parser strings such as combined fixture text and the literal "[awarded]" are deliberately not mapped.
+- 22 exact Bundesliga source-name aliases, including alternate spellings and historic club labels (all status UNVERIFIED).
 
-These are candidate identities only. They do not assert official historical membership, promotion/relegation dates, or full-season participation. The historical inventory builder now surfaces UNVERIFIED_ALIAS_CANDIDATE separately from unique verified alias candidates; it never writes a canonical ID for a historical row until independent season-specific evidence is available.
+A parser defect was also found in Bundesliga 2024/25: the trailing `[awarded]` token caused one forfeit result to be split into fake team names. The parser now strips only that terminal marker, preserves the actual home/away teams and score, and adds `result_status=AWARDED`. The five awarded results across the 60 source files are excluded from Form training/evaluation, while their fixture participation remains in the source candidate inventory. After correction, Bundesliga 2024/25 has exactly 18 team names in the source inventory; no combined fixture string or `[awarded]` pseudo-team remains.
+
+These are candidate identities only. They do not assert official historical membership, promotion/relegation dates, or full-season participation. The historical inventory builder surfaces verified-alias candidates and unverified-alias candidates separately; it never writes a canonical ID for a historical row until independent season-specific evidence is available.
 
 ## Historical team/season inventory — new implementation
 
-A new read-only build step, `build_historical_team_inventory.py`, now runs after the pinned 60-file OpenFootball 2014/15–2025/26 collection in Python regression CI. It creates a separate `historical_team_season_inventory.csv` inside the ephemeral multi-season artifact.
+A read-only build step now runs after the pinned 60-file OpenFootball 2014/15–2025/26 collection. The latest candidate artifact (Actions run 52019451738; artifact SHA-256 `92d01352c979ce4143bab671f256445950e14b99dac5efda63bf1d75646e36ee`) contains 1,170 league/season/team-name rows across 12 seasons and all five leagues.
 
-- One row per league / season / source team name, with home/away/total appearances.
-- Candidate team identity is looked up only through explicit league-scoped aliases.
-- Even a unique current-season alias is not promoted to a verified historical identity: canonical_team_id remains blank and identity_status stays UNVERIFIED until a season-specific independent cross-check.
-- Ambiguous and absent aliases are distinguished as AMBIGUOUS_ALIAS and NO_ALIAS.
-- Historical membership_status remains UNVERIFIED because OpenFootball results participation alone is not the independent official roster cross-check required for closure.
-- No historical team identity or promotion/relegation history is auto-accepted, and no 529-match or model data is changed.
+- 516 exact alias suggestions: 444 from VERIFIED current-season aliases and 72 from UNVERIFIED historical aliases.
+- 654 rows have no alias candidate; 0 ambiguous aliases.
+- Canonical historical assignments: 0; all 1,170 membership candidates remain UNVERIFIED until season-specific independent evidence is added.
+- Bundesliga contributes 216 team-season rows across 12 seasons; each season has 18 source team names after the awarded-result parser correction.
+- The inventory is a curation queue, not a historical verification claim. No 529-match or model data is changed.
 
-Four unit tests cover unique candidate aliases, ambiguous aliases, missing names, and fail-closed handling. The inventory is a curation queue, not a historical verification claim.
+## 06:15 Istanbul PitchAPI transfer schedule
+
+The workflow is configured with cron `15 3 * * *`, equivalent to 06:15 Europe/Istanbul. At the audit time 2026-12-27 01:34 Istanbul, the next 06:15 run had not yet occurred. The latest observed scheduled PitchAPI run was 2026-12-25 17:03 Istanbul and failed before lock storage; the pipeline summary showed 0 new locks, 0 ready xG features, 29 unresolved team IDs, and 496 stale feature rejections. No 06:15 transfer completion is claimed. The V65 branch fixes the workflow's undefined `root` reference and ensures no-match/no-completed-match windows skip the hash audit rather than treating an empty lock payload as a successful verification. Static guard tests are included.
 
 ## Remaining Phase 1 gates
 
