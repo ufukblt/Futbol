@@ -104,7 +104,7 @@ def collect(out_dir: Path, fetcher=fetch_bytes, first_season: int = FIRST_SEASON
     all_rows.sort(key=lambda r: (r["date"], r["league"], r["home"], r["away"]))
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / "openfootball_2014_15_to_2025_26_results.csv"
-    fields = ["date", "league", "home", "away", "home_goals", "away_goals", "source", "season"]
+    fields = ["date", "league", "home", "away", "home_goals", "away_goals", "result_status", "source", "season"]
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
