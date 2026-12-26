@@ -159,22 +159,45 @@ Deno.serve(async (req: Request) => {
           && exactShots.length === Number(latest.shots_total)
           && near(homeXg, Number(latest.home_xg))
           && near(awayXg, Number(latest.away_xg));
-        const versionAudit = versions.map(v => {
+        const versionMap = new Map<string, { shot_payload_sha256: string; match_payload_sha256: string; first_seen: string; last_seen: string; source_tables: Set<string> }>();
+        for (const v of versions) {
           const h = String(v.shot_payload_sha256 || "");
-          const exact = (shotRowsById.get(id) || []).filter(s => String(s.shot_payload_sha256) === h);
-          return {
-            shot_payload_sha256: h,
-            match_payload_sha256: String(v.match_payload_sha256 || ""),
-            observed_at_utc: String(v.observed_at_utc || ""),
-            source_table: String(v.__source_table || ""),
-            exact_hash_shot_rows: exact.length,
-            shot_details_available: exact.length > 0,
-          };
-        });
+          const mh = String(v.match_payload_sha256 || "");
+          const versionKey = h + ":" + mh;
+          const observed = String(v.observed_at_utc || "");
+          const existing = versionMap.get(versionKey);
+          if (existing) {
+            if (observed < existing.first_seen) existing.first_seen = observed;
+            if (observed > existing.last_seen) existing.last_seen = observed;
+            existing.source_tables.add(String(v.__source_table || ""));
+          } else {
+            versionMap.set(versionKey, {
+              shot_payload_sha256: h,
+              match_payload_sha256: mh,
+              first_seen: observed,
+              last_seen: observed,
+              source_tables: new Set([String(v.__source_table || "")]),
+            });
+          }
+        }
+        const versionAudit = [...versionMap.values()]
+          .sort((a,b) => a.first_seen.localeCompare(b.first_seen))
+          .map(v => {
+            const exact = (shotRowsById.get(id) || []).filter(s => String(s.shot_payload_sha256) === v.shot_payload_sha256);
+            return {
+              shot_payload_sha256: v.shot_payload_sha256,
+              match_payload_sha256: v.match_payload_sha256,
+              first_seen: v.first_seen,
+              last_seen: v.last_seen,
+              source_tables: [...v.source_tables].sort(),
+              exact_hash_shot_rows: exact.length,
+              shot_details_available: exact.length > 0,
+            };
+          });
         const audit = {
           match_id: id,
           decision: valid ? "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG" : "QUARANTINED_LATEST_VERSION_FAILED_EXACT_HASH_SHOT_AUDIT",
-          version_count: versions.length,
+          version_count: versionAudit.length,
           versions: versionAudit,
           selected_latest: { shot_payload_sha256: latestHash, match_payload_sha256: String(latest.match_payload_sha256 || ""), observed_at_utc: String(latest.observed_at_utc || "") },
           latest_validation: {
