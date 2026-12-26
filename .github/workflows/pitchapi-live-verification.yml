@@ -57,8 +57,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "push" ] && python -c 'import json,os,sys; d=json.load(open(os.environ["GITHUB_EVENT_PATH"])); sys.exit(0 if "[pitchapi-backfill-once]" in d.get("head_commit",{}).get("message","") else 1)'; then
             # One-time, explicitly authorized recovery window. This branch marker is
             # used only on the repair merge; regular scheduled runs remain daily.
-            FROM_DATE="2026-12-14"
-            TO_DATE="2026-12-25"
+            FROM_DATE="$(date -u -d '12 days ago' +%F)"
+            TO_DATE="$(date -u +%F)"
           elif [ -n "${PITCHAPI_FROM_DATE:-}" ] || [ -n "${PITCHAPI_TO_DATE:-}" ]; then
             if [ -z "${PITCHAPI_FROM_DATE:-}" ] || [ -z "${PITCHAPI_TO_DATE:-}" ]; then
               echo "Both from_date and to_date are required for a manual backfill." >&2
@@ -211,7 +211,7 @@ jobs:
       - name: Ingest verified xG into private Supabase
         run: |
           set -euo pipefail
-          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ]; then
+          if [ -f /tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW ] || [ -f /tmp/pitchapi_live_probe/NO_COMPLETED_MATCHES_IN_WINDOW ]; then
             echo "PITCHAPI_MATCH_XG_INGEST: SKIPPED — no completed matches in current window; historical merge may continue." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
