@@ -64,12 +64,13 @@ def _validate_evidence(rows: list[dict[str, str]], label: str) -> None:
             raise RegistryError(f"INVALID_OBSERVED_AT:{label}:{number}") from exc
         if observed.tzinfo is None or observed.utcoffset() is None:
             raise RegistryError(f"NAIVE_OBSERVED_AT:{label}:{number}")
-        try:
-            date.fromisoformat(row["valid_from"])
-            if row["valid_to"]:
-                date.fromisoformat(row["valid_to"])
-        except ValueError as exc:
-            raise RegistryError(f"INVALID_VALIDITY_DATE:{label}:{number}") from exc
+        if "valid_from" in row:
+            try:
+                date.fromisoformat(row["valid_from"])
+                if row.get("valid_to"):
+                    date.fromisoformat(row["valid_to"])
+            except ValueError as exc:
+                raise RegistryError(f"INVALID_VALIDITY_DATE:{label}:{number}") from exc
 
 
 def _active_on(row: dict[str, str], match_date: date) -> bool:
