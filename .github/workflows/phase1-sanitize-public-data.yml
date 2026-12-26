@@ -22,15 +22,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Remove raw provider exports from current public branch
+      - name: Remove raw provider exports and forecast values from current public branch
         run: |
           set -euo pipefail
           git config user.name 'futbol-data-bot'
           git config user.email 'futbol-data-bot@users.noreply.github.com'
-          git rm -r --ignore-unmatch data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard
+          git rm -r --ignore-unmatch data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard forecast_locks post_match_audits
           if git diff --cached --quiet; then
             echo "No tracked raw export paths remain."
             exit 0
           fi
-          git commit -m "security: remove raw provider exports from public branch"
+          git commit -m "security: remove raw exports and forecast values from public branch"
           git push origin HEAD:main
