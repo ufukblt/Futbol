@@ -25,6 +25,8 @@ jobs:
       - name: Validate independent 2025/26 five-league Form history
         run: python validate_openfootball_form_history.py --csv "$RUNNER_TEMP/openfootball_2025_26/openfootball_2025_26_results.csv" --out "$RUNNER_TEMP/openfootball_2025_26/form_validation.json" --min-per-league-window 20
       - name: Collect pinned five-league OpenFootball history 2014/15–2025/26
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python openfootball_multiseason.py --out "$RUNNER_TEMP/openfootball_multiseason"
       - name: Validate multi-season Form history with indivisible date clusters
         run: python validate_openfootball_form_history.py --csv "$RUNNER_TEMP/openfootball_multiseason/openfootball_2014_15_to_2025_26_results.csv" --out "$RUNNER_TEMP/openfootball_multiseason/form_validation.json" --min-per-league-window 20
