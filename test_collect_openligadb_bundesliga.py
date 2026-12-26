@@ -7,7 +7,7 @@ from openpyxl import Workbook, load_workbook
 
 from collect_openligadb_bundesliga import (
     openligadb_final_rows, espn_day_rows, reconcile_sources,
-    date_cluster_partition, compare_with_workbook, create_qa_workbook,
+    date_cluster_partition, compare_with_workbook, create_qa_workbook, normalized_team,
 )
 
 
@@ -48,6 +48,13 @@ def make_workbook(path, rows=()):
 
 
 class BundesligaSupplementTests(unittest.TestCase):
+    def test_explicit_espn_aliases_cover_promoted_bundesliga_clubs(self):
+        self.assertEqual(normalized_team("FC Cologne"), normalized_team("1. FC Köln"))
+        self.assertEqual(normalized_team("TSG Hoffenheim"), normalized_team("TSG 1899 Hoffenheim"))
+        self.assertEqual(normalized_team("SV Elversberg"), normalized_team("SV 07 Elversberg"))
+        self.assertEqual(normalized_team("Hamburg SV"), normalized_team("Hamburger SV"))
+        self.assertEqual(normalized_team("FC Bayern Munich"), normalized_team("FC Bayern München"))
+
     def test_openligadb_only_accepts_finished_matches_with_unique_final_score(self):
         rows = openligadb_final_rows([
             openliga_match(),
