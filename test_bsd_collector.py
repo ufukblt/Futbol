@@ -64,6 +64,11 @@ class BSDCollectorTests(unittest.TestCase):
             self.assertNotIn('"unavailable_players":', json.dumps(summary).casefold())
             self.assertEqual(summary["raw_payload_count"], 35)
 
+    def test_season_id_prefers_explicit_season_id_over_parent_id(self):
+        self.assertEqual(bc.get_season_id({"id": 1, "season_id": 2026}), "2026")
+        self.assertEqual(bc.get_season_id({"id": 15}), "15")
+        self.assertIsNone(bc.get_season_id({}))
+
     def test_finished_probe_is_bounded_per_league_and_counts_shot_xg_fields(self):
         responses = []
         for index, (country, (name, aliases)) in enumerate(bc.TARGETS.items()):
