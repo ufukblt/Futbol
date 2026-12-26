@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run identity and free Form ingest tests
-        run: python -m unittest -v test_canonical_team_registry.py test_football_charts_form_ingest.py test_workflow_no_strikerapi_auto_schedule.py
+        run: python -m unittest -v test_canonical_team_registry.py test_football_charts_form_ingest.py test_workflow_no_strikerapi_auto_schedule.py test_pitchapi_live_workflow_guards.py
       - name: Validate populated 2026/27 registry
         run: |
           python canonical_team_registry.py \
