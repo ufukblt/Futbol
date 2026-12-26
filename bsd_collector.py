@@ -184,16 +184,27 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                 if not season_id:
                     manifest["leagues"][canonical] = {"status": "MISSING_CURRENT_SEASON_ID", "league_id": league_id}
                     continue
-                event_params = urlencode({
+                event_query = {
                     "league_id": league_id, "season_id": season_id,
                     "date_from": start.isoformat(), "date_to": end.isoformat(),
-                    "status": status, "limit": 200, "offset": 0,
-                })
-                ep = fetch(f"events_{canonical}", "/events/?" + event_params)
+                    "limit": 200, "offset": 0,
+                }
+                # The provider's finished-status server filter has returned empty
+                # lists for populated historical windows. For finished audits,
+                # fetch the bounded date range and apply the documented status
+                # values locally rather than treating empty as zero coverage.
+                if status == "upcoming":
+                    event_query["status"] = "upcoming"
+                ep = fetch(f"events_{canonical}", "/events/?" + urlencode(event_query))
                 events = items(ep)
+                if status == "finished":
+                    events = [e for e in events if str(e.get("status") or "").casefold() in {"finished", "ended", "full_time"}]
+                if status == "finished":
+                    events.sort(key=lambda e: str(e.get("date") or e.get("start_time") or e.get("kickoff") or ""), reverse=True)
                 manifest["leagues"][canonical] = {
                     "status": "MATCHED", "league_id": league_id,
                     "season_id": season_id, "events_returned": len(events),
+                    "status_filter_mode": "SERVER_UPCOMING" if status == "upcoming" else "CLIENT_SIDE_STATUS",
                 }
                 for event in events:
                     event_id = get_id(event)
