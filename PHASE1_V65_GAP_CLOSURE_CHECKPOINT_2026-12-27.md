@@ -117,6 +117,19 @@ The three-window historical Form cohort now passes. Final Phase 1 acceptance sti
 - No user secret or paid provider is used.
 - The legacy StrikerAPI workflow's monthly schedule was removed on this branch and all provider calls now require the explicit repository variable ENABLE_STRIKERAPI_PAID_CALLS=true. The main branch remains unchanged until PR #63 is merged; its existing monthly schedule is therefore still active until then.
 
+## Historical team/season inventory — new implementation
+
+A new read-only build step, `build_historical_team_inventory.py`, now runs after the pinned 60-file OpenFootball 2014/15–2025/26 collection in Python regression CI. It creates a separate `historical_team_season_inventory.csv` inside the ephemeral multi-season artifact.
+
+- One row per league / season / source team name, with home/away/total appearances.
+- Candidate team identity is looked up only through explicit league-scoped aliases.
+- Even a unique current-season alias is not promoted to a verified historical identity: canonical_team_id remains blank and identity_status stays UNVERIFIED until a season-specific independent cross-check.
+- Ambiguous and absent aliases are distinguished as AMBIGUOUS_ALIAS and NO_ALIAS.
+- Historical membership_status remains UNVERIFIED because OpenFootball results participation alone is not the independent official roster cross-check required for closure.
+- No historical team identity or promotion/relegation history is auto-accepted, and no 529-match or model data is changed.
+
+Four unit tests cover unique candidate aliases, ambiguous aliases, missing names, and fail-closed handling. The inventory is a curation queue, not a historical verification claim.
+
 ## Remaining Phase 1 gates
 
 1. Add and verify historical season memberships and promotion/relegation timelines for the required seasons.
