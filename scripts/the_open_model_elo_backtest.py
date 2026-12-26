@@ -66,21 +66,25 @@ def evaluate_match(row: dict, elo: dict[str, float]) -> dict:
     grid = score_grid(elo[home_key], elo[away_key])
     hg, ag = int(row["homeGoals"]), int(row["awayGoals"])
     exact_available = hg < 5 and ag < 5
-    exact_cells = [
-        (grid["grid_0_to_5plus"][h][a], h, a)
-        for h in range(5) for a in range(5)
-    ]
-    exact_cells.sort(reverse=True)
-    best_p, best_h, best_a = exact_cells[0]
-    ranked = [(h, a) for _, h, a in exact_cells]
+    ranked_all = sorted(
+        ((grid["grid_0_to_5plus"][h][a], h, a) for h in range(6) for a in range(6)),
+        reverse=True,
+    )
+    best_p, best_h, best_a = ranked_all[0]
+    ranked = [(h, a) for _, h, a in ranked_all]
     actual_probability = grid["grid_0_to_5plus"][hg][ag] if exact_available else None
+    predicted_exact = best_h < 5 and best_a < 5
+    within_one_goal = (
+        abs(best_h - hg) <= 1 and abs(best_a - ag) <= 1
+        if exact_available and predicted_exact else None
+    )
     return {
         "exact_available": exact_available,
         "actual_score_probability": actual_probability,
-        "top1_exact": exact_available and (best_h, best_a) == (hg, ag),
+        "top1_exact": exact_available and (hg, ag) in ranked[:1],
         "top3_exact": exact_available and (hg, ag) in ranked[:3],
         "top5_exact": exact_available and (hg, ag) in ranked[:5],
-        "within_one_goal": abs(best_h - hg) <= 1 and abs(best_a - ag) <= 1,
+        "within_one_goal": within_one_goal,
         "goal_abs_error_home": abs(grid["lambda_home"] - hg),
         "goal_abs_error_away": abs(grid["lambda_away"] - ag),
         "scoreline_nll": -math.log(max(actual_probability, 1e-15)) if exact_available else None,
@@ -94,13 +98,15 @@ def aggregate(items: list[dict]) -> dict:
     if not n:
         return {"n": 0}
     exact = [x for x in items if x["exact_available"]]
+    within = [x["within_one_goal"] for x in items if x["within_one_goal"] is not None]
     return {
         "n": n,
         "exact_score_n": len(exact),
+        "within_one_goal_n": len(within),
         "top1_exact_accuracy": sum(x["top1_exact"] for x in exact) / len(exact) if exact else None,
         "top3_exact_accuracy": sum(x["top3_exact"] for x in exact) / len(exact) if exact else None,
         "top5_exact_accuracy": sum(x["top5_exact"] for x in exact) / len(exact) if exact else None,
-        "within_one_goal_accuracy": sum(x["within_one_goal"] for x in items) / n,
+        "within_one_goal_accuracy": sum(within) / len(within) if within else None,
         "goal_mae_home": sum(x["goal_abs_error_home"] for x in items) / n,
         "goal_mae_away": sum(x["goal_abs_error_away"] for x in items) / n,
         "scoreline_log_loss": sum(x["scoreline_nll"] for x in exact) / len(exact) if exact else None,
