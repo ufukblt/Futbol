@@ -35,7 +35,6 @@ class BSDCollectorTests(unittest.TestCase):
         responses = []
         for country, (name, aliases) in bc.TARGETS.items():
             responses.extend([
-                {"results": [{"id": len(responses) + 1, "name": name}]},
                 {"data": {"id": 2026, "name": "2026/27", "is_current": True}},
                 {"results": [{"id": f"event-{country}", "status": "upcoming"}]},
                 {"data": {"id": f"event-{country}", "unavailable_players": []}},
@@ -55,14 +54,14 @@ class BSDCollectorTests(unittest.TestCase):
             self.assertEqual(result["lineups_confirmed_both_sides"], 5)
             self.assertEqual(result["shotmaps_nonempty"], 5)
             self.assertEqual(result["odds_consensus_available"], 5)
-            self.assertEqual(len(result["records"]), 35)
+            self.assertEqual(len(result["records"]), 30)
             for record in result["records"]:
                 self.assertEqual(len(record["sha256"]), 64)
                 self.assertTrue(Path(record["path"]).exists())
             summary = json.loads((Path(tmp) / "sanitized_summary.json").read_text())
             self.assertNotIn('"shotmap":', json.dumps(summary).casefold())
             self.assertNotIn('"unavailable_players":', json.dumps(summary).casefold())
-            self.assertEqual(summary["raw_payload_count"], 35)
+            self.assertEqual(summary["raw_payload_count"], 30)
 
     def test_season_id_prefers_explicit_season_id_over_parent_id(self):
         self.assertEqual(bc.get_season_id({"id": 1, "season_id": 2026}), "2026")
