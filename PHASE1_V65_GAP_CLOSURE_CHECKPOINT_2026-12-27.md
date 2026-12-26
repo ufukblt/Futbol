@@ -164,7 +164,7 @@ The workflow is configured with cron `15 3 * * *`, equivalent to 06:15 Europe/Is
 
 ## Remaining Phase 1 gates
 
-1. Add and verify historical season memberships and promotion/relegation timelines for the required seasons.
+1. Independently verify the 1,170 historical team/season candidates and promotion/relegation timelines; only the 96 2026/27 memberships are currently VERIFIED.
 2. The 39 Form-v2 lock names now resolve through verified aliases; create a separate append-only identity audit for those 39 locks without modifying the original rows, and ensure future lock ingestion writes canonical IDs directly. Provider-specific external team IDs and historical season mappings remain open.
 3. Reconcile all 447 current 60-day match snapshots; recover/resolve the 97 exact-hash shot payload gaps.
 4. If official-source cross-check is required for every 2014/15–2025/26 Bundesliga season, complete that season-by-season reconciliation; current 2026/27 126/126 OpenLigaDB/ESPN check and three-window Form validation already pass.
@@ -172,7 +172,7 @@ The workflow is configured with cron `15 3 * * *`, equivalent to 06:15 Europe/Is
 6. Build at least 61 additional eligible prospective Form-only locks, including at least 20 Ligue 1 locks and satisfying the minimum-per-league target, using only rights-cleared free sources. The existing 39 are the current baseline; no synthetic or retrospective locks count.
 7. Keep xG/Harman lock acceptance separate until a current PIT xG source is both operationally complete and rights-cleared.
 8. Improve confirmed-XI coverage to all five leagues and establish structured injury/availability evidence or keep those features explicitly UNKNOWN.
-9. Complete the final independent three-window walk-forward and common-match-cohort comparison with source rights and PIT controls.
+9. Extend three-window walk-forward beyond Form-only: independently evaluate xG, Harman and calibrated team-strength Poisson on a common eligible match cohort; compare The Open Model separately on its shared 1X2 cohort; include scoreline log loss, exact-score, Top-3/Top-5, within-one-goal, Goal MAE and bootstrap intervals.
 10. Preserve all old locks, six quarantine records, source snapshots, 529-match archive and model tracks.
 
 **Closeout decision: HOLD.** This checkpoint is not a Phase 1 completion certificate.
