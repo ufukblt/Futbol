@@ -57,6 +57,26 @@ class PitchApiFixtureAdapterTests(unittest.TestCase):
             self.assertIn("Manchester United",csv_text)
             self.assertIn("AFC Bournemouth",csv_text)
 
+    def test_unverified_0100_placeholder_uses_espn_time_without_fake_delta(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            payload={"schema":"pitchapi-match-team-xg-v1","matches":[
+                {"league":"Premier League","home_team_id":"t1","home_team":"Manchester United","away_team_id":"t2","away_team":"AFC Bournemouth"}
+            ]}
+            mp=root/"matches.json"; mp.write_text(json.dumps(payload),encoding="utf-8")
+            rec={"created_at_utc":"2026-12-13T12:00:00Z","records":[
+                {"league":"Premier League","open_home":"Man Utd","open_away":"Bournemouth","status":"MATCHED",
+                 "open_time":"01:00","kickoff_time_status":"UNVERIFIED_PLACEHOLDER",
+                 "espn_event_id":"401999002","espn_kickoff_utc":"2099-12-13T15:00:00Z",
+                 "kickoff_delta_minutes":None}
+            ]}
+            rp=root/"reconciliation.json"; rp.write_text(json.dumps(rec),encoding="utf-8")
+            out=root/"out"
+            result=adapter.adapt(mp,rp,out,now=adapter.parse_utc("2026-12-13T12:30:00Z"))
+            self.assertEqual(result["cross_source_reconciled_fixtures"],1)
+            csv_text=(out/"upcoming_reconciled_fixtures.csv").read_text(encoding="utf-8")
+            self.assertIn("ESPN_TIME_SOURCE_OPEN_MATCHDAY_PLACEHOLDER",csv_text)
+
     def test_live_reconciliation_names_resolve_to_exact_pitchapi_names(self):
         cases = {
             "Brighton": "Brighton & Hove Albion", "Coventry": "Coventry City",
