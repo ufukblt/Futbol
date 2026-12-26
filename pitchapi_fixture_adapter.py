@@ -82,7 +82,7 @@ def adapt(matches_path:Path,reconciliation_path:Path,out_dir:Path,now=None):
         if fx.get("status")!="MATCHED" or league is None or not fx.get("espn_event_id") or not kickoff or kickoff<=now: continue
         delta=fx.get("kickoff_delta_minutes")
         time_status=fx.get("kickoff_time_status")
-        placeholder_time=time_status=="UNVERIFIED_PLACEHOLDER" and fx.get("open_time")=="01:00"
+        placeholder_time=time_status=="UNVERIFIED_PLACEHOLDER" and fx.get("open_time") in {"00:00","01:00"}
         verified_time=delta is not None and abs(float(delta))<=5
         if not (placeholder_time or verified_time):
             rejected.append({"event_id":str(fx.get("espn_event_id")),"reason":"KICKOFF_DELTA_OUT_OF_TOLERANCE"}); continue
