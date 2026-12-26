@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - '.github/workflows/pitchapi-live-verification.yml'
+      - 'pitchapi_fixture_adapter.py'
+      - 'reconcile_fixtures.py'
   # One-time push execution is guarded by a commit-message marker; regular runs remain scheduled/manual.
 # V155 controlled verification: bounded daily window, private Supabase only, no raw public artifacts.
   workflow_dispatch:
@@ -27,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-probe:
-    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[pitchapi-backfill-once]')
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[pitchapi-backfill-once]') || contains(github.event.head_commit.message, '[pitchapi-code-verification]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
