@@ -98,6 +98,25 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "NAIVE_OBSERVED_AT"):
             self.build(self.root, [team])
 
+    def test_official_2026_27_seed_covers_all_five_leagues(self):
+        data_dir = Path(__file__).parent / "data" / "team_identity"
+        registry = TeamIdentityRegistry(data_dir)
+        counts = {}
+        for row in registry.memberships:
+            counts[row["league_id"]] = counts.get(row["league_id"], 0) + 1
+        self.assertEqual(len(registry.teams), 96)
+        self.assertEqual(len(registry.aliases), 96)
+        self.assertEqual(len(registry.memberships), 96)
+        self.assertEqual(counts, {
+            "league:eng:premier-league": 20,
+            "league:esp:la-liga": 20,
+            "league:deu:bundesliga": 18,
+            "league:ita:serie-a": 20,
+            "league:fra:ligue-1": 18,
+        })
+        self.assertTrue(all(row["team_id"].startswith("team:") for row in registry.teams))
+        self.assertFalse(any(row["league_id"] in row["team_id"] for row in registry.memberships))
+
 
 if __name__ == "__main__":
     unittest.main()
