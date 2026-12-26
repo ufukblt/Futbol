@@ -64,6 +64,40 @@ class BSDCollectorTests(unittest.TestCase):
             self.assertNotIn('"unavailable_players":', json.dumps(summary).casefold())
             self.assertEqual(summary["raw_payload_count"], 35)
 
+    def test_finished_probe_is_bounded_per_league_and_counts_shot_xg_fields(self):
+        responses = []
+        for index, (country, (name, aliases)) in enumerate(bc.TARGETS.items()):
+            responses.extend([
+                {"results": [{"id": index + 1, "name": name}]},
+                {"data": {"id": 2026, "name": "2026/27", "is_current": True}},
+                {"results": [
+                    {"id": f"finished-{country}-1", "status": "finished"},
+                    {"id": f"finished-{country}-2", "status": "finished"},
+                ]},
+                {"data": {"id": f"finished-{country}-1", "unavailable_players": None}},
+                {"data": {"stats": {"home": {"xg": 1.1}, "away": {"xg": 0.8}},
+                          "shotmap": [{"expected_goals": 0.2}, {"xg": 0.4}]}},
+                {"data": {"lineup_status": "confirmed",
+                          "home": {"confirmed": True}, "away": {"confirmed": True}}},
+                {"data": {"odds": [{"market": "1x2", "consensus": True}]}},
+            ])
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("bsd_collector.request_json",
+                       side_effect=[(x, 200, {}) for x in responses]) as mocked:
+                result = bc.collect(
+                    date(2026, 10, 1), date(2026, 12, 25), Path(tmp), "test-key",
+                    max_events=15, delay=0, status="finished", max_events_per_league=1
+                )
+        self.assertEqual(result["fixture_status_filter"], "finished")
+        self.assertEqual(result["events_seen"], 5)
+        self.assertEqual(result["shotmap_shots_returned"], 10)
+        self.assertEqual(result["shotmap_shots_with_nonnull_xg"], 10)
+        self.assertEqual(result["shotmap_xg_field_counts"], {"expected_goals": 5, "xg": 5})
+        self.assertEqual(len(mocked.call_args_list), 35)
+        event_calls = [call.args[0] for call in mocked.call_args_list if call.args[0].startswith("/events/?")]
+        self.assertEqual(len(event_calls), 5)
+        self.assertTrue(all("status=finished" in url for url in event_calls))
+
     def test_predicted_lineups_never_count_as_confirmed(self):
         lineup = {"data": {"lineup_status": "predicted",
                            "home": {"confirmed": False}, "away": {"confirmed": False}}}
