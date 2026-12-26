@@ -5,7 +5,7 @@ This is a score/results-only research source. It is never merged with xG or the
 canonical workbook. Repository commits are pinned for repeatable retrieval.
 """
 from __future__ import annotations
-import argparse, csv, hashlib, json, re, urllib.request
+import argparse, csv, hashlib, json, re, time, urllib.error, urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -69,12 +69,23 @@ def parse_source_text(text: str, league: str, season_start: int = 2025, season_l
         raise ValueError(f"{league}: no completed matches parsed")
     return rows
 
-def fetch_bytes(url: str) -> bytes:
+def fetch_bytes(url: str, retries: int = 4, sleeper=time.sleep) -> bytes:
+    """Fetch pinned source bytes with bounded retry for transient upstream failures."""
     request=urllib.request.Request(url,headers={"User-Agent":"Futbol-Phase1-Research/1.0"})
-    with urllib.request.urlopen(request,timeout=30) as response:
-        if response.status != 200:
-            raise RuntimeError(f"HTTP {response.status}: {url}")
-        return response.read()
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(request,timeout=30) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"HTTP {response.status}: {url}")
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (408,429,500,502,503,504) or attempt >= retries:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt >= retries:
+                raise
+        sleeper(min(2 ** attempt, 16))
+    raise RuntimeError(f"Retry budget exhausted: {url}")
 
 def collect(out_dir: Path, fetcher=fetch_bytes):
     all_rows=[]; manifest={"schema":"openfootball-results-cohort-v1","season":SEASON,
