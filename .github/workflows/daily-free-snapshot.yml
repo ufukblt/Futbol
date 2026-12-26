@@ -30,7 +30,7 @@ concurrency:
   group: five-league-data-snapshot
   cancel-in-progress: false
 permissions:
-  contents: write
+  contents: read
   id-token: write
 jobs:
   trigger_guard:
@@ -302,38 +302,12 @@ jobs:
           Path("source_evidence/latest.json").write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({"source_manifests":len(evidence["sources"]),"hashes":{k:v.get("manifest_sha256") for k,v in evidence["sources"].items()}},ensure_ascii=False))
           PY
-      - name: Keep forecast locks private; commit hash-only source evidence
-        run: |
-          set -euo pipefail
-          git config user.name 'futbol-data-bot'
-          git config user.email 'futbol-data-bot@users.noreply.github.com'
-          mkdir -p forecast_locks post_match_audits
-          for attempt in 1 2 3 4 5; do
-            git rebase --abort >/dev/null 2>&1 || true
-            git fetch origin main
-            # Keep this run's timestamped outputs, but base the commit on the newest main.
-            # This avoids rebase conflicts in generated latest.json/CSV pointers.
-            git reset --mixed origin/main
-            git rm -r --cached --ignore-unmatch data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard >/dev/null 2>&1 || true
-            rm -rf data_snapshots espn_snapshots espn_summary_snapshots reconciliation_reports normalized_data xgmind_scorecard
-            find forecast_locks -type f -name 'xgmind-*.json' -delete 2>/dev/null || true
-            # Forecast values and post-match audits stay in private Supabase only.
-            # Remove previously tracked copies from the public branch, but keep local files
-            # available to the preceding private-ingest steps in this runner.
-            git rm -r --cached --ignore-unmatch forecast_locks post_match_audits >/dev/null 2>&1 || true
-            git add -A -- .gitignore source_evidence
-            if git diff --cached --quiet; then
-              echo "No generated snapshot changes to commit."
-              exit 0
-            fi
-            git commit -m "security: keep forecasts private; publish hash-only source evidence $(date -u +%F)"
-            if git push; then
-              exit 0
-            fi
-            echo "Push race on attempt $attempt; refreshing main and rebuilding the generated-data commit."
-            sleep 2
-          done
-          exit 1
+      - name: Retain hash-only source evidence as a short-lived Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-hash-only-source-evidence-${{ github.run_id }}
+          path: source_evidence/latest.json
+          retention-days: 30
       - name: Remove BSD raw provider payloads from runner temporary storage
         if: always()
         run: rm -rf "$RUNNER_TEMP/bsd_probe" "$RUNNER_TEMP/bsd_completed_probe"

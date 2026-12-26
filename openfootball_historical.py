@@ -50,11 +50,16 @@ def parse_source_text(text: str, league: str, season_start: int = 2025, season_l
                 ) from exc
             last_month=month
             continue
-        legacy=MATCH_RE_V.match(raw)
+        # OpenFootball marks some awarded/forfeit results with a trailing
+        # [awarded] token. Strip only that terminal marker before parsing so it
+        # cannot be misread as a team name or merged into the home-team field.
+        awarded = bool(re.search(r"\s+\[awarded\]\s*$", raw, flags=re.IGNORECASE))
+        match_line = re.sub(r"\s+\[awarded\]\s*$", "", raw, flags=re.IGNORECASE)
+        legacy=MATCH_RE_V.match(match_line)
         if legacy:
             home,away,hg,ag=legacy.groups()
         else:
-            mm=MATCH_RE.match(raw)
+            mm=MATCH_RE.match(match_line)
             if not mm:
                 continue
             home,hg,ag,away=mm.groups()
@@ -65,6 +70,7 @@ def parse_source_text(text: str, league: str, season_start: int = 2025, season_l
             raise ValueError(f"{league}: invalid teams at line {line_no}")
         rows.append({"date":current_date.isoformat(),"league":league,
                      "home":home,"away":away,"home_goals":int(hg),"away_goals":int(ag),
+                     "result_status":"AWARDED" if awarded else "FINAL",
                      "source":"OpenFootball","season":label})
     keys=[(r["date"],r["league"],r["home"],r["away"]) for r in rows]
     if len(keys)!=len(set(keys)):
@@ -146,7 +152,7 @@ def collect(out_dir: Path, fetcher=fetch_bytes):
         raise ValueError("duplicate canonical keys across collected cohort")
     out_dir.mkdir(parents=True,exist_ok=True)
     csv_path=out_dir/"openfootball_2025_26_results.csv"
-    fields=["date","league","home","away","home_goals","away_goals","source","season"]
+    fields=["date","league","home","away","home_goals","away_goals","result_status","source","season"]
     with csv_path.open("w",encoding="utf-8",newline="") as f:
         writer=csv.DictWriter(f,fieldnames=fields); writer.writeheader(); writer.writerows(sorted(all_rows,key=lambda r:(r["date"],r["league"],r["home"],r["away"])))
     manifest["total_matches"]=len(all_rows)

@@ -3,7 +3,7 @@ from datetime import date,timedelta
 from pathlib import Path
 from offline_model_engine import evaluate
 from research_validation import chronological_windows as reference_chronological_windows
-from validate_openfootball_form_history import validate,LEAGUES,evaluate_form_only,chronological_windows
+from validate_openfootball_form_history import validate,load_results,LEAGUES,evaluate_form_only,chronological_windows
 
 class OpenFootballFormValidationTests(unittest.TestCase):
     def test_five_league_fixture_cohort_partitions_without_same_day_splits(self):
@@ -20,6 +20,26 @@ class OpenFootballFormValidationTests(unittest.TestCase):
             self.assertTrue(result["historical_three_window_gate"], result["partition"])
             self.assertFalse(result["partition"]["same_day_fixtures_split"])
             self.assertEqual(result["matches_loaded"],900)
+
+    def test_awarded_results_are_excluded_from_form_history(self):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"matches.csv"
+            with p.open("w",newline="",encoding="utf-8") as f:
+                w=csv.writer(f)
+                w.writerow(["date","league","home","away","home_goals","away_goals","result_status"])
+                for league in LEAGUES:
+                    for day in range(1,11):
+                        match_date=(date(2025,8,1)+timedelta(days=day-1)).isoformat()
+                        w.writerow([match_date,league,"Team A","Team B",1,0,"FINAL"])
+                    w.writerow([(date(2025,8,11)).isoformat(),league,"Team A","Team B",0,2,"AWARDED"])
+            rows,audit=load_results(p,with_audit=True)
+            self.assertEqual(len(rows),50)
+            self.assertEqual(audit["source_rows"],55)
+            self.assertEqual(audit["matches_excluded_awarded"],5)
+            self.assertEqual(audit["matches_excluded_unverified_result_status"],0)
+            result=validate(p,minimum=1)
+            self.assertEqual(result["matches_loaded"],50)
+            self.assertEqual(result["matches_excluded_awarded"],5)
 
     def test_missing_league_fails(self):
         with tempfile.TemporaryDirectory() as td:

@@ -1,0 +1,45 @@
+name: Phase 1 V65 canonical team identity tests
+
+on:
+  pull_request:
+    paths:
+      - "canonical_team_registry.py"
+      - "test_canonical_team_registry.py"
+      - "data/team_registry/**"
+      - "scripts/football_charts_form_ingest.py"
+      - "test_football_charts_form_ingest.py"
+      - ".github/workflows/private-strikerapi-results-fixtures.yml"
+      - "test_workflow_no_strikerapi_auto_schedule.py test_pitchapi_live_workflow_guards.py"
+      - ".github/workflows/pitchapi-live-verification.yml"
+      - ".github/workflows/daily-free-snapshot.yml"
+      - ".github/workflows/phase1-11footy-release-audit.yml"
+      - ".github/workflows/openplay-release-audit.yml"
+      - "test_pitchapi_live_workflow_guards.py"
+      - ".github/workflows/football-charts-form-ingest.yml"
+      - ".github/workflows/phase1-v65-team-identity-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-v65-team-identity
+  cancel-in-progress: false
+
+jobs:
+  identity-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run identity and free Form ingest tests
+        run: python -m unittest -v test_canonical_team_registry.py test_football_charts_form_ingest.py test_workflow_no_strikerapi_auto_schedule.py test_pitchapi_live_workflow_guards.py
+      - name: Validate populated 2026/27 registry
+        run: |
+          python canonical_team_registry.py \
+            --teams data/team_registry/teams.csv \
+            --aliases data/team_registry/team_aliases.csv \
+            --memberships data/team_registry/team_season_memberships.csv

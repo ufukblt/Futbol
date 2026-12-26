@@ -62,6 +62,7 @@ Sat Jan 3
         self.assertEqual(rows[0]["date"],"2025-12-19")
         self.assertEqual(rows[1]["date"],"2026-01-03")
         self.assertEqual((rows[0]["home_goals"],rows[0]["away_goals"]),(2,1))
+        self.assertEqual(rows[0]["result_status"],"FINAL")
 
     def test_parses_legacy_v_delimited_matches_with_optional_time(self):
         source = """= Deutsche Bundesliga 2014/15
@@ -77,6 +78,18 @@ Sat Aug 23
         self.assertEqual(rows[2]["home"],"Hannover 96")
         self.assertEqual(rows[2]["away"],"FC Schalke 04")
         self.assertEqual(rows[0]["season"],"2014-15")
+
+    def test_awarded_result_keeps_both_team_names_and_status(self):
+        source = """= Deutsche Bundesliga 2024/25
+Sat Apr 12 2025
+  15:30  1. FC Union Berlin      v VfL Bochum 1848          0-2 [awarded]
+"""
+        rows = parse_source_text(source, "Bundesliga", season_start=2024, season_label="2024-25")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["home"], "1. FC Union Berlin")
+        self.assertEqual(rows[0]["away"], "VfL Bochum 1848")
+        self.assertEqual((rows[0]["home_goals"], rows[0]["away_goals"]), (0, 2))
+        self.assertEqual(rows[0]["result_status"], "AWARDED")
 
     def test_ignores_unplayed_fixtures(self):
         source = """= Test League
