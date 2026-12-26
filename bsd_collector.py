@@ -241,15 +241,15 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                             manifest["shotmap_xg_field_counts"] = dict(field_counts)
                         lineup = fetch(f"event_{event_id}_lineups", f"/events/{event_id}/lineups/")
                         lineup_obj = object_data(lineup)
-                        status = str(lineup_obj.get("lineup_status") or "").casefold()
-                        if status == "confirmed":
+                        lineup_status = str(lineup_obj.get("lineup_status") or "").casefold()
+                        if lineup_status == "confirmed":
                             home = lineup_obj.get("home") or {}
                             away = lineup_obj.get("away") or {}
                             if home.get("confirmed") is True and away.get("confirmed") is True:
                                 manifest["lineups_confirmed_both_sides"] += 1
                             else:
                                 manifest["lineups_missing_or_partial"] += 1
-                        elif status == "predicted":
+                        elif lineup_status == "predicted":
                             manifest["lineups_predicted"] += 1
                         else:
                             manifest["lineups_missing_or_partial"] += 1
