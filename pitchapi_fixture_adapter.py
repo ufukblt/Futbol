@@ -41,7 +41,7 @@ ALIASES={
  "aj auxerre":"auxerre", "toulouse fc":"toulouse",
  "angers sco":"angers", "le mans fc":"le mans",
  "rc strasbourg alsace":"strasbourg", "rc lens":"lens",
- "havre athletic club":"le havre"
+ "havre athletic club":"le havre", "ogc nice":"nice"
 }
 def parse_utc(v):
     if not v: return None
