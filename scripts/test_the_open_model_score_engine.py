@@ -19,6 +19,9 @@ class TheOpenModelEngineTests(unittest.TestCase):
         probs = [x["probability"] for x in result["top_scores"]]
         self.assertEqual(probs, sorted(probs, reverse=True))
         self.assertTrue(all(0.0 <= p <= 1.0 for row in result["grid_0_to_5plus"] for p in row))
+        five_plus = [x for x in result["top_scores"] if x["home_goals"] == 5 or x["away_goals"] == 5]
+        self.assertTrue(all(x["bucketed_not_exact"] for x in five_plus))
+        self.assertTrue(all(x["home_goals_label"] == "5+" if x["home_goals"] == 5 else x["home_goals_label"] == str(x["home_goals"]) for x in result["top_scores"]))
 
     def test_symmetric_ratings_are_home_favoured(self):
         result = score_grid(1800, 1800)
