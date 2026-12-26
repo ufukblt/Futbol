@@ -108,6 +108,32 @@ class PitchAPIHistoryMergeTests(unittest.TestCase):
         self.assertEqual(result["merge_summary"]["payload_hash_conflict_match_ids"], 0)
         self.assertEqual(result["matches"][0]["shot_payload_sha256"], "a" * 64)
 
+    def test_verified_payload_revision_audit_is_preserved_without_quarantine(self):
+        latest = row(match_id="m1", observed=datetime.now(timezone.utc) - timedelta(minutes=1))
+        audit = {
+            "match_id": "m1",
+            "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+            "version_count": 2,
+            "latest_validation": {"valid": True, "exact_hash_shot_rows": 20},
+        }
+        history_payload = {
+            "schema": "pitchapi-match-team-xg-v1",
+            "matches": [latest],
+            "revision_resolutions": [audit],
+            "rejections": [],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            current = Path(td) / "current.json"
+            history = Path(td) / "history.json"
+            current.write_text(json.dumps({"schema": "pitchapi-match-team-xg-v1", "matches": [latest]}), encoding="utf-8")
+            history.write_text(json.dumps(history_payload), encoding="utf-8")
+            result = merge(current, history)
+        self.assertEqual(result["matches_normalized"], 1)
+        self.assertEqual(result["merge_summary"]["quarantined_match_count"], 0)
+        self.assertEqual(result["merge_summary"]["verified_payload_revision_match_ids"], 1)
+        self.assertEqual(result["merge_summary"]["verified_payload_revision_audits"][0]["match_id"], "m1")
+        self.assertTrue(result["merge_summary"]["verified_payload_revision_audits"][0]["latest_validation"]["valid"])
+
     def test_future_observation_is_rejected(self):
         future = row(observed=datetime.now(timezone.utc) + timedelta(hours=1))
         normalized, reason = normalize_row(future, datetime.now(timezone.utc))
