@@ -74,3 +74,25 @@ Outputs:
 
 ## Current status
 `ADOPTED_AS_EXTERNAL_1X2_BENCHMARK; PUBLIC_LEDGER_PRELIMINARY_SCAN_COMPLETE_480_ROWS_442_SETTLED; SCORE_ENGINE_PORTED; UNIT_TESTS_ADDED; MANUAL_COMMIT_TIMESTAMP_AUDIT_PENDING; HISTORICAL_EXACT_SCORE_BACKTEST_BLOCKED_ON_AS_OF_ELO; PRODUCTION_NOT_APPROVED`.
+
+
+## Date-locked Elo → Dixon-Coles exact-score reconstruction (2026-12-27)
+
+A separate reproducible backtest was added in `scripts/the_open_model_elo_backtest.py`. It downloads the dated snapshot corresponding to each row's `lockedOn` date, requires `generatedAt` to be strictly before kickoff, and accepts team ratings only by exact normalized team-name matching within the same league. No fuzzy aliases are inferred.
+
+- 36/36 dated snapshot files loaded; no snapshot errors.
+- 442/442 settled matches evaluated; 0 rejected or unmatched.
+- Exact-score metrics cover 411 matches; 31 matches with either side scoring 5+ are excluded from exact-score scoring because the published grid merges all 5+ goals into a single bucket.
+- Overall: top-1 exact 12.65%; top-3 exact 29.93%; top-5 exact 44.77%; scoreline log loss 2.9542.
+- Within-one-goal accuracy: 64.48% on 411 matches where both the actual score and top predicted grid cell are exact (not a 5+ bucket).
+- Goal MAE: home 1.047; away 0.961 (442 matches).
+
+| League | N | Exact N | Top-1 | Top-3 | Top-5 | Within one goal |
+|---|---:|---:|---:|---:|---:|---:|
+| Premier League | 100 | 97 | 11.34% | 28.87% | 42.27% | 67.01% |
+| La Liga | 108 | 97 | 16.49% | 31.96% | 49.48% | 63.92% |
+| Bundesliga | 72 | 63 | 7.94% | 23.81% | 36.51% | 50.79% |
+| Serie A | 90 | 85 | 11.76% | 31.76% | 45.88% | 64.71% |
+| Ligue 1 | 72 | 69 | 14.49% | 31.88% | 47.83% | 73.91% |
+
+These are baseline descriptive metrics, not evidence of superiority to our internal models or betting markets. No internal archive/model was read or changed. The 5+ bucket is never scored as an exact 5-goal result. The complete JSON report is attached to GitHub Actions run 52015264704 (artifact ID see run artifact).
