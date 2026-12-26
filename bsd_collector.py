@@ -24,6 +24,9 @@ TARGETS = {
     "France": ("Ligue 1", {"ligue 1", "ligue 1 uber eats"}),
 }
 ENDPOINTS = ("detail", "stats", "lineups", "odds")
+# Exact league IDs confirmed in the five-league live probe on 2026-12-14.
+# Pin these IDs instead of dynamically selecting a similarly named competition.
+PINNED_LEAGUE_IDS = {"England": "1", "Spain": "8", "Germany": "15", "Italy": "22", "France": "29"}
 
 
 class BSDError(RuntimeError):
@@ -178,15 +181,10 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
     try:
         for country, (canonical, aliases) in TARGETS.items():
             try:
-                lp = fetch(f"leagues_{country}", "/leagues/?" + urlencode({"country": country, "limit": 100}))
-                league, state = choose_league(lp, canonical, aliases)
-                if league is None:
-                    manifest["leagues"][canonical] = {"status": state}
-                    continue
-                league_id = get_id(league)
-                if not league_id:
-                    manifest["leagues"][canonical] = {"status": "MISSING_LEAGUE_ID"}
-                    continue
+                # Use the exact previously verified five-league crosswalk.
+                # Dynamic name matching recently returned inconsistent IDs for
+                # Spain/Germany/Italy/France; do not silently switch competitions.
+                league_id = PINNED_LEAGUE_IDS[country]
                 season_payload = fetch(f"season_{canonical}", f"/leagues/{league_id}/season/")
                 season = object_data(season_payload)
                 season_id = get_season_id(season)
@@ -211,7 +209,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                 if status == "finished":
                     events.sort(key=lambda e: str(e.get("date") or e.get("start_time") or e.get("kickoff") or ""), reverse=True)
                 manifest["leagues"][canonical] = {
-                    "status": "MATCHED", "league_id": league_id,
+                    "status": "MATCHED", "league_id": league_id, "league_id_source": "PINNED_VERIFIED_FIVE_LEAGUE_CROSSWALK_2026-12-14",
                     "season_id": season_id, "season_details": {k: season.get(k) for k in ("id", "season_id", "current_season_id", "name", "year", "start_date", "end_date", "is_current") if k in season}, "events_returned": len(events),
                     "status_filter_mode": "SERVER_UPCOMING" if status == "upcoming" else "CLIENT_SIDE_STATUS",
                 }
