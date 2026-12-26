@@ -73,7 +73,6 @@ class BSDCollectorTests(unittest.TestCase):
         responses = []
         for index, (country, (name, aliases)) in enumerate(bc.TARGETS.items()):
             responses.extend([
-                {"results": [{"id": index + 1, "name": name}]},
                 {"data": {"id": 2026, "name": "2026/27", "is_current": True}},
                 {"results": [
                     {"id": f"finished-{country}-1", "status": "finished"},
@@ -98,7 +97,7 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(result["shotmap_shots_returned"], 10)
         self.assertEqual(result["shotmap_shots_with_nonnull_xg"], 10)
         self.assertEqual(result["shotmap_xg_field_counts"], {"expected_goals": 5, "xg": 5})
-        self.assertEqual(len(mocked.call_args_list), 35)
+        self.assertEqual(len(mocked.call_args_list), 30)
         event_calls = [call.args[0] for call in mocked.call_args_list if call.args[0].startswith("/events/?")]
         self.assertEqual(len(event_calls), 5)
         self.assertTrue(all("status=" not in url for url in event_calls))
