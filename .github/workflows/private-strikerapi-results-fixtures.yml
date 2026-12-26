@@ -18,8 +18,6 @@ on:
         required: false
         default: "168"
         type: string
-  schedule:
-    - cron: "15 6 1 * *"
 
 permissions:
   contents: read
@@ -56,9 +54,12 @@ jobs:
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "STRIKERAPI_API_KEY is not configured; no provider calls made."
           fi
+      - name: Hold StrikerAPI calls unless explicitly enabled by repository variable
+        if: steps.key.outputs.available == 'true' && vars.ENABLE_STRIKERAPI_PAID_CALLS != 'true'
+        run: echo "StrikerAPI provider calls are disabled by default; no credits spent."
       - name: Collect rights-cleared fixtures/results and prepare immutable Form locks
         id: collect
-        if: steps.key.outputs.available == 'true'
+        if: steps.key.outputs.available == 'true' && vars.ENABLE_STRIKERAPI_PAID_CALLS == 'true'
         env:
           STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
           HORIZON_HOURS: ${{ github.event.inputs.horizon_hours || '168' }}
