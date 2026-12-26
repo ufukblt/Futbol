@@ -87,6 +87,10 @@ def merge(current_path: Path, history_path: Path):
     history_conflict_ids = {
         str(item.get("match_id")) for item in history_conflict_rows if item.get("match_id")
     }
+    history_revision_resolutions = [
+        item for item in history.get("revision_resolutions", [])
+        if isinstance(item, dict) and item.get("decision") == "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG"
+    ]
     for source_name, payload in (("history", history), ("current", current)):
         for raw in payload["matches"]:
             if isinstance(raw, dict) and str(raw.get("match_id") or "") in history_conflict_ids:
@@ -164,6 +168,8 @@ def merge(current_path: Path, history_path: Path):
             "rejected_rows_by_reason": rejected,
             "source": "private_supabase_history_plus_current_pitchapi_collector",
             "history_reader_quarantined_match_ids": sorted(history_conflict_ids),
+            "verified_payload_revision_match_ids": len({str(item.get("match_id")) for item in history_revision_resolutions}),
+            "verified_payload_revision_audits": history_revision_resolutions,
         },
     }
     return payload
