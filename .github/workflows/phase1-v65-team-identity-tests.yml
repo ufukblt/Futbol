@@ -6,6 +6,9 @@ on:
       - "canonical_team_registry.py"
       - "test_canonical_team_registry.py"
       - "data/team_registry/**"
+      - "scripts/football_charts_form_ingest.py"
+      - "test_football_charts_form_ingest.py"
+      - ".github/workflows/football-charts-form-ingest.yml"
       - ".github/workflows/phase1-v65-team-identity-tests.yml"
   workflow_dispatch:
 
@@ -25,9 +28,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run canonical identity tests
-        run: python -m unittest -v test_canonical_team_registry.py
-      - name: Validate registry structure without promoting empty templates
+      - name: Run identity and free Form ingest tests
+        run: python -m unittest -v test_canonical_team_registry.py test_football_charts_form_ingest.py
+      - name: Validate populated 2026/27 registry
         run: |
           python canonical_team_registry.py \
             --teams data/team_registry/teams.csv \
