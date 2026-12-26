@@ -1,8 +1,8 @@
 {
   "schema": "pitchapi-private-pipeline-summary-v1",
-  "run_id": "51919520933",
+  "run_id": "51919752096",
   "run_attempt": "1",
-  "created_at_utc": "2026-12-26T08:07:34.012495+00:00",
+  "created_at_utc": "2026-12-26T08:10:12.981169+00:00",
   "history_merge": {
     "history_rows_accepted": 421,
     "current_rows_accepted": 0,
@@ -1178,7 +1178,7 @@
     }
   },
   "fixture_reconciliation": {
-    "reconciliation_created_at_utc": "2026-12-26T08:07:27.272404+00:00",
+    "reconciliation_created_at_utc": "2026-12-26T08:10:07.610657+00:00",
     "records": 403,
     "matched": 402,
     "unmatched": 1,
@@ -1206,8 +1206,8 @@
         "away": "Málaga CF",
         "kickoff_delta_minutes": 1305,
         "espn_kickoff_utc": "2027-01-10T15:15:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T08:06:58.046849+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T08:07:01.071083+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-26T08:09:07.734993+00:00",
+        "espn_retrieved_at_utc": "2026-12-26T08:09:08.776936+00:00"
       }
     ],
     "fixture_rejections": 1,
