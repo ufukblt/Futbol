@@ -12,6 +12,27 @@ ESPN=ROOT/"espn_snapshots"/"latest.json"
 OUT=ROOT/"reconciliation_reports"
 DAYS_AHEAD=60  # aligned with the 60-day ESPN scoreboard collection horizon
 
+# Explicit stale-source exception, not a kickoff override. Open-Matchday still
+# carries the earlier Jan 9 18:30 schedule; the official LaLiga match page now
+# lists Jan 10 15:15. Since the ESPN timestamp timezone cannot independently
+# settle the one-hour difference, this fixture is excluded until source clocks
+# agree. Official: https://www.laliga.com/es-MA/partido/temporada-2026-2027-laliga-ea-sports-valencia-cf-malaga-cf-19
+# Earlier schedule notice: https://www.malagahoy.es/malaga_cf/horarios-tv-jornada-19-primera_0_2008752566.html
+KNOWN_STALE_FIXTURE_OVERRIDES = {
+    ("La Liga", "2027-01-09", "valencia cf", "malaga cf"): {
+        "status": "STALE_SOURCE_SUPERSEDED",
+        "official_date": "2027-01-10",
+        "official_time_local": "15:15",
+        "official_source_url": "https://www.laliga.com/es-MA/partido/temporada-2026-2027-laliga-ea-sports-valencia-cf-malaga-cf-19",
+        "previous_schedule_source_url": "https://www.malagahoy.es/malaga_cf/horarios-tv-jornada-19-primera_0_2008752566.html",
+        "note": "Open-Matchday Jan 9 18:30 is stale; official LaLiga page lists Jan 10 15:15. Excluded because timezone-normalized official kickoff is not independently reconciled to ESPN within the 5-minute tolerance."
+    }
+}
+
+def stale_fixture_override(league, open_date, home, away):
+    key=(league,open_date,norm(home),norm(away))
+    return KNOWN_STALE_FIXTURE_OVERRIDES.get(key)
+
 def norm(s):
     s=unicodedata.normalize("NFKD",str(s or ""))
     s="".join(c for c in s if not unicodedata.combining(c))
@@ -97,14 +118,21 @@ def main():
                         kickoff_time_status="VERIFIED_COMPARABLE"
                     except Exception:
                         kickoff_time_status="UNVERIFIED_PARSE_ERROR"
+                override=stale_fixture_override(rec.get("league"),row.get("date"),h,a) if chosen else None
+                if override:
+                    status=override["status"]
+                    kickoff_time_status="STALE_OPENMATCHDAY_SCHEDULE"
+                    time_delta=None
                 records.append({"league":rec.get("league"),"open_date":row.get("date"),"open_time":row.get("time"),
                     "open_home":h,"open_away":a,"status":status,
                     "espn_event_id":chosen.get("id") if chosen else None,
                     "espn_kickoff_utc":chosen["dt"].isoformat() if chosen else None,
                     "kickoff_delta_minutes":time_delta,"kickoff_time_status":kickoff_time_status,
-                    "note":"Exact team-pair/date match. ESPN supplies kickoff when Open-Matchday time is an unverified placeholder; otherwise retain and review the source time delta."})
+                    "official_schedule_override":override,
+                    "note":override["note"] if override else "Exact team-pair/date match. ESPN supplies kickoff when Open-Matchday time is an unverified placeholder; otherwise retain and review the source time delta."})
     counts={}
     for r in records: counts[r["status"]]=counts.get(r["status"],0)+1
+    stale_source_records=[r for r in records if r["status"]=="STALE_SOURCE_SUPERSEDED"]
     kickoff_mismatches=[
         r for r in records
         if r["status"]=="MATCHED" and r["kickoff_delta_minutes"] is not None
@@ -122,10 +150,10 @@ def main():
             "open_matchday_retrieved_at_utc":op.get("created_at_utc"),
             "espn_retrieved_at_utc":ep.get("created_at_utc"),
             "method":"Exact normalized home/away names after explicit league-scoped alias crosswalk; date within +/-1 calendar day; no fuzzy team mapping. Repeated 00:00/01:00 future-round times are marked unverified placeholders, not converted into a kickoff.",
-            "counts":counts,"total":len(records),"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"kickoff_mismatch_examples":mismatch_examples,"records":records}
+            "counts":counts,"total":len(records),"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"stale_source_record_count":len(stale_source_records),"kickoff_mismatch_examples":mismatch_examples,"records":records}
     (OUT/f"{stamp}.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({"total":len(records),"counts":counts,"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"kickoff_mismatch_examples":mismatch_examples},ensure_ascii=False))
+    print(json.dumps({"total":len(records),"counts":counts,"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"kickoff_mismatch_examples":mismatch_examples,"stale_source_record_count":len(stale_source_records),"stale_source_records":[{"league":r["league"],"date":r["open_date"],"home":r["open_home"],"away":r["open_away"],"official_date":r["official_schedule_override"]["official_date"],"official_time_local":r["official_schedule_override"]["official_time_local"]} for r in stale_source_records]},ensure_ascii=False))
     return 0
 
 if __name__=="__main__": raise SystemExit(main())
