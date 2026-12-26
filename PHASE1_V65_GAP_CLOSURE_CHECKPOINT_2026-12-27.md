@@ -114,8 +114,8 @@ The three-window historical Form cohort now passes. Final Phase 1 acceptance sti
 - Added canonical identity resolver and populated 2026/27 official roster files.
 - Added a CC0-derived historical team-season candidate builder and artifact workflow (1,179 candidates; no automatic canonical assignments).
 - Added read-only GitHub Actions identity and historical candidate test workflows.
-- Identity + Football Charts safety workflow run 52017866415: success (18 tests; 96 teams, 96 official aliases and 96 season memberships; registry PASS; StrikerAPI no-schedule guard PASS).
-- Existing Python regression workflow run 52017866402: success, including current and multi-season OpenFootball five-league validation (21,042 eligible results; 3 chronological windows).
+- Identity + Football Charts safety workflow run 52018476072: success (18 tests; 96 teams, 96 official aliases and 96 season memberships; registry PASS; StrikerAPI no-schedule guard PASS).
+- Existing Python regression workflow run 52018476063: success, including current and multi-season OpenFootball five-league validation (21,042 eligible results; 3 chronological windows) and historical candidate generation.
 - Historical membership candidate workflow run 52018476226: success; generated 1,179 CC0 candidate rows, 444 exact-name suggestions, zero verified historical canonical assignments.
 - No database schema migration is applied.
 - No user secret or paid provider is used.
