@@ -2,13 +2,28 @@
 """Import XG Mind's CC-BY-4.0 public historical match xG archive separately."""
 import csv, hashlib, io, json, os, urllib.request, datetime
 
-SOURCE="https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/main/data/european_football_xg_matches.csv"
+SOURCE_REPO="ddzyx/xgmind-football-xg-dataset"
+SOURCE_PATH="data/european_football_xg_matches.csv"
 ALLOWED={"Premier League","La Liga","Serie A","Bundesliga","Ligue 1"}
-def get(url):
-    req=urllib.request.Request(url,headers={"User-Agent":"Futbol-xG-ingestor","Accept":"text/csv"})
+def get(url, accept="application/octet-stream"):
+    req=urllib.request.Request(url,headers={"User-Agent":"Futbol-xG-ingestor","Accept":accept})
     with urllib.request.urlopen(req,timeout=180) as r: return r.read()
+def get_json(url):
+    return json.loads(get(url,"application/vnd.github+json"))
+# Resolve the latest commit touching the source file, then fetch the immutable commit URL.
+commits=get_json(f"https://api.github.com/repos/{SOURCE_REPO}/commits?path={SOURCE_PATH}&per_page=1")
+if not commits or not commits[0].get("sha"): raise SystemExit("SOURCE_COMMIT_NOT_FOUND")
+source_commit_sha=commits[0]["sha"]
+metadata=get_json(f"https://api.github.com/repos/{SOURCE_REPO}/contents/{SOURCE_PATH}?ref={source_commit_sha}")
+source_git_blob_sha=str(metadata.get("sha") or "")
+if len(source_git_blob_sha)!=40 or any(c not in "0123456789abcdef" for c in source_git_blob_sha):
+    raise SystemExit("SOURCE_GIT_BLOB_SHA_INVALID")
+SOURCE=f"https://raw.githubusercontent.com/{SOURCE_REPO}/{source_commit_sha}/{SOURCE_PATH}"
 raw=get(SOURCE)
 sha=hashlib.sha256(raw).hexdigest()
+computed_git_blob_sha=hashlib.sha1(b"blob "+str(len(raw)).encode("ascii")+b"\\0"+raw).hexdigest()
+if computed_git_blob_sha!=source_git_blob_sha:
+    raise SystemExit(f"GIT_BLOB_SHA_MISMATCH:{computed_git_blob_sha}:{source_git_blob_sha}")
 text=raw.decode("utf-8-sig")
 reader=csv.DictReader(io.StringIO(text))
 def valint(v):
@@ -58,13 +73,15 @@ headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
 sent=0
 for start in range(0,len(eligible),400):
     body={"schema":"xgmind-public-match-xg-v1","snapshot_sha256":sha,
+      "source_git_blob_sha":source_git_blob_sha,"source_git_commit_sha":source_commit_sha,
       "source_updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
       "license":"CC-BY-4.0","attribution":"XG Mind","matches":eligible[start:start+400]}
     req=urllib.request.Request(endpoint,data=json.dumps(body).encode(),headers=headers,method="POST")
     with urllib.request.urlopen(req,timeout=120) as response:
         result=json.loads(response.read().decode()); sent+=result.get("upserted",0)
 print(json.dumps({"status":"completed","provider":"xgmind_public_archive",
- "source":SOURCE,"source_sha256":sha,"big_five_rows":len(rows),
+ "source":SOURCE,"source_git_commit_sha":source_commit_sha,"source_git_blob_sha":source_git_blob_sha,
+ "source_sha256":sha,"big_five_rows":len(rows),
  "complete_xg_rows":len(eligible),"missing_xg_rows":len(rows)-len(eligible),
  "upserted":sent,"league_counts":{l:sum(1 for x in eligible if x["league"]==l) for l in sorted(ALLOWED)},
  "license":"CC-BY-4.0","attribution":"XG Mind"}))
