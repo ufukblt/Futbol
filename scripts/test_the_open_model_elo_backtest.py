@@ -26,14 +26,15 @@ class EloBacktestTests(unittest.TestCase):
              "within_one_goal": True, "goal_abs_error_home": 0.2, "goal_abs_error_away": 0.3,
              "scoreline_nll": 1.2},
             {"exact_available": False, "top1_exact": False, "top3_exact": False, "top5_exact": False,
-             "within_one_goal": False, "goal_abs_error_home": 0.4, "goal_abs_error_away": 0.5,
+             "within_one_goal": None, "goal_abs_error_home": 0.4, "goal_abs_error_away": 0.5,
              "scoreline_nll": None},
         ]
         result = aggregate(items)
         self.assertEqual(result["n"], 2)
         self.assertEqual(result["exact_score_n"], 1)
         self.assertEqual(result["top1_exact_accuracy"], 1.0)
-        self.assertEqual(result["within_one_goal_accuracy"], 0.5)
+        self.assertEqual(result["within_one_goal_n"], 1)
+        self.assertEqual(result["within_one_goal_accuracy"], 1.0)
         self.assertAlmostEqual(result["goal_mae_home"], 0.3)
 
 
