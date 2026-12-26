@@ -64,6 +64,10 @@ Legend: YES = explicit licence/terms evidence; NO = explicit restriction; UNKNOW
 | Source | Personal/private use | Commercial use | ML/model training | Long-term storage | Derived data | Redistribution | Public repo |
 |---|---|---|---|---|---|---|---|
 | OpenFootball results | YES (CC0-1.0) | YES subject to CC0 scope | YES | YES | YES | YES | YES |
+| Open-Matchday | YES for non-commercial research | NO for commercial production under current non-commercial terms | CONDITIONAL non-commercial research only; check exact release terms | CONDITIONAL within non-commercial licence | CONDITIONAL non-commercial | CONDITIONAL non-commercial with attribution | CONDITIONAL non-commercial; never use in commercial repo/model |
+| OpenPlay / WhoScored-derived shot xG | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | NO until official release, file hash and upstream rights are verified |
+| xGTables / Sportmonks legacy rows | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | NO; preserve the existing 529 legacy rows privately only |
+| Football-Data.co.uk CSVs | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | NO until explicit training/retention/redistribution rights are clarified |
 | The Open Model data | YES (CC BY 4.0 attribution) | YES with attribution | YES with attribution | YES with attribution | YES with attribution | YES with attribution | YES with attribution |
 | 11footy | YES, non-commercial | NO (CC BY-NC 4.0) | CONDITIONAL non-commercial only; no commercial training | CONDITIONAL | CONDITIONAL non-commercial | NO commercial redistribution; comply with CC BY-NC attribution | NO commercial repo use |
 | XGMind archive | YES under dataset CC BY 4.0, attribution required | CONDITIONAL; upstream provenance not itemized | CONDITIONAL; dataset licence does not cure upstream rights | YES under dataset licence, but provenance caveat remains | CONDITIONAL | YES under CC BY 4.0 only if upstream rights also permit | YES only for CC BY 4.0 dataset copy with attribution; not private user data |
