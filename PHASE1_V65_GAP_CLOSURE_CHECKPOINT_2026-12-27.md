@@ -91,7 +91,7 @@ No absence is inferred from missing reports. API-Football Free, Highlightly, ESP
 
 ## Sources and ingestion
 
-- Football Charts: private-use Form source rights were cleared in V177; isolated append-only pipeline is deployed. The Actions secret is not connected; current snapshot table row count is 0. No live ingestion has run.
+- Football Charts: official terms explicitly permit free-key personal/private projects, indefinite storage in the user's own database, pre-kickoff fixture/probability locks, private-model training and combining with other data such as CC0; attribution is required and raw responses/substantial extracts cannot be redistributed. Free key: current + previous season, 200 requests/day (100 until email confirmation), 60 requests/minute. The free tier has no xG, shots, lineups or injury data. Isolated append-only Form pipeline is deployed; Actions secret is not connected and the snapshot table has 0 rows. No live ingestion has run. The V65 branch now safely skips scheduled runs if the secret is absent, spaces league requests, retries transient GET errors, does not retry HTTP 429, rejects future kickoffs, and does not automatically retry the append-only POST.
 - Football-Data.org: V178 documentation-only probe; key not connected, live probe not run, and private model-training/storage/betting-derived use requires written clarification.
 - XGMind: 6,767 candidate-clean rows remain in private storage; 917 foreign-competition rows remain quarantined. Upstream source provenance and record-level point-in-time evidence remain unresolved; research-only.
 - 11footy: keep separate under CC BY-NC 4.0; no commercial promotion.
