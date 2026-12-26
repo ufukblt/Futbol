@@ -23,7 +23,7 @@ Read-only Supabase aggregation returned 479 total forecast locks:
 | form-v2-strikerapi-openfootball-cc0 | 39 | Rights-cleared Form-only historical prospective locks according to the existing V173/V176 audit; 9 Bundesliga, 10 La Liga, 10 Premier League, 10 Serie A, 0 Ligue 1. No new StrikerAPI calls are authorized. |
 | pitchapi-free-form-xg-harman50-v1 | 50 | Kept separate; PitchAPI rights remain internal-only/unverified and six integrity quarantines remain. Not counted as rights-cleared. |
 
-The 39 Form-v2 locks were independently re-counted:
+The 39 Form-v2 locks were independently re-counted. The 78 observed home/away name strings now have explicit league-scoped aliases to the 2026/27 canonical team registry, but the original lock rows still have NULL home_team_id/away_team_id; the new alias crosswalk does not retroactively mutate or certify those locks:
 - 39/39 distinct fixture keys.
 - 39/39 satisfy input_cutoff <= locked_at < kickoff.
 - 39/39 have 64-character lowercase SHA-256 record hashes.
@@ -41,7 +41,8 @@ This branch now contains:
 - exact provider-ID and explicit alias resolution only;
 - separate competition-season membership verification;
 - fail-closed UNVERIFIED handling for missing, ambiguous or unverified mappings;
-- 96 verified 2026/27 club identities, official roster aliases and season memberships;
+- 96 verified 2026/27 club identities, 96 official roster aliases and 96 season memberships;
+- 78 additional exact, league-scoped `form-v2-lock-name-crosswalk` aliases covering all 78 team-name appearances in the 39 rights-cleared Form-v2 locks across PL, La Liga, Bundesliga and Serie A. The alias crosswalk is sidecar-only: original forecast lock rows and hashes remain unchanged. Ligue 1 still has no Form-v2 lock.
 - 11 regression tests, including complete five-league 2026/27 roster coverage.
 
 | Competition | Canonical clubs | 2026/27 membership |
