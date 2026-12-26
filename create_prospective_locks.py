@@ -46,7 +46,20 @@ def merge_recent_open_matchday_results(rows, workbook, open_manifest_path, root=
     xG fields remain null. Conflicting duplicate scores are excluded rather than guessed.
     """
     op=read_json(open_manifest_path)
-    as_of_utc=as_of_utc or datetime.now(timezone.utc)
+    if as_of_utc is None:
+        # A snapshot may contain results only up to its own capture time.
+        # Never use wall-clock time here: that would admit rows published after
+        # the immutable snapshot and silently leak future results into history.
+        stamps=[]
+        for rec in op.get("records",[]):
+            stamp=str(rec.get("snapshot_dir") or "")
+            try:
+                stamps.append(datetime.strptime(stamp,"%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc))
+            except ValueError:
+                continue
+        if not stamps:
+            raise ValueError("snapshot timestamp missing; explicit as_of_utc is required")
+        as_of_utc=max(stamps)
     if as_of_utc.tzinfo is None: raise ValueError("as_of_utc must be timezone-aware")
     aliases=None
     by_key={}
