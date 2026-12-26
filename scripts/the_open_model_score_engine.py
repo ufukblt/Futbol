@@ -58,7 +58,14 @@ def score_grid(elo_home: float, elo_away: float, home_adv: float = HOME_ADV_CLUB
             grid[min(h, 5)][min(a, 5)] += raw[h][a] / total
 
     top = [
-        {"home_goals": h, "away_goals": a, "probability": grid[h][a]}
+        {
+            "home_goals": h,
+            "away_goals": a,
+            "home_goals_label": "5+" if h == 5 else str(h),
+            "away_goals_label": "5+" if a == 5 else str(a),
+            "bucketed_not_exact": h == 5 or a == 5,
+            "probability": grid[h][a],
+        }
         for h in range(6) for a in range(6)
     ]
     top.sort(key=lambda item: item["probability"], reverse=True)
