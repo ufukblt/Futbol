@@ -103,11 +103,11 @@ No absence is inferred from missing reports. API-Football Free, Highlightly, ESP
 
 ## Bundesliga and walk-forward
 
-The latest OpenFootball multi-season run (Actions run 52017128821) retrieved 21,589 fixtures/results across 60 season files from 2014/15 through 2025/26. The Form-only validation used 21,042 eligible results and passed three contiguous chronological date-cluster windows across all five leagues. Bundesliga contributed 3,581 eligible matches across windows of 1,193 / 1,195 / 1,193; same-day fixtures were not split across windows. This closes the historical Form-cohort volume and three-window gate, but it is not an official-source exact-match reconciliation.
+The latest OpenFootball multi-season run (Actions run 52017128821) retrieved 21,589 fixtures/results across 60 season files from 2014/15 through 2025/26. The Form-only validation used 21,042 eligible results and passed three contiguous chronological date-cluster windows across all five leagues. Bundesliga contributed 3,581 eligible matches across windows of 1,193 / 1,195 / 1,193; same-day fixtures were not split across windows. This closes the historical Form-cohort volume and three-window gate, but it is not by itself an official-source cross-check for every historical season.
 
-The independent Bundesliga reconciliation path remains OpenLigaDB (ODbL 1.0) with ESPN as an exact fixture/score cross-check, used only in a temporary QA copy. The prior audit verified 80 exact matches and left 37 unresolved; 20 verified missing rows were appended only to a temporary copy, not the canonical workbook. Those 37 unresolved records remain an open blocker for the official cross-check.
+The latest source-rights registry now records the current 2026/27 Bundesliga reconciliation as 126 finished OpenLigaDB results matched 126/126 against ESPN on exact fixture/date/home/away/score, with 0 unresolved and 0 score conflicts. 38 verified missing results were appended only to a temporary QA copy; the canonical workbook was not changed. This closes the previously reported current-season 37-unresolved issue. OpenLigaDB is an ODbL community source and ESPN is an independent cross-check, not the official Bundesliga data authority.
 
-The three-window historical Form cohort now passes. Final Phase 1 acceptance still requires source rights and point-in-time provenance, the prospective lock gate, provider-specific team ID crosswalks, and a common-cohort independent comparison.
+The historical 2014/15–2025/26 Form cohort passes three windows. If Phase 1 requires official-source result reconciliation for every historical season, that wider season-by-season check remains open. Final acceptance still requires source rights and point-in-time provenance, the prospective lock gate, provider-specific team ID crosswalks, and a common-cohort independent comparison.
 
 ## New branch implementation and CI
 
@@ -148,7 +148,7 @@ Four unit tests cover unique candidate aliases, ambiguous aliases, missing names
 1. Add and verify historical season memberships and promotion/relegation timelines for the required seasons.
 2. Crosswalk provider-specific team IDs and lock-record team names to canonical IDs; create separate append-only identity audits for the 39 existing Form-v2 locks without modifying the original locks.
 3. Reconcile all 447 current 60-day match snapshots; recover/resolve the 97 exact-hash shot payload gaps.
-4. Complete Bundesliga historical fixture/result reconciliation and season-specific membership validation.
+4. If official-source cross-check is required for every 2014/15–2025/26 Bundesliga season, complete that season-by-season reconciliation; current 2026/27 126/126 OpenLigaDB/ESPN check and three-window Form validation already pass.
 5. Obtain the user's Football Charts API key through GitHub Actions Secrets, then verify five-league ingestion; do not request the key in chat.
 6. Build at least 61 additional eligible prospective Form-only locks, including at least 20 Ligue 1 locks and satisfying the minimum-per-league target, using only rights-cleared free sources. The existing 39 are the current baseline; no synthetic or retrospective locks count.
 7. Keep xG/Harman lock acceptance separate until a current PIT xG source is both operationally complete and rights-cleared.
