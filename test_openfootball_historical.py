@@ -1,7 +1,27 @@
 import unittest
-from openfootball_historical import parse_source_text
+from unittest.mock import patch
+from urllib.error import HTTPError
+from io import BytesIO
+from openfootball_historical import parse_source_text, fetch_bytes
 
 class OpenFootballHistoricalTests(unittest.TestCase):
+    def test_fetch_retries_transient_503_then_succeeds(self):
+        response=BytesIO(b"verified")
+        response.status=200
+        with patch("openfootball_historical.urllib.request.urlopen",
+                   side_effect=[HTTPError("https://example.test",503,"busy",{},None),response]), \
+             patch("openfootball_historical.time.sleep") as sleeper:
+            self.assertEqual(fetch_bytes("https://example.test"),b"verified")
+            sleeper.assert_called_once_with(1)
+
+    def test_fetch_does_not_retry_permanent_404(self):
+        with patch("openfootball_historical.urllib.request.urlopen",
+                   side_effect=HTTPError("https://example.test",404,"missing",{},None)), \
+             patch("openfootball_historical.time.sleep") as sleeper:
+            with self.assertRaises(HTTPError):
+                fetch_bytes("https://example.test")
+            sleeper.assert_not_called()
+
     def test_parses_results_and_year_rollover(self):
         source = """= Test League
 Fri Dec 19 2025
