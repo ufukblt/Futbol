@@ -8,6 +8,7 @@ on:
       - 'pitchapi_fixture_adapter.py'
       - 'reconcile_fixtures.py'
       - 'pitchapi_preflight.py'
+      - 'merge_pitchapi_history.py'
   # One-time push execution is guarded by a commit-message marker; regular runs remain scheduled/manual.
 # V155 controlled verification: bounded daily window, private Supabase only, no raw public artifacts.
   workflow_dispatch:
@@ -493,4 +494,4 @@ jobs:
 # OIDC-secured PitchAPI to Supabase ingestion; no Supabase key stored in GitHub.
 
 # V7 paginated history reader live verification checkpoint.
-# Controlled code-path verification marker; only bounded daily collection runs.
+# Controlled merge-conflict quarantine verification marker.
