@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Verify original canonical hashes in the PitchAPI lock payload before database ingestion."""
+"""Verify original canonical hashes in a PitchAPI lock payload before private ingestion.
+
+An empty lock list is reported as NO_LOCKS_CREATED (exit 2), never as a
+successful SHA-256 verification. Existing stored hashes are never modified.
+"""
 from __future__ import annotations
 import argparse, hashlib, json, sys
 from pathlib import Path
@@ -10,8 +14,16 @@ def canonical(obj):
 def verify(payload_path: str):
     payload=json.loads(Path(payload_path).read_text(encoding="utf-8"))
     locks=payload.get("locks")
-    if not isinstance(locks,list) or not locks:
-        raise ValueError("No lock records found; refusing an empty verification pass")
+    if not isinstance(locks,list):
+        result={"schema":"pitchapi-lock-payload-hash-audit-v1","records_checked":0,
+                "passed":0,"failed":0,"decision":"INVALID_LOCK_PAYLOAD"}
+        print(json.dumps(result,ensure_ascii=False))
+        return 1
+    if not locks:
+        result={"schema":"pitchapi-lock-payload-hash-audit-v1","records_checked":0,
+                "passed":0,"failed":0,"decision":"NO_LOCKS_CREATED"}
+        print(json.dumps(result,ensure_ascii=False))
+        return 2
     failures=[]
     for index,record in enumerate(locks):
         if not isinstance(record,dict):

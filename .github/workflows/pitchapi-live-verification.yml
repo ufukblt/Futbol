@@ -50,7 +50,12 @@ jobs:
           # One-time post-reset verification uses the same bounded daily window.
           # Daily schedule stays inside the free-tier quota. A historical backfill is
           # explicit/manual and must provide both dates, avoiding repeated 60-day pulls.
-          if [ -n "${PITCHAPI_FROM_DATE:-}" ] || [ -n "${PITCHAPI_TO_DATE:-}" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && python -c 'import json,os,sys; d=json.load(open(os.environ["GITHUB_EVENT_PATH"])); sys.exit(0 if "[pitchapi-backfill-once]" in d.get("head_commit",{}).get("message","") else 1)'; then
+            # One-time, explicitly authorized recovery window. This branch marker is
+            # used only on the repair merge; regular scheduled runs remain daily.
+            FROM_DATE="2026-12-14"
+            TO_DATE="2026-12-25"
+          elif [ -n "${PITCHAPI_FROM_DATE:-}" ] || [ -n "${PITCHAPI_TO_DATE:-}" ]; then
             if [ -z "${PITCHAPI_FROM_DATE:-}" ] || [ -z "${PITCHAPI_TO_DATE:-}" ]; then
               echo "Both from_date and to_date are required for a manual backfill." >&2
               exit 1
@@ -182,7 +187,6 @@ jobs:
             --out /tmp/pitchapi_live_probe/normalized_match_xg_history.json
 
       - name: Collect fresh free fixture sources for pre-match lock reconciliation
-        continue-on-error: true
         run: |
           set -euo pipefail
           python collect_free_data.py
@@ -204,7 +208,6 @@ jobs:
           print(json.dumps(summary))
           PY
       - name: Build point-in-time venue-specific xG features for upcoming fixtures
-        continue-on-error: true
         run: |
           set -euo pipefail
           mkdir -p /tmp/pitchapi_live_probe/features
@@ -228,7 +231,7 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               f.write('\\n## Normalized match-level xG coverage\\n\\n\x60\x60\x60json\\n'+json.dumps(summary,indent=2)+'\\n\x60\x60\x60\\n')
           print(json.dumps(summary))
-          if not d.get('matches_normalized') and not (root/'NO_MATCHES_IN_WINDOW').exists():
+          if not d.get('matches_normalized') and not pathlib.Path('/tmp/pitchapi_live_probe/NO_MATCHES_IN_WINDOW').exists():
               raise SystemExit('Matches collected but no complete match-level xG records passed strict normalization.')
           PY
 
@@ -369,8 +372,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -s /tmp/pitchapi_live_probe/forecast_locks.json ]; then
-            echo "PITCHAPI_LOCK_HASH_AUDIT: SKIPPED — no lock payload was produced." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            echo "PITCHAPI_LOCK_HASH_AUDIT: NO_LOCKS_CREATED — lock artifact missing; this is not a successful hash verification." >> "$GITHUB_STEP_SUMMARY"
+            exit 2
           fi
           python verify_pitchapi_lock_payload_hashes.py --payload /tmp/pitchapi_live_probe/forecast_locks.json | tee /tmp/pitchapi_live_probe/lock_hash_audit.json
           python - <<'PY'
