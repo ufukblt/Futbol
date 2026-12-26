@@ -9,3 +9,6 @@ xgmind_scorecard/
 *.xlsx
 *.parquet
 *.zip
+# Forecast values and post-match audits are private Supabase artifacts only.
+forecast_locks/
+post_match_audits/
