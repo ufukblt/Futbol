@@ -19,11 +19,11 @@ Only a source with explicit rights and point-in-time evidence may enter a produc
 ### Official references reviewed
 
 - LALIGA broadcast regulations (lineups, Match Director verification and 75-minute rule): https://assets.laliga.com/assets/downloads/sala-de-prensa/reglamento-retransmision-1_en.pdf
-- LALIGA official 2026/27 match page with starters and substitutes: https://www.laliga.com/en-EG/match/temporada-2026-2027-laliga-ea-sports-fc-barcelona-atletico-de-madrid-23
-- Bundesliga probable lineups, injuries and suspensions article (04 Dec 2026): https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-12-spieltag-ausfalle-verletzungen-sperren-40258
+- LALIGA official 2026/27 match page with starters and substitutes: https://www.laliga.com/en-GB/match/temporada-2026-2027-laliga-ea-sports-valencia-cf-real-betis-1
+- Bundesliga probable lineups, injuries and suspensions article (04 Dec 2026): https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-13-spieltag-ausfalle-verletzungen-sperren-40358
 - Bundesliga official match centre/live ticker example: https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-bayern-muenchen-vs-sv-werder-bremen/liveticker/
 - Lega Serie A official match report with lineups: https://images.legaseriea.it/image/private/fl_attachment/prd/ucbix4kxoxfm8qhhdwvb.pdf
-- Inter official pre-match lineups example: https://www.inter.it/en/news/lineups-official-inter-genoa-serie-a-2026-27
+- Inter official pre-match lineups example: https://www.inter.it/en/news/inter-monza-team-news-serie-a-26-27
 - AC Milan official match centre example: https://www.acmilan.com/en/match-center/2026-27-serie-a-milan-atalanta-7dqaeeptiswq1qp6sexkq8hsk
 - Ligue 1 probable-lineup article (13 Dec 2026): https://ligue1.com/fr/articles/l1_article_5704-les-compositions-probables-l1-2026-2027
 - LFP match-sheet regulations (75-minute lineup submission): https://www.lfp.fr/assets/23_24_Reglement_Championnats_France_24_01_2024_e1dfafcabb.pdf
