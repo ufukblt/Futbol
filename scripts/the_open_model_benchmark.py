@@ -11,12 +11,15 @@ import csv
 import hashlib
 import json
 import math
+import os
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 URL = "https://theopenmodel.com/data/predictions.csv"
+GITHUB_API = "https://api.github.com/repos/Hicruben/theopenmodel/commits"
 REQUIRED = {
     "kickoff", "league", "home", "away", "pHome", "pDraw", "pAway",
     "modelPick", "lockedOn", "homeGoals", "awayGoals", "result", "correct",
@@ -32,21 +35,43 @@ def parse_kickoff(value: str) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
-def validate_lock(locked_value: str, kickoff: datetime) -> str:
+def github_snapshot_commit(lock_date: str, token: str | None) -> dict:
+    url = f"{GITHUB_API}?path=data/snapshots/{lock_date}.json&per_page=1"
+    headers = {
+        "User-Agent": "Futbol-OpenModel-Benchmark/1.0",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    if not isinstance(payload, list) or not payload:
+        raise ValueError("snapshot commit not found")
+    commit = payload[0]
+    committer = commit.get("commit", {}).get("committer", {}).get("date")
+    if not committer:
+        raise ValueError("snapshot commit has no committer timestamp")
+    committed_at = datetime.fromisoformat(committer.replace("Z", "+00:00")).astimezone(timezone.utc)
+    return {
+        "sha": commit.get("sha"),
+        "committed_at_utc": committed_at.isoformat(),
+        "commit_date_utc": committed_at.date().isoformat(),
+    }
+
+
+def validate_lock(locked_value: str, kickoff: datetime, commit_info: dict) -> str:
     value = locked_value.strip()
-    try:
-        locked_dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
-        locked_dt = None
-    if locked_dt is not None and locked_dt.tzinfo is not None:
-        locked_utc = locked_dt.astimezone(timezone.utc)
-        if locked_utc >= kickoff:
-            raise ValueError("prediction lock is not strictly pre-kickoff")
-        return locked_utc.isoformat()
-    locked_date = date.fromisoformat(value[:10])
-    if locked_date >= kickoff.date():
-        raise ValueError("date-only lock is same-day or later; Git commit timestamp verification required")
-    return locked_date.isoformat() + " (date-only; strictly earlier UTC date)"
+    lock_date = date.fromisoformat(value[:10])
+    if lock_date.isoformat() != value[:10]:
+        raise ValueError("invalid lockedOn date")
+    committed_at = datetime.fromisoformat(commit_info["committed_at_utc"])
+    if committed_at >= kickoff:
+        raise ValueError("snapshot commit timestamp is not strictly pre-kickoff")
+    if committed_at.date() != lock_date:
+        raise ValueError("snapshot commit UTC date disagrees with lockedOn date")
+    return committed_at.isoformat()
 
 
 def wilson_interval(successes: int, n: int, z: float = 1.959963984540054):
@@ -86,10 +111,12 @@ def validate_settlement(row):
     result = row["result"].strip().lower()
     hg_raw, ag_raw = row["homeGoals"].strip(), row["awayGoals"].strip()
     correct_raw = row["correct"].strip().lower()
-    if result not in OUTCOMES:
-        if result or hg_raw or ag_raw or correct_raw:
+    if not result:
+        if hg_raw or ag_raw or correct_raw:
             raise ValueError("unsettled row has partial settlement fields")
         return False
+    if result not in OUTCOMES:
+        raise ValueError("invalid result label")
     if not hg_raw or not ag_raw:
         raise ValueError("settled result lacks final score")
     hg, ag = int(hg_raw), int(ag_raw)
@@ -124,11 +151,25 @@ def main() -> int:
     if missing:
         raise SystemExit(f"SCHEMA_UNVERIFIED: missing columns: {missing}")
 
+    token = os.environ.get("GITHUB_TOKEN")
+    lock_dates = sorted({row["lockedOn"].strip()[:10] for row in rows if row.get("lockedOn", "").strip()})
+    snapshot_commits = {}
+    snapshot_commit_errors = {}
+    for lock_date in lock_dates:
+        try:
+            snapshot_commits[lock_date] = github_snapshot_commit(lock_date, token)
+        except Exception as exc:
+            snapshot_commit_errors[lock_date] = str(exc)
+
     checked, settled, rejected, seen = [], [], [], set()
     for i, row in enumerate(rows, start=2):
         try:
             kickoff = parse_kickoff(row["kickoff"])
-            lock_evidence = validate_lock(row["lockedOn"], kickoff)
+            lock_date = row["lockedOn"].strip()[:10]
+            commit_info = snapshot_commits.get(lock_date)
+            if not commit_info:
+                raise ValueError(f"snapshot commit evidence unavailable: {snapshot_commit_errors.get(lock_date, 'missing')}")
+            lock_evidence = validate_lock(row["lockedOn"], kickoff, commit_info)
             probs = [float(row["pHome"]), float(row["pDraw"]), float(row["pAway"])]
             if any(not math.isfinite(p) or p < 0 or p > 1 for p in probs):
                 raise ValueError("invalid probability")
@@ -178,6 +219,8 @@ def main() -> int:
         "rejected_rows": len(rejected),
         "settled_rows": len(settled),
         "unsettled_valid_rows": len(checked) - len(settled),
+        "snapshot_commit_checks": snapshot_commits,
+        "snapshot_commit_errors": snapshot_commit_errors,
         "league_coverage_rows": {league: sum(r["league"].strip().lower() == league for r in checked) for league in sorted(LEAGUES)},
         "metrics": metrics,
         "per_league_metrics": per_league,
@@ -195,7 +238,7 @@ def main() -> int:
     print(json.dumps({k: report[k] for k in (
         "retrieved_at_utc", "sha256", "row_count", "pre_kickoff_valid_rows",
         "rejected_rows", "settled_rows", "unsettled_valid_rows",
-        "league_coverage_rows", "metrics", "per_league_metrics", "scope"
+        "league_coverage_rows", "metrics", "per_league_metrics", "snapshot_commit_errors", "scope"
     )}, indent=2, ensure_ascii=False))
     print(f"RAW_SNAPSHOT={raw_path}")
     print(f"AUDIT_REPORT={report_path}")
