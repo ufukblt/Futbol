@@ -54,9 +54,11 @@ This branch now contains:
 | Ligue 1 | 18 | Verified from official Ligue 1 2026/27 standings |
 | **Total** | **96** | **Current season only** |
 
-The 2026/27 membership set is not a historical crosswalk. A separate CC0 OpenFootball candidate inventory has now been generated for 2014/15–2025/26: 1,179 team-season rows across 60 league-seasons (PL 240, LL 240, BL 218, SA 243, L1 238). Of these, 444 have exact normalized name matches to a current 2026/27 roster alias; these are suggestions only. All 1,179 remain UNVERIFIED, with blank canonical_team_id and zero verified historical assignments. Artifact: run 52018476226, artifact 17939910205 (90-day retention).
+The 2026/27 membership set is not a historical crosswalk. The alias registry currently contains 196 rows: 96 official 2026/27 roster aliases (VERIFIED), 78 exact Form-v2 lock-name crosswalk aliases (VERIFIED), and 22 OpenFootball historical Bundesliga aliases (UNVERIFIED).
 
-Earlier seasons, promotion/relegation timelines, and source-specific provider team IDs still need official season-by-season verification. Existing forecast locks have not been modified; their home/away names must be linked by a separate immutable identity audit before they can be counted as fully canonicalized.
+A separate CC0 OpenFootball candidate inventory has been generated for 2014/15–2025/26: 1,179 team-season rows across 60 league-seasons (PL 240, LL 240, BL 218, SA 243, L1 238). The latest artifact reports 516 alias suggestions: 444 from VERIFIED aliases, 72 from UNVERIFIED aliases, 0 ambiguous; 663 candidates have no alias. All 1,179 candidate memberships remain UNVERIFIED, with blank canonical_team_id and zero verified historical assignments. Latest artifact: run 52018979714, artifact 17939965977 (90-day retention).
+
+Earlier seasons, promotion/relegation timelines, and source-specific provider IDs still need official season-by-season verification. Existing forecast locks have not been modified; their home/away names must be linked by a separate immutable identity audit before they can be counted as fully canonicalized.
 
 ## PitchAPI 60-day shot-xG re-audit
 
@@ -146,7 +148,7 @@ Four unit tests cover unique candidate aliases, ambiguous aliases, missing names
 ## Remaining Phase 1 gates
 
 1. Add and verify historical season memberships and promotion/relegation timelines for the required seasons.
-2. Crosswalk provider-specific team IDs and lock-record team names to canonical IDs; create separate append-only identity audits for the 39 existing Form-v2 locks without modifying the original locks.
+2. The 39 Form-v2 lock names now resolve through verified aliases; create a separate append-only identity audit for those 39 locks without modifying the original rows, and ensure future lock ingestion writes canonical IDs directly. Provider-specific external team IDs and historical season mappings remain open.
 3. Reconcile all 447 current 60-day match snapshots; recover/resolve the 97 exact-hash shot payload gaps.
 4. If official-source cross-check is required for every 2014/15–2025/26 Bundesliga season, complete that season-by-season reconciliation; current 2026/27 126/126 OpenLigaDB/ESPN check and three-window Form validation already pass.
 5. Obtain the user's Football Charts API key through GitHub Actions Secrets, then verify five-league ingestion; do not request the key in chat.
