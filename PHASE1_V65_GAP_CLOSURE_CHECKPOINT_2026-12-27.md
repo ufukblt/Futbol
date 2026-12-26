@@ -50,7 +50,7 @@ This branch now contains:
 | Premier League | 20 | Verified from official Premier League 2026/27 club list |
 | La Liga | 20 | Verified from official LALIGA 2026/27 club list |
 | Bundesliga | 18 | Verified from official Bundesliga 2026/27 club list |
-| Serie A | 20 | Verified from FIGC 2026/27 national participation licence list |
+| Serie A | 20 | Verified from official Lega Serie A 2026/27 club list |
 | Ligue 1 | 18 | Verified from official Ligue 1 2026/27 standings |
 | **Total** | **96** | **Current season only** |
 
