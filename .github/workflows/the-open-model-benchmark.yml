@@ -1,0 +1,30 @@
+name: The Open Model — manual benchmark audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test isolated Dixon-Coles port
+        run: python -m unittest discover -s scripts -p 'test_the_open_model*.py' -v
+      - name: Fetch and audit public prediction ledger
+        run: python scripts/the_open_model_benchmark.py --out-dir artifacts/the_open_model
+      - name: Upload audit snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-open-model-audit
+          path: artifacts/the_open_model/
+          if-no-files-found: error
+          retention-days: 30
