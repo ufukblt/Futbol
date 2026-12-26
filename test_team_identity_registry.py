@@ -5,7 +5,6 @@ from pathlib import Path
 
 from team_identity_registry import RegistryError, TeamIdentityRegistry
 
-
 LEAGUES = [
     {"league_id":"league:eng:premier-league","canonical_name":"Premier League","country_code":"ENG","competition_code":"PL"},
     {"league_id":"league:esp:la-liga","canonical_name":"La Liga","country_code":"ESP","competition_code":"LL"},
@@ -23,7 +22,8 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         def write(name, fields, rows):
             with (root / name).open("w", encoding="utf-8", newline="") as f:
                 writer = csv.DictWriter(f, fieldnames=fields)
-                writer.writeheader(); writer.writerows(rows)
+                writer.writeheader()
+                writer.writerows(rows)
         write("league_registry.csv", ["league_id","canonical_name","country_code","competition_code"], LEAGUES)
         write("team_registry.csv", TEAM_FIELDS, teams or [])
         write("team_aliases.csv", ALIAS_FIELDS, aliases or [])
@@ -37,9 +37,10 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         self.membership = {"team_id":"team:eng:arsenal","league_id":LEAGUES[0]["league_id"],"season":"2026/27","valid_from":"2026-07-01","valid_to":"","status":"VERIFIED","evidence_url":"https://example.org/official","observed_at_utc":"2026-12-01T10:00:00Z"}
         self.alias = {"league_id":LEAGUES[0]["league_id"],"source_id":"fixture-source-a","alias":"Arsenal","team_id":"team:eng:arsenal","valid_from":"2026-07-01","valid_to":"","status":"VERIFIED","evidence_url":"https://example.org/official","observed_at_utc":"2026-12-01T10:00:00Z"}
 
-    def tearDown(self): self.tmp.cleanup()
+    def tearDown(self):
+        self.tmp.cleanup()
 
-    def test_league_ids_are_independent_and_all_five_registered(self):
+    def test_five_league_ids_are_independent_of_team_ids(self):
         registry = self.build(self.root, [self.team])
         self.assertEqual(len(registry.leagues), 5)
         self.assertNotIn("league:eng:premier-league", self.team["team_id"])
@@ -50,23 +51,24 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         self.assertEqual(registry.resolve(LEAGUES[1]["league_id"], "fixture-source-a", "Arsenal", "2026/27").status, "UNVERIFIED")
         self.assertEqual(registry.resolve(LEAGUES[0]["league_id"], "other-source", "Arsenal", "2026/27").status, "UNVERIFIED")
 
-    def test_same_display_name_in_different_leagues_is_not_cross_matched(self):
-        registry = self.build(self.root, [self.team], [self.alias], [self.membership])
-        self.assertEqual(registry.resolve(LEAGUES[1]["league_id"], "fixture-source-a", "Arsenal").reason, "ALIAS_NOT_REGISTERED")
-
     def test_duplicate_team_ids_fail_closed(self):
         with self.assertRaisesRegex(RegistryError, "DUPLICATE_TEAM_ID"):
             self.build(self.root, [self.team, dict(self.team)])
 
-    def test_duplicate_alias_to_different_teams_is_unverified(self):
+    def test_same_alias_to_different_teams_is_ambiguous(self):
         second = dict(self.team, team_id="team:eng:arsenal-women", canonical_name="Arsenal Women")
         alias2 = dict(self.alias, team_id="team:eng:arsenal-women")
         registry = self.build(self.root, [self.team, second], [self.alias, alias2])
         self.assertEqual(registry.resolve(LEAGUES[0]["league_id"], "fixture-source-a", "Arsenal").reason, "AMBIGUOUS_ALIAS")
 
-    def test_duplicate_alias_to_same_team_is_not_silently_accepted(self):
-        registry = self.build(self.root, [self.team], [self.alias, dict(self.alias)])
-        self.assertEqual(registry.resolve(LEAGUES[0]["league_id"], "fixture-source-a", "Arsenal").status, "VERIFIED")
+    def test_duplicate_alias_record_fails_closed(self):
+        with self.assertRaisesRegex(RegistryError, "DUPLICATE_ALIAS_RECORD"):
+            self.build(self.root, [self.team], [self.alias, dict(self.alias)])
+
+    def test_unverified_alias_never_resolves(self):
+        alias = dict(self.alias, status="UNVERIFIED")
+        registry = self.build(self.root, [self.team], [alias])
+        self.assertEqual(registry.resolve(LEAGUES[0]["league_id"], "fixture-source-a", "Arsenal").reason, "ALIAS_NOT_VERIFIED")
 
     def test_fixture_home_away_same_team_is_rejected(self):
         registry = self.build(self.root, [self.team], [self.alias], [self.membership])
@@ -77,9 +79,10 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         registry = self.build(self.root, [self.team], [self.alias])
         self.assertEqual(registry.resolve(LEAGUES[0]["league_id"], "fixture-source-a", "Arsenal", "2026/27").reason, "SEASON_MEMBERSHIP_NOT_UNIQUELY_VERIFIED")
 
-    def test_unregistered_alias_is_unverified_not_fuzzy_matched(self):
+    def test_unregistered_alias_is_not_fuzzy_matched(self):
         registry = self.build(self.root, [self.team], [self.alias])
         self.assertEqual(registry.resolve(LEAGUES[0]["league_id"], "fixture-source-a", "Arsenall").reason, "ALIAS_NOT_REGISTERED")
 
 
-if __name__ == "__main__": unittest.main()
+if __name__ == "__main__":
+    unittest.main()
