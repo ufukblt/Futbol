@@ -133,6 +133,11 @@ def main():
     counts={}
     for r in records: counts[r["status"]]=counts.get(r["status"],0)+1
     stale_source_records=[r for r in records if r["status"]=="STALE_SOURCE_SUPERSEDED"]
+    team_pair_unmatched=[r for r in records if r["status"]=="TEAM_PAIR_UNMATCHED"]
+    team_pair_unmatched_examples=[{
+        "league":r["league"],"date":r["open_date"],"home":r["open_home"],"away":r["open_away"],
+        "espn_event_id":r.get("espn_event_id"),"note":r.get("note")
+    } for r in team_pair_unmatched[:10]]
     kickoff_mismatches=[
         r for r in records
         if r["status"]=="MATCHED" and r["kickoff_delta_minutes"] is not None
@@ -153,7 +158,7 @@ def main():
             "counts":counts,"total":len(records),"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"stale_source_record_count":len(stale_source_records),"kickoff_mismatch_examples":mismatch_examples,"records":records}
     (OUT/f"{stamp}.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({"total":len(records),"counts":counts,"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"kickoff_mismatch_examples":mismatch_examples,"stale_source_record_count":len(stale_source_records),"stale_source_records":[{"league":r["league"],"date":r["open_date"],"home":r["open_home"],"away":r["open_away"],"official_date":r["official_schedule_override"]["official_date"],"official_time_local":r["official_schedule_override"]["official_time_local"]} for r in stale_source_records]},ensure_ascii=False))
+    print(json.dumps({"total":len(records),"counts":counts,"kickoff_mismatch_count":len(kickoff_mismatches),"kickoff_mismatch_by_league":mismatch_by_league,"kickoff_mismatch_examples":mismatch_examples,"stale_source_record_count":len(stale_source_records),"stale_source_records":[{"league":r["league"],"date":r["open_date"],"home":r["open_home"],"away":r["open_away"],"official_date":r["official_schedule_override"]["official_date"],"official_time_local":r["official_schedule_override"]["official_time_local"]} for r in stale_source_records],"team_pair_unmatched_count":len(team_pair_unmatched),"team_pair_unmatched_examples":team_pair_unmatched_examples},ensure_ascii=False))
     return 0
 
 if __name__=="__main__": raise SystemExit(main())
