@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Fetch Football Charts 2026/27 results for the five target leagues and append snapshots.
 
-Only finished score records are ingested. Provider probabilities are deliberately ignored.
+Free-key use is restricted to personal/private projects with attribution.
+Only finished-result endpoint data is used; provider probabilities are ignored.
 """
 import datetime as dt
 import hashlib
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -23,6 +25,9 @@ LEAGUES = [
     ("Ligue 1", "france1"),
 ]
 ATTRIBUTION = "Data by football-charts.com"
+REQUEST_GAP_SECONDS = 1.1
+MAX_GET_ATTEMPTS = 4
+RETRYABLE_HTTP = {500, 502, 503, 504}
 
 
 def canonical(value):
@@ -34,17 +39,43 @@ def sha256(value):
     return hashlib.sha256(raw).hexdigest()
 
 
+def retry_delay(headers, attempt):
+    """Respect numeric Retry-After where supplied; otherwise use bounded backoff."""
+    retry_after = headers.get("Retry-After") if headers is not None else None
+    if retry_after:
+        try:
+            return min(max(float(retry_after), 0.0), 30.0)
+        except (TypeError, ValueError):
+            pass
+    return min(float(2 ** attempt), 8.0)
+
+
 def http_json(url, headers):
-    req = urllib.request.Request(url, headers=headers, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=45) as response:
-            raw = response.read()
-            if response.status != 200:
-                raise RuntimeError(f"HTTP_{response.status}:{url}")
-            return json.loads(raw.decode("utf-8")), raw
-    except urllib.error.HTTPError as exc:
-        detail = exc.read(1000).decode("utf-8", "replace")
-        raise RuntimeError(f"HTTP_{exc.code}:{url}:{detail}") from exc
+    """GET JSON with bounded retries for transient failures; never retry HTTP 429."""
+    for attempt in range(MAX_GET_ATTEMPTS):
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=45) as response:
+                raw = response.read()
+                if response.status != 200:
+                    raise RuntimeError(f"HTTP_{response.status}:{url}")
+                return json.loads(raw.decode("utf-8")), raw
+        except urllib.error.HTTPError as exc:
+            detail = exc.read(1000).decode("utf-8", "replace")
+            if exc.code in RETRYABLE_HTTP and attempt + 1 < MAX_GET_ATTEMPTS:
+                delay = retry_delay(exc.headers, attempt)
+                print(f"Transient HTTP {exc.code}; retrying in {delay:.1f}s", file=sys.stderr)
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"HTTP_{exc.code}:{url}:{detail}") from exc
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            if attempt + 1 < MAX_GET_ATTEMPTS:
+                delay = retry_delay({}, attempt)
+                print(f"Transient network error; retrying in {delay:.1f}s", file=sys.stderr)
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"NETWORK_ERROR:{url}:{exc}") from exc
+    raise RuntimeError(f"GET_RETRIES_EXHAUSTED:{url}")
 
 
 def parse_score(value, label):
@@ -79,7 +110,9 @@ def main():
     auth_headers = {"Authorization": f"Bearer {api_key}", "Accept": "application/json", "User-Agent": "Futbol-Form-Pipeline/1.0"}
     league_batches = []
     total_matches = 0
-    for league_name, league_code in LEAGUES:
+    for index, (league_name, league_code) in enumerate(LEAGUES):
+        if index:
+            time.sleep(REQUEST_GAP_SECONDS)
         url = f"{API_BASE}/leagues/{league_code}/results/?season={urllib.parse.quote(SEASON)}"
         response, _ = http_json(url, auth_headers)
         if response.get("league") != league_code or response.get("season") != SEASON:
@@ -100,7 +133,7 @@ def main():
             seen_ids.add(match_id)
             if not match.get("homeTeam") or not match.get("awayTeam"):
                 raise SystemExit(f"MISSING_TEAM:{league_code}:{match_id}")
-            home_goals, away_goals = parse_score(match.get("score"), f"{league_code}:{match_id}")
+            parse_score(match.get("score"), f"{league_code}:{match_id}")
             kickoff = match.get("kickoff_utc")
             if not isinstance(kickoff, str) or not kickoff.endswith("Z"):
                 raise SystemExit(f"MISSING_UTC_KICKOFF:{league_code}:{match_id}")
@@ -110,7 +143,9 @@ def main():
                 raise SystemExit(f"INVALID_KICKOFF:{league_code}:{match_id}") from exc
             if kickoff_dt.tzinfo is None:
                 raise SystemExit(f"NAIVE_KICKOFF:{league_code}:{match_id}")
-            ht_home, ht_away = parse_optional_ht(match.get("ht_result"))
+            if kickoff_dt >= dt.datetime.now(dt.timezone.utc):
+                raise SystemExit(f"RESULT_NOT_PAST_KICKOFF:{league_code}:{match_id}")
+            parse_optional_ht(match.get("ht_result"))
         league_batches.append({
             "league": league_name,
             "league_code": league_code,
@@ -148,6 +183,8 @@ def main():
         headers={"Authorization": f"Bearer {github_token}", "Content-Type": "application/json", "Accept": "application/json"},
         method="POST",
     )
+    # Do not automatically retry the append-only POST: an ambiguous timeout must
+    # be reconciled against the source snapshot hash before any second submission.
     try:
         with urllib.request.urlopen(post, timeout=90) as response:
             result = json.loads(response.read().decode("utf-8"))
