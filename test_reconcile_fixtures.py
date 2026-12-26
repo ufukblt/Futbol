@@ -22,6 +22,14 @@ class FixtureAliasTests(unittest.TestCase):
         self.assertEqual(override["official_date"], "2027-01-10")
         self.assertEqual(override["official_time_local"], "15:15")
 
+    def test_psg_marseille_stale_open_matchday_date_is_quarantined(self):
+        from reconcile_fixtures import stale_fixture_override
+        override = stale_fixture_override("Ligue 1", "2027-02-05", "Paris Saint-Germain", "Olympique de Marseille")
+        self.assertIsNotNone(override)
+        self.assertEqual(override["status"], "STALE_SOURCE_SUPERSEDED")
+        self.assertEqual(override["official_date"], "2027-02-07")
+        self.assertEqual(override["official_time_local"], "20:45")
+
     def test_stale_fixture_override_is_exact_and_does_not_expand(self):
         from reconcile_fixtures import stale_fixture_override
         self.assertIsNone(stale_fixture_override("La Liga", "2027-01-10", "Valencia CF", "Málaga CF"))
