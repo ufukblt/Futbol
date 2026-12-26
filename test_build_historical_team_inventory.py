@@ -14,8 +14,10 @@ class HistoricalTeamInventoryTests(unittest.TestCase):
         rows = build_inventory(results, aliases)
         self.assertEqual(len(rows), 2)
         bayern = next(r for r in rows if r["source_team_name"] == "Bayern Munich")
-        self.assertEqual(bayern["canonical_team_id"], "tm_bayern")
-        self.assertEqual(bayern["identity_status"], "VERIFIED")
+        self.assertEqual(bayern["canonical_team_id"], "")
+        self.assertEqual(bayern["candidate_team_id"], "tm_bayern")
+        self.assertEqual(bayern["candidate_identity_status"], "UNIQUE_ALIAS_CANDIDATE")
+        self.assertEqual(bayern["identity_status"], "UNVERIFIED")
         self.assertEqual(bayern["membership_status"], "UNVERIFIED")
         self.assertEqual(bayern["home_appearances"], "2")
 
@@ -29,13 +31,15 @@ class HistoricalTeamInventoryTests(unittest.TestCase):
         rows = build_inventory(results, aliases)
         united = next(r for r in rows if r["source_team_name"] == "United")
         self.assertEqual(united["identity_status"], "UNVERIFIED")
-        self.assertEqual(united["canonical_team_id"], "")
+        self.assertEqual(united["candidate_identity_status"], "AMBIGUOUS_ALIAS")
+        self.assertEqual(united["candidate_team_id"], "")
 
     def test_unknown_team_is_preserved_not_dropped_or_zero_filled(self):
         results = [{"league":"Serie A","season":"2014-15","home":"Historical Club","away":"Juventus"}]
         rows = build_inventory(results, [])
         unknown = next(r for r in rows if r["source_team_name"] == "Historical Club")
         self.assertEqual(unknown["identity_status"], "UNVERIFIED")
+        self.assertEqual(unknown["candidate_identity_status"], "NO_ALIAS")
         self.assertEqual(unknown["membership_status"], "UNVERIFIED")
         self.assertEqual(unknown["total_appearances"], "1")
 
