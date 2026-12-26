@@ -1,8 +1,8 @@
 {
   "schema": "pitchapi-private-pipeline-summary-v1",
-  "run_id": "51919752096",
+  "run_id": "51920138190",
   "run_attempt": "1",
-  "created_at_utc": "2026-12-26T08:10:12.981169+00:00",
+  "created_at_utc": "2026-12-26T08:13:16.689512+00:00",
   "history_merge": {
     "history_rows_accepted": 421,
     "current_rows_accepted": 0,
@@ -1178,11 +1178,11 @@
     }
   },
   "fixture_reconciliation": {
-    "reconciliation_created_at_utc": "2026-12-26T08:10:07.610657+00:00",
+    "reconciliation_created_at_utc": "2026-12-26T08:13:11.607178+00:00",
     "records": 403,
-    "matched": 402,
-    "unmatched": 1,
-    "upcoming_matched": 402
+    "matched": 401,
+    "unmatched": 2,
+    "upcoming_matched": 401
   },
   "feature_build": {
     "status": "FEATURES_READY",
@@ -1192,29 +1192,13 @@
     "team_id_unresolved": 0,
     "team_id_unresolved_by_league": {},
     "team_id_unresolved_samples": [],
-    "kickoff_delta_rejections": 1,
-    "kickoff_delta_rejections_by_league": {
-      "La Liga": 1
-    },
-    "kickoff_delta_rejection_samples": [
-      {
-        "event_id": "401882737",
-        "league": "La Liga",
-        "open_date": "2027-01-09",
-        "open_time": "18:30",
-        "home": "Valencia CF",
-        "away": "Málaga CF",
-        "kickoff_delta_minutes": 1305,
-        "espn_kickoff_utc": "2027-01-10T15:15:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-26T08:09:07.734993+00:00",
-        "espn_retrieved_at_utc": "2026-12-26T08:09:08.776936+00:00"
-      }
-    ],
-    "fixture_rejections": 1,
+    "kickoff_delta_rejections": 0,
+    "kickoff_delta_rejections_by_league": {},
+    "kickoff_delta_rejection_samples": [],
+    "fixture_rejections": 0,
     "team_strength_rows": 185,
     "feature_rejections": 26,
     "rejection_reasons": {
-      "KICKOFF_DELTA_OUT_OF_TOLERANCE": 1,
       "INSUFFICIENT_VENUE_HISTORY": 26
     },
     "feature_window_last_n": 5,
