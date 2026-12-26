@@ -1,1176 +1,1323 @@
 {
   "schema": "pitchapi-private-pipeline-summary-v1",
-  "run_id": "51921032851",
+  "run_id": "51940881153",
   "run_attempt": "1",
-  "created_at_utc": "2026-12-26T08:22:00.282898+00:00",
+  "created_at_utc": "2026-12-26T11:26:26.335923+00:00",
   "history_merge": {
-    "history_rows_accepted": 421,
+    "history_rows_accepted": 447,
     "current_rows_accepted": 0,
-    "merged_unique_matches": 421,
+    "merged_unique_matches": 447,
     "duplicate_match_ids_collapsed": 0,
-    "payload_hash_conflict_match_ids": 26,
-    "payload_hash_conflicts": [
+    "payload_hash_conflict_match_ids": 0,
+    "payload_hash_conflicts": [],
+    "quarantined_match_count": 0,
+    "quarantined_match_ids": [],
+    "rejected_rows_by_reason": {},
+    "source": "private_supabase_history_plus_current_pitchapi_collector",
+    "history_reader_quarantined_match_ids": [],
+    "verified_payload_revision_match_ids": 26,
+    "verified_payload_revision_audits": [
       {
         "match_id": "m_08g6fR",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
         "versions": [
           {
-            "source_table": "pitchapi_match_xg",
             "shot_payload_sha256": "93959e5969410e02142d48616b0bcd314946e7e04156bbb24517b0d5d2ba9c9f",
             "match_payload_sha256": "85e102858e44da9a2b5ffd332b18a09701d3aac80a49fcf0088f5c874b037ea7",
-            "observed_at_utc": "2026-12-13T17:34:14.124+00:00"
+            "first_seen": "2026-12-13T17:34:14.124+00:00",
+            "last_seen": "2026-12-13T20:53:07.606+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
           },
           {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "93959e5969410e02142d48616b0bcd314946e7e04156bbb24517b0d5d2ba9c9f",
-            "match_payload_sha256": "85e102858e44da9a2b5ffd332b18a09701d3aac80a49fcf0088f5c874b037ea7",
-            "observed_at_utc": "2026-12-13T17:34:14.124+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "93959e5969410e02142d48616b0bcd314946e7e04156bbb24517b0d5d2ba9c9f",
-            "match_payload_sha256": "85e102858e44da9a2b5ffd332b18a09701d3aac80a49fcf0088f5c874b037ea7",
-            "observed_at_utc": "2026-12-13T20:53:07.606+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
             "shot_payload_sha256": "f0da7af5510bcae74adc78ccc27d3d4e21d562dc476c133c2e13adee3bfba8b0",
             "match_payload_sha256": "85e102858e44da9a2b5ffd332b18a09701d3aac80a49fcf0088f5c874b037ea7",
-            "observed_at_utc": "2026-12-26T07:37:55.428+00:00"
+            "first_seen": "2026-12-26T07:37:55.428+00:00",
+            "last_seen": "2026-12-26T07:37:55.428+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 35,
+            "shot_details_available": true
           }
         ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_0KIY6O",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "e3a9b706e9c90dd78c00d94cb08d2e262b210be11a361f79bc205338a978193f",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-13T17:37:11.101+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e3a9b706e9c90dd78c00d94cb08d2e262b210be11a361f79bc205338a978193f",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-13T17:37:11.101+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-13T20:56:18.794+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-13T21:04:36.673+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-14T08:16:24.009+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-14T16:26:55.219+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-14T16:29:44.453+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-14T16:34:05.117+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-14T16:37:11.775+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-14T16:39:04.612+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-14T16:48:04.016+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-14T17:30:29.392+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
-            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
-            "observed_at_utc": "2026-12-26T07:41:10.917+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_0fuQ35",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "4b9388a9e588e36abb9bc23a25107c9702e01b711e7149eb0d8fe82b8552ac8d",
-            "match_payload_sha256": "f144ddb5799756df2735a227dec9e4a1bff62ecc2dea122ce3cbcb11c3521e5c",
-            "observed_at_utc": "2026-12-13T17:36:20.865+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "4b9388a9e588e36abb9bc23a25107c9702e01b711e7149eb0d8fe82b8552ac8d",
-            "match_payload_sha256": "f144ddb5799756df2735a227dec9e4a1bff62ecc2dea122ce3cbcb11c3521e5c",
-            "observed_at_utc": "2026-12-13T17:36:20.865+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "4b9388a9e588e36abb9bc23a25107c9702e01b711e7149eb0d8fe82b8552ac8d",
-            "match_payload_sha256": "f144ddb5799756df2735a227dec9e4a1bff62ecc2dea122ce3cbcb11c3521e5c",
-            "observed_at_utc": "2026-12-13T20:55:25.672+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "b53e015e77367ba6d1ff2939e2ae483a7690715e40da7b81d83d687d7b9d21b3",
-            "match_payload_sha256": "f144ddb5799756df2735a227dec9e4a1bff62ecc2dea122ce3cbcb11c3521e5c",
-            "observed_at_utc": "2026-12-26T07:40:16.917+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
+        "selected_latest": {
+          "shot_payload_sha256": "f0da7af5510bcae74adc78ccc27d3d4e21d562dc476c133c2e13adee3bfba8b0",
+          "match_payload_sha256": "85e102858e44da9a2b5ffd332b18a09701d3aac80a49fcf0088f5c874b037ea7",
+          "observed_at_utc": "2026-12-26T07:37:55.428+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 35,
+          "home_shots_expected": 17,
+          "home_shots_observed": 17,
+          "away_shots_expected": 18,
+          "away_shots_observed": 18,
+          "home_xg_expected": 3.38,
+          "home_xg_from_shots": 3.38,
+          "away_xg_expected": 2.59,
+          "away_xg_from_shots": 2.59,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
       },
       {
         "match_id": "m_0i0ZRd",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
         "versions": [
           {
-            "source_table": "pitchapi_match_xg",
             "shot_payload_sha256": "cd83ee528825815c7ed5fd7a687f35b76bdcb0706c902007cc2fa231319a996d",
             "match_payload_sha256": "30bdb96573dfb6f829d984924727a9baa886e99ebec733b81f35b8899deb4a97",
-            "observed_at_utc": "2026-12-13T17:34:15.909+00:00"
+            "first_seen": "2026-12-13T17:34:15.909+00:00",
+            "last_seen": "2026-12-13T20:53:09.564+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
           },
           {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "cd83ee528825815c7ed5fd7a687f35b76bdcb0706c902007cc2fa231319a996d",
-            "match_payload_sha256": "30bdb96573dfb6f829d984924727a9baa886e99ebec733b81f35b8899deb4a97",
-            "observed_at_utc": "2026-12-13T17:34:15.909+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "cd83ee528825815c7ed5fd7a687f35b76bdcb0706c902007cc2fa231319a996d",
-            "match_payload_sha256": "30bdb96573dfb6f829d984924727a9baa886e99ebec733b81f35b8899deb4a97",
-            "observed_at_utc": "2026-12-13T20:53:09.564+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
             "shot_payload_sha256": "cacb482dbdd00d75d8dab73cb7be663cde57ef637ea5c322bba87ba049f3d5b8",
             "match_payload_sha256": "30bdb96573dfb6f829d984924727a9baa886e99ebec733b81f35b8899deb4a97",
-            "observed_at_utc": "2026-12-26T07:37:56.757+00:00"
+            "first_seen": "2026-12-26T07:37:56.757+00:00",
+            "last_seen": "2026-12-26T07:37:56.757+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 19,
+            "shot_details_available": true
           }
         ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_0mizTH",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "c995e80d7564bbdbf47f2f79ede9bbe4825b4408291cbb65a6811610013e2af1",
-            "match_payload_sha256": "4ec0a5a93480764b2db49106660656d26155788f408a712c82149399c5bc096e",
-            "observed_at_utc": "2026-12-13T17:35:03.712+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "c995e80d7564bbdbf47f2f79ede9bbe4825b4408291cbb65a6811610013e2af1",
-            "match_payload_sha256": "4ec0a5a93480764b2db49106660656d26155788f408a712c82149399c5bc096e",
-            "observed_at_utc": "2026-12-13T17:35:03.712+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "c995e80d7564bbdbf47f2f79ede9bbe4825b4408291cbb65a6811610013e2af1",
-            "match_payload_sha256": "4ec0a5a93480764b2db49106660656d26155788f408a712c82149399c5bc096e",
-            "observed_at_utc": "2026-12-13T20:54:02.017+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "578a9acc3acc85814644c543e052c2ebc538eca6a331abf98e96616c7fa463b4",
-            "match_payload_sha256": "4ec0a5a93480764b2db49106660656d26155788f408a712c82149399c5bc096e",
-            "observed_at_utc": "2026-12-26T07:38:46.372+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_0ntmar",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "b10d0db6e7c130708a96fa8bffc764b41cf22b49cb7c70749819689e9dfaee1f",
-            "match_payload_sha256": "147ddcf9ac6a22b6c07803c0dbeda6246b2f4eb5a79b362e44379738f52ced13",
-            "observed_at_utc": "2026-12-13T17:36:38.855+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "b10d0db6e7c130708a96fa8bffc764b41cf22b49cb7c70749819689e9dfaee1f",
-            "match_payload_sha256": "147ddcf9ac6a22b6c07803c0dbeda6246b2f4eb5a79b362e44379738f52ced13",
-            "observed_at_utc": "2026-12-13T17:36:38.855+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "b10d0db6e7c130708a96fa8bffc764b41cf22b49cb7c70749819689e9dfaee1f",
-            "match_payload_sha256": "147ddcf9ac6a22b6c07803c0dbeda6246b2f4eb5a79b362e44379738f52ced13",
-            "observed_at_utc": "2026-12-13T20:55:45.023+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "6b39284c12c56f1be71b6be7ea01ec30f58a6e1592bb341b628e4c30d23f9278",
-            "match_payload_sha256": "147ddcf9ac6a22b6c07803c0dbeda6246b2f4eb5a79b362e44379738f52ced13",
-            "observed_at_utc": "2026-12-26T07:40:37.24+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_1AvzJo",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "c54e8d72920556b95d7cef2c3dd8bd9634574fe99579c2b9bde27ef78bda0ced",
-            "match_payload_sha256": "13f6da2bc7fa7ec42165b6d4da476dc8bdca456bfdef62795ecb2a608f0020f3",
-            "observed_at_utc": "2026-12-13T17:35:37.779+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "c54e8d72920556b95d7cef2c3dd8bd9634574fe99579c2b9bde27ef78bda0ced",
-            "match_payload_sha256": "13f6da2bc7fa7ec42165b6d4da476dc8bdca456bfdef62795ecb2a608f0020f3",
-            "observed_at_utc": "2026-12-13T17:35:37.779+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "c54e8d72920556b95d7cef2c3dd8bd9634574fe99579c2b9bde27ef78bda0ced",
-            "match_payload_sha256": "13f6da2bc7fa7ec42165b6d4da476dc8bdca456bfdef62795ecb2a608f0020f3",
-            "observed_at_utc": "2026-12-13T20:54:39.071+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "940196f1ce5aab50e3958c2eb426fdf74eb3ce16a976ad04668dc12ccfdbc22f",
-            "match_payload_sha256": "13f6da2bc7fa7ec42165b6d4da476dc8bdca456bfdef62795ecb2a608f0020f3",
-            "observed_at_utc": "2026-12-26T07:39:28.732+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_1EKkEJ",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "743b9d7ce09a18547cfe56fad9de8378ac263141bbc04ab5d80ff52ebdc1ee83",
-            "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
-            "observed_at_utc": "2026-12-20T12:39:05.484+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "d0d0e36c332bcbeca749e334981ddfb273d501c8599f3a1bed6f52dbd5f18ff6",
-            "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
-            "observed_at_utc": "2026-12-26T01:20:29.741+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "d0d0e36c332bcbeca749e334981ddfb273d501c8599f3a1bed6f52dbd5f18ff6",
-            "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
-            "observed_at_utc": "2026-12-26T01:37:18.938+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "d0d0e36c332bcbeca749e334981ddfb273d501c8599f3a1bed6f52dbd5f18ff6",
-            "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
-            "observed_at_utc": "2026-12-26T02:14:30.268+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "d0d0e36c332bcbeca749e334981ddfb273d501c8599f3a1bed6f52dbd5f18ff6",
-            "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
-            "observed_at_utc": "2026-12-26T07:34:45.155+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "d0d0e36c332bcbeca749e334981ddfb273d501c8599f3a1bed6f52dbd5f18ff6",
-            "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
-            "observed_at_utc": "2026-12-26T07:41:38.418+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_1FFcXp",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "79f47c48aa73eb653445185789edcd7df6c75d28de9e99b9b3bc0f151c748362",
-            "match_payload_sha256": "39e31605b6cbe4ec2f34d7c22045a5f75bb4d8c6242ed3304f251e263f81937e",
-            "observed_at_utc": "2026-12-13T17:37:06.006+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "79f47c48aa73eb653445185789edcd7df6c75d28de9e99b9b3bc0f151c748362",
-            "match_payload_sha256": "39e31605b6cbe4ec2f34d7c22045a5f75bb4d8c6242ed3304f251e263f81937e",
-            "observed_at_utc": "2026-12-13T17:37:06.006+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "79f47c48aa73eb653445185789edcd7df6c75d28de9e99b9b3bc0f151c748362",
-            "match_payload_sha256": "39e31605b6cbe4ec2f34d7c22045a5f75bb4d8c6242ed3304f251e263f81937e",
-            "observed_at_utc": "2026-12-13T20:56:14.58+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "79f47c48aa73eb653445185789edcd7df6c75d28de9e99b9b3bc0f151c748362",
-            "match_payload_sha256": "39e31605b6cbe4ec2f34d7c22045a5f75bb4d8c6242ed3304f251e263f81937e",
-            "observed_at_utc": "2026-12-13T21:04:32.298+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "0fe6e5a8a91267b94a8421486cb76c3d52dd13ad2cf492ad40e3d3168546718a",
-            "match_payload_sha256": "39e31605b6cbe4ec2f34d7c22045a5f75bb4d8c6242ed3304f251e263f81937e",
-            "observed_at_utc": "2026-12-26T07:41:05.963+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_1FwCGv",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "607e4a9c4abfdb0065c3cd80e961d899010335405b529c5cc8ba5ce7731662a9",
-            "match_payload_sha256": "d26a51cc5bc68b58d51e13daccae3957f68c031ac7c066b38cdec2158910536b",
-            "observed_at_utc": "2026-12-13T17:35:12.697+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "607e4a9c4abfdb0065c3cd80e961d899010335405b529c5cc8ba5ce7731662a9",
-            "match_payload_sha256": "d26a51cc5bc68b58d51e13daccae3957f68c031ac7c066b38cdec2158910536b",
-            "observed_at_utc": "2026-12-13T17:35:12.697+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "607e4a9c4abfdb0065c3cd80e961d899010335405b529c5cc8ba5ce7731662a9",
-            "match_payload_sha256": "d26a51cc5bc68b58d51e13daccae3957f68c031ac7c066b38cdec2158910536b",
-            "observed_at_utc": "2026-12-13T20:54:11.816+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "9528ca7393d7cf67fc665275e7763d51dc66c082531b12cea273549df9bea286",
-            "match_payload_sha256": "d26a51cc5bc68b58d51e13daccae3957f68c031ac7c066b38cdec2158910536b",
-            "observed_at_utc": "2026-12-26T07:39:00.482+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_1K4kuY",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "281727deae01632775d6419216c9f65298c2ea15d382be3e0da21f25fd4e169b",
-            "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
-            "observed_at_utc": "2026-12-22T14:22:53.36+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "90ffc726c42ed2481fcfb4beda03296a17589cf502a7bf826983070456b1483a",
-            "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
-            "observed_at_utc": "2026-12-26T01:20:40.275+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "90ffc726c42ed2481fcfb4beda03296a17589cf502a7bf826983070456b1483a",
-            "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
-            "observed_at_utc": "2026-12-26T01:37:29.435+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "90ffc726c42ed2481fcfb4beda03296a17589cf502a7bf826983070456b1483a",
-            "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
-            "observed_at_utc": "2026-12-26T02:14:43.506+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "90ffc726c42ed2481fcfb4beda03296a17589cf502a7bf826983070456b1483a",
-            "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
-            "observed_at_utc": "2026-12-26T07:34:59.319+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "90ffc726c42ed2481fcfb4beda03296a17589cf502a7bf826983070456b1483a",
-            "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
-            "observed_at_utc": "2026-12-26T07:41:51.276+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_1f2vOY",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "1ed4c7ea4fb57ae344f0ea2bb99d97a38249ad92a7435fda8df75ace7fd19c50",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-13T17:37:11.698+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "1ed4c7ea4fb57ae344f0ea2bb99d97a38249ad92a7435fda8df75ace7fd19c50",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-13T17:37:11.698+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-13T20:56:19.449+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-13T21:04:39.381+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-14T08:16:24.54+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-14T16:26:55.898+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-14T16:29:45.263+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-14T16:34:05.879+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-14T16:37:12.619+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-14T16:39:05.312+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-14T16:48:04.76+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-14T17:30:30.064+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
-            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
-            "observed_at_utc": "2026-12-26T07:41:11.571+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_1wATip",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e2e4db4176d81d1072735e7b95556d94a019554dcf6846330ef6104b5eddca8d",
-            "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
-            "observed_at_utc": "2026-12-20T12:39:02.103+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "71726e07b24e35d0911296091a4ae7cbe3fffc664066185ddc9f3c30c5004331",
-            "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
-            "observed_at_utc": "2026-12-26T01:20:26.26+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "71726e07b24e35d0911296091a4ae7cbe3fffc664066185ddc9f3c30c5004331",
-            "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
-            "observed_at_utc": "2026-12-26T01:37:15.696+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "71726e07b24e35d0911296091a4ae7cbe3fffc664066185ddc9f3c30c5004331",
-            "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
-            "observed_at_utc": "2026-12-26T02:14:26.07+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "71726e07b24e35d0911296091a4ae7cbe3fffc664066185ddc9f3c30c5004331",
-            "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
-            "observed_at_utc": "2026-12-26T07:34:40.867+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "71726e07b24e35d0911296091a4ae7cbe3fffc664066185ddc9f3c30c5004331",
-            "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
-            "observed_at_utc": "2026-12-26T07:41:34.482+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_2M85c1",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "5e1657814346e3c9ca211accb8b504ec5b332ba002dcea8177774f43cb9c85f5",
-            "match_payload_sha256": "0291dbdbb0b9fca7655c86e79e967b69d80a78cdd0d29393fc18930f05ff0d6f",
-            "observed_at_utc": "2026-12-13T17:36:07.22+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "5e1657814346e3c9ca211accb8b504ec5b332ba002dcea8177774f43cb9c85f5",
-            "match_payload_sha256": "0291dbdbb0b9fca7655c86e79e967b69d80a78cdd0d29393fc18930f05ff0d6f",
-            "observed_at_utc": "2026-12-13T17:36:07.22+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "5e1657814346e3c9ca211accb8b504ec5b332ba002dcea8177774f43cb9c85f5",
-            "match_payload_sha256": "0291dbdbb0b9fca7655c86e79e967b69d80a78cdd0d29393fc18930f05ff0d6f",
-            "observed_at_utc": "2026-12-13T20:55:11.044+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "1f20dfbbc247d89206332fa1c3ddcc6ac640b2b6eb2b360d8bf471c9b4cd108b",
-            "match_payload_sha256": "0291dbdbb0b9fca7655c86e79e967b69d80a78cdd0d29393fc18930f05ff0d6f",
-            "observed_at_utc": "2026-12-26T07:40:01.689+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_2UeyHL",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "06105911c46d96ef7740182cd3c02e67bc65c9f03dcdcb920670635a0c6a871d",
-            "match_payload_sha256": "4cb83c224d2107eb346f2ea5fdfe366496d42cf7bc6be7230b598d8962b36cc5",
-            "observed_at_utc": "2026-12-13T17:35:56.724+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "06105911c46d96ef7740182cd3c02e67bc65c9f03dcdcb920670635a0c6a871d",
-            "match_payload_sha256": "4cb83c224d2107eb346f2ea5fdfe366496d42cf7bc6be7230b598d8962b36cc5",
-            "observed_at_utc": "2026-12-13T17:35:56.724+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "06105911c46d96ef7740182cd3c02e67bc65c9f03dcdcb920670635a0c6a871d",
-            "match_payload_sha256": "4cb83c224d2107eb346f2ea5fdfe366496d42cf7bc6be7230b598d8962b36cc5",
-            "observed_at_utc": "2026-12-13T20:54:59.733+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "64a1b7bade68ece59d4df832c37812ac5b78f2d04e4606c48990210d23f731fe",
-            "match_payload_sha256": "4cb83c224d2107eb346f2ea5fdfe366496d42cf7bc6be7230b598d8962b36cc5",
-            "observed_at_utc": "2026-12-26T07:39:51.4+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_2dl7KK",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "e685ad6fea5e6427f4607b5abf8f564cda8769df080198f3a6c5a215a6f7d7b4",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-13T17:37:12.298+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e685ad6fea5e6427f4607b5abf8f564cda8769df080198f3a6c5a215a6f7d7b4",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-13T17:37:12.298+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-13T20:56:20.105+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-13T21:04:38.707+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-14T08:16:25.625+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-14T16:26:57.572+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-14T16:29:46.802+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-14T16:34:08.327+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-14T16:37:14.517+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-14T16:39:06.733+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-14T16:48:06.273+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-14T17:30:31.504+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
-            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
-            "observed_at_utc": "2026-12-26T07:41:12.873+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_2xAkEu",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "108a96199c3d829d03891f287906d33994f099aab0a4be97d94bac3f7a8814dd",
-            "match_payload_sha256": "67844606097ff89241e1e63b9fbf296626689371f92a879fb354fb5c21c50022",
-            "observed_at_utc": "2026-12-13T17:35:33.614+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "108a96199c3d829d03891f287906d33994f099aab0a4be97d94bac3f7a8814dd",
-            "match_payload_sha256": "67844606097ff89241e1e63b9fbf296626689371f92a879fb354fb5c21c50022",
-            "observed_at_utc": "2026-12-13T17:35:33.614+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "108a96199c3d829d03891f287906d33994f099aab0a4be97d94bac3f7a8814dd",
-            "match_payload_sha256": "67844606097ff89241e1e63b9fbf296626689371f92a879fb354fb5c21c50022",
-            "observed_at_utc": "2026-12-13T20:54:34.566+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e4440466bd9468f6d1ffabb230160e6247e8c0aff4f4e3d181d3588a851edd94",
-            "match_payload_sha256": "67844606097ff89241e1e63b9fbf296626689371f92a879fb354fb5c21c50022",
-            "observed_at_utc": "2026-12-26T07:39:24.135+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_30eKwT",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "a169b6bd0d70c6fd3d6a9bf32eea60854edfce770c50acfa821ac2e766111159",
-            "match_payload_sha256": "f096b6676355d154d9a9a0374c1b905b6c691dff81575215a41d0de35051f26e",
-            "observed_at_utc": "2026-12-13T17:34:53.258+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "a169b6bd0d70c6fd3d6a9bf32eea60854edfce770c50acfa821ac2e766111159",
-            "match_payload_sha256": "f096b6676355d154d9a9a0374c1b905b6c691dff81575215a41d0de35051f26e",
-            "observed_at_utc": "2026-12-13T17:34:53.258+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "a169b6bd0d70c6fd3d6a9bf32eea60854edfce770c50acfa821ac2e766111159",
-            "match_payload_sha256": "f096b6676355d154d9a9a0374c1b905b6c691dff81575215a41d0de35051f26e",
-            "observed_at_utc": "2026-12-13T20:53:50.626+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "55d83954a0d3a5fe0486cb0d7f68813bb6d0718aac5554d21707369d73a0e74e",
-            "match_payload_sha256": "f096b6676355d154d9a9a0374c1b905b6c691dff81575215a41d0de35051f26e",
-            "observed_at_utc": "2026-12-26T07:38:38.766+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_3EPg1d",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "5537bcf0c3832df59dcd9c420dd95d71e3eb7a694f32cb98ec60f0a5be22863f",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-13T17:37:08.645+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "5537bcf0c3832df59dcd9c420dd95d71e3eb7a694f32cb98ec60f0a5be22863f",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-13T17:37:08.645+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-13T20:56:17.447+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-13T21:04:35.321+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-14T08:16:22.933+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-14T16:26:53.871+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-14T16:29:42.739+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-14T16:34:03.599+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-14T16:37:09.866+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-14T16:39:03.151+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-14T16:48:02.399+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-14T17:30:27.681+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
-            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
-            "observed_at_utc": "2026-12-26T07:41:09.573+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_3iTvoj",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "fd2239f8d621c7d963b8eba512ff1458831c79e2be710b233060b4d3c3fc3226",
-            "match_payload_sha256": "094c3fccbd7d121c37f5677d252b82509b777a58cf36818408b7783b3cf9aba1",
-            "observed_at_utc": "2026-12-13T17:36:13.95+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "fd2239f8d621c7d963b8eba512ff1458831c79e2be710b233060b4d3c3fc3226",
-            "match_payload_sha256": "094c3fccbd7d121c37f5677d252b82509b777a58cf36818408b7783b3cf9aba1",
-            "observed_at_utc": "2026-12-13T17:36:13.95+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "fd2239f8d621c7d963b8eba512ff1458831c79e2be710b233060b4d3c3fc3226",
-            "match_payload_sha256": "094c3fccbd7d121c37f5677d252b82509b777a58cf36818408b7783b3cf9aba1",
-            "observed_at_utc": "2026-12-13T20:55:18.277+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "8c9e7b8edac7ef88568e56c45af789c49f510c24b0a20e0d39fd4d78601e7567",
-            "match_payload_sha256": "094c3fccbd7d121c37f5677d252b82509b777a58cf36818408b7783b3cf9aba1",
-            "observed_at_utc": "2026-12-26T07:40:09.292+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_3osflk",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "c93a3db23f72a5a7a94459879f25aaaf78518c19bdabc107a9f40041a8e5be31",
-            "match_payload_sha256": "529dd72356392e90e499c40e5bee544ab8bc2a5a7daa1002c4379e24c0151177",
-            "observed_at_utc": "2026-12-13T17:35:05.48+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "c93a3db23f72a5a7a94459879f25aaaf78518c19bdabc107a9f40041a8e5be31",
-            "match_payload_sha256": "529dd72356392e90e499c40e5bee544ab8bc2a5a7daa1002c4379e24c0151177",
-            "observed_at_utc": "2026-12-13T17:35:05.48+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "c93a3db23f72a5a7a94459879f25aaaf78518c19bdabc107a9f40041a8e5be31",
-            "match_payload_sha256": "529dd72356392e90e499c40e5bee544ab8bc2a5a7daa1002c4379e24c0151177",
-            "observed_at_utc": "2026-12-13T20:54:03.963+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "af6ea0d86a27d805213dc58df59342bf7ef3c17a1661fc8e8ba6f6407f185e7f",
-            "match_payload_sha256": "529dd72356392e90e499c40e5bee544ab8bc2a5a7daa1002c4379e24c0151177",
-            "observed_at_utc": "2026-12-26T07:38:53.131+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_3pvUaB",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "e4c8be1912b26e355a02779527b4623ec9ebdcd892c5e0683f34b3ab4d3142b2",
-            "match_payload_sha256": "2f798b52d888c08a91df0134cb8ae5f4845bc75415ad663279e43525d9d0d2c5",
-            "observed_at_utc": "2026-12-13T17:35:40.747+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e4c8be1912b26e355a02779527b4623ec9ebdcd892c5e0683f34b3ab4d3142b2",
-            "match_payload_sha256": "2f798b52d888c08a91df0134cb8ae5f4845bc75415ad663279e43525d9d0d2c5",
-            "observed_at_utc": "2026-12-13T17:35:40.747+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e4c8be1912b26e355a02779527b4623ec9ebdcd892c5e0683f34b3ab4d3142b2",
-            "match_payload_sha256": "2f798b52d888c08a91df0134cb8ae5f4845bc75415ad663279e43525d9d0d2c5",
-            "observed_at_utc": "2026-12-13T20:54:42.307+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "8db9d4d220237ddc0811cac3e4c2f1918dc49b8f4b00cf4ac90d3ab79bf000c6",
-            "match_payload_sha256": "2f798b52d888c08a91df0134cb8ae5f4845bc75415ad663279e43525d9d0d2c5",
-            "observed_at_utc": "2026-12-26T07:39:32.037+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_4JNDaw",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "00376788e00821b6900e775cdef8ebb781cd35d4c2a84bde35088cc745814f49",
-            "match_payload_sha256": "80650950a8b9f897f72ac85729f9432de37c42f8d570c8ebac8f10c41cc6d567",
-            "observed_at_utc": "2026-12-13T17:37:03.6+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "00376788e00821b6900e775cdef8ebb781cd35d4c2a84bde35088cc745814f49",
-            "match_payload_sha256": "80650950a8b9f897f72ac85729f9432de37c42f8d570c8ebac8f10c41cc6d567",
-            "observed_at_utc": "2026-12-13T17:37:03.6+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "00376788e00821b6900e775cdef8ebb781cd35d4c2a84bde35088cc745814f49",
-            "match_payload_sha256": "80650950a8b9f897f72ac85729f9432de37c42f8d570c8ebac8f10c41cc6d567",
-            "observed_at_utc": "2026-12-13T20:56:12.016+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "00376788e00821b6900e775cdef8ebb781cd35d4c2a84bde35088cc745814f49",
-            "match_payload_sha256": "80650950a8b9f897f72ac85729f9432de37c42f8d570c8ebac8f10c41cc6d567",
-            "observed_at_utc": "2026-12-13T21:04:29.599+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "2c94b6272a011a61d79bc1a92114aaadba7d6594bc130f767ba2f3c7e78e7121",
-            "match_payload_sha256": "80650950a8b9f897f72ac85729f9432de37c42f8d570c8ebac8f10c41cc6d567",
-            "observed_at_utc": "2026-12-26T07:41:03.286+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
-      },
-      {
-        "match_id": "m_4aNtHe",
-        "versions": [
-          {
-            "source_table": "pitchapi_match_xg",
-            "shot_payload_sha256": "19d48535e25eb297b2212337252d537bbf697466f7632e07e99995fec11fe397",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-13T17:37:09.857+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "19d48535e25eb297b2212337252d537bbf697466f7632e07e99995fec11fe397",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-13T17:37:09.857+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-13T20:56:20.766+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-13T21:04:37.343+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-14T08:16:25.081+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-14T16:26:56.848+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-14T16:29:46.069+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-14T16:34:06.648+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-14T16:37:13.581+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-14T16:39:06.023+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-14T16:48:05.518+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-14T17:30:30.786+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
-            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
-            "observed_at_utc": "2026-12-26T07:41:12.232+00:00"
-          }
-        ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
+        "selected_latest": {
+          "shot_payload_sha256": "cacb482dbdd00d75d8dab73cb7be663cde57ef637ea5c322bba87ba049f3d5b8",
+          "match_payload_sha256": "30bdb96573dfb6f829d984924727a9baa886e99ebec733b81f35b8899deb4a97",
+          "observed_at_utc": "2026-12-26T07:37:56.757+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 19,
+          "home_shots_expected": 14,
+          "home_shots_observed": 14,
+          "away_shots_expected": 5,
+          "away_shots_observed": 5,
+          "home_xg_expected": 0.84,
+          "home_xg_from_shots": 0.84,
+          "away_xg_expected": 0.21,
+          "away_xg_from_shots": 0.21,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
       },
       {
         "match_id": "m_4b9xEU",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
         "versions": [
           {
-            "source_table": "pitchapi_match_xg",
             "shot_payload_sha256": "46e2c31c66160e8cf03ea11717265ce5bc943ea937384bb368664daaa09e4527",
             "match_payload_sha256": "49161ed18ddbd73ef4e33ad52442e0e5834c131841df9b097d6570b63096884d",
-            "observed_at_utc": "2026-12-13T17:34:29.903+00:00"
+            "first_seen": "2026-12-13T17:34:29.903+00:00",
+            "last_seen": "2026-12-13T20:53:24.797+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
           },
           {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "46e2c31c66160e8cf03ea11717265ce5bc943ea937384bb368664daaa09e4527",
-            "match_payload_sha256": "49161ed18ddbd73ef4e33ad52442e0e5834c131841df9b097d6570b63096884d",
-            "observed_at_utc": "2026-12-13T17:34:29.903+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "46e2c31c66160e8cf03ea11717265ce5bc943ea937384bb368664daaa09e4527",
-            "match_payload_sha256": "49161ed18ddbd73ef4e33ad52442e0e5834c131841df9b097d6570b63096884d",
-            "observed_at_utc": "2026-12-13T20:53:24.797+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
             "shot_payload_sha256": "ff16a67ab9bd96085092c1f7a75037e9045bc7b8b93a72a40bef8b9ce89771fd",
             "match_payload_sha256": "49161ed18ddbd73ef4e33ad52442e0e5834c131841df9b097d6570b63096884d",
-            "observed_at_utc": "2026-12-26T07:38:12.597+00:00"
+            "first_seen": "2026-12-26T07:38:12.597+00:00",
+            "last_seen": "2026-12-26T07:38:12.597+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 20,
+            "shot_details_available": true
           }
         ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
+        "selected_latest": {
+          "shot_payload_sha256": "ff16a67ab9bd96085092c1f7a75037e9045bc7b8b93a72a40bef8b9ce89771fd",
+          "match_payload_sha256": "49161ed18ddbd73ef4e33ad52442e0e5834c131841df9b097d6570b63096884d",
+          "observed_at_utc": "2026-12-26T07:38:12.597+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 20,
+          "home_shots_expected": 13,
+          "home_shots_observed": 13,
+          "away_shots_expected": 7,
+          "away_shots_observed": 7,
+          "home_xg_expected": 3.2,
+          "home_xg_from_shots": 3.2,
+          "away_xg_expected": 0.62,
+          "away_xg_from_shots": 0.62,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_30eKwT",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "a169b6bd0d70c6fd3d6a9bf32eea60854edfce770c50acfa821ac2e766111159",
+            "match_payload_sha256": "f096b6676355d154d9a9a0374c1b905b6c691dff81575215a41d0de35051f26e",
+            "first_seen": "2026-12-13T17:34:53.258+00:00",
+            "last_seen": "2026-12-13T20:53:50.626+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "55d83954a0d3a5fe0486cb0d7f68813bb6d0718aac5554d21707369d73a0e74e",
+            "match_payload_sha256": "f096b6676355d154d9a9a0374c1b905b6c691dff81575215a41d0de35051f26e",
+            "first_seen": "2026-12-26T07:38:38.766+00:00",
+            "last_seen": "2026-12-26T07:38:38.766+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 16,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "55d83954a0d3a5fe0486cb0d7f68813bb6d0718aac5554d21707369d73a0e74e",
+          "match_payload_sha256": "f096b6676355d154d9a9a0374c1b905b6c691dff81575215a41d0de35051f26e",
+          "observed_at_utc": "2026-12-26T07:38:38.766+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 16,
+          "home_shots_expected": 11,
+          "home_shots_observed": 11,
+          "away_shots_expected": 5,
+          "away_shots_observed": 5,
+          "home_xg_expected": 0.7,
+          "home_xg_from_shots": 0.7,
+          "away_xg_expected": 0.31,
+          "away_xg_from_shots": 0.31,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_0mizTH",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "c995e80d7564bbdbf47f2f79ede9bbe4825b4408291cbb65a6811610013e2af1",
+            "match_payload_sha256": "4ec0a5a93480764b2db49106660656d26155788f408a712c82149399c5bc096e",
+            "first_seen": "2026-12-13T17:35:03.712+00:00",
+            "last_seen": "2026-12-13T20:54:02.017+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "578a9acc3acc85814644c543e052c2ebc538eca6a331abf98e96616c7fa463b4",
+            "match_payload_sha256": "4ec0a5a93480764b2db49106660656d26155788f408a712c82149399c5bc096e",
+            "first_seen": "2026-12-26T07:38:46.372+00:00",
+            "last_seen": "2026-12-26T07:38:46.372+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 23,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "578a9acc3acc85814644c543e052c2ebc538eca6a331abf98e96616c7fa463b4",
+          "match_payload_sha256": "4ec0a5a93480764b2db49106660656d26155788f408a712c82149399c5bc096e",
+          "observed_at_utc": "2026-12-26T07:38:46.372+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 23,
+          "home_shots_expected": 15,
+          "home_shots_observed": 15,
+          "away_shots_expected": 8,
+          "away_shots_observed": 8,
+          "home_xg_expected": 1.51,
+          "home_xg_from_shots": 1.51,
+          "away_xg_expected": 0.39,
+          "away_xg_from_shots": 0.39,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_3osflk",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "c93a3db23f72a5a7a94459879f25aaaf78518c19bdabc107a9f40041a8e5be31",
+            "match_payload_sha256": "529dd72356392e90e499c40e5bee544ab8bc2a5a7daa1002c4379e24c0151177",
+            "first_seen": "2026-12-13T17:35:05.48+00:00",
+            "last_seen": "2026-12-13T20:54:03.963+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "af6ea0d86a27d805213dc58df59342bf7ef3c17a1661fc8e8ba6f6407f185e7f",
+            "match_payload_sha256": "529dd72356392e90e499c40e5bee544ab8bc2a5a7daa1002c4379e24c0151177",
+            "first_seen": "2026-12-26T07:38:53.131+00:00",
+            "last_seen": "2026-12-26T07:38:53.131+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 24,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "af6ea0d86a27d805213dc58df59342bf7ef3c17a1661fc8e8ba6f6407f185e7f",
+          "match_payload_sha256": "529dd72356392e90e499c40e5bee544ab8bc2a5a7daa1002c4379e24c0151177",
+          "observed_at_utc": "2026-12-26T07:38:53.131+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 24,
+          "home_shots_expected": 19,
+          "home_shots_observed": 19,
+          "away_shots_expected": 5,
+          "away_shots_observed": 5,
+          "home_xg_expected": 1.48,
+          "home_xg_from_shots": 1.48,
+          "away_xg_expected": 0.77,
+          "away_xg_from_shots": 0.77,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_1FwCGv",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "607e4a9c4abfdb0065c3cd80e961d899010335405b529c5cc8ba5ce7731662a9",
+            "match_payload_sha256": "d26a51cc5bc68b58d51e13daccae3957f68c031ac7c066b38cdec2158910536b",
+            "first_seen": "2026-12-13T17:35:12.697+00:00",
+            "last_seen": "2026-12-13T20:54:11.816+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "9528ca7393d7cf67fc665275e7763d51dc66c082531b12cea273549df9bea286",
+            "match_payload_sha256": "d26a51cc5bc68b58d51e13daccae3957f68c031ac7c066b38cdec2158910536b",
+            "first_seen": "2026-12-26T07:39:00.482+00:00",
+            "last_seen": "2026-12-26T07:39:00.482+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 28,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "9528ca7393d7cf67fc665275e7763d51dc66c082531b12cea273549df9bea286",
+          "match_payload_sha256": "d26a51cc5bc68b58d51e13daccae3957f68c031ac7c066b38cdec2158910536b",
+          "observed_at_utc": "2026-12-26T07:39:00.482+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 28,
+          "home_shots_expected": 9,
+          "home_shots_observed": 9,
+          "away_shots_expected": 19,
+          "away_shots_observed": 19,
+          "home_xg_expected": 1.52,
+          "home_xg_from_shots": 1.52,
+          "away_xg_expected": 1.6,
+          "away_xg_from_shots": 1.6,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_2xAkEu",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "108a96199c3d829d03891f287906d33994f099aab0a4be97d94bac3f7a8814dd",
+            "match_payload_sha256": "67844606097ff89241e1e63b9fbf296626689371f92a879fb354fb5c21c50022",
+            "first_seen": "2026-12-13T17:35:33.614+00:00",
+            "last_seen": "2026-12-13T20:54:34.566+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "e4440466bd9468f6d1ffabb230160e6247e8c0aff4f4e3d181d3588a851edd94",
+            "match_payload_sha256": "67844606097ff89241e1e63b9fbf296626689371f92a879fb354fb5c21c50022",
+            "first_seen": "2026-12-26T07:39:24.135+00:00",
+            "last_seen": "2026-12-26T07:39:24.135+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 35,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "e4440466bd9468f6d1ffabb230160e6247e8c0aff4f4e3d181d3588a851edd94",
+          "match_payload_sha256": "67844606097ff89241e1e63b9fbf296626689371f92a879fb354fb5c21c50022",
+          "observed_at_utc": "2026-12-26T07:39:24.135+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 35,
+          "home_shots_expected": 30,
+          "home_shots_observed": 30,
+          "away_shots_expected": 5,
+          "away_shots_observed": 5,
+          "home_xg_expected": 3.28,
+          "home_xg_from_shots": 3.28,
+          "away_xg_expected": 0.17,
+          "away_xg_from_shots": 0.17,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_1AvzJo",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "c54e8d72920556b95d7cef2c3dd8bd9634574fe99579c2b9bde27ef78bda0ced",
+            "match_payload_sha256": "13f6da2bc7fa7ec42165b6d4da476dc8bdca456bfdef62795ecb2a608f0020f3",
+            "first_seen": "2026-12-13T17:35:37.779+00:00",
+            "last_seen": "2026-12-13T20:54:39.071+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "940196f1ce5aab50e3958c2eb426fdf74eb3ce16a976ad04668dc12ccfdbc22f",
+            "match_payload_sha256": "13f6da2bc7fa7ec42165b6d4da476dc8bdca456bfdef62795ecb2a608f0020f3",
+            "first_seen": "2026-12-26T07:39:28.732+00:00",
+            "last_seen": "2026-12-26T07:39:28.732+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 25,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "940196f1ce5aab50e3958c2eb426fdf74eb3ce16a976ad04668dc12ccfdbc22f",
+          "match_payload_sha256": "13f6da2bc7fa7ec42165b6d4da476dc8bdca456bfdef62795ecb2a608f0020f3",
+          "observed_at_utc": "2026-12-26T07:39:28.732+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 25,
+          "home_shots_expected": 12,
+          "home_shots_observed": 12,
+          "away_shots_expected": 13,
+          "away_shots_observed": 13,
+          "home_xg_expected": 1.47,
+          "home_xg_from_shots": 1.47,
+          "away_xg_expected": 1.18,
+          "away_xg_from_shots": 1.18,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_3pvUaB",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "e4c8be1912b26e355a02779527b4623ec9ebdcd892c5e0683f34b3ab4d3142b2",
+            "match_payload_sha256": "2f798b52d888c08a91df0134cb8ae5f4845bc75415ad663279e43525d9d0d2c5",
+            "first_seen": "2026-12-13T17:35:40.747+00:00",
+            "last_seen": "2026-12-13T20:54:42.307+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "8db9d4d220237ddc0811cac3e4c2f1918dc49b8f4b00cf4ac90d3ab79bf000c6",
+            "match_payload_sha256": "2f798b52d888c08a91df0134cb8ae5f4845bc75415ad663279e43525d9d0d2c5",
+            "first_seen": "2026-12-26T07:39:32.037+00:00",
+            "last_seen": "2026-12-26T07:39:32.037+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 29,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "8db9d4d220237ddc0811cac3e4c2f1918dc49b8f4b00cf4ac90d3ab79bf000c6",
+          "match_payload_sha256": "2f798b52d888c08a91df0134cb8ae5f4845bc75415ad663279e43525d9d0d2c5",
+          "observed_at_utc": "2026-12-26T07:39:32.037+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 29,
+          "home_shots_expected": 11,
+          "home_shots_observed": 11,
+          "away_shots_expected": 18,
+          "away_shots_observed": 18,
+          "home_xg_expected": 1.44,
+          "home_xg_from_shots": 1.44,
+          "away_xg_expected": 4.21,
+          "away_xg_from_shots": 4.21,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_2UeyHL",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "06105911c46d96ef7740182cd3c02e67bc65c9f03dcdcb920670635a0c6a871d",
+            "match_payload_sha256": "4cb83c224d2107eb346f2ea5fdfe366496d42cf7bc6be7230b598d8962b36cc5",
+            "first_seen": "2026-12-13T17:35:56.724+00:00",
+            "last_seen": "2026-12-13T20:54:59.733+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "64a1b7bade68ece59d4df832c37812ac5b78f2d04e4606c48990210d23f731fe",
+            "match_payload_sha256": "4cb83c224d2107eb346f2ea5fdfe366496d42cf7bc6be7230b598d8962b36cc5",
+            "first_seen": "2026-12-26T07:39:51.4+00:00",
+            "last_seen": "2026-12-26T07:39:51.4+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 25,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "64a1b7bade68ece59d4df832c37812ac5b78f2d04e4606c48990210d23f731fe",
+          "match_payload_sha256": "4cb83c224d2107eb346f2ea5fdfe366496d42cf7bc6be7230b598d8962b36cc5",
+          "observed_at_utc": "2026-12-26T07:39:51.4+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 25,
+          "home_shots_expected": 15,
+          "home_shots_observed": 15,
+          "away_shots_expected": 10,
+          "away_shots_observed": 10,
+          "home_xg_expected": 0.98,
+          "home_xg_from_shots": 0.98,
+          "away_xg_expected": 1.12,
+          "away_xg_from_shots": 1.12,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
       },
       {
         "match_id": "m_4fVjJA",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
         "versions": [
           {
-            "source_table": "pitchapi_match_xg",
             "shot_payload_sha256": "93a721eb7598ae27251ebbfa5d68fdeeceadf460b110cf2d69c15b6dc2048948",
             "match_payload_sha256": "87562fbc3e265e28ec597dbc7f73379accefba6e3f74acf416187317cca11795",
-            "observed_at_utc": "2026-12-13T17:36:06.624+00:00"
+            "first_seen": "2026-12-13T17:36:06.624+00:00",
+            "last_seen": "2026-12-13T20:55:10.388+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
           },
           {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "93a721eb7598ae27251ebbfa5d68fdeeceadf460b110cf2d69c15b6dc2048948",
-            "match_payload_sha256": "87562fbc3e265e28ec597dbc7f73379accefba6e3f74acf416187317cca11795",
-            "observed_at_utc": "2026-12-13T17:36:06.624+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
-            "shot_payload_sha256": "93a721eb7598ae27251ebbfa5d68fdeeceadf460b110cf2d69c15b6dc2048948",
-            "match_payload_sha256": "87562fbc3e265e28ec597dbc7f73379accefba6e3f74acf416187317cca11795",
-            "observed_at_utc": "2026-12-13T20:55:10.388+00:00"
-          },
-          {
-            "source_table": "pitchapi_match_xg_snapshots",
             "shot_payload_sha256": "e85704218b233780cf1c78ed253895c49af73f5024ef4a2e8a71a4b545fbb4af",
             "match_payload_sha256": "87562fbc3e265e28ec597dbc7f73379accefba6e3f74acf416187317cca11795",
-            "observed_at_utc": "2026-12-26T07:40:00.983+00:00"
+            "first_seen": "2026-12-26T07:40:00.983+00:00",
+            "last_seen": "2026-12-26T07:40:00.983+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 30,
+            "shot_details_available": true
           }
         ],
-        "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER"
+        "selected_latest": {
+          "shot_payload_sha256": "e85704218b233780cf1c78ed253895c49af73f5024ef4a2e8a71a4b545fbb4af",
+          "match_payload_sha256": "87562fbc3e265e28ec597dbc7f73379accefba6e3f74acf416187317cca11795",
+          "observed_at_utc": "2026-12-26T07:40:00.983+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 30,
+          "home_shots_expected": 7,
+          "home_shots_observed": 7,
+          "away_shots_expected": 23,
+          "away_shots_observed": 23,
+          "home_xg_expected": 1.32,
+          "home_xg_from_shots": 1.32,
+          "away_xg_expected": 2.95,
+          "away_xg_from_shots": 2.95,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_2M85c1",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "5e1657814346e3c9ca211accb8b504ec5b332ba002dcea8177774f43cb9c85f5",
+            "match_payload_sha256": "0291dbdbb0b9fca7655c86e79e967b69d80a78cdd0d29393fc18930f05ff0d6f",
+            "first_seen": "2026-12-13T17:36:07.22+00:00",
+            "last_seen": "2026-12-13T20:55:11.044+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "1f20dfbbc247d89206332fa1c3ddcc6ac640b2b6eb2b360d8bf471c9b4cd108b",
+            "match_payload_sha256": "0291dbdbb0b9fca7655c86e79e967b69d80a78cdd0d29393fc18930f05ff0d6f",
+            "first_seen": "2026-12-26T07:40:01.689+00:00",
+            "last_seen": "2026-12-26T07:40:01.689+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 31,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "1f20dfbbc247d89206332fa1c3ddcc6ac640b2b6eb2b360d8bf471c9b4cd108b",
+          "match_payload_sha256": "0291dbdbb0b9fca7655c86e79e967b69d80a78cdd0d29393fc18930f05ff0d6f",
+          "observed_at_utc": "2026-12-26T07:40:01.689+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 31,
+          "home_shots_expected": 9,
+          "home_shots_observed": 9,
+          "away_shots_expected": 22,
+          "away_shots_observed": 22,
+          "home_xg_expected": 2.48,
+          "home_xg_from_shots": 2.48,
+          "away_xg_expected": 1.72,
+          "away_xg_from_shots": 1.72,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_3iTvoj",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "fd2239f8d621c7d963b8eba512ff1458831c79e2be710b233060b4d3c3fc3226",
+            "match_payload_sha256": "094c3fccbd7d121c37f5677d252b82509b777a58cf36818408b7783b3cf9aba1",
+            "first_seen": "2026-12-13T17:36:13.95+00:00",
+            "last_seen": "2026-12-13T20:55:18.277+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "8c9e7b8edac7ef88568e56c45af789c49f510c24b0a20e0d39fd4d78601e7567",
+            "match_payload_sha256": "094c3fccbd7d121c37f5677d252b82509b777a58cf36818408b7783b3cf9aba1",
+            "first_seen": "2026-12-26T07:40:09.292+00:00",
+            "last_seen": "2026-12-26T07:40:09.292+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 24,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "8c9e7b8edac7ef88568e56c45af789c49f510c24b0a20e0d39fd4d78601e7567",
+          "match_payload_sha256": "094c3fccbd7d121c37f5677d252b82509b777a58cf36818408b7783b3cf9aba1",
+          "observed_at_utc": "2026-12-26T07:40:09.292+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 24,
+          "home_shots_expected": 12,
+          "home_shots_observed": 12,
+          "away_shots_expected": 12,
+          "away_shots_observed": 12,
+          "home_xg_expected": 1.42,
+          "home_xg_from_shots": 1.42,
+          "away_xg_expected": 0.46,
+          "away_xg_from_shots": 0.46,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_0fuQ35",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "4b9388a9e588e36abb9bc23a25107c9702e01b711e7149eb0d8fe82b8552ac8d",
+            "match_payload_sha256": "f144ddb5799756df2735a227dec9e4a1bff62ecc2dea122ce3cbcb11c3521e5c",
+            "first_seen": "2026-12-13T17:36:20.865+00:00",
+            "last_seen": "2026-12-13T20:55:25.672+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "b53e015e77367ba6d1ff2939e2ae483a7690715e40da7b81d83d687d7b9d21b3",
+            "match_payload_sha256": "f144ddb5799756df2735a227dec9e4a1bff62ecc2dea122ce3cbcb11c3521e5c",
+            "first_seen": "2026-12-26T07:40:16.917+00:00",
+            "last_seen": "2026-12-26T07:40:16.917+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 23,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "b53e015e77367ba6d1ff2939e2ae483a7690715e40da7b81d83d687d7b9d21b3",
+          "match_payload_sha256": "f144ddb5799756df2735a227dec9e4a1bff62ecc2dea122ce3cbcb11c3521e5c",
+          "observed_at_utc": "2026-12-26T07:40:16.917+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 23,
+          "home_shots_expected": 13,
+          "home_shots_observed": 13,
+          "away_shots_expected": 10,
+          "away_shots_observed": 10,
+          "home_xg_expected": 2.2,
+          "home_xg_from_shots": 2.2,
+          "away_xg_expected": 0.42,
+          "away_xg_from_shots": 0.42,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_0ntmar",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "b10d0db6e7c130708a96fa8bffc764b41cf22b49cb7c70749819689e9dfaee1f",
+            "match_payload_sha256": "147ddcf9ac6a22b6c07803c0dbeda6246b2f4eb5a79b362e44379738f52ced13",
+            "first_seen": "2026-12-13T17:36:38.855+00:00",
+            "last_seen": "2026-12-13T20:55:45.023+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "6b39284c12c56f1be71b6be7ea01ec30f58a6e1592bb341b628e4c30d23f9278",
+            "match_payload_sha256": "147ddcf9ac6a22b6c07803c0dbeda6246b2f4eb5a79b362e44379738f52ced13",
+            "first_seen": "2026-12-26T07:40:37.24+00:00",
+            "last_seen": "2026-12-26T07:40:37.24+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 29,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "6b39284c12c56f1be71b6be7ea01ec30f58a6e1592bb341b628e4c30d23f9278",
+          "match_payload_sha256": "147ddcf9ac6a22b6c07803c0dbeda6246b2f4eb5a79b362e44379738f52ced13",
+          "observed_at_utc": "2026-12-26T07:40:37.24+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 29,
+          "home_shots_expected": 21,
+          "home_shots_observed": 21,
+          "away_shots_expected": 8,
+          "away_shots_observed": 8,
+          "home_xg_expected": 3.32,
+          "home_xg_from_shots": 3.32,
+          "away_xg_expected": 1.05,
+          "away_xg_from_shots": 1.05,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_4JNDaw",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "00376788e00821b6900e775cdef8ebb781cd35d4c2a84bde35088cc745814f49",
+            "match_payload_sha256": "80650950a8b9f897f72ac85729f9432de37c42f8d570c8ebac8f10c41cc6d567",
+            "first_seen": "2026-12-13T17:37:03.6+00:00",
+            "last_seen": "2026-12-13T21:04:29.599+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 28,
+            "shot_details_available": true
+          },
+          {
+            "shot_payload_sha256": "2c94b6272a011a61d79bc1a92114aaadba7d6594bc130f767ba2f3c7e78e7121",
+            "match_payload_sha256": "80650950a8b9f897f72ac85729f9432de37c42f8d570c8ebac8f10c41cc6d567",
+            "first_seen": "2026-12-26T07:41:03.286+00:00",
+            "last_seen": "2026-12-26T07:41:03.286+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 28,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "2c94b6272a011a61d79bc1a92114aaadba7d6594bc130f767ba2f3c7e78e7121",
+          "match_payload_sha256": "80650950a8b9f897f72ac85729f9432de37c42f8d570c8ebac8f10c41cc6d567",
+          "observed_at_utc": "2026-12-26T07:41:03.286+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 28,
+          "home_shots_expected": 7,
+          "home_shots_observed": 7,
+          "away_shots_expected": 21,
+          "away_shots_observed": 21,
+          "home_xg_expected": 0.99,
+          "home_xg_from_shots": 0.99,
+          "away_xg_expected": 4.41,
+          "away_xg_from_shots": 4.41,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 1
+      },
+      {
+        "match_id": "m_1FFcXp",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "79f47c48aa73eb653445185789edcd7df6c75d28de9e99b9b3bc0f151c748362",
+            "match_payload_sha256": "39e31605b6cbe4ec2f34d7c22045a5f75bb4d8c6242ed3304f251e263f81937e",
+            "first_seen": "2026-12-13T17:37:06.006+00:00",
+            "last_seen": "2026-12-13T21:04:32.298+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 24,
+            "shot_details_available": true
+          },
+          {
+            "shot_payload_sha256": "0fe6e5a8a91267b94a8421486cb76c3d52dd13ad2cf492ad40e3d3168546718a",
+            "match_payload_sha256": "39e31605b6cbe4ec2f34d7c22045a5f75bb4d8c6242ed3304f251e263f81937e",
+            "first_seen": "2026-12-26T07:41:05.963+00:00",
+            "last_seen": "2026-12-26T07:41:05.963+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 24,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "0fe6e5a8a91267b94a8421486cb76c3d52dd13ad2cf492ad40e3d3168546718a",
+          "match_payload_sha256": "39e31605b6cbe4ec2f34d7c22045a5f75bb4d8c6242ed3304f251e263f81937e",
+          "observed_at_utc": "2026-12-26T07:41:05.963+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 24,
+          "home_shots_expected": 10,
+          "home_shots_observed": 10,
+          "away_shots_expected": 14,
+          "away_shots_observed": 14,
+          "home_xg_expected": 1.22,
+          "home_xg_from_shots": 1.22,
+          "away_xg_expected": 0.8,
+          "away_xg_from_shots": 0.8,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 1
+      },
+      {
+        "match_id": "m_3EPg1d",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "5537bcf0c3832df59dcd9c420dd95d71e3eb7a694f32cb98ec60f0a5be22863f",
+            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
+            "first_seen": "2026-12-13T17:37:08.645+00:00",
+            "last_seen": "2026-12-13T17:37:08.645+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
+            "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
+            "first_seen": "2026-12-13T20:56:17.447+00:00",
+            "last_seen": "2026-12-26T07:41:09.573+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 24,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "e84ca053eff33de77d533286a68ee8cfc634bfecaadc88bf5183dcfa56c9a234",
+          "match_payload_sha256": "fa30e265e57f495a678de5cd8ba3c5ff066595af649764d2fa76563861be7159",
+          "observed_at_utc": "2026-12-26T07:41:09.573+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 24,
+          "home_shots_expected": 6,
+          "home_shots_observed": 6,
+          "away_shots_expected": 18,
+          "away_shots_observed": 18,
+          "home_xg_expected": 2.14,
+          "home_xg_from_shots": 2.14,
+          "away_xg_expected": 1.75,
+          "away_xg_from_shots": 1.75,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_0KIY6O",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "e3a9b706e9c90dd78c00d94cb08d2e262b210be11a361f79bc205338a978193f",
+            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
+            "first_seen": "2026-12-13T17:37:11.101+00:00",
+            "last_seen": "2026-12-13T17:37:11.101+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
+            "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
+            "first_seen": "2026-12-13T20:56:18.794+00:00",
+            "last_seen": "2026-12-26T07:41:10.917+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 26,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "94f2da29704f903f6601c096294da106304f605dbcb3355dd194c0c189e977d0",
+          "match_payload_sha256": "be94d037e9481b9fc988b88fd2052cc933f51e2a8028ec531f3652752d4e6d0b",
+          "observed_at_utc": "2026-12-26T07:41:10.917+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 26,
+          "home_shots_expected": 13,
+          "home_shots_observed": 13,
+          "away_shots_expected": 13,
+          "away_shots_observed": 13,
+          "home_xg_expected": 2.25,
+          "home_xg_from_shots": 2.25,
+          "away_xg_expected": 2.12,
+          "away_xg_from_shots": 2.12,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_1f2vOY",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "1ed4c7ea4fb57ae344f0ea2bb99d97a38249ad92a7435fda8df75ace7fd19c50",
+            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
+            "first_seen": "2026-12-13T17:37:11.698+00:00",
+            "last_seen": "2026-12-13T17:37:11.698+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
+            "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
+            "first_seen": "2026-12-13T20:56:19.449+00:00",
+            "last_seen": "2026-12-26T07:41:11.571+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 31,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "55095e0135ffb99e6c38791201cdaa4e4c1d7e77fb760a8d62584c392323598b",
+          "match_payload_sha256": "e4039bc2d2a154dae93cd06a3bac4d8549615d1c73a1a5372559eb6d58a40e1b",
+          "observed_at_utc": "2026-12-26T07:41:11.571+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 31,
+          "home_shots_expected": 13,
+          "home_shots_observed": 13,
+          "away_shots_expected": 18,
+          "away_shots_observed": 18,
+          "home_xg_expected": 3.94,
+          "home_xg_from_shots": 3.94,
+          "away_xg_expected": 1.73,
+          "away_xg_from_shots": 1.73,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_2dl7KK",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "e685ad6fea5e6427f4607b5abf8f564cda8769df080198f3a6c5a215a6f7d7b4",
+            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
+            "first_seen": "2026-12-13T17:37:12.298+00:00",
+            "last_seen": "2026-12-13T17:37:12.298+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
+            "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
+            "first_seen": "2026-12-13T20:56:20.105+00:00",
+            "last_seen": "2026-12-26T07:41:12.873+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 36,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "ed5116aa9c89d5ca345a2c225a0f4c8b13f94bd1cd8d7bf6a1814f041dd2883b",
+          "match_payload_sha256": "386ca90b9b063b89e11aef0b3ed58400fa4d7b0961249046b0053b46f0aa28cb",
+          "observed_at_utc": "2026-12-26T07:41:12.873+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 36,
+          "home_shots_expected": 24,
+          "home_shots_observed": 24,
+          "away_shots_expected": 12,
+          "away_shots_observed": 12,
+          "home_xg_expected": 2.83,
+          "home_xg_from_shots": 2.83,
+          "away_xg_expected": 1.12,
+          "away_xg_from_shots": 1.12,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_4aNtHe",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "19d48535e25eb297b2212337252d537bbf697466f7632e07e99995fec11fe397",
+            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
+            "first_seen": "2026-12-13T17:37:09.857+00:00",
+            "last_seen": "2026-12-13T17:37:09.857+00:00",
+            "source_tables": [
+              "pitchapi_match_xg",
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 0,
+            "shot_details_available": false
+          },
+          {
+            "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
+            "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
+            "first_seen": "2026-12-13T20:56:20.766+00:00",
+            "last_seen": "2026-12-26T07:41:12.232+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 41,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "e5ca8c535d7b0c37177394b93c31c6479deff614730e562339f8253683627bdf",
+          "match_payload_sha256": "d1b1c2290bafd1cbeff49d4391c72f9a66198064303e3d713264956c0cf4a4d8",
+          "observed_at_utc": "2026-12-26T07:41:12.232+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 41,
+          "home_shots_expected": 34,
+          "home_shots_observed": 34,
+          "away_shots_expected": 7,
+          "away_shots_observed": 7,
+          "home_xg_expected": 3.2,
+          "home_xg_from_shots": 3.2,
+          "away_xg_expected": 0.99,
+          "away_xg_from_shots": 0.99,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 0
+      },
+      {
+        "match_id": "m_1wATip",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "e2e4db4176d81d1072735e7b95556d94a019554dcf6846330ef6104b5eddca8d",
+            "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
+            "first_seen": "2026-12-20T12:39:02.103+00:00",
+            "last_seen": "2026-12-20T12:39:02.103+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 28,
+            "shot_details_available": true
+          },
+          {
+            "shot_payload_sha256": "71726e07b24e35d0911296091a4ae7cbe3fffc664066185ddc9f3c30c5004331",
+            "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
+            "first_seen": "2026-12-26T01:20:26.26+00:00",
+            "last_seen": "2026-12-26T07:41:34.482+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 28,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "71726e07b24e35d0911296091a4ae7cbe3fffc664066185ddc9f3c30c5004331",
+          "match_payload_sha256": "a8cbbc7ddcc3e243a4766bd61138bef0aa37171642f01c2e5da65ca57528a9ee",
+          "observed_at_utc": "2026-12-26T07:41:34.482+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 28,
+          "home_shots_expected": 15,
+          "home_shots_observed": 15,
+          "away_shots_expected": 13,
+          "away_shots_observed": 13,
+          "home_xg_expected": 0.87,
+          "home_xg_from_shots": 0.87,
+          "away_xg_expected": 0.87,
+          "away_xg_from_shots": 0.87,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 1
+      },
+      {
+        "match_id": "m_1EKkEJ",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "743b9d7ce09a18547cfe56fad9de8378ac263141bbc04ab5d80ff52ebdc1ee83",
+            "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
+            "first_seen": "2026-12-20T12:39:05.484+00:00",
+            "last_seen": "2026-12-20T12:39:05.484+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 31,
+            "shot_details_available": true
+          },
+          {
+            "shot_payload_sha256": "d0d0e36c332bcbeca749e334981ddfb273d501c8599f3a1bed6f52dbd5f18ff6",
+            "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
+            "first_seen": "2026-12-26T01:20:29.741+00:00",
+            "last_seen": "2026-12-26T07:41:38.418+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 31,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "d0d0e36c332bcbeca749e334981ddfb273d501c8599f3a1bed6f52dbd5f18ff6",
+          "match_payload_sha256": "6a56f8e6bdeea44ce5f0a21432850e6a1873046fef4afc602b125c1b36fb3c5b",
+          "observed_at_utc": "2026-12-26T07:41:38.418+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 31,
+          "home_shots_expected": 20,
+          "home_shots_observed": 20,
+          "away_shots_expected": 11,
+          "away_shots_observed": 11,
+          "home_xg_expected": 2.85,
+          "home_xg_from_shots": 2.85,
+          "away_xg_expected": 0.89,
+          "away_xg_from_shots": 0.89,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 1
+      },
+      {
+        "match_id": "m_1K4kuY",
+        "decision": "LATEST_VERSION_VERIFIED_BY_EXACT_HASH_SHOT_COUNTS_AND_XG",
+        "version_count": 2,
+        "versions": [
+          {
+            "shot_payload_sha256": "281727deae01632775d6419216c9f65298c2ea15d382be3e0da21f25fd4e169b",
+            "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
+            "first_seen": "2026-12-22T14:22:53.36+00:00",
+            "last_seen": "2026-12-22T14:22:53.36+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 27,
+            "shot_details_available": true
+          },
+          {
+            "shot_payload_sha256": "90ffc726c42ed2481fcfb4beda03296a17589cf502a7bf826983070456b1483a",
+            "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
+            "first_seen": "2026-12-26T01:20:40.275+00:00",
+            "last_seen": "2026-12-26T07:41:51.276+00:00",
+            "source_tables": [
+              "pitchapi_match_xg_snapshots"
+            ],
+            "exact_hash_shot_rows": 28,
+            "shot_details_available": true
+          }
+        ],
+        "selected_latest": {
+          "shot_payload_sha256": "90ffc726c42ed2481fcfb4beda03296a17589cf502a7bf826983070456b1483a",
+          "match_payload_sha256": "22a4ce0ff529005ef5ab37169a412901fcf125febfd64361b1f537678499cf66",
+          "observed_at_utc": "2026-12-26T07:41:51.276+00:00"
+        },
+        "latest_validation": {
+          "exact_hash_shot_rows": 28,
+          "home_shots_expected": 19,
+          "home_shots_observed": 19,
+          "away_shots_expected": 9,
+          "away_shots_observed": 9,
+          "home_xg_expected": 1.45,
+          "home_xg_from_shots": 1.45,
+          "away_xg_expected": 1.41,
+          "away_xg_from_shots": 1.41,
+          "duplicate_shot_payload_conflicts": 0,
+          "unknown_team_or_invalid_xg_rows": 0,
+          "valid": true
+        },
+        "older_versions_with_exact_shot_details": 1
       }
-    ],
-    "quarantined_match_count": 26,
-    "quarantined_match_ids": [
-      "m_08g6fR",
-      "m_0KIY6O",
-      "m_0fuQ35",
-      "m_0i0ZRd",
-      "m_0mizTH",
-      "m_0ntmar",
-      "m_1AvzJo",
-      "m_1EKkEJ",
-      "m_1FFcXp",
-      "m_1FwCGv",
-      "m_1K4kuY",
-      "m_1f2vOY",
-      "m_1wATip",
-      "m_2M85c1",
-      "m_2UeyHL",
-      "m_2dl7KK",
-      "m_2xAkEu",
-      "m_30eKwT",
-      "m_3EPg1d",
-      "m_3iTvoj",
-      "m_3osflk",
-      "m_3pvUaB",
-      "m_4JNDaw",
-      "m_4aNtHe",
-      "m_4b9xEU",
-      "m_4fVjJA"
-    ],
-    "rejected_rows_by_reason": {},
-    "source": "private_supabase_history_plus_current_pitchapi_collector",
-    "history_reader_quarantined_match_ids": [
-      "m_08g6fR",
-      "m_0KIY6O",
-      "m_0fuQ35",
-      "m_0i0ZRd",
-      "m_0mizTH",
-      "m_0ntmar",
-      "m_1AvzJo",
-      "m_1EKkEJ",
-      "m_1FFcXp",
-      "m_1FwCGv",
-      "m_1K4kuY",
-      "m_1f2vOY",
-      "m_1wATip",
-      "m_2M85c1",
-      "m_2UeyHL",
-      "m_2dl7KK",
-      "m_2xAkEu",
-      "m_30eKwT",
-      "m_3EPg1d",
-      "m_3iTvoj",
-      "m_3osflk",
-      "m_3pvUaB",
-      "m_4JNDaw",
-      "m_4aNtHe",
-      "m_4b9xEU",
-      "m_4fVjJA"
     ]
   },
   "history_fetch": {
-    "history_matches": 421,
+    "history_matches": 447,
     "source_window": {
       "from_date": "2026-06-29",
       "to_date": "2026-12-26",
@@ -1178,7 +1325,7 @@
     }
   },
   "fixture_reconciliation": {
-    "reconciliation_created_at_utc": "2026-12-26T08:21:54.288308+00:00",
+    "reconciliation_created_at_utc": "2026-12-26T11:26:20.305097+00:00",
     "records": 403,
     "matched": 401,
     "unmatched": 2,
@@ -1196,11 +1343,9 @@
     "kickoff_delta_rejections_by_league": {},
     "kickoff_delta_rejection_samples": [],
     "fixture_rejections": 0,
-    "team_strength_rows": 185,
-    "feature_rejections": 26,
-    "rejection_reasons": {
-      "INSUFFICIENT_VENUE_HISTORY": 26
-    },
+    "team_strength_rows": 192,
+    "feature_rejections": 0,
+    "rejection_reasons": {},
     "feature_window_last_n": 5,
     "minimum_games": 3,
     "source": "pitchapi_only",
@@ -1211,17 +1356,16 @@
   "model_draft": {
     "history_source_type": "pitchapi_only",
     "draft_fixtures": 401,
-    "ready": 32,
-    "pitchapi_xg_eligible": 376,
-    "form_ready": 394,
-    "pitchapi_xg_ready": 376,
-    "harman50_ready": 376
+    "ready": 39,
+    "pitchapi_xg_eligible": 401,
+    "form_ready": 401,
+    "pitchapi_xg_ready": 401,
+    "harman50_ready": 401
   },
   "lock_creation": {
-    "created": 9,
-    "skipped": 392,
+    "created": 10,
+    "skipped": 391,
     "skip_reasons": {
-      "MODEL_TRACKS_NOT_READY": 1,
       "OUTSIDE_LOCK_WINDOW": 391
     },
     "max_hours_to_kickoff": 48,
@@ -1229,9 +1373,9 @@
   },
   "lock_storage": {
     "created": 0,
-    "duplicates": 9,
-    "submitted": 9,
-    "skipped": 392,
+    "duplicates": 10,
+    "submitted": 10,
+    "skipped": 391,
     "status": "APPEND_ONLY_LOCKS_STORED"
   },
   "post_match_audit": {
