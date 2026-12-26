@@ -1,5 +1,9 @@
 import unittest
-from canonical_team_registry import VERIFIED, UNVERIFIED, canonical_team_id, normalize_alias, resolve_team, validate_registry
+from pathlib import Path
+from canonical_team_registry import (
+    VERIFIED, UNVERIFIED, canonical_team_id, normalize_alias, read_csv,
+    resolve_team, validate_registry,
+)
 
 class CanonicalTeamRegistryTests(unittest.TestCase):
     def setUp(self):
@@ -79,6 +83,22 @@ class CanonicalTeamRegistryTests(unittest.TestCase):
 
     def test_canonical_key_change_changes_id_and_must_be_curated(self):
         self.assertNotEqual(self.arsenal_id, canonical_team_id("GB", "arsenal-football-club"))
+
+    def test_official_2026_27_registry_has_all_five_leagues(self):
+        root = Path(__file__).parent
+        teams = read_csv(root / "data/team_registry/teams.csv")
+        aliases = read_csv(root / "data/team_registry/team_aliases.csv")
+        memberships = read_csv(root / "data/team_registry/team_season_memberships.csv")
+        self.assertEqual(len(teams), 96)
+        self.assertEqual(len(aliases), 96)
+        self.assertEqual(len(memberships), 96)
+        counts = {}
+        for row in memberships:
+            counts[row["league_code"]] = counts.get(row["league_code"], 0) + 1
+            self.assertEqual(row["season"], "2026/27")
+            self.assertEqual(row["status"], VERIFIED)
+        self.assertEqual(counts, {"PL": 20, "LL": 20, "BL": 18, "SA": 20, "L1": 18})
+        self.assertEqual(validate_registry(teams, aliases, memberships), [])
 
 if __name__ == "__main__":
     unittest.main()
