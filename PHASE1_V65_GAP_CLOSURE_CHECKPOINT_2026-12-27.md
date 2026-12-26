@@ -108,8 +108,8 @@ Existing three-window retrospective checks have passed date-cluster and minimum-
 
 - Added canonical identity resolver and populated 2026/27 official roster files.
 - Added a read-only GitHub Actions identity test workflow.
-- New identity workflow run 52016389328: success.
-- Existing Python regression workflow run 52016389250: success.
+- Identity + Football Charts safety workflow run 52017128805: success (17 tests; 96 teams, 96 aliases and 96 season memberships; registry PASS).
+- Existing Python regression workflow run 52017128821: success, including current and multi-season OpenFootball five-league validation.
 - No database schema migration is applied.
 - No user secret or paid provider is used.
 
