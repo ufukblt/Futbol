@@ -1,0 +1,104 @@
+# V65 autonomous gap-closure checkpoint — 2026-12-27 (Europe/Istanbul)
+
+## Decision
+
+**Phase 1 remains HOLD. Phase 2 remains closed.** This checkpoint records implementation and verified evidence; it does not claim the release gates are complete.
+
+## Repository safety
+
+- Repository: `ufukblt/Futbol`
+- Base branch: `main`, base commit `b7a2351b227a99da013d9ced08d7b7c2583e12fd`
+- Working branch: `v65/autonomous-gap-closure-20261227`
+- Draft PR: https://github.com/ufukblt/Futbol/pull/64
+- Existing independent benchmark PR #62 was not changed.
+- No writes were made to the canonical 529-match workbook, Supabase records, forecast locks, PitchAPI payload history, model coefficients, or main branch.
+
+## 1. Implemented: canonical team identity foundation
+
+Added:
+- `team_identity_registry.py`: strict league/source-scoped alias resolution; global team IDs are separate from league IDs; season membership is a separate relation; no fuzzy matching; missing/ambiguous records fail closed; same-team home/away fixtures are rejected.
+- `data/team_identity/league_registry.csv`: five stable league IDs.
+- `data/team_identity/team_registry.csv`, `team_aliases.csv`, `team_membership.csv`: typed ledgers.
+- `test_team_identity_registry.py`: nine isolated tests.
+- Updated the existing Python regression workflow to include the new test file.
+
+Validation: an isolated local test harness covering the nine committed test cases passed 9/9. A GitHub Actions run for the PR was not returned by the available run lookup at checkpoint time; therefore CI status is **NOT YET VERIFIED**.
+
+Important limitation: team, alias and membership ledgers are header-only. No team IDs or memberships were fabricated from conflicting or unverified cached standings. The registry is a working foundation, not completion of the five-league team roster gate. Official team records, source aliases and promotion/relegation history still need evidence-backed population.
+
+## 2. Bundesliga historical reconciliation
+
+Latest repository evidence: `PHASE1_VERIFICATION_UPDATE_V171_2026-12-26.md`.
+- OpenLigaDB finished rows: 126.
+- Exact ESPN date/home/away/score cross-check: 126/126.
+- Unresolved fixtures: 0; score conflicts: 0.
+- 38 results absent from the canonical workbook were appended only to a temporary QA copy; added xG fields remain NULL.
+- Three date-cluster windows: 43 / 39 / 44, without splitting same-day matches.
+- Canonical workbook modified: false.
+
+This closes the recorded 2026/27 Bundesliga result reconciliation gap for that 126-match cohort. It does not certify every historical season or establish a global canonical team registry.
+
+## 3. PitchAPI integrity
+
+Latest repository evidence: V171 and the source-rights registry.
+- 447 unique match records.
+- 26 revised match IDs; latest revisions passed 26/26 exact-hash shot checks.
+- 713 shot rows checked across those selected revisions; team shot counts and xG sums matched.
+- 60-day run: 357 fixtures observed, 350 accepted, 7 rejected because shot payload periods were null.
+- 10,138 unique shots in the accepted 60-day cohort; 775/775 raw payload hashes verified.
+- Six old forecast locks remain quarantined. They were not reactivated.
+- PitchAPI use remains internal research only pending written betting-integration and upstream competition-data rights clarification.
+
+The seven null-period matches remain excluded; no missing shots or xG were imputed.
+
+## 4. XGMind, 11footy and OpenPlay separation
+
+- XGMind: 7,684 source rows; 917 foreign-competition rows quarantined; 6,767 candidate-clean rows. The 2026-12-26 source snapshot SHA-256 is recorded as `d268030ebc10052e53eb3ea5ea970e78c35081df7437635df6b011610acf9734`. Source provenance/upstream rights and record-level captured-at timestamps remain unresolved; candidate-clean is not production-approved.
+- 11footy: CC BY-NC 4.0; non-commercial research only. No commercial training or redistribution permission is assumed. It remains isolated from XGMind.
+- OpenPlay: official repository states CC BY 4.0 and documents shot-level xG for the five leagues through 2025/26, not 2026/27. Its README says the data was collected from public WhoScored pages showing the Opta/Stats Perform feed; the maintainer states no affiliation/endorsement. The release documentation advertises `checksums.json` and `SHA256SUMS.txt`, but the actual release asset has not been downloaded and independently hash-verified in this checkpoint. Upstream rights remain UNVERIFIED; do not ingest to production.
+
+## 5. Lineup and injury coverage
+
+The repository's 2026-12-26 source-rights register records:
+- PitchAPI lineup snapshots: 403.
+- 53 unique matches; 397 predicted snapshots and 6 confirmed-both snapshots.
+- The six confirmed-both observations cover La Liga, Premier League and Serie A; no confirmed Bundesliga or Ligue 1 coverage was recorded.
+- No structured injury table/feed was recorded.
+- Squad absence/availability signals are not to be relabelled as confirmed injuries.
+
+The five-league confirmed-lineup and injury acceptance gate remains open.
+
+## 6. Prospective locks
+
+Latest V176 audit:
+- 390 Form-v1 locks: technically pre-kickoff with valid hashes, but excluded because source rights/provenance are unresolved.
+- 39 Form-v2 locks: rights-cleared Form-only, but only four leagues (no Ligue 1); no StrikerAPI calls are being resumed due the prior cost/credit constraint.
+- 50 PitchAPI full-model locks: rights-excluded; six remain quarantined.
+- Rights-cleared full Form+xG+Harman locks: 0.
+- Rights-cleared lock cohort covering all five leagues: 0.
+
+The 100-lock gate is **NOT MET**. Duplicate submissions, historical locks, predicted lineups and rights-unverified records do not count. No synthetic or backdated locks were created.
+
+## 7. Walk-forward and external benchmark
+
+- OpenFootball 2025/26 CC0 historical results support a separate Form-only prior QA; they are not current-season xG or pre-match snapshots.
+- V171 reports static 2025/26 XGMind prior-only QA with three chronological windows meeting minimum counts for the isolated Form, xG and Harman research tracks. The rolling 30-day XGMind variant still fails first-window xG/Harman coverage and its publication delay is not record-level point-in-time evidence.
+- The Open Model remains an isolated external 1X2/exact-score benchmark under PR #62. Its benchmark results are not internal model performance and are not merged with the 529-match archive or internal feature tracks.
+- A complete same-match-set, five-league, three-window comparison of Form, xG, Harman and calibrated Poisson with all requested metrics and bootstrap intervals is not evidenced as complete in this checkpoint.
+
+## 8. Current blockers
+
+1. Populate and validate all 2026/27 team records, source aliases and season memberships from official, timestamped sources; retain unresolved names as UNVERIFIED.
+2. Independently audit the six quarantined historical PitchAPI locks; do not reactivate automatically.
+3. Obtain written PitchAPI betting-integration and upstream data-rights clarification.
+4. Establish XGMind upstream provenance and record-level capture-time evidence, or keep it excluded from production.
+5. Download OpenPlay's official release asset, verify each advertised SHA-256, inspect row-level issues and settle upstream WhoScored/Opta rights before any ingestion.
+6. Build five-league confirmed-lineup and independent injury/availability coverage with published/observed timestamps and source rights.
+7. Find a free, rights-cleared current-season Form source or obtain written clarification for Football-Data.org. Its current terms do not expressly settle model-training/betting use; no API key is connected.
+8. Accumulate at least 100 new genuine rights-cleared prospective locks, with at least 20 per league, using permitted source snapshots and immutable hashes.
+9. Complete full walk-forward comparison and independent per-league metrics/intervals without changing model coefficients.
+10. Obtain a successful GitHub Actions execution for the new team-identity test and confirm the workflow regression suite passes.
+
+## Final status
+
+**PHASE 1: HOLD — NOT COMPLETE.** The team-identity code foundation and the existing Bundesliga/PitchAPI verification repairs are recorded. Team roster population, full rights clearance, confirmed lineups/injuries, 100 eligible prospective locks, full model comparison and final CI evidence remain outstanding. No Phase 2 transition is authorized.
