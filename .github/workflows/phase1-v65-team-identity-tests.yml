@@ -1,0 +1,35 @@
+name: Phase 1 V65 canonical team identity tests
+
+on:
+  pull_request:
+    paths:
+      - "canonical_team_registry.py"
+      - "test_canonical_team_registry.py"
+      - "data/team_registry/**"
+      - ".github/workflows/phase1-v65-team-identity-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-v65-team-identity
+  cancel-in-progress: false
+
+jobs:
+  identity-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run canonical identity tests
+        run: python -m unittest -v test_canonical_team_registry.py
+      - name: Validate registry structure without promoting empty templates
+        run: |
+          python canonical_team_registry.py \
+            --teams data/team_registry/teams.csv \
+            --aliases data/team_registry/team_aliases.csv \
+            --memberships data/team_registry/team_season_memberships.csv
