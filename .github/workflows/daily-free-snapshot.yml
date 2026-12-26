@@ -21,6 +21,7 @@ name: Daily five-league free snapshot
       - "lock_xgmind_drafts.py"
       - "evaluate_xgmind_scorecard.py"
       - "research_validation.py"
+      - "openfootball_form_validation.py"
       - "verify_forecast_lock_hashes.py"
       - "test_bsd_collector.py"
   workflow_dispatch:
@@ -177,6 +178,26 @@ jobs:
           lines.append(f"- Decision: {data.get('decision', 'HOLD')}")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
               f.write("\n".join(lines)+"\n")
+          PY
+      - name: Validate Form-only across three OpenFootball CC0 chronological windows
+        if: steps.private_model.outputs.available == 'true'
+        run: |
+          set -euo pipefail
+          python openfootball_form_validation.py --workbook "$RUNNER_TEMP/canonical_model.xlsx" --out "$RUNNER_TEMP/openfootball_form_validation.json" | tee "$RUNNER_TEMP/openfootball_form_validation_summary.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"openfootball_form_validation.json"
+          data=json.loads(p.read_text(encoding="utf-8"))
+          lines=["", "## Independent OpenFootball CC0 Form-only validation", ""]
+          lines.append(f"- Evaluation matches: {data['evaluation_matches']}")
+          lines.append(f"- League coverage: {data['evaluation_matches_by_league']}")
+          for w in data.get("windows", []):
+              lines.append(f"- Window {w['window']} ({w['start']} to {w['end']}): {w['league_counts']} | minimums_met={w['minimums_met']}")
+          lines.append(f"- Decision: {data['release_gate']['decision']}")
+          lines.append("- Scope: Form-only; no xG/Harman or paid provider inputs.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\\n".join(lines)+"\\n")
           PY
       - name: Create pre-kickoff locks from the canonical private model
         if: steps.private_model.outputs.available == 'true'
