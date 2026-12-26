@@ -80,8 +80,17 @@ def merge(current_path: Path, history_path: Path):
     rejected = {}
     source_counts = {"history": 0, "current": 0}
     versions = {}
+    history_conflict_rows = [
+        item for item in history.get("rejections", [])
+        if isinstance(item, dict) and item.get("reason") == "PAYLOAD_HASH_CONFLICT_QUARANTINED"
+    ]
+    history_conflict_ids = {
+        str(item.get("match_id")) for item in history_conflict_rows if item.get("match_id")
+    }
     for source_name, payload in (("history", history), ("current", current)):
         for raw in payload["matches"]:
+            if isinstance(raw, dict) and str(raw.get("match_id") or "") in history_conflict_ids:
+                continue
             row, reason = normalize_row(raw, now)
             if reason:
                 rejected[reason] = rejected.get(reason, 0) + 1
@@ -107,7 +116,7 @@ def merge(current_path: Path, history_path: Path):
                 if observed == old_observed and source_name == "history":
                     continue
             chosen[key] = {"row": row, "source": source_name}
-    conflict_ids = {match_id for match_id, version_map in versions.items() if len(version_map) > 1}
+    conflict_ids = history_conflict_ids | {match_id for match_id, version_map in versions.items() if len(version_map) > 1}
     # Fail closed: never select one side of a changed provider payload without
     # a provider revision chain. Conflicted matches stay out of feature history.
     merged = [v["row"] for match_id, v in chosen.items() if match_id not in conflict_ids]
@@ -121,7 +130,15 @@ def merge(current_path: Path, history_path: Path):
             "versions": sorted(version_map.values(), key=lambda x: x["observed_at_utc"]),
             "decision": "QUARANTINED_NO_VERSION_SELECTED",
         })
-    conflicts = len(conflict_details)
+    for item in history_conflict_rows:
+        match_id = str(item.get("match_id"))
+        conflict_details.append({
+            "match_id": match_id,
+            "versions": item.get("conflicting_versions", []),
+            "decision": "QUARANTINED_BY_PRIVATE_HISTORY_READER",
+        })
+    conflict_details.sort(key=lambda x: x["match_id"])
+    conflicts = len(conflict_ids)
     payload = {
         "schema": "pitchapi-match-team-xg-v1",
         "created_at_utc": now.isoformat().replace("+00:00", "Z"),
@@ -146,6 +163,7 @@ def merge(current_path: Path, history_path: Path):
             "quarantined_match_ids": sorted(conflict_ids),
             "rejected_rows_by_reason": rejected,
             "source": "private_supabase_history_plus_current_pitchapi_collector",
+            "history_reader_quarantined_match_ids": sorted(history_conflict_ids),
         },
     }
     return payload
