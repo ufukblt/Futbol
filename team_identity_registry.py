@@ -11,7 +11,9 @@ import csv
 import re
 import unicodedata
 from dataclasses import dataclass
+from datetime import date, datetime
 from pathlib import Path
+
 
 LEAGUE_FIELDS = {"league_id", "canonical_name", "country_code", "competition_code"}
 TEAM_FIELDS = {"team_id", "canonical_name", "country_code", "status", "evidence_url", "observed_at_utc"}
@@ -52,6 +54,30 @@ def _unique(rows: list[dict[str, str]], field: str, label: str) -> None:
         raise RegistryError(f"DUPLICATE_{label}:{field}")
 
 
+def _validate_evidence(rows: list[dict[str, str]], label: str) -> None:
+    for number, row in enumerate(rows, start=2):
+        if not row["evidence_url"].startswith(("https://", "http://")):
+            raise RegistryError(f"INVALID_EVIDENCE_URL:{label}:{number}")
+        try:
+            observed = datetime.fromisoformat(row["observed_at_utc"].replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise RegistryError(f"INVALID_OBSERVED_AT:{label}:{number}") from exc
+        if observed.tzinfo is None or observed.utcoffset() is None:
+            raise RegistryError(f"NAIVE_OBSERVED_AT:{label}:{number}")
+        try:
+            date.fromisoformat(row["valid_from"])
+            if row["valid_to"]:
+                date.fromisoformat(row["valid_to"])
+        except ValueError as exc:
+            raise RegistryError(f"INVALID_VALIDITY_DATE:{label}:{number}") from exc
+
+
+def _active_on(row: dict[str, str], match_date: date) -> bool:
+    start = date.fromisoformat(row["valid_from"])
+    end = date.fromisoformat(row["valid_to"]) if row["valid_to"] else None
+    return start <= match_date and (end is None or match_date <= end)
+
+
 @dataclass(frozen=True)
 class Resolution:
     status: str
@@ -69,6 +95,9 @@ class TeamIdentityRegistry:
         self.memberships = _read_csv(root / "team_membership.csv", MEMBERSHIP_FIELDS)
         _unique(self.leagues, "league_id", "LEAGUE_ID")
         _unique(self.teams, "team_id", "TEAM_ID")
+        _validate_evidence(self.teams, "TEAM")
+        _validate_evidence(self.aliases, "ALIAS")
+        _validate_evidence(self.memberships, "MEMBERSHIP")
         league_ids = {r["league_id"].strip() for r in self.leagues}
         team_ids = {r["team_id"].strip() for r in self.teams}
         alias_rows_seen = set()
@@ -93,11 +122,20 @@ class TeamIdentityRegistry:
             self._alias_index.setdefault(key, []).append(row)
 
     def resolve(self, league_id: str, source_id: str, source_name: str,
-                season: str | None = None) -> Resolution:
+                season: str | None = None, match_date: str | None = None) -> Resolution:
         key = (league_id, source_id, normalize_alias(source_name))
         rows = self._alias_index.get(key, [])
         if not rows:
             return Resolution("UNVERIFIED", reason="ALIAS_NOT_REGISTERED")
+        parsed_date = None
+        if match_date is not None:
+            try:
+                parsed_date = date.fromisoformat(match_date)
+            except ValueError:
+                return Resolution("UNVERIFIED", reason="INVALID_MATCH_DATE")
+            rows = [r for r in rows if _active_on(r, parsed_date)]
+            if not rows:
+                return Resolution("UNVERIFIED", reason="ALIAS_OUTSIDE_VALIDITY")
         verified_rows = [r for r in rows if r["status"].upper() == "VERIFIED"]
         if not verified_rows:
             return Resolution("UNVERIFIED", reason="ALIAS_NOT_VERIFIED")
@@ -111,15 +149,16 @@ class TeamIdentityRegistry:
         if season is not None:
             eligible = [m for m in self.memberships if m["team_id"] == team_id
                         and m["league_id"] == league_id and m["season"] == season
-                        and m["status"].upper() == "VERIFIED"]
+                        and m["status"].upper() == "VERIFIED"
+                        and (parsed_date is None or _active_on(m, parsed_date))]
             if len(eligible) != 1:
                 return Resolution("UNVERIFIED", reason="SEASON_MEMBERSHIP_NOT_UNIQUELY_VERIFIED")
         return Resolution("VERIFIED", team_id=team_id, canonical_name=team["canonical_name"])
 
     def resolve_fixture(self, league_id: str, source_id: str, home_name: str, away_name: str,
-                        season: str | None = None) -> tuple[Resolution, Resolution, str]:
-        home = self.resolve(league_id, source_id, home_name, season)
-        away = self.resolve(league_id, source_id, away_name, season)
+                        season: str | None = None, match_date: str | None = None) -> tuple[Resolution, Resolution, str]:
+        home = self.resolve(league_id, source_id, home_name, season, match_date)
+        away = self.resolve(league_id, source_id, away_name, season, match_date)
         if home.status != "VERIFIED" or away.status != "VERIFIED":
             return home, away, "UNVERIFIED"
         if home.team_id == away.team_id:
