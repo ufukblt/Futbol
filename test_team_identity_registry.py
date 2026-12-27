@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +40,16 @@ class TeamIdentityRegistryTests(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_sha256_manifest_matches_all_identity_ledgers(self):
+        repo_root = Path(__file__).parent
+        manifest = repo_root / "data" / "team_identity" / "SHA256SUMS.txt"
+        for line in manifest.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.startswith("SHA-256"):
+                continue
+            expected, relative_path = line.split("  ", 1)
+            actual = hashlib.sha256((repo_root / relative_path).read_bytes()).hexdigest()
+            self.assertEqual(actual, expected, relative_path)
 
     def test_five_league_ids_are_independent_of_team_ids(self):
         registry = self.build(self.root, [self.team])
