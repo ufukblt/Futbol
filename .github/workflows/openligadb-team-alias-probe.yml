@@ -1,0 +1,45 @@
+name: OpenLigaDB team alias probe
+on:
+  push:
+    branches: [v65/autonomous-gap-closure-20261227]
+    paths:
+      - scripts/probe_openligadb_team_aliases.py
+      - .github/workflows/openligadb-team-alias-probe.yml
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: Space-separated season start years, e.g. 2025 2026
+        required: false
+        default: '2025 2026'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: openligadb-team-alias-probe
+  cancel-in-progress: false
+jobs:
+  team-alias-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch exact OpenLigaDB team IDs and names
+        run: python scripts/probe_openligadb_team_aliases.py --seasons 2025 2026 --out "$RUNNER_TEMP/openligadb_alias_probe"
+      - name: Publish sanitized summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/openligadb_alias_probe/sanitized_summary.json" ]; then
+            echo '## OpenLigaDB team alias probe' >> "$GITHUB_STEP_SUMMARY"
+            cat "$RUNNER_TEMP/openligadb_alias_probe/sanitized_summary.json" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain sanitized team observations only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openligadb-team-alias-observations
+          path: ${{ runner.temp }}/openligadb_alias_probe/sanitized_summary.json
+          if-no-files-found: ignore
+          retention-days: 14
