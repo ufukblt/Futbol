@@ -102,3 +102,22 @@ Decision: BSD has passed the initial five-league historical shotmap coverage smo
 ## Second-pass collector hardening
 
 The collector now reads documented `stats.home.xg.actual` / `stats.away.xg.actual` shapes as well as numeric legacy values; reads `estimated` flags on team xG blocks and `xg_estimated` flags on individual shots; excludes `sit: shootout` attempts from regulation xG sums; separately counts measured, estimated and unknown-flag shots; and only reconciles totals when both the match aggregates and all priced shots are explicitly measured. Unit tests cover these branches. CI passed after this hardening in run #2114.
+## Second measured-xG pass — 2026-12-27 (Europe/Istanbul)
+
+Historical run #2 completed at 03:14:13 Istanbul with the strict provenance parser. The same 120-day window and 15-match cap returned:
+- 15/15 finished matches with shotmaps; 445/445 shot rows had non-null xG.
+- 445 measured shots, 0 estimated shots, 0 unknown shot-level provenance flags, 0 shootout rows in this sample.
+- 15/15 match-level xG aggregates were explicitly marked measured.
+- 15/15 matches eligible for measured-only xG reconciliation; 9/15 within 0.05. Sum of absolute per-match differences: 2.2572; shotmap xG total 49.4774, match aggregate total 47.5400.
+- 15/15 confirmed lineups and consensus odds; unavailable-player detail field unknown in 15/15.
+- No HTTP 429 or collector errors; raw payloads remained ephemeral.
+
+The second pass strengthens the measured xG coverage result, but the six aggregate/shotmap discrepancies remain unresolved. BSD's docs warn that the team stats bag can lag shotmap for a few hours after full time and can retain differences even after settling. We therefore do not coerce one feed to the other. A new sanitized per-event/per-side audit is being added to isolate the discrepancies by match and side.
+
+## New injury / squad availability route
+
+Further documentation review found a more useful availability source than the event detail's `unavailable_players` field: `GET /api/v2/teams/{id}/squad/`. Each squad player can carry `availability` (`available`, `injured`, `doubtful`, `suspended`), `injury_type` and `injury_expected_return`. BSD says these statuses are refreshed several times daily from team news. Critically, `available` is the default and means 'not currently listed as missing', not medically confirmed fit. Academy/reserve players may appear in squads of 100+, so player-level filtering and careful status semantics will be needed.
+
+The collector now resolves numeric home/away team IDs and fetches each distinct team's current squad once per run, caching the result. It counts availability categories without names, keeps missing/unknown distinct, and stores response hashes and retrieval timestamps privately. A separate upcoming-fixture squad probe is running. Historical finished-match squad responses must not be used as historical injury evidence; only prospectively captured snapshots before kickoff can qualify for pre-match features.
+
+Documentation references: BSD events and xG semantics at https://sports.bzzoiro.com/docs/football/events/ ; squad availability at https://sports.bzzoiro.com/docs/football/teams-players/ .
