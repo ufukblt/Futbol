@@ -1,5 +1,9 @@
 name: BSD private five-league probe
 on:
+  pull_request:
+    paths:
+      - 'bsd_collector.py'
+      - 'test_bsd_collector.py'
   workflow_dispatch:
     inputs:
       from_date:
@@ -44,15 +48,15 @@ jobs:
             echo "BSD_API_KEY_MISSING: add the key under Settings > Secrets and variables > Actions; no provider request was made." > "$RUNNER_TEMP/bsd_missing_secret.txt"
             exit 0
           fi
-          FROM_DATE="${FROM_DATE:-$(date -u +%F)}"
-          TO_DATE="${TO_DATE:-$(date -u -d '+14 days' +%F)}"
-          FIXTURE_STATUS="${FIXTURE_STATUS:-upcoming}"
+          FROM_DATE="${FROM_DATE:-$(date -u -d '-120 days' +%F)}"
+          TO_DATE="${TO_DATE:-$(date -u -d '-1 day' +%F)}"
+          FIXTURE_STATUS="${FIXTURE_STATUS:-finished}"
           python bsd_collector.py \
             --from "$FROM_DATE" \
             --to "$TO_DATE" \
             --status "$FIXTURE_STATUS" \
-            --max-events 25 \
-            --max-events-per-league 5 \
+            --max-events 15 \
+            --max-events-per-league 3 \
             --delay 0.25 \
             --out "$RUNNER_TEMP/bsd_private_probe"
       - name: Publish sanitized QA summary only
