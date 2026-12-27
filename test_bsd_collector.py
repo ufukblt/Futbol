@@ -153,6 +153,38 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(shots["shootout_count"], 1)
         self.assertEqual(shots["unknown_flag_count"], 0)
 
+    def test_team_id_resolution_uses_numeric_ids_only(self):
+        self.assertEqual(
+            bc.get_team_id({"home_team_id": 10}, {}, "home"),
+            "10",
+        )
+        self.assertEqual(
+            bc.get_team_id({}, {"away_team": {"id": 22, "name": "Away FC"}}, "away"),
+            "22",
+        )
+        self.assertIsNone(bc.get_team_id({"home": "Home FC"}, {}, "home"))
+
+    def test_squad_availability_preserves_unknown_and_distinguishes_statuses(self):
+        summary = bc.summarize_squad_availability({
+            "results": [
+                {"availability": "injured", "injury_type": "Knee Injury",
+                 "injury_expected_return": "2027-01-15"},
+                {"availability": "doubtful"},
+                {"availability": "suspended"},
+                {"availability": "available"},
+                {"availability": None},
+                {},
+            ]
+        })
+        self.assertEqual(summary["players"], 6)
+        self.assertEqual(summary["injured"], 1)
+        self.assertEqual(summary["doubtful"], 1)
+        self.assertEqual(summary["suspended"], 1)
+        self.assertEqual(summary["available"], 1)
+        self.assertEqual(summary["unknown"], 2)
+        self.assertEqual(summary["injury_type_present"], 1)
+        self.assertEqual(summary["expected_return_present"], 1)
+
     def test_predicted_lineups_never_count_as_confirmed(self):
         lineup = {"data": {"lineup_status": "predicted",
                            "home": {"confirmed": False}, "away": {"confirmed": False}}}
