@@ -1,9 +1,5 @@
 name: BSD private five-league probe
 on:
-  pull_request:
-    paths:
-      - 'bsd_collector.py'
-      - 'test_bsd_collector.py'
   workflow_dispatch:
     inputs:
       from_date:
