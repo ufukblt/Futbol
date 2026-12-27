@@ -80,3 +80,25 @@ A separate `finished`-status sample is now configured for a bounded 120-day hist
 - Added explicit extraction of match-level home/away xG and shot-level xG sums without converting missing values to zero.
 - Added aggregate reconciliation counters (`matches_with_match_level_xg`, `matches_with_shotmap_xg`, `xg_reconciliation_matches`, `xg_reconciliation_within_0_05`, absolute difference sum).
 - Added unit tests for xG extraction, missing values, and reconciliation. Full regression CI is running.
+## First historical finished-match probe — 2026-12-27 (Europe/Istanbul)
+
+GitHub Actions run `BSD historical shotmap probe` completed successfully at 03:12:15 Istanbul (UTC 00:12:15). Window: 2026-08-29 through 2026-12-26. The run sampled 15 finished matches, capped at three per target league, and retained only a sanitized summary.
+
+Results:
+- All five target leagues and 2026/27 season IDs resolved.
+- 15/15 event details and 15/15 stats responses succeeded.
+- 15/15 matches had non-empty shotmaps.
+- 445 shot rows returned; all 445 carried a non-null xG value.
+- Root `xg_estimated` was not true for any of the 15 matches (0 estimated-xG matches in this sample).
+- 15/15 lineup responses were `confirmed` and contained lineups.
+- Consensus odds were available for 15/15 matches.
+- Unavailable-player/injury field was not known in these 15 detail responses (field absent/null); do not infer a clean injury list.
+- No HTTP 429, no collector errors; 75 provider responses were stored temporarily and deleted after the run.
+
+XG reconciliation from the first-pass numeric extractor: match-level xG total 49.0600 vs shotmap xG total 49.4774; total absolute difference 1.7498 across 15 matches. Nine of 15 were within 0.05; six were outside. This is a QA discrepancy, not a reason to overwrite either value. The current documentation says shot-level xG has per-shot measured/estimated flags and shootout rows should be excluded; the next pass now separates those states and reconciles only explicitly measured, comparable values.
+
+Decision: BSD has passed the initial five-league historical shotmap coverage smoke test and is materially more useful than the prior failed candidate sources. It remains `EXPERIMENTAL / QUARANTINED` pending the stricter measured-xG reconciliation, event-level capture timing, upstream-rights clarification and full completeness tests. The 15 historical matches do not count toward the 100 prospective pre-match lock gate.
+
+## Second-pass collector hardening
+
+The collector now reads documented `stats.home.xg.actual` / `stats.away.xg.actual` shapes as well as numeric legacy values; reads `estimated` flags on team xG blocks and `xg_estimated` flags on individual shots; excludes `sit: shootout` attempts from regulation xG sums; separately counts measured, estimated and unknown-flag shots; and only reconciles totals when both the match aggregates and all priced shots are explicitly measured. Unit tests cover these branches. CI passed after this hardening in run #2114.
