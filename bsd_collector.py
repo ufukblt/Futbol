@@ -80,7 +80,7 @@ def items(payload):
     if isinstance(data, list):
         return data
     if isinstance(data, dict):
-        for key in ("results", "events", "leagues", "items"):
+        for key in ("results", "events", "leagues", "items", "players", "squad"):
             value = data.get(key)
             if isinstance(value, list):
                 return value
