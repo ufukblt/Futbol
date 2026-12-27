@@ -162,6 +162,10 @@ class BSDCollectorTests(unittest.TestCase):
             bc.get_team_id({}, {"away_team": {"id": 22, "name": "Away FC"}}, "away"),
             "22",
         )
+        self.assertEqual(
+            bc.get_team_id({}, {"home": {"id": 33, "name": "Home FC"}}, "home"),
+            "33",
+        )
         self.assertIsNone(bc.get_team_id({"home": "Home FC"}, {}, "home"))
 
     def test_squad_availability_preserves_unknown_and_distinguishes_statuses(self):
