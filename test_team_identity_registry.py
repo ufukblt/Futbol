@@ -117,7 +117,7 @@ class TeamIdentityRegistryTests(unittest.TestCase):
             key = (row["season"], row["league_id"])
             counts[key] = counts.get(key, 0) + 1
         self.assertEqual(len(registry.teams), 121)
-        self.assertEqual(len(registry.aliases), 324)
+        self.assertEqual(len(registry.aliases), 342)
         self.assertEqual(len(registry.memberships), 288)
         expected = {
             "league:eng:premier-league": 20,
@@ -158,6 +158,15 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         )
         self.assertEqual(result.status, "VERIFIED")
         self.assertEqual(result.team_id, "team:DEU:fc-heidenheim-1846")
+        historical = registry.resolve_provider_id(
+            "league:deu:bundesliga",
+            "openligadb_bundesliga_results",
+            "104",
+            "2024/25",
+            "2024-08-15",
+        )
+        self.assertEqual(historical.status, "VERIFIED")
+        self.assertEqual(historical.team_id, "team:DEU:holstein-kiel")
         expired = registry.resolve_provider_id(
             "league:deu:bundesliga",
             "openligadb_bundesliga_results",
