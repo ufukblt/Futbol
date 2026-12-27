@@ -397,7 +397,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     "events_sampled": 0, "shotmaps_nonempty": 0,
                     "shotmap_shots_returned": 0, "shotmap_shots_with_nonnull_xg": 0,
                     "matches_with_match_level_xg": 0, "matches_with_shotmap_xg": 0,
-                    "matches_with_measured_match_xg": 0,
+                    "matches_with_measured_match_xg": 0, "shotmap_estimated_xg_matches": 0,
                     "measured_shot_xg_count": 0, "estimated_shot_xg_count": 0,
                     "unknown_shot_xg_flag_count": 0, "shootout_shots_excluded": 0,
                     "xg_reconciliation_matches": 0, "xg_reconciliation_within_0_05": 0,
@@ -431,6 +431,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                             manifest["stats_available"] += 1
                         if stats_obj.get("xg_estimated") is True:
                             manifest["shotmap_estimated_xg_matches"] += 1
+                            league_metrics["shotmap_estimated_xg_matches"] += 1
                         shotmap = stats_obj.get("shotmap")
                         if isinstance(shotmap, list) and shotmap:
                             manifest["shotmaps_nonempty"] += 1
