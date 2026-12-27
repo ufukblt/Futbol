@@ -113,9 +113,14 @@ class TeamIdentityRegistry:
             if duplicate_key in alias_rows_seen:
                 raise RegistryError("DUPLICATE_ALIAS_RECORD")
             alias_rows_seen.add(duplicate_key)
+        membership_keys = set()
         for row in self.memberships:
             if row["league_id"] not in league_ids or row["team_id"] not in team_ids:
                 raise RegistryError("MEMBERSHIP_REFERENCES_UNKNOWN_LEAGUE_OR_TEAM")
+            membership_key = (row["team_id"].strip(), row["league_id"].strip(), row["season"].strip())
+            if membership_key in membership_keys:
+                raise RegistryError("DUPLICATE_MEMBERSHIP_RECORD")
+            membership_keys.add(membership_key)
         self._team_by_id = {r["team_id"].strip(): r for r in self.teams}
         self._alias_index: dict[tuple[str, str, str], list[dict[str, str]]] = {}
         for row in self.aliases:
