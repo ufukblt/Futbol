@@ -55,3 +55,28 @@ CI validation: GitHub Actions Python regression run #2098 passed in full. The la
 ## Current decision
 
 BSD is now a connected, isolated experimental provider, but not yet a usable data source for the model. Do not infer current-season coverage or promote any records until season IDs are resolved and a subsequent probe obtains fixtures and verifies shotmap completeness. Phase 1 remains HOLD.
+## Second authenticated probe — 2026-12-27 (Europe/Istanbul)
+
+Run #2 completed successfully at 03:08:04 Istanbul (UTC 00:08:04). All five leagues and current-season IDs resolved:
+
+| League | BSD league ID | Season ID | Upcoming events returned in 14-day window |
+|---|---:|---:|---:|
+| Premier League | 1 | 1058 | 33 |
+| La Liga | 3 | 1307 | 19 |
+| Bundesliga | 5 | 1091 | 9 |
+| Serie A | 4 | 1375 | 28 |
+| Ligue 1 | 6 | 1311 | 9 |
+
+The bounded collector examined 25 upcoming matches (five per league) and successfully fetched 25 event details and 25 stats payloads. Consensus odds were present for all 25. Lineup states: 13 predicted, 12 missing/partial, 0 confirmed. Injury/unavailable-player data was not known in any of these 25 detail payloads (the field was absent/null). Shotmaps were empty for all 25 upcoming fixtures, which is expected for pre-match events and does not establish a historical shot-xG gap. No HTTP 429s or collector errors occurred. 115 provider responses were stored only on the ephemeral runner and deleted after the run; the retained artifact contains only the sanitized summary.
+
+Important: the free endpoint returned consensus odds only, not bookmaker-specific prices. This confirms a useful pre-match market anchor, but not opening/closing bookmaker odds or a complete odds-movement history.
+
+## Next required probe
+
+A separate `finished`-status sample is now configured for a bounded 120-day historical window, up to three matches per league (15 total). This is required to test post-match shotmaps, per-shot xG field names and non-null rates, match-level xG vs shot-level xG reconciliation, and whether unavailable-player / confirmed-lineup fields are populated on completed events. Upcoming-match results are not used as a proxy for historical shotmap coverage.
+
+## Code changes after run #2
+
+- Added explicit extraction of match-level home/away xG and shot-level xG sums without converting missing values to zero.
+- Added aggregate reconciliation counters (`matches_with_match_level_xg`, `matches_with_shotmap_xg`, `xg_reconciliation_matches`, `xg_reconciliation_within_0_05`, absolute difference sum).
+- Added unit tests for xG extraction, missing values, and reconciliation. Full regression CI is running.
