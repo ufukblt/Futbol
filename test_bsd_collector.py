@@ -86,8 +86,8 @@ class BSDCollectorTests(unittest.TestCase):
                 {"data": {"id": f"finished-{country}-1", "unavailable_players": None}},
                 {"data": {"stats": {"home": {"xg": {"actual": 1.1, "estimated": False}},
                                           "away": {"xg": {"actual": 0.8, "estimated": False}}},
-                          "shotmap": [{"expected_goals": 0.2, "xg_estimated": False},
-                                      {"xg": 0.4, "xg_estimated": False}]}},
+                          "shotmap": [{"expected_goals": 0.2, "xg_estimated": False, "home": True},
+                                      {"xg": 0.4, "xg_estimated": False, "home": False}]}},
                 {"data": {"lineup_status": "confirmed",
                           "lineups": {"home": [{"player_id": 1}], "away": [{"player_id": 2}]}}},
                 {"data": {"odds": [{"market": "1x2", "consensus": True}]}},
@@ -111,6 +111,10 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(result["matches_with_measured_match_xg"], 5)
         self.assertEqual(result["measured_shot_xg_count"], 10)
         self.assertEqual(result["estimated_shot_xg_count"], 0)
+        self.assertEqual(len(result["xg_audit_rows"]), 5)
+        self.assertAlmostEqual(result["xg_audit_rows"][0]["shotmap_xg_home"], 0.2)
+        self.assertAlmostEqual(result["xg_audit_rows"][0]["shotmap_xg_away"], 0.4)
+        self.assertAlmostEqual(result["xg_audit_rows"][0]["absolute_difference"], 1.3)
         self.assertAlmostEqual(result["xg_abs_diff_sum"], 6.5)
         self.assertEqual(len(mocked.call_args_list), 35)
         event_calls = [call.args[0] for call in mocked.call_args_list if call.args[0].startswith("/events/?")]
