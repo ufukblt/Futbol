@@ -102,6 +102,11 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(result["shotmap_shots_returned"], 10)
         self.assertEqual(result["shotmap_shots_with_nonnull_xg"], 10)
         self.assertEqual(result["shotmap_xg_field_counts"], {"expected_goals": 5, "xg": 5})
+        self.assertEqual(result["matches_with_match_level_xg"], 5)
+        self.assertEqual(result["matches_with_shotmap_xg"], 5)
+        self.assertEqual(result["xg_reconciliation_matches"], 5)
+        self.assertEqual(result["xg_reconciliation_within_0_05"], 0)
+        self.assertAlmostEqual(result["xg_abs_diff_sum"], 6.5)
         self.assertEqual(len(mocked.call_args_list), 35)
         event_calls = [call.args[0] for call in mocked.call_args_list if call.args[0].startswith("/events/?")]
         self.assertEqual(len(event_calls), 5)
@@ -109,6 +114,17 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(len(league_calls), 5)
         self.assertTrue(all("country=" in url for url in league_calls))
         self.assertTrue(all("status=" not in url for url in event_calls))
+
+    def test_xg_extractors_preserve_missing_and_reconcile(self):
+        self.assertAlmostEqual(
+            bc.match_level_xg({"stats": {"home": {"xg": 1.1}, "away": {"xg": 0.8}}}),
+            1.9,
+        )
+        total, count = bc.shotmap_xg([{"xg": 0.2}, {"expected_goals": 0.4}, {"xg": None}])
+        self.assertAlmostEqual(total, 0.6)
+        self.assertEqual(count, 2)
+        self.assertIsNone(bc.match_level_xg({"stats": {"home": {"xg": 1.0}, "away": {}}}))
+        self.assertEqual(bc.shotmap_xg([{"xg": None}]), (None, 0))
 
     def test_predicted_lineups_never_count_as_confirmed(self):
         lineup = {"data": {"lineup_status": "predicted",
