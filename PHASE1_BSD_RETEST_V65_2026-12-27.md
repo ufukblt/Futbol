@@ -153,3 +153,8 @@ The discrepancy is not just a single rounding effect. Ligue 1 events 210562 and 
 ## Squad availability parser correction
 
 The historical run #4 fetched 30 distinct team squad endpoints successfully (no endpoint errors), but the sanitized summary reported zero parsed players. This exposed a response-envelope mismatch: the collector handled top-level `results` / `squad` but not nested `data.squad`. Added nested `data.squad` and `data.players` parsing and tests; CI run #2134 passed after the parser fix. The old run's `teams_with_squad_availability=30` is therefore not accepted as proof of player-level coverage. A new upcoming-fixture probe is running with the corrected parser. Until it returns non-empty player rows, squad availability coverage remains unverified.
+## First upcoming squad availability probe — parser gap found
+
+Run #1 completed at 03:19:20 Istanbul. It sampled 25 upcoming fixtures (five per league), resolved all five current-season IDs, fetched 25 details/stats/odds, and queried 50 unique team squad endpoints without HTTP errors or 429s. It returned 13 predicted lineups and 12 missing/partial lineups; no confirmed XI was present in this 14-day window. Consensus odds were available for 25/25.
+
+However, the squad endpoint responses were HTTP-successful but the collector parsed zero player rows. This was not accepted as no-availability coverage: the first run used a collector revision that did not handle the nested `data.squad` envelope. The parser now supports `data.squad` and `data.players`; unit tests cover both. A second upcoming probe is queued using the corrected parser. Until it returns non-empty player rows, current injury/availability coverage remains unverified.
