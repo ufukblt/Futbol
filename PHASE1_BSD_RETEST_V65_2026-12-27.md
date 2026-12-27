@@ -135,3 +135,21 @@ Current BSD conventions documentation states the free football API allowance is 
 | Ligue 1 | 3 | 112 | 1/3 | 1.6998 |
 
 Ligue 1 accounts for most of the observed difference in this 15-match sample. This is a prioritisation clue only, not proof of a league-wide defect; sample size is three matches per league. The next per-event audit will identify the individual match/side differences and whether a recently-finished snapshot or provider aggregation is responsible.
+## Per-match xG discrepancy isolation — run #4
+
+The sanitized per-match/per-side audit identified the six matches outside the 0.05 threshold. Values are measured-only on both sides (root `xg_estimated=false`, all shot flags `false`, no shootout rows):
+
+| League | Event ID | Match home/away xG | Shotmap home/away xG | Absolute total difference |
+|---|---:|---:|---:|---:|
+| Premier League | 209703 | 0.97 / 2.07 | 0.8974 / 2.0747 | 0.0679 |
+| Bundesliga | 213790 | 1.27 / 2.32 | 1.2827 / 2.2476 | 0.0597 |
+| Bundesliga | 213785 | 0.97 / 2.47 | 0.9673 / 2.5921 | 0.1194 |
+| Serie A | 210216 | 0.99 / 1.53 | 1.2616 / 1.5154 | 0.2570 |
+| Ligue 1 | 210562 | 2.57 / 1.48 | 2.7741 / 2.2214 | 0.9455 |
+| Ligue 1 | 210557 | 2.98 / 0.47 | 3.2079 / 0.9953 | 0.7532 |
+
+The discrepancy is not just a single rounding effect. Ligue 1 events 210562 and 210557 dominate the total. The shotmap contains 38 and 41 priced shots respectively; the aggregate and shotmap side values diverge materially. Keep both raw measures independent and quarantine these rows from any training until further source clarification.
+
+## Squad availability parser correction
+
+The historical run #4 fetched 30 distinct team squad endpoints successfully (no endpoint errors), but the sanitized summary reported zero parsed players. This exposed a response-envelope mismatch: the collector handled top-level `results` / `squad` but not nested `data.squad`. Added nested `data.squad` and `data.players` parsing and tests; CI run #2134 passed after the parser fix. The old run's `teams_with_squad_availability=30` is therefore not accepted as proof of player-level coverage. A new upcoming-fixture probe is running with the corrected parser. Until it returns non-empty player rows, squad availability coverage remains unverified.
