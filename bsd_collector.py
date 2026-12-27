@@ -159,6 +159,50 @@ def get_id(obj):
             return str(obj[key])
     return None
 
+def get_team_id(event, detail, side):
+    """Resolve a team ID from event/detail shapes without name-based guessing."""
+    for obj in (detail, event):
+        if not isinstance(obj, dict):
+            continue
+        for key in (f"{side}_team_id", f"{side}_id"):
+            value = obj.get(key)
+            if value is not None and str(value).strip():
+                return str(value).strip()
+        nested = obj.get(f"{side}_team")
+        if isinstance(nested, dict) and nested.get("id") is not None:
+            return str(nested["id"])
+        teams = obj.get("teams")
+        if isinstance(teams, dict):
+            nested = teams.get(side)
+            if isinstance(nested, dict) and nested.get("id") is not None:
+                return str(nested["id"])
+    return None
+
+
+def summarize_squad_availability(payload):
+    """Count current availability statuses; never treat missing as available."""
+    counts = Counter()
+    players = items(payload)
+    for player in players:
+        status = str(player.get("availability") or "unknown").strip().casefold()
+        if status not in {"available", "injured", "doubtful", "suspended"}:
+            status = "unknown"
+        counts[status] += 1
+        if player.get("injury_type"):
+            counts["injury_type_present"] += 1
+        if player.get("injury_expected_return"):
+            counts["expected_return_present"] += 1
+    return {
+        "players": len(players),
+        "available": counts["available"],
+        "injured": counts["injured"],
+        "doubtful": counts["doubtful"],
+        "suspended": counts["suspended"],
+        "unknown": counts["unknown"],
+        "injury_type_present": counts["injury_type_present"],
+        "expected_return_present": counts["expected_return_present"],
+    }
+
 def numeric_xg(value):
     if value is None or isinstance(value, bool):
         return None
@@ -312,10 +356,17 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "xg_abs_diff_sum": 0.0, "shotmap_xg_sum": 0.0, "match_level_xg_sum": 0.0,
         "shotmap_xg_field_counts": {}, "shotmap_first_item_keys": [],
         "unavailable_players_nonempty": 0, "http_429": False,
+        "team_ids_missing": 0, "teams_with_squad_availability": 0,
+        "squad_players_returned": 0, "squad_players_available": 0,
+        "squad_players_injured": 0, "squad_players_doubtful": 0,
+        "squad_players_suspended": 0, "squad_players_unknown": 0,
+        "squad_injury_type_present": 0, "squad_expected_return_present": 0,
+        "squad_endpoint_errors": 0,
     }
     seen_event_ids = set()
     event_count = 0
     events_seen_by_league = Counter()
+    squad_cache = {}
 
     def fetch(key, path):
         stamp = utc_now()
@@ -404,6 +455,9 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     "xg_abs_diff_sum": 0.0, "lineups_confirmed": 0,
                     "lineups_predicted": 0, "lineups_missing_or_partial": 0,
                     "odds_consensus_available": 0, "unavailable_players_known": 0,
+                    "teams_with_squad_availability": 0, "squad_players_returned": 0,
+                    "squad_players_injured": 0, "squad_players_doubtful": 0,
+                    "squad_players_suspended": 0,
                 })
                 for event in events:
                     event_id = get_id(event)
@@ -419,6 +473,40 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                         detail = fetch(f"event_{event_id}_detail", f"/events/{event_id}/")
                         detail_obj = object_data(detail)
                         manifest["event_details"] += 1
+                        for side in ("home", "away"):
+                            team_id = get_team_id(event, detail_obj, side)
+                            if not team_id:
+                                manifest["team_ids_missing"] += 1
+                                continue
+                            if team_id not in squad_cache:
+                                try:
+                                    squad_payload = fetch(
+                                        f"team_{team_id}_squad",
+                                        f"/teams/{team_id}/squad/",
+                                    )
+                                    squad_cache[team_id] = summarize_squad_availability(squad_payload)
+                                    squad_summary = squad_cache[team_id]
+                                    manifest["teams_with_squad_availability"] += 1
+                                    manifest["squad_players_returned"] += squad_summary["players"]
+                                    manifest["squad_players_available"] += squad_summary["available"]
+                                    manifest["squad_players_injured"] += squad_summary["injured"]
+                                    manifest["squad_players_doubtful"] += squad_summary["doubtful"]
+                                    manifest["squad_players_suspended"] += squad_summary["suspended"]
+                                    manifest["squad_players_unknown"] += squad_summary["unknown"]
+                                    manifest["squad_injury_type_present"] += squad_summary["injury_type_present"]
+                                    manifest["squad_expected_return_present"] += squad_summary["expected_return_present"]
+                                except BSDError as squad_error:
+                                    manifest["squad_endpoint_errors"] += 1
+                                    manifest["errors"].append({"team_id": team_id, "error": str(squad_error)})
+                                    if "RATE_LIMIT" in str(squad_error):
+                                        manifest["http_429"] = True
+                                        raise
+                            if team_id in squad_cache:
+                                league_metrics["teams_with_squad_availability"] += 1
+                                league_metrics["squad_players_returned"] += squad_cache[team_id]["players"]
+                                league_metrics["squad_players_injured"] += squad_cache[team_id]["injured"]
+                                league_metrics["squad_players_doubtful"] += squad_cache[team_id]["doubtful"]
+                                league_metrics["squad_players_suspended"] += squad_cache[team_id]["suspended"]
                         unavailable = detail_obj.get("unavailable_players")
                         if "unavailable_players" in detail_obj and unavailable is not None:
                             manifest["unavailable_players_known"] += 1
@@ -551,7 +639,12 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "lineups_confirmed_status_available", "lineups_predicted",
         "lineups_missing_or_partial", "odds_consensus_available",
         "unavailable_players_known", "unavailable_players_nonempty",
-        "shotmap_estimated_xg_matches", "http_429", "acceptance",
+        "shotmap_estimated_xg_matches", "team_ids_missing",
+        "teams_with_squad_availability", "squad_players_returned",
+        "squad_players_available", "squad_players_injured", "squad_players_doubtful",
+        "squad_players_suspended", "squad_players_unknown",
+        "squad_injury_type_present", "squad_expected_return_present",
+        "squad_endpoint_errors", "http_429", "acceptance",
     )}
     summary["error_count"] = len(manifest["errors"])
     summary["raw_payload_count"] = len(manifest["records"])
