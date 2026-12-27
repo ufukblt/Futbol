@@ -114,6 +114,8 @@ def get_season_id(obj, _depth=0):
             found = get_season_id(nested, _depth + 1)
             if found:
                 return found
+        elif key in ("current_season", "season") and nested is not None and str(nested).strip():
+            return str(nested).strip()
     for key in ("seasons", "results"):
         rows = obj.get(key)
         if isinstance(rows, list):
