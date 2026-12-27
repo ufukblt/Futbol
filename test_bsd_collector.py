@@ -172,6 +172,10 @@ class BSDCollectorTests(unittest.TestCase):
         )
         self.assertIsNone(bc.get_team_id({"home": "Home FC"}, {}, "home"))
 
+    def test_items_accepts_squad_and_players_wrappers(self):
+        self.assertEqual(bc.items({"data": {"squad": [{"id": 1}]}}), [{"id": 1}])
+        self.assertEqual(bc.items({"players": [{"id": 2}]}), [{"id": 2}])
+
     def test_squad_availability_preserves_unknown_and_distinguishes_statuses(self):
         summary = bc.summarize_squad_availability({
             "results": [
