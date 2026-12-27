@@ -106,7 +106,7 @@ class TeamIdentityRegistryTests(unittest.TestCase):
             key = (row["season"], row["league_id"])
             counts[key] = counts.get(key, 0) + 1
         self.assertEqual(len(registry.teams), 121)
-        self.assertEqual(len(registry.aliases), 192)
+        self.assertEqual(len(registry.aliases), 288)
         self.assertEqual(len(registry.memberships), 288)
         expected = {
             "league:eng:premier-league": 20,
@@ -168,6 +168,27 @@ class TeamIdentityRegistryTests(unittest.TestCase):
             "2024-08-17",
         )
         self.assertEqual(result.status, "UNVERIFIED")
+
+    def test_official_2024_25_aliases_resolve_with_season_scope(self):
+        data_dir = Path(__file__).parent / "data" / "team_identity"
+        registry = TeamIdentityRegistry(data_dir)
+        result = registry.resolve(
+            "league:eng:premier-league",
+            "official:premierleague_2024_25",
+            "Bournemouth",
+            "2024/25",
+            "2024-08-17",
+        )
+        self.assertEqual(result.team_id, "team:ENG:afc-bournemouth")
+        self.assertEqual(result.status, "VERIFIED")
+        expired = registry.resolve(
+            "league:eng:premier-league",
+            "official:premierleague_2024_25",
+            "Bournemouth",
+            "2025/26",
+            "2025-08-17",
+        )
+        self.assertEqual(expired.status, "UNVERIFIED")
 
     def test_same_source_alias_in_two_leagues_is_separately_scoped(self):
         team_eng = dict(self.team, team_id="team:eng:united", canonical_name="United FC")
