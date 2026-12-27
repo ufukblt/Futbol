@@ -1,7 +1,7 @@
 name: XGMind public historical xG archive import
 on:
   push:
-    branches: [main, v65/autonomous-gap-closure-20261227]
+    branches: [main]
     paths:
       - "xgmind_public_archive_ingest.py"
       - ".github/workflows/xgmind-public-archive-ingest.yml"
