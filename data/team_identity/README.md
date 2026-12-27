@@ -4,7 +4,7 @@ This directory stores five stable competition identifiers and separate global te
 
 - `league_registry.csv`: five stable competition IDs, independent of team IDs.
 - `team_registry.csv`: 110 global canonical team IDs spanning the verified 2025/26 and 2026/27 participants (96 current-season clubs plus 14 historical-only clubs).
-- `team_aliases.csv`: 96 exact official 2026/27 aliases, scoped by source and league. Historical and provider-specific aliases are intentionally not inferred here.
+- `team_aliases.csv`: 192 exact aliases: 96 official 2026/27 aliases and 96 OpenFootball 2025/26 aliases, each scoped by source, league and validity dates. Other provider aliases remain pending.
 - `team_membership.csv`: 192 verified season memberships: 96 for 2025/26 and 96 for 2026/27. Membership validity is season-bounded; a club can retain one global team ID across seasons and promotion/relegation.
 
 ## Evidence and coverage
