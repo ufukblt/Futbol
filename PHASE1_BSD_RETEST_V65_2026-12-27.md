@@ -121,3 +121,6 @@ Further documentation review found a more useful availability source than the ev
 The collector now resolves numeric home/away team IDs and fetches each distinct team's current squad once per run, caching the result. It counts availability categories without names, keeps missing/unknown distinct, and stores response hashes and retrieval timestamps privately. A separate upcoming-fixture squad probe is running. Historical finished-match squad responses must not be used as historical injury evidence; only prospectively captured snapshots before kickoff can qualify for pre-match features.
 
 Documentation references: BSD events and xG semantics at https://sports.bzzoiro.com/docs/football/events/ ; squad availability at https://sports.bzzoiro.com/docs/football/teams-players/ .
+## API quota correction
+
+Current BSD conventions documentation states the free football API allowance is 7,500 requests per account per UTC day (since 2026-08-17), not the older 15,000/day figure found in earlier product copy. It also documents a separate cached-read burst limit of 25 requests/second (burst 110) per client IP. Our bounded probes remained far below the daily allowance and returned no 429. Use the current 7,500/day figure in all future planning.
