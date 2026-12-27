@@ -98,24 +98,34 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "NAIVE_OBSERVED_AT"):
             self.build(self.root, [team])
 
-    def test_official_2026_27_seed_covers_all_five_leagues(self):
+    def test_verified_2025_26_and_2026_27_memberships_cover_all_five_leagues(self):
         data_dir = Path(__file__).parent / "data" / "team_identity"
         registry = TeamIdentityRegistry(data_dir)
         counts = {}
         for row in registry.memberships:
-            counts[row["league_id"]] = counts.get(row["league_id"], 0) + 1
-        self.assertEqual(len(registry.teams), 96)
+            key = (row["season"], row["league_id"])
+            counts[key] = counts.get(key, 0) + 1
+        self.assertEqual(len(registry.teams), 110)
         self.assertEqual(len(registry.aliases), 96)
-        self.assertEqual(len(registry.memberships), 96)
-        self.assertEqual(counts, {
+        self.assertEqual(len(registry.memberships), 192)
+        expected = {
             "league:eng:premier-league": 20,
             "league:esp:la-liga": 20,
             "league:deu:bundesliga": 18,
             "league:ita:serie-a": 20,
             "league:fra:ligue-1": 18,
-        })
+        }
+        for league_id, count in expected.items():
+            self.assertEqual(counts[("2025/26", league_id)], count)
+            self.assertEqual(counts[("2026/27", league_id)], count)
         self.assertTrue(all(row["team_id"].startswith("team:") for row in registry.teams))
         self.assertFalse(any(row["league_id"] in row["team_id"] for row in registry.memberships))
+        self.assertEqual({row["team_id"] for row in registry.memberships if row["season"] == "2025/26"}.__len__(), 96)
+
+    def test_duplicate_membership_for_same_team_season_fails_closed(self):
+        second = dict(self.membership)
+        with self.assertRaisesRegex(RegistryError, "DUPLICATE_MEMBERSHIP_RECORD"):
+            self.build(self.root, [self.team], [self.alias], [self.membership, second])
 
     def test_same_source_alias_in_two_leagues_is_separately_scoped(self):
         team_eng = dict(self.team, team_id="team:eng:united", canonical_name="United FC")
