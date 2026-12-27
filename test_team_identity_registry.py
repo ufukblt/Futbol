@@ -129,6 +129,12 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "DUPLICATE_MEMBERSHIP_RECORD"):
             self.build(self.root, [self.team], [self.alias], [self.membership, second])
 
+    def test_duplicate_provider_team_ids_fail_closed(self):
+        first = dict(self.alias, source_team_id="provider-42")
+        second = dict(self.alias, alias="Arsenal alternate", source_team_id="provider-42")
+        with self.assertRaisesRegex(RegistryError, "DUPLICATE_PROVIDER_TEAM_ID"):
+            self.build(self.root, [self.team], [first, second], [self.membership])
+
     def test_openligadb_provider_team_id_resolves_exactly(self):
         data_dir = Path(__file__).parent / "data" / "team_identity"
         registry = TeamIdentityRegistry(data_dir)
