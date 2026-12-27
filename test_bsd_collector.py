@@ -211,6 +211,24 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(summary["injury_type_present"], 1)
         self.assertEqual(summary["expected_return_present"], 1)
 
+    def test_xg_per_minute_and_duplicate_shot_audits(self):
+        minute = bc.xg_per_minute_totals({
+            "xg_per_minute": [
+                {"xg_home": 0.2, "xg_away": 0.1},
+                {"xg_home": 0.3, "xg_away": 0.4},
+            ]
+        })
+        self.assertAlmostEqual(minute["home"], 0.5)
+        self.assertAlmostEqual(minute["away"], 0.5)
+        self.assertAlmostEqual(minute["total"], 1.0)
+        duplicate = bc.shotmap_xg_details([
+            {"xg": 0.2, "xg_estimated": False, "home": True, "min": 10, "player_id": 5},
+            {"xg": 0.3, "xg_estimated": False, "home": True, "min": 10, "player_id": 5},
+        ])
+        self.assertEqual(duplicate["duplicate_shot_rows"], 1)
+        self.assertEqual(duplicate["duplicate_shot_keys"], 1)
+        self.assertAlmostEqual(duplicate["duplicate_shot_xg_sum"], 0.3)
+
     def test_predicted_lineups_never_count_as_confirmed(self):
         lineup = {"data": {"lineup_status": "predicted",
                            "home": {"confirmed": False}, "away": {"confirmed": False}}}
