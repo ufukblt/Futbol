@@ -72,7 +72,7 @@ def items(payload):
         return payload
     if not isinstance(payload, dict):
         return []
-    for key in ("results", "events", "leagues", "items"):
+    for key in ("results", "events", "leagues", "items", "players", "squad"):
         value = payload.get(key)
         if isinstance(value, list):
             return value
