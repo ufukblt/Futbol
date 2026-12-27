@@ -1,10 +1,5 @@
 name: BSD historical shotmap probe
 on:
-  push:
-    branches:
-      - v65/autonomous-gap-closure-20261227
-    paths:
-      - 'bsd_collector.py'
   workflow_dispatch:
     inputs:
       from_date:
