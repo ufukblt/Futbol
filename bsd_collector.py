@@ -171,6 +171,9 @@ def get_team_id(event, detail, side):
         nested = obj.get(f"{side}_team")
         if isinstance(nested, dict) and nested.get("id") is not None:
             return str(nested["id"])
+        nested = obj.get(side)
+        if isinstance(nested, dict) and nested.get("id") is not None:
+            return str(nested["id"])
         teams = obj.get("teams")
         if isinstance(teams, dict):
             nested = teams.get(side)
