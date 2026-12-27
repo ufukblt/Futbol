@@ -169,43 +169,85 @@ def numeric_xg(value):
     return number if number >= 0 else None
 
 
-def match_level_xg(stats_obj):
-    """Extract home/away match xG without coercing missing values to zero."""
+def match_level_xg_details(stats_obj):
+    """Extract match-level xG and its measured/estimated provenance."""
     bag = stats_obj.get("stats")
     if not isinstance(bag, dict):
-        return None
-    values = []
+        return {"total": None, "measured": False, "estimated_sides": 0, "unknown_flags": 0}
+    values, estimated_sides, unknown_flags = [], 0, 0
     for side in ("home", "away"):
         side_obj = bag.get(side)
         if not isinstance(side_obj, dict):
-            return None
-        value = None
-        for key in ("xg", "expected_goals", "expectedGoals"):
-            value = numeric_xg(side_obj.get(key))
-            if value is not None:
-                break
+            return {"total": None, "measured": False, "estimated_sides": estimated_sides, "unknown_flags": unknown_flags}
+        raw = side_obj.get("xg")
+        flag = None
+        if isinstance(raw, dict):
+            value = numeric_xg(raw.get("actual"))
+            flag = raw.get("estimated") if isinstance(raw.get("estimated"), bool) else None
+        else:
+            value = numeric_xg(raw)
+            flag = side_obj.get("xg_estimated") if isinstance(side_obj.get("xg_estimated"), bool) else None
         if value is None:
-            return None
+            return {"total": None, "measured": False, "estimated_sides": estimated_sides, "unknown_flags": unknown_flags}
         values.append(value)
-    return sum(values)
+        if flag is True:
+            estimated_sides += 1
+        elif flag is None:
+            unknown_flags += 1
+    return {
+        "total": sum(values),
+        "measured": estimated_sides == 0 and unknown_flags == 0,
+        "estimated_sides": estimated_sides,
+        "unknown_flags": unknown_flags,
+    }
 
 
-def shotmap_xg(shotmap):
-    """Sum one recognised xG value per shot; keep absent values unknown."""
+def match_level_xg(stats_obj):
+    """Compatibility helper returning a numeric total only when present."""
+    return match_level_xg_details(stats_obj)["total"]
+
+
+def shotmap_xg_details(shotmap):
+    """Separate measured, estimated, unknown-flag and shootout xG values."""
+    result = {
+        "total": None, "count": 0, "measured_total": 0.0,
+        "measured_count": 0, "estimated_count": 0,
+        "unknown_flag_count": 0, "shootout_count": 0,
+    }
     if not isinstance(shotmap, list) or not shotmap:
-        return None, 0
+        return result
     total = 0.0
-    count = 0
     for shot in shotmap:
         if not isinstance(shot, dict):
             continue
+        if str(shot.get("sit") or "").casefold() == "shootout":
+            result["shootout_count"] += 1
+            continue
+        value = None
         for key in ("xg", "expected_goals", "expectedGoals", "shot_xg", "xG"):
             value = numeric_xg(shot.get(key))
             if value is not None:
-                total += value
-                count += 1
                 break
-    return (total, count) if count else (None, 0)
+        if value is None:
+            continue
+        total += value
+        result["count"] += 1
+        flag = shot.get("xg_estimated")
+        if flag is False:
+            result["measured_total"] += value
+            result["measured_count"] += 1
+        elif flag is True:
+            result["estimated_count"] += 1
+        else:
+            result["unknown_flag_count"] += 1
+    result["total"] = total if result["count"] else None
+    return result
+
+
+def shotmap_xg(shotmap):
+    """Compatibility helper returning total and non-shootout priced-shot count."""
+    details = shotmap_xg_details(shotmap)
+    return details["total"], details["count"]
 
 
 def persist(root, key, payload, retrieved_at, status, headers):
@@ -263,6 +305,9 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "shotmap_shots_returned": 0, "shotmap_shots_with_nonnull_xg": 0,
         "shotmap_estimated_xg_matches": 0,
         "matches_with_match_level_xg": 0, "matches_with_shotmap_xg": 0,
+        "matches_with_measured_match_xg": 0, "measured_shot_xg_count": 0,
+        "estimated_shot_xg_count": 0, "unknown_shot_xg_flag_count": 0,
+        "shootout_shots_excluded": 0,
         "xg_reconciliation_matches": 0, "xg_reconciliation_within_0_05": 0,
         "xg_abs_diff_sum": 0.0, "shotmap_xg_sum": 0.0, "match_level_xg_sum": 0.0,
         "shotmap_xg_field_counts": {}, "shotmap_first_item_keys": [],
@@ -389,15 +434,28 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                                         manifest["shotmap_shots_with_nonnull_xg"] += 1
                                         break
                             manifest["shotmap_xg_field_counts"] = dict(field_counts)
-                        match_xg = match_level_xg(stats_obj)
-                        shot_xg, shot_xg_count = shotmap_xg(shotmap)
+                        match_xg_info = match_level_xg_details(stats_obj)
+                        shot_xg_info = shotmap_xg_details(shotmap)
+                        match_xg = match_xg_info["total"]
+                        shot_xg = shot_xg_info["total"]
+                        manifest["estimated_shot_xg_count"] += shot_xg_info["estimated_count"]
+                        manifest["measured_shot_xg_count"] += shot_xg_info["measured_count"]
+                        manifest["unknown_shot_xg_flag_count"] += shot_xg_info["unknown_flag_count"]
+                        manifest["shootout_shots_excluded"] += shot_xg_info["shootout_count"]
                         if match_xg is not None:
                             manifest["matches_with_match_level_xg"] += 1
                             manifest["match_level_xg_sum"] += match_xg
+                            if match_xg_info["measured"]:
+                                manifest["matches_with_measured_match_xg"] += 1
                         if shot_xg is not None:
                             manifest["matches_with_shotmap_xg"] += 1
                             manifest["shotmap_xg_sum"] += shot_xg
-                        if match_xg is not None and shot_xg is not None:
+                        # Reconcile only when both aggregates are explicitly measured.
+                        # Mixed or estimated feeds remain separate, never silently pooled.
+                        if (match_xg is not None and shot_xg is not None
+                                and match_xg_info["measured"]
+                                and shot_xg_info["estimated_count"] == 0
+                                and shot_xg_info["unknown_flag_count"] == 0):
                             difference = abs(match_xg - shot_xg)
                             manifest["xg_reconciliation_matches"] += 1
                             manifest["xg_abs_diff_sum"] += difference
@@ -451,6 +509,9 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "events_seen", "event_details", "stats_available", "shotmaps_nonempty",
         "shotmap_shots_returned", "shotmap_shots_with_nonnull_xg",
         "matches_with_match_level_xg", "matches_with_shotmap_xg",
+        "matches_with_measured_match_xg", "measured_shot_xg_count",
+        "estimated_shot_xg_count", "unknown_shot_xg_flag_count",
+        "shootout_shots_excluded",
         "xg_reconciliation_matches", "xg_reconciliation_within_0_05",
         "xg_abs_diff_sum", "shotmap_xg_sum", "match_level_xg_sum",
         "shotmap_xg_field_counts", "shotmap_first_item_keys", "fixture_status_filter",
