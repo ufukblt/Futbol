@@ -459,6 +459,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     "squad_players_injured": 0, "squad_players_doubtful": 0,
                     "squad_players_suspended": 0,
                 })
+                league_team_ids_seen = set()
                 for event in events:
                     event_id = get_id(event)
                     if (not event_id or event_id in seen_event_ids or event_count >= max_events or
@@ -478,6 +479,8 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                             if not team_id:
                                 manifest["team_ids_missing"] += 1
                                 continue
+                            new_team_for_league = team_id not in league_team_ids_seen
+                            league_team_ids_seen.add(team_id)
                             if team_id not in squad_cache:
                                 try:
                                     squad_payload = fetch(
@@ -501,7 +504,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                                     if "RATE_LIMIT" in str(squad_error):
                                         manifest["http_429"] = True
                                         raise
-                            if team_id in squad_cache:
+                            if team_id in squad_cache and new_team_for_league:
                                 league_metrics["teams_with_squad_availability"] += 1
                                 league_metrics["squad_players_returned"] += squad_cache[team_id]["players"]
                                 league_metrics["squad_players_injured"] += squad_cache[team_id]["injured"]
