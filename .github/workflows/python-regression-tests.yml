@@ -39,5 +39,10 @@ jobs:
           path: ${{ runner.temp }}/openfootball_multiseason/
           if-no-files-found: error
           retention-days: 14
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check XGMind archive Edge Function
+        run: deno check supabase/functions/xgmind-public-archive-ingest/index.ts
       - name: Compile Supabase integration scripts
-        run: python -m py_compile bsd_collector.py merge_pitchapi_history.py strikerapi_rights_cleared_form_locks.py openfootball_historical.py openfootball_multiseason.py validate_openfootball_form_history.py scripts/probe_openligadb_team_aliases.py collect_espn_scoreboard.py audit_completed_forecasts.py prepare_form_audit_batches.py collect_espn_injuries.py extract_espn_lineups.py collect_openligadb_bundesliga.py strikerapi_lineup_availability_probe.py strikerapi_prior_season_xg_probe.py strikerapi_shotmap_scope_estimate.py strikerapi_season_league_shotmap_probe.py prepare_xgmind_prior_qa_workbook.py research_validation_xgmind_static_prior.py pitchapi_xg_normalizer.py pitchapi_lineup_normalizer.py pitchapi_manifest_integrity.py pitchapi_team_strength_builder.py supabase_upload_pitchapi_xg.py
+        run: python -m py_compile bsd_collector.py merge_pitchapi_history.py strikerapi_rights_cleared_form_locks.py openfootball_historical.py openfootball_multiseason.py validate_openfootball_form_history.py scripts/probe_openligadb_team_aliases.py xgmind_public_archive_ingest.py collect_espn_scoreboard.py audit_completed_forecasts.py prepare_form_audit_batches.py collect_espn_injuries.py extract_espn_lineups.py collect_openligadb_bundesliga.py strikerapi_lineup_availability_probe.py strikerapi_prior_season_xg_probe.py strikerapi_shotmap_scope_estimate.py strikerapi_season_league_shotmap_probe.py prepare_xgmind_prior_qa_workbook.py research_validation_xgmind_static_prior.py pitchapi_xg_normalizer.py pitchapi_lineup_normalizer.py pitchapi_manifest_integrity.py pitchapi_team_strength_builder.py supabase_upload_pitchapi_xg.py
