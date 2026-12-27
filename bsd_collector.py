@@ -392,6 +392,19 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     "events_returned": len(events),
                     "status_filter_mode": "SERVER_UPCOMING" if status == "upcoming" else "CLIENT_SIDE_STATUS",
                 }
+                league_metrics = manifest["leagues"][canonical]
+                league_metrics.update({
+                    "events_sampled": 0, "shotmaps_nonempty": 0,
+                    "shotmap_shots_returned": 0, "shotmap_shots_with_nonnull_xg": 0,
+                    "matches_with_match_level_xg": 0, "matches_with_shotmap_xg": 0,
+                    "matches_with_measured_match_xg": 0,
+                    "measured_shot_xg_count": 0, "estimated_shot_xg_count": 0,
+                    "unknown_shot_xg_flag_count": 0, "shootout_shots_excluded": 0,
+                    "xg_reconciliation_matches": 0, "xg_reconciliation_within_0_05": 0,
+                    "xg_abs_diff_sum": 0.0, "lineups_confirmed": 0,
+                    "lineups_predicted": 0, "lineups_missing_or_partial": 0,
+                    "odds_consensus_available": 0, "unavailable_players_known": 0,
+                })
                 for event in events:
                     event_id = get_id(event)
                     if (not event_id or event_id in seen_event_ids or event_count >= max_events or
@@ -400,6 +413,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     seen_event_ids.add(event_id)
                     event_count += 1
                     events_seen_by_league[canonical] += 1
+                    league_metrics["events_sampled"] += 1
                     manifest["events_seen"] += 1
                     try:
                         detail = fetch(f"event_{event_id}_detail", f"/events/{event_id}/")
@@ -408,6 +422,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                         unavailable = detail_obj.get("unavailable_players")
                         if "unavailable_players" in detail_obj and unavailable is not None:
                             manifest["unavailable_players_known"] += 1
+                            league_metrics["unavailable_players_known"] += 1
                         if unavailable:
                             manifest["unavailable_players_nonempty"] += 1
                         stats = fetch(f"event_{event_id}_stats", f"/events/{event_id}/stats/")
@@ -420,6 +435,8 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                         if isinstance(shotmap, list) and shotmap:
                             manifest["shotmaps_nonempty"] += 1
                             manifest["shotmap_shots_returned"] += len(shotmap)
+                            league_metrics["shotmaps_nonempty"] += 1
+                            league_metrics["shotmap_shots_returned"] += len(shotmap)
                             if not manifest["shotmap_first_item_keys"] and isinstance(shotmap[0], dict):
                                 manifest["shotmap_first_item_keys"] = sorted(str(k) for k in shotmap[0].keys())
                             xg_fields = ("xg", "expected_goals", "expectedGoals", "shot_xg", "xG")
@@ -432,6 +449,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                                     if value is not None:
                                         field_counts[field] += 1
                                         manifest["shotmap_shots_with_nonnull_xg"] += 1
+                                        league_metrics["shotmap_shots_with_nonnull_xg"] += 1
                                         break
                             manifest["shotmap_xg_field_counts"] = dict(field_counts)
                         match_xg_info = match_level_xg_details(stats_obj)
@@ -442,14 +460,21 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                         manifest["measured_shot_xg_count"] += shot_xg_info["measured_count"]
                         manifest["unknown_shot_xg_flag_count"] += shot_xg_info["unknown_flag_count"]
                         manifest["shootout_shots_excluded"] += shot_xg_info["shootout_count"]
+                        league_metrics["estimated_shot_xg_count"] += shot_xg_info["estimated_count"]
+                        league_metrics["measured_shot_xg_count"] += shot_xg_info["measured_count"]
+                        league_metrics["unknown_shot_xg_flag_count"] += shot_xg_info["unknown_flag_count"]
+                        league_metrics["shootout_shots_excluded"] += shot_xg_info["shootout_count"]
                         if match_xg is not None:
                             manifest["matches_with_match_level_xg"] += 1
                             manifest["match_level_xg_sum"] += match_xg
+                            league_metrics["matches_with_match_level_xg"] += 1
                             if match_xg_info["measured"]:
                                 manifest["matches_with_measured_match_xg"] += 1
+                                league_metrics["matches_with_measured_match_xg"] += 1
                         if shot_xg is not None:
                             manifest["matches_with_shotmap_xg"] += 1
                             manifest["shotmap_xg_sum"] += shot_xg
+                            league_metrics["matches_with_shotmap_xg"] += 1
                         # Reconcile only when both aggregates are explicitly measured.
                         # Mixed or estimated feeds remain separate, never silently pooled.
                         if (match_xg is not None and shot_xg is not None
@@ -459,8 +484,11 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                             difference = abs(match_xg - shot_xg)
                             manifest["xg_reconciliation_matches"] += 1
                             manifest["xg_abs_diff_sum"] += difference
+                            league_metrics["xg_reconciliation_matches"] += 1
+                            league_metrics["xg_abs_diff_sum"] += difference
                             if difference <= 0.05:
                                 manifest["xg_reconciliation_within_0_05"] += 1
+                                league_metrics["xg_reconciliation_within_0_05"] += 1
                         lineup = fetch(f"event_{event_id}_lineups", f"/events/{event_id}/lineups/")
                         lineup_obj = object_data(lineup)
                         lineup_status = str(lineup_obj.get("lineup_status") or "").casefold()
@@ -469,15 +497,19 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                             # state and lineups as the published teamsheet payload.
                             if lineup_obj.get("lineups") is not None:
                                 manifest["lineups_confirmed_status_available"] += 1
+                                league_metrics["lineups_confirmed"] += 1
                             else:
                                 manifest["lineups_missing_or_partial"] += 1
                         elif lineup_status == "predicted":
                             manifest["lineups_predicted"] += 1
+                            league_metrics["lineups_predicted"] += 1
                         else:
                             manifest["lineups_missing_or_partial"] += 1
+                            league_metrics["lineups_missing_or_partial"] += 1
                         odds = fetch(f"event_{event_id}_odds", f"/events/{event_id}/odds/")
                         if items(odds) or object_data(odds).get("odds"):
                             manifest["odds_consensus_available"] += 1
+                            league_metrics["odds_consensus_available"] += 1
                     except BSDError as exc:
                         manifest["errors"].append({"event_id": event_id, "error": str(exc)})
                         if "RATE_LIMIT" in str(exc):
