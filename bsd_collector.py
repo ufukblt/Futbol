@@ -220,12 +220,12 @@ def match_level_xg_details(stats_obj):
     """Extract match-level xG and its measured/estimated provenance."""
     bag = stats_obj.get("stats")
     if not isinstance(bag, dict):
-        return {"total": None, "measured": False, "estimated_sides": 0, "unknown_flags": 0}
-    values, estimated_sides, unknown_flags = [], 0, 0
+        return {"total": None, "home": None, "away": None, "measured": False, "estimated_sides": 0, "unknown_flags": 0}
+    values, side_values, estimated_sides, unknown_flags = [], {}, 0, 0
     for side in ("home", "away"):
         side_obj = bag.get(side)
         if not isinstance(side_obj, dict):
-            return {"total": None, "measured": False, "estimated_sides": estimated_sides, "unknown_flags": unknown_flags}
+            return {"total": None, "home": None, "away": None, "measured": False, "estimated_sides": estimated_sides, "unknown_flags": unknown_flags}
         raw = side_obj.get("xg")
         flag = None
         if isinstance(raw, dict):
@@ -235,14 +235,17 @@ def match_level_xg_details(stats_obj):
             value = numeric_xg(raw)
             flag = side_obj.get("xg_estimated") if isinstance(side_obj.get("xg_estimated"), bool) else None
         if value is None:
-            return {"total": None, "measured": False, "estimated_sides": estimated_sides, "unknown_flags": unknown_flags}
+            return {"total": None, "home": None, "away": None, "measured": False, "estimated_sides": estimated_sides, "unknown_flags": unknown_flags}
         values.append(value)
+        side_values[side] = value
         if flag is True:
             estimated_sides += 1
         elif flag is None:
             unknown_flags += 1
     return {
         "total": sum(values),
+        "home": side_values.get("home"),
+        "away": side_values.get("away"),
         "measured": estimated_sides == 0 and unknown_flags == 0,
         "estimated_sides": estimated_sides,
         "unknown_flags": unknown_flags,
@@ -260,6 +263,7 @@ def shotmap_xg_details(shotmap):
         "total": None, "count": 0, "measured_total": 0.0,
         "measured_count": 0, "estimated_count": 0,
         "unknown_flag_count": 0, "shootout_count": 0,
+        "home_total": 0.0, "away_total": 0.0, "unknown_side_count": 0,
     }
     if not isinstance(shotmap, list) or not shotmap:
         return result
@@ -279,6 +283,12 @@ def shotmap_xg_details(shotmap):
             continue
         total += value
         result["count"] += 1
+        if shot.get("home") is True:
+            result["home_total"] += value
+        elif shot.get("home") is False:
+            result["away_total"] += value
+        else:
+            result["unknown_side_count"] += 1
         flag = shot.get("xg_estimated")
         if flag is False:
             result["measured_total"] += value
@@ -358,6 +368,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "xg_reconciliation_matches": 0, "xg_reconciliation_within_0_05": 0,
         "xg_abs_diff_sum": 0.0, "shotmap_xg_sum": 0.0, "match_level_xg_sum": 0.0,
         "shotmap_xg_field_counts": {}, "shotmap_first_item_keys": [],
+        "xg_audit_rows": [],
         "unavailable_players_nonempty": 0, "http_429": False,
         "team_ids_missing": 0, "teams_with_squad_availability": 0,
         "squad_players_returned": 0, "squad_players_available": 0,
@@ -572,6 +583,27 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                             league_metrics["matches_with_shotmap_xg"] += 1
                         # Reconcile only when both aggregates are explicitly measured.
                         # Mixed or estimated feeds remain separate, never silently pooled.
+                        audit_row = {
+                            "league": canonical,
+                            "event_id": str(event_id),
+                            "event_date_utc": event.get("event_date") or event.get("date") or event.get("start_time") or event.get("kickoff"),
+                            "match_xg_home": match_xg_info.get("home"),
+                            "match_xg_away": match_xg_info.get("away"),
+                            "shotmap_xg_home": shot_xg_info.get("home_total"),
+                            "shotmap_xg_away": shot_xg_info.get("away_total"),
+                            "shotmap_shots_with_xg": shot_xg_info["count"],
+                            "measured_shots": shot_xg_info["measured_count"],
+                            "estimated_shots": shot_xg_info["estimated_count"],
+                            "unknown_xg_flags": shot_xg_info["unknown_flag_count"],
+                            "shootout_shots_excluded": shot_xg_info["shootout_count"],
+                            "unknown_shot_sides": shot_xg_info["unknown_side_count"],
+                            "root_xg_estimated": stats_obj.get("xg_estimated"),
+                        }
+                        if match_xg is not None and shot_xg is not None:
+                            audit_row["match_xg_total"] = match_xg
+                            audit_row["shotmap_xg_total"] = shot_xg
+                            audit_row["absolute_difference"] = abs(match_xg - shot_xg)
+                        manifest["xg_audit_rows"].append(audit_row)
                         if (match_xg is not None and shot_xg is not None
                                 and match_xg_info["measured"]
                                 and shot_xg_info["estimated_count"] == 0
@@ -641,7 +673,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "shootout_shots_excluded",
         "xg_reconciliation_matches", "xg_reconciliation_within_0_05",
         "xg_abs_diff_sum", "shotmap_xg_sum", "match_level_xg_sum",
-        "shotmap_xg_field_counts", "shotmap_first_item_keys", "fixture_status_filter",
+        "shotmap_xg_field_counts", "shotmap_first_item_keys", "xg_audit_rows", "fixture_status_filter",
         "lineups_confirmed_status_available", "lineups_predicted",
         "lineups_missing_or_partial", "odds_consensus_available",
         "unavailable_players_known", "unavailable_players_nonempty",
