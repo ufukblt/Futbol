@@ -159,6 +159,54 @@ def get_id(obj):
             return str(obj[key])
     return None
 
+def numeric_xg(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number >= 0 else None
+
+
+def match_level_xg(stats_obj):
+    """Extract home/away match xG without coercing missing values to zero."""
+    bag = stats_obj.get("stats")
+    if not isinstance(bag, dict):
+        return None
+    values = []
+    for side in ("home", "away"):
+        side_obj = bag.get(side)
+        if not isinstance(side_obj, dict):
+            return None
+        value = None
+        for key in ("xg", "expected_goals", "expectedGoals"):
+            value = numeric_xg(side_obj.get(key))
+            if value is not None:
+                break
+        if value is None:
+            return None
+        values.append(value)
+    return sum(values)
+
+
+def shotmap_xg(shotmap):
+    """Sum one recognised xG value per shot; keep absent values unknown."""
+    if not isinstance(shotmap, list) or not shotmap:
+        return None, 0
+    total = 0.0
+    count = 0
+    for shot in shotmap:
+        if not isinstance(shot, dict):
+            continue
+        for key in ("xg", "expected_goals", "expectedGoals", "shot_xg", "xG"):
+            value = numeric_xg(shot.get(key))
+            if value is not None:
+                total += value
+                count += 1
+                break
+    return (total, count) if count else (None, 0)
+
 
 def persist(root, key, payload, retrieved_at, status, headers):
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
@@ -214,6 +262,9 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "unavailable_players_known": 0,
         "shotmap_shots_returned": 0, "shotmap_shots_with_nonnull_xg": 0,
         "shotmap_estimated_xg_matches": 0,
+        "matches_with_match_level_xg": 0, "matches_with_shotmap_xg": 0,
+        "xg_reconciliation_matches": 0, "xg_reconciliation_within_0_05": 0,
+        "xg_abs_diff_sum": 0.0, "shotmap_xg_sum": 0.0, "match_level_xg_sum": 0.0,
         "shotmap_xg_field_counts": {}, "shotmap_first_item_keys": [],
         "unavailable_players_nonempty": 0, "http_429": False,
     }
@@ -326,18 +377,26 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                                 if not isinstance(shot, dict):
                                     continue
                                 for field in xg_fields:
-                                    value = shot.get(field)
-                                    if value is None or isinstance(value, bool):
-                                        continue
-                                    try:
-                                        numeric = float(value)
-                                    except (TypeError, ValueError):
-                                        continue
-                                    if numeric >= 0:
+                                    value = numeric_xg(shot.get(field))
+                                    if value is not None:
                                         field_counts[field] += 1
                                         manifest["shotmap_shots_with_nonnull_xg"] += 1
                                         break
                             manifest["shotmap_xg_field_counts"] = dict(field_counts)
+                        match_xg = match_level_xg(stats_obj)
+                        shot_xg, shot_xg_count = shotmap_xg(shotmap)
+                        if match_xg is not None:
+                            manifest["matches_with_match_level_xg"] += 1
+                            manifest["match_level_xg_sum"] += match_xg
+                        if shot_xg is not None:
+                            manifest["matches_with_shotmap_xg"] += 1
+                            manifest["shotmap_xg_sum"] += shot_xg
+                        if match_xg is not None and shot_xg is not None:
+                            difference = abs(match_xg - shot_xg)
+                            manifest["xg_reconciliation_matches"] += 1
+                            manifest["xg_abs_diff_sum"] += difference
+                            if difference <= 0.05:
+                                manifest["xg_reconciliation_within_0_05"] += 1
                         lineup = fetch(f"event_{event_id}_lineups", f"/events/{event_id}/lineups/")
                         lineup_obj = object_data(lineup)
                         lineup_status = str(lineup_obj.get("lineup_status") or "").casefold()
@@ -385,6 +444,9 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "created_at_utc", "completed_at_utc", "window_utc", "leagues",
         "events_seen", "event_details", "stats_available", "shotmaps_nonempty",
         "shotmap_shots_returned", "shotmap_shots_with_nonnull_xg",
+        "matches_with_match_level_xg", "matches_with_shotmap_xg",
+        "xg_reconciliation_matches", "xg_reconciliation_within_0_05",
+        "xg_abs_diff_sum", "shotmap_xg_sum", "match_level_xg_sum",
         "shotmap_xg_field_counts", "shotmap_first_item_keys", "fixture_status_filter",
         "lineups_confirmed_status_available", "lineups_predicted",
         "lineups_missing_or_partial", "odds_consensus_available",
