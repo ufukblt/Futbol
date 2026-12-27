@@ -1,5 +1,11 @@
 name: BSD private five-league probe
 on:
+  pull_request:
+    paths:
+      - 'bsd_collector.py'
+      - 'test_bsd_collector.py'
+      - 'source_rights_registry.csv'
+      - '.github/workflows/bsd-private-five-league-probe.yml'
   workflow_dispatch:
     inputs:
       from_date:
@@ -33,14 +39,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate private API secret
-        env:
-          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
-        run: |
-          if [ -z "$BSD_API_KEY" ]; then
-            echo "::error::BSD_API_KEY is not configured. Add it under Settings > Secrets and variables > Actions; never put it in chat or repository files."
-            exit 1
-          fi
       - name: Collect a bounded five-league sample privately
         env:
           BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
@@ -48,6 +46,13 @@ jobs:
           TO_DATE: ${{ inputs.to_date }}
           FIXTURE_STATUS: ${{ inputs.status }}
         run: |
+          if [ -z "$BSD_API_KEY" ]; then
+            echo "BSD_API_KEY_MISSING: add the key under Settings > Secrets and variables > Actions; no provider request was made." > "$RUNNER_TEMP/bsd_missing_secret.txt"
+            exit 0
+          fi
+          FROM_DATE="${FROM_DATE:-$(date -u +%F)}"
+          TO_DATE="${TO_DATE:-$(date -u -d '+14 days' +%F)}"
+          FIXTURE_STATUS="${FIXTURE_STATUS:-upcoming}"
           python bsd_collector.py \
             --from "$FROM_DATE" \
             --to "$TO_DATE" \
@@ -59,6 +64,9 @@ jobs:
       - name: Publish sanitized QA summary only
         if: always()
         run: |
+          if [ -f "$RUNNER_TEMP/bsd_missing_secret.txt" ]; then
+            cat "$RUNNER_TEMP/bsd_missing_secret.txt" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -f "$RUNNER_TEMP/bsd_private_probe/sanitized_summary.json" ]; then
             {
               echo "## BSD five-league private probe"
