@@ -264,10 +264,14 @@ def shotmap_xg_details(shotmap):
         "measured_count": 0, "estimated_count": 0,
         "unknown_flag_count": 0, "shootout_count": 0,
         "home_total": 0.0, "away_total": 0.0, "unknown_side_count": 0,
+        "duplicate_shot_rows": 0, "duplicate_shot_keys": 0,
+        "duplicate_shot_xg_sum": 0.0,
     }
     if not isinstance(shotmap, list) or not shotmap:
         return result
     total = 0.0
+    seen_shot_keys = set()
+    duplicate_keys = set()
     for shot in shotmap:
         if not isinstance(shot, dict):
             continue
@@ -283,6 +287,14 @@ def shotmap_xg_details(shotmap):
             continue
         total += value
         result["count"] += 1
+        shot_key = (shot.get("home"), shot.get("min"), shot.get("player_id"))
+        if all(part is not None for part in shot_key):
+            if shot_key in seen_shot_keys:
+                result["duplicate_shot_rows"] += 1
+                duplicate_keys.add(shot_key)
+                result["duplicate_shot_xg_sum"] += value
+            else:
+                seen_shot_keys.add(shot_key)
         if shot.get("home") is True:
             result["home_total"] += value
         elif shot.get("home") is False:
@@ -298,7 +310,27 @@ def shotmap_xg_details(shotmap):
         else:
             result["unknown_flag_count"] += 1
     result["total"] = total if result["count"] else None
+    result["duplicate_shot_keys"] = len(duplicate_keys)
     return result
+
+
+def xg_per_minute_totals(stats_obj):
+    """Sum the per-minute xG series only when both sides are fully numeric."""
+    rows = stats_obj.get("xg_per_minute")
+    if not isinstance(rows, list) or not rows:
+        return {"home": None, "away": None, "total": None, "buckets": 0}
+    home_values, away_values = [], []
+    for row in rows:
+        if not isinstance(row, dict):
+            return {"home": None, "away": None, "total": None, "buckets": len(rows)}
+        home = numeric_xg(row.get("xg_home"))
+        away = numeric_xg(row.get("xg_away"))
+        if home is None or away is None:
+            return {"home": None, "away": None, "total": None, "buckets": len(rows)}
+        home_values.append(home)
+        away_values.append(away)
+    home_total, away_total = sum(home_values), sum(away_values)
+    return {"home": home_total, "away": away_total, "total": home_total + away_total, "buckets": len(rows)}
 
 
 def shotmap_xg(shotmap):
@@ -367,6 +399,8 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "shootout_shots_excluded": 0,
         "xg_reconciliation_matches": 0, "xg_reconciliation_within_0_05": 0,
         "xg_abs_diff_sum": 0.0, "shotmap_xg_sum": 0.0, "match_level_xg_sum": 0.0,
+        "matches_with_xg_per_minute": 0, "xg_per_minute_reconciliation_matches": 0,
+        "xg_per_minute_within_0_05": 0, "xg_per_minute_abs_diff_sum": 0.0,
         "shotmap_xg_field_counts": {}, "shotmap_first_item_keys": [],
         "xg_audit_rows": [],
         "unavailable_players_nonempty": 0, "http_429": False,
@@ -591,6 +625,9 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                             league_metrics["matches_with_shotmap_xg"] += 1
                         # Reconcile only when both aggregates are explicitly measured.
                         # Mixed or estimated feeds remain separate, never silently pooled.
+                        minute_xg_info = xg_per_minute_totals(stats_obj)
+                        if minute_xg_info["total"] is not None:
+                            manifest["matches_with_xg_per_minute"] += 1
                         audit_row = {
                             "league": canonical,
                             "event_id": str(event_id),
@@ -599,18 +636,31 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                             "match_xg_away": match_xg_info.get("away"),
                             "shotmap_xg_home": shot_xg_info.get("home_total"),
                             "shotmap_xg_away": shot_xg_info.get("away_total"),
+                            "xg_per_minute_home": minute_xg_info["home"],
+                            "xg_per_minute_away": minute_xg_info["away"],
+                            "xg_per_minute_buckets": minute_xg_info["buckets"],
                             "shotmap_shots_with_xg": shot_xg_info["count"],
                             "measured_shots": shot_xg_info["measured_count"],
                             "estimated_shots": shot_xg_info["estimated_count"],
                             "unknown_xg_flags": shot_xg_info["unknown_flag_count"],
                             "shootout_shots_excluded": shot_xg_info["shootout_count"],
                             "unknown_shot_sides": shot_xg_info["unknown_side_count"],
+                            "duplicate_shot_rows": shot_xg_info["duplicate_shot_rows"],
+                            "duplicate_shot_keys": shot_xg_info["duplicate_shot_keys"],
+                            "duplicate_shot_xg_sum": shot_xg_info["duplicate_shot_xg_sum"],
                             "root_xg_estimated": stats_obj.get("xg_estimated"),
                         }
                         if match_xg is not None and shot_xg is not None:
                             audit_row["match_xg_total"] = match_xg
                             audit_row["shotmap_xg_total"] = shot_xg
                             audit_row["absolute_difference"] = abs(match_xg - shot_xg)
+                        if minute_xg_info["total"] is not None and shot_xg is not None:
+                            minute_diff = abs(minute_xg_info["total"] - shot_xg)
+                            audit_row["xg_per_minute_vs_shotmap_abs_diff"] = minute_diff
+                            manifest["xg_per_minute_reconciliation_matches"] += 1
+                            manifest["xg_per_minute_abs_diff_sum"] += minute_diff
+                            if minute_diff <= 0.05:
+                                manifest["xg_per_minute_within_0_05"] += 1
                         manifest["xg_audit_rows"].append(audit_row)
                         if (match_xg is not None and shot_xg is not None
                                 and match_xg_info["measured"]
@@ -681,6 +731,8 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "shootout_shots_excluded",
         "xg_reconciliation_matches", "xg_reconciliation_within_0_05",
         "xg_abs_diff_sum", "shotmap_xg_sum", "match_level_xg_sum",
+        "matches_with_xg_per_minute", "xg_per_minute_reconciliation_matches",
+        "xg_per_minute_within_0_05", "xg_per_minute_abs_diff_sum",
         "shotmap_xg_field_counts", "shotmap_first_item_keys", "xg_audit_rows", "fixture_status_filter",
         "lineups_confirmed_status_available", "lineups_predicted",
         "lineups_missing_or_partial", "odds_consensus_available",
