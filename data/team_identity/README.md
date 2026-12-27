@@ -4,7 +4,7 @@ This directory stores five stable competition identifiers and separate global te
 
 - league_registry.csv: five stable competition IDs, independent of team IDs.
 - team_registry.csv: 121 global canonical team IDs spanning verified 2024/25, 2025/26 and 2026/27 participants.
-- team_aliases.csv: 192 exact aliases: 96 official 2026/27 aliases and 96 pinned OpenFootball 2025/26 aliases. Other provider aliases remain pending.
+- team_aliases.csv: 288 exact aliases: 96 official 2026/27 aliases, 96 official 2024/25 aliases and 96 pinned OpenFootball 2025/26 aliases. Other provider aliases remain pending.
 - team_membership.csv: 288 verified season memberships: 96 each for 2024/25, 2025/26 and 2026/27. Membership validity is season-bounded.
 
 ## 2024/25 official membership evidence
@@ -33,7 +33,7 @@ Ipswich Town, AC Monza and Venezia FC already have global team IDs from the 2026
 ## Known alias-extract gap
 The OpenFootballBase 2024/25 roster comparison file contains 95 data rows, not 96: Premier League 19, LaLiga 20, Bundesliga 18, Serie A 20, Ligue 1 18. Bournemouth is missing from the Premier League alias subset. Official PL evidence confirms its 2024/25 membership; the membership row is verified, but no OpenFootballBase alias is fabricated.
 
-The pinned OpenFootball 2025/26 aliases use source_id openfootball_scores. ESPN, OpenLigaDB, PitchAPI, XGMind, 11footy and BSD aliases remain independent source-specific tasks. Fuzzy matching is prohibited.
+Official 2024/25 aliases are source-scoped by league under official:*_2024_25 IDs. The pinned OpenFootball 2025/26 aliases use source_id openfootball_scores. ESPN, OpenLigaDB, PitchAPI, XGMind, 11footy and BSD aliases remain independent source-specific tasks. Fuzzy matching is prohibited.
 
 ## Resolution rules
 - Missing, conflicting or ambiguous aliases resolve to UNVERIFIED.
