@@ -106,7 +106,7 @@ class TeamIdentityRegistryTests(unittest.TestCase):
             key = (row["season"], row["league_id"])
             counts[key] = counts.get(key, 0) + 1
         self.assertEqual(len(registry.teams), 121)
-        self.assertEqual(len(registry.aliases), 288)
+        self.assertEqual(len(registry.aliases), 324)
         self.assertEqual(len(registry.memberships), 288)
         expected = {
             "league:eng:premier-league": 20,
