@@ -62,7 +62,7 @@ class BSDCollectorTests(unittest.TestCase):
             summary = json.loads((Path(tmp) / "sanitized_summary.json").read_text())
             self.assertNotIn('"shotmap":', json.dumps(summary).casefold())
             self.assertNotIn('"unavailable_players":', json.dumps(summary).casefold())
-            self.assertEqual(summary["raw_payload_count"], 30)
+            self.assertEqual(summary["raw_payload_count"], 35)
 
     def test_season_id_prefers_explicit_season_id_over_parent_id(self):
         self.assertEqual(bc.get_season_id({"id": 1, "season_id": 2026}), "2026")
