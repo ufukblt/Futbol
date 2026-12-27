@@ -221,6 +221,7 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertAlmostEqual(minute["home"], 0.5)
         self.assertAlmostEqual(minute["away"], 0.5)
         self.assertAlmostEqual(minute["total"], 1.0)
+        self.assertIsNone(bc.xg_per_minute_totals({})["total"])
         duplicate = bc.shotmap_xg_details([
             {"xg": 0.2, "xg_estimated": False, "home": True, "min": 10, "player_id": 5},
             {"xg": 0.3, "xg_estimated": False, "home": True, "min": 10, "player_id": 5},
