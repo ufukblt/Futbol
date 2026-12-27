@@ -124,3 +124,14 @@ Documentation references: BSD events and xG semantics at https://sports.bzzoiro.
 ## API quota correction
 
 Current BSD conventions documentation states the free football API allowance is 7,500 requests per account per UTC day (since 2026-08-17), not the older 15,000/day figure found in earlier product copy. It also documents a separate cached-read burst limit of 25 requests/second (burst 110) per client IP. Our bounded probes remained far below the daily allowance and returned no 429. Use the current 7,500/day figure in all future planning.
+## Per-league reconciliation breakdown — run #3
+
+| League | Matches | Shots with measured xG | Matches within 0.05 | Sum absolute xG difference |
+|---|---:|---:|---:|---:|
+| Premier League | 3 | 81 | 2/3 | 0.0810 |
+| La Liga | 3 | 78 | 3/3 | 0.0270 |
+| Bundesliga | 3 | 100 | 1/3 | 0.1854 |
+| Serie A | 3 | 74 | 2/3 | 0.2640 |
+| Ligue 1 | 3 | 112 | 1/3 | 1.6998 |
+
+Ligue 1 accounts for most of the observed difference in this 15-match sample. This is a prioritisation clue only, not proof of a league-wide defect; sample size is three matches per league. The next per-event audit will identify the individual match/side differences and whether a recently-finished snapshot or provider aggregation is responsible.
