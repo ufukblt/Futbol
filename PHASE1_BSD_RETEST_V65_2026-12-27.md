@@ -158,3 +158,27 @@ The historical run #4 fetched 30 distinct team squad endpoints successfully (no 
 Run #1 completed at 03:19:20 Istanbul. It sampled 25 upcoming fixtures (five per league), resolved all five current-season IDs, fetched 25 details/stats/odds, and queried 50 unique team squad endpoints without HTTP errors or 429s. It returned 13 predicted lineups and 12 missing/partial lineups; no confirmed XI was present in this 14-day window. Consensus odds were available for 25/25.
 
 However, the squad endpoint responses were HTTP-successful but the collector parsed zero player rows. This was not accepted as no-availability coverage: the first run used a collector revision that did not handle the nested `data.squad` envelope. The parser now supports `data.squad` and `data.players`; unit tests cover both. A second upcoming probe is queued using the corrected parser. Until it returns non-empty player rows, current injury/availability coverage remains unverified.
+
+## Corrected squad coverage and xG diagnostics — run #5 / upcoming run #2
+Completed 2026-12-27 03:24 Istanbul (UTC timestamps: historical 00:21:51–00:23:49; upcoming 00:20:33–00:24:04).
+
+### Upcoming squad availability (25 fixtures; 50 teams)
+- All five 2026/27 league IDs resolved; 25/25 event details and stats available; 25/25 consensus odds; 0 HTTP 429 and 0 collector errors.
+- Corrected nested-envelope parser returned 1,488 player rows from 50/50 team squad endpoints; 0 empty squads and 0 unknown availability statuses.
+- Status counts: 1,275 available, 180 injured, 19 doubtful, 14 suspended. Injury type was present for 213 rows and expected return for 202 rows.
+- This validates endpoint/parser coverage, not that every returned player belongs to the matchday first team. BSD's `available` is only “not listed as missing”, not confirmed fitness. Squad state is refreshed several times daily and must be captured prospectively with an observed timestamp before kickoff. Do not use the finished-match squad data as historical injury evidence.
+- Lineups: 13 predicted, 12 missing/partial, 0 confirmed XI. Confirmed XI remains unavailable in this upcoming sample.
+
+### Historical xG cross-check (15 matches; 445 shots)
+- 15/15 shotmaps returned; 445/445 shot rows have non-null xG; all 445 flags were measured (0 estimated, 0 unknown); no shootout rows; 15/15 match-level xG aggregates present.
+- Match aggregate vs shotmap: 9/15 matches within 0.05; sum absolute total difference 2.2572; aggregate xG sum 47.5400 vs shotmap 49.4774.
+- Independent minute-bucket xG series vs shotmap: 15/15 within 0.05; total absolute difference 0.0120. This strongly suggests the shotmap and minute-series views are internally consistent, while the separate match-level stats aggregate is the discordant field for this sample. It does not yet prove which upstream representation is authoritative.
+- Candidate repeated-shot-key diagnostics found duplicate keys in 12/15 sampled matches (17 repeated rows/keys across the sample); duplicate-row xG contribution sums are diagnostic only and were not subtracted. Several high-difference events also contain repeated keys, including Ligue 1 210562 (3 duplicate keys; duplicate xG sum 0.8669) and event 210557 (1; 0.0738). Duplicates also occur in low-difference matches, so this alone does not establish a deduplication rule.
+- No rows were deduplicated, rewritten or promoted. Keep the match-level aggregate and shotmap as separate source fields; quarantine xG for model training until BSD explains the duplicate-key semantics and the aggregate/shotmap discrepancies.
+
+### Updated decision
+- Squad endpoint/parser: coverage PASS for this bounded probe; matchday relevance and point-in-time pre-kickoff fitness remain unproven.
+- Shotmap/minute-series consistency: diagnostic PASS on this 15-match sample.
+- Match-level aggregate xG: QUARANTINED (6/15 outside tolerance).
+- BSD overall: EXPERIMENTAL / QUARANTINED / RIGHTS CLARIFICATION PENDING. No production model feature, historical lock or prospective lock is approved by these tests. Historical sample does not count toward the 100 prospective pre-match lock gate.
+- Raw payloads remain runner-local; sanitized summaries only are retained as short-lived artifacts. No 429s in these bounded runs.
