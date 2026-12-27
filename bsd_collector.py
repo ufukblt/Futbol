@@ -24,9 +24,9 @@ TARGETS = {
     "France": ("Ligue 1", {"ligue 1", "ligue 1 uber eats"}),
 }
 ENDPOINTS = ("detail", "stats", "lineups", "odds")
-# Exact league IDs confirmed in the five-league live probe on 2026-12-14.
-# Pin these IDs instead of dynamically selecting a similarly named competition.
-PINNED_LEAGUE_IDS = {"England": "1", "Spain": "8", "Germany": "15", "Italy": "22", "France": "29"}
+# Resolve current league IDs from the provider's country-scoped league index.
+# Do not pin IDs: BSD's IDs are provider-specific and the previous pinned
+# crosswalk was stale for at least one league.
 
 
 class BSDError(RuntimeError):
@@ -161,9 +161,11 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "raw_data_policy": "Raw BSD responses are temporary runner-local only; never commit or publish them.",
         "leagues": {}, "records": [], "errors": [], "events_seen": 0,
         "event_details": 0, "stats_available": 0, "shotmaps_nonempty": 0,
-        "lineups_confirmed_both_sides": 0, "lineups_predicted": 0,
+        "lineups_confirmed_status_available": 0, "lineups_predicted": 0,
         "lineups_missing_or_partial": 0, "odds_consensus_available": 0,
+        "unavailable_players_known": 0,
         "shotmap_shots_returned": 0, "shotmap_shots_with_nonnull_xg": 0,
+        "shotmap_estimated_xg_matches": 0,
         "shotmap_xg_field_counts": {}, "shotmap_first_item_keys": [],
         "unavailable_players_nonempty": 0, "http_429": False,
     }
@@ -181,10 +183,27 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
     try:
         for country, (canonical, aliases) in TARGETS.items():
             try:
-                # Use the exact previously verified five-league crosswalk.
-                # Dynamic name matching recently returned inconsistent IDs for
-                # Spain/Germany/Italy/France; do not silently switch competitions.
-                league_id = PINNED_LEAGUE_IDS[country]
+                # Resolve league ID from BSD's current country-scoped index.
+                # Exact canonical/alias matching only; ambiguity or absence fails closed.
+                league_payload = fetch(
+                    f"league_index_{canonical}",
+                    "/leagues/?" + urlencode({"country": country, "limit": 200, "offset": 0}),
+                )
+                league, league_state = choose_league(league_payload, canonical, aliases)
+                if not league:
+                    manifest["leagues"][canonical] = {
+                        "status": f"LEAGUE_{league_state}",
+                        "country_filter": country,
+                    }
+                    continue
+                league_id = get_id(league)
+                if not league_id:
+                    manifest["leagues"][canonical] = {
+                        "status": "MISSING_LEAGUE_ID",
+                        "country_filter": country,
+                        "provider_league_name": league.get("name"),
+                    }
+                    continue
                 season_payload = fetch(f"season_{canonical}", f"/leagues/{league_id}/season/")
                 season = object_data(season_payload)
                 season_id = get_season_id(season)
@@ -209,8 +228,14 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                 if status == "finished":
                     events.sort(key=lambda e: str(e.get("date") or e.get("start_time") or e.get("kickoff") or ""), reverse=True)
                 manifest["leagues"][canonical] = {
-                    "status": "MATCHED", "league_id": league_id, "league_id_source": "PINNED_VERIFIED_FIVE_LEAGUE_CROSSWALK_2026-12-14",
-                    "season_id": season_id, "season_details": {k: season.get(k) for k in ("id", "season_id", "current_season_id", "name", "year", "start_date", "end_date", "is_current") if k in season}, "events_returned": len(events),
+                    "status": "MATCHED",
+                    "country_filter": country,
+                    "provider_league_name": league.get("name"),
+                    "league_id": league_id,
+                    "league_id_source": "DYNAMIC_COUNTRY_SCOPED_EXACT_NAME_MATCH",
+                    "season_id": season_id,
+                    "season_details": {k: season.get(k) for k in ("id", "season_id", "current_season_id", "name", "year", "start_date", "end_date", "is_current") if k in season},
+                    "events_returned": len(events),
                     "status_filter_mode": "SERVER_UPCOMING" if status == "upcoming" else "CLIENT_SIDE_STATUS",
                 }
                 for event in events:
@@ -227,12 +252,16 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                         detail_obj = object_data(detail)
                         manifest["event_details"] += 1
                         unavailable = detail_obj.get("unavailable_players")
+                        if "unavailable_players" in detail_obj and unavailable is not None:
+                            manifest["unavailable_players_known"] += 1
                         if unavailable:
                             manifest["unavailable_players_nonempty"] += 1
                         stats = fetch(f"event_{event_id}_stats", f"/events/{event_id}/stats/")
                         stats_obj = object_data(stats)
                         if stats_obj.get("stats"):
                             manifest["stats_available"] += 1
+                        if stats_obj.get("xg_estimated") is True:
+                            manifest["shotmap_estimated_xg_matches"] += 1
                         shotmap = stats_obj.get("shotmap")
                         if isinstance(shotmap, list) and shotmap:
                             manifest["shotmaps_nonempty"] += 1
@@ -261,10 +290,10 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                         lineup_obj = object_data(lineup)
                         lineup_status = str(lineup_obj.get("lineup_status") or "").casefold()
                         if lineup_status == "confirmed":
-                            home = lineup_obj.get("home") or {}
-                            away = lineup_obj.get("away") or {}
-                            if home.get("confirmed") is True and away.get("confirmed") is True:
-                                manifest["lineups_confirmed_both_sides"] += 1
+                            # BSD documents lineup_status as the authoritative
+                            # state and lineups as the published teamsheet payload.
+                            if lineup_obj.get("lineups") is not None:
+                                manifest["lineups_confirmed_status_available"] += 1
                             else:
                                 manifest["lineups_missing_or_partial"] += 1
                         elif lineup_status == "predicted":
@@ -305,9 +334,10 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "events_seen", "event_details", "stats_available", "shotmaps_nonempty",
         "shotmap_shots_returned", "shotmap_shots_with_nonnull_xg",
         "shotmap_xg_field_counts", "shotmap_first_item_keys", "fixture_status_filter",
-        "lineups_confirmed_both_sides", "lineups_predicted",
+        "lineups_confirmed_status_available", "lineups_predicted",
         "lineups_missing_or_partial", "odds_consensus_available",
-        "unavailable_players_nonempty", "http_429", "acceptance",
+        "unavailable_players_known", "unavailable_players_nonempty",
+        "shotmap_estimated_xg_matches", "http_429", "acceptance",
     )}
     summary["error_count"] = len(manifest["errors"])
     summary["raw_payload_count"] = len(manifest["records"])
