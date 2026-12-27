@@ -1,12 +1,6 @@
 name: OpenLigaDB team alias probe
 on:
   workflow_dispatch:
-    inputs:
-      seasons:
-        description: "Space-separated season start years, e.g. 2025 2026"
-        required: false
-        default: "2025 2026"
-        type: string
 permissions:
   contents: read
 concurrency:
