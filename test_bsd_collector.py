@@ -84,8 +84,10 @@ class BSDCollectorTests(unittest.TestCase):
                     {"id": f"finished-{country}-2", "status": "finished"},
                 ]},
                 {"data": {"id": f"finished-{country}-1", "unavailable_players": None}},
-                {"data": {"stats": {"home": {"xg": 1.1}, "away": {"xg": 0.8}},
-                          "shotmap": [{"expected_goals": 0.2}, {"xg": 0.4}]}},
+                {"data": {"stats": {"home": {"xg": {"actual": 1.1, "estimated": False}},
+                                          "away": {"xg": {"actual": 0.8, "estimated": False}}},
+                          "shotmap": [{"expected_goals": 0.2, "xg_estimated": False},
+                                      {"xg": 0.4, "xg_estimated": False}]}},
                 {"data": {"lineup_status": "confirmed",
                           "lineups": {"home": [{"player_id": 1}], "away": [{"player_id": 2}]}}},
                 {"data": {"odds": [{"market": "1x2", "consensus": True}]}},
@@ -106,6 +108,9 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(result["matches_with_shotmap_xg"], 5)
         self.assertEqual(result["xg_reconciliation_matches"], 5)
         self.assertEqual(result["xg_reconciliation_within_0_05"], 0)
+        self.assertEqual(result["matches_with_measured_match_xg"], 5)
+        self.assertEqual(result["measured_shot_xg_count"], 10)
+        self.assertEqual(result["estimated_shot_xg_count"], 0)
         self.assertAlmostEqual(result["xg_abs_diff_sum"], 6.5)
         self.assertEqual(len(mocked.call_args_list), 35)
         event_calls = [call.args[0] for call in mocked.call_args_list if call.args[0].startswith("/events/?")]
@@ -125,6 +130,28 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(count, 2)
         self.assertIsNone(bc.match_level_xg({"stats": {"home": {"xg": 1.0}, "away": {}}}))
         self.assertEqual(bc.shotmap_xg([{"xg": None}]), (None, 0))
+
+    def test_xg_provenance_separates_measured_estimated_and_shootout(self):
+        match = bc.match_level_xg_details({
+            "stats": {
+                "home": {"xg": {"actual": 1.2, "estimated": False}},
+                "away": {"xg": {"actual": 0.7, "estimated": True}},
+            }
+        })
+        self.assertAlmostEqual(match["total"], 1.9)
+        self.assertFalse(match["measured"])
+        self.assertEqual(match["estimated_sides"], 1)
+        shots = bc.shotmap_xg_details([
+            {"xg": 0.2, "xg_estimated": False},
+            {"xg": 0.4, "xg_estimated": True},
+            {"xg": 0.8, "xg_estimated": False, "sit": "shootout"},
+            {"xg": None, "xg_estimated": None},
+        ])
+        self.assertAlmostEqual(shots["total"], 0.6)
+        self.assertEqual(shots["measured_count"], 1)
+        self.assertEqual(shots["estimated_count"], 1)
+        self.assertEqual(shots["shootout_count"], 1)
+        self.assertEqual(shots["unknown_flag_count"], 0)
 
     def test_predicted_lineups_never_count_as_confirmed(self):
         lineup = {"data": {"lineup_status": "predicted",
