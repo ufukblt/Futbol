@@ -107,3 +107,5 @@ The follow-up bounded probe completed with 18/18 teams and no duplicate IDs/name
 - Observed at: 2026-12-27T00:52:24.382244Z.
 - The provider's exact alias `VfL Bochum` maps to the canonical club ID for `VfL Bochum 1848`; this is an explicit source-scoped alias, not fuzzy matching.
 - Final coverage: 54/54 OpenLigaDB team identities (18 per season across 2024/25, 2025/26 and 2026/27).
+
+2024/25 sanitized artifact: https://github.com/ufukblt/Futbol/actions/runs/52034201135/artifacts/17944699795
