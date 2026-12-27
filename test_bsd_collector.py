@@ -176,6 +176,17 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(bc.items({"data": {"squad": [{"id": 1}]}}), [{"id": 1}])
         self.assertEqual(bc.items({"players": [{"id": 2}]}), [{"id": 2}])
 
+    def test_nested_data_squad_availability_is_counted(self):
+        summary = bc.summarize_squad_availability({
+            "data": {"squad": [
+                {"availability": "injured", "injury_type": "Hamstring"},
+                {"availability": "available"},
+            ]}
+        })
+        self.assertEqual(summary["players"], 2)
+        self.assertEqual(summary["injured"], 1)
+        self.assertEqual(summary["available"], 1)
+
     def test_empty_squad_is_not_counted_as_availability_coverage(self):
         self.assertEqual(bc.summarize_squad_availability({"results": []})["players"], 0)
 
