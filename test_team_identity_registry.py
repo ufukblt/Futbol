@@ -13,7 +13,7 @@ LEAGUES = [
     {"league_id":"league:fra:ligue-1","canonical_name":"Ligue 1","country_code":"FRA","competition_code":"L1"},
 ]
 TEAM_FIELDS = ["team_id","canonical_name","country_code","status","evidence_url","observed_at_utc"]
-ALIAS_FIELDS = ["league_id","source_id","alias","team_id","valid_from","valid_to","status","evidence_url","observed_at_utc"]
+ALIAS_FIELDS = ["league_id","source_id","alias","source_team_id","team_id","valid_from","valid_to","status","evidence_url","observed_at_utc"]
 MEMBERSHIP_FIELDS = ["team_id","league_id","season","valid_from","valid_to","status","evidence_url","observed_at_utc"]
 
 
@@ -35,7 +35,7 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.team = {"team_id":"team:eng:arsenal","canonical_name":"Arsenal FC","country_code":"ENG","status":"VERIFIED","evidence_url":"https://example.org/official","observed_at_utc":"2026-12-01T10:00:00Z"}
         self.membership = {"team_id":"team:eng:arsenal","league_id":LEAGUES[0]["league_id"],"season":"2026/27","valid_from":"2026-07-01","valid_to":"","status":"VERIFIED","evidence_url":"https://example.org/official","observed_at_utc":"2026-12-01T10:00:00Z"}
-        self.alias = {"league_id":LEAGUES[0]["league_id"],"source_id":"fixture-source-a","alias":"Arsenal","team_id":"team:eng:arsenal","valid_from":"2026-07-01","valid_to":"","status":"VERIFIED","evidence_url":"https://example.org/official","observed_at_utc":"2026-12-01T10:00:00Z"}
+        self.alias = {"league_id":LEAGUES[0]["league_id"],"source_id":"fixture-source-a","alias":"Arsenal","source_team_id":"","team_id":"team:eng:arsenal","valid_from":"2026-07-01","valid_to":"","status":"VERIFIED","evidence_url":"https://example.org/official","observed_at_utc":"2026-12-01T10:00:00Z"}
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -128,6 +128,27 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         second = dict(self.membership)
         with self.assertRaisesRegex(RegistryError, "DUPLICATE_MEMBERSHIP_RECORD"):
             self.build(self.root, [self.team], [self.alias], [self.membership, second])
+
+    def test_openligadb_provider_team_id_resolves_exactly(self):
+        data_dir = Path(__file__).parent / "data" / "team_identity"
+        registry = TeamIdentityRegistry(data_dir)
+        result = registry.resolve_provider_id(
+            "league:deu:bundesliga",
+            "openligadb_bundesliga_results",
+            "199",
+            "2025/26",
+            "2025-08-15",
+        )
+        self.assertEqual(result.status, "VERIFIED")
+        self.assertEqual(result.team_id, "team:DEU:fc-heidenheim-1846")
+        expired = registry.resolve_provider_id(
+            "league:deu:bundesliga",
+            "openligadb_bundesliga_results",
+            "199",
+            "2026/27",
+            "2026-08-15",
+        )
+        self.assertEqual(expired.status, "UNVERIFIED")
 
     def test_openfootball_2025_26_aliases_are_exact_and_source_scoped(self):
         data_dir = Path(__file__).parent / "data" / "team_identity"
