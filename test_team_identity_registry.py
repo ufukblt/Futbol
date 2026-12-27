@@ -98,16 +98,16 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "NAIVE_OBSERVED_AT"):
             self.build(self.root, [team])
 
-    def test_verified_2025_26_and_2026_27_memberships_cover_all_five_leagues(self):
+    def test_verified_2024_25_to_2026_27_memberships_cover_all_five_leagues(self):
         data_dir = Path(__file__).parent / "data" / "team_identity"
         registry = TeamIdentityRegistry(data_dir)
         counts = {}
         for row in registry.memberships:
             key = (row["season"], row["league_id"])
             counts[key] = counts.get(key, 0) + 1
-        self.assertEqual(len(registry.teams), 110)
+        self.assertEqual(len(registry.teams), 121)
         self.assertEqual(len(registry.aliases), 192)
-        self.assertEqual(len(registry.memberships), 192)
+        self.assertEqual(len(registry.memberships), 288)
         expected = {
             "league:eng:premier-league": 20,
             "league:esp:la-liga": 20,
@@ -116,11 +116,13 @@ class TeamIdentityRegistryTests(unittest.TestCase):
             "league:fra:ligue-1": 18,
         }
         for league_id, count in expected.items():
+            self.assertEqual(counts[("2024/25", league_id)], count)
             self.assertEqual(counts[("2025/26", league_id)], count)
             self.assertEqual(counts[("2026/27", league_id)], count)
         self.assertTrue(all(row["team_id"].startswith("team:") for row in registry.teams))
         self.assertFalse(any(row["league_id"] in row["team_id"] for row in registry.memberships))
-        self.assertEqual({row["team_id"] for row in registry.memberships if row["season"] == "2025/26"}.__len__(), 96)
+        for season in ("2024/25", "2025/26", "2026/27"):
+            self.assertEqual(len({row["team_id"] for row in registry.memberships if row["season"] == season}), 96)
 
     def test_duplicate_membership_for_same_team_season_fails_closed(self):
         second = dict(self.membership)
@@ -147,6 +149,25 @@ class TeamIdentityRegistryTests(unittest.TestCase):
             "2025-08-15",
         )
         self.assertEqual(wrong_source.status, "UNVERIFIED")
+
+    def test_2024_25_bournemouth_membership_is_verified_but_openfootballbase_alias_is_missing(self):
+        data_dir = Path(__file__).parent / "data" / "team_identity"
+        registry = TeamIdentityRegistry(data_dir)
+        memberships = [
+            row for row in registry.memberships
+            if row["team_id"] == "team:ENG:afc-bournemouth"
+            and row["league_id"] == "league:eng:premier-league"
+            and row["season"] == "2024/25"
+        ]
+        self.assertEqual(len(memberships), 1)
+        result = registry.resolve(
+            "league:eng:premier-league",
+            "openfootballbase_data",
+            "AFC Bournemouth F.C.",
+            "2024/25",
+            "2024-08-17",
+        )
+        self.assertEqual(result.status, "UNVERIFIED")
 
     def test_same_source_alias_in_two_leagues_is_separately_scoped(self):
         team_eng = dict(self.team, team_id="team:eng:united", canonical_name="United FC")
