@@ -94,14 +94,60 @@ def object_data(payload):
     return data if isinstance(data, dict) else payload
 
 
-def get_season_id(obj):
+def get_season_id(obj, _depth=0):
+    """Resolve a season ID from documented BSD response wrappers, failing closed."""
+    if _depth > 4:
+        return None
+    if isinstance(obj, list):
+        current = [row for row in obj if isinstance(row, dict) and row.get("is_current") is True]
+        candidates = current if current else (obj if len(obj) == 1 else [])
+        return get_season_id(candidates[0], _depth + 1) if len(candidates) == 1 else None
     if not isinstance(obj, dict):
         return None
     for key in ("season_id", "current_season_id", "id"):
         value = obj.get(key)
         if value is not None and str(value).strip():
             return str(value).strip()
+    for key in ("current_season", "season", "currentSeason", "data", "result"):
+        nested = obj.get(key)
+        if isinstance(nested, (dict, list)):
+            found = get_season_id(nested, _depth + 1)
+            if found:
+                return found
+    for key in ("seasons", "results"):
+        rows = obj.get(key)
+        if isinstance(rows, list):
+            found = get_season_id(rows, _depth + 1)
+            if found:
+                return found
     return None
+
+
+def describe_season_payload(payload):
+    """Return safe structural diagnostics, never the raw season response."""
+    if isinstance(payload, dict):
+        result = {"type": "object", "keys": sorted(str(k) for k in payload)}
+        for key in ("id", "season_id", "current_season_id", "name", "year", "is_current"):
+            value = payload.get(key)
+            if isinstance(value, (str, int, float, bool)) or value is None:
+                if key in payload:
+                    result[key] = value
+        for key in ("data", "current_season", "season", "result"):
+            nested = payload.get(key)
+            if isinstance(nested, dict):
+                result[key + "_keys"] = sorted(str(k) for k in nested)
+            elif isinstance(nested, list):
+                result[key + "_count"] = len(nested)
+        for key in ("seasons", "results"):
+            nested = payload.get(key)
+            if isinstance(nested, list):
+                result[key + "_count"] = len(nested)
+                result[key + "_first_keys"] = sorted(str(k) for k in nested[0]) if nested and isinstance(nested[0], dict) else []
+        return result
+    if isinstance(payload, list):
+        return {"type": "array", "count": len(payload),
+                "first_keys": sorted(str(k) for k in payload[0]) if payload and isinstance(payload[0], dict) else []}
+    return {"type": type(payload).__name__}
 
 def get_id(obj):
     if not isinstance(obj, dict):
@@ -206,9 +252,13 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     continue
                 season_payload = fetch(f"season_{canonical}", f"/leagues/{league_id}/season/")
                 season = object_data(season_payload)
-                season_id = get_season_id(season)
+                season_id = get_season_id(season_payload) or get_season_id(season)
                 if not season_id:
-                    manifest["leagues"][canonical] = {"status": "MISSING_CURRENT_SEASON_ID", "league_id": league_id}
+                    manifest["leagues"][canonical] = {
+                        "status": "MISSING_CURRENT_SEASON_ID",
+                        "league_id": league_id,
+                        "season_payload_diagnostic": describe_season_payload(season_payload),
+                    }
                     continue
                 event_query = {
                     "league_id": league_id, "season_id": season_id,
