@@ -67,6 +67,10 @@ class BSDCollectorTests(unittest.TestCase):
     def test_season_id_prefers_explicit_season_id_over_parent_id(self):
         self.assertEqual(bc.get_season_id({"id": 1, "season_id": 2026}), "2026")
         self.assertEqual(bc.get_season_id({"id": 15}), "15")
+        self.assertEqual(bc.get_season_id({"current_season": {"id": 2026}}), "2026")
+        self.assertEqual(bc.get_season_id({"data": {"seasons": [{"id": 2026, "is_current": True}]}}), "2026")
+        self.assertEqual(bc.get_season_id({"current_season": 2026}), "2026")
+        self.assertIsNone(bc.get_season_id({"seasons": [{"id": 2025}, {"id": 2026}]}))
         self.assertIsNone(bc.get_season_id({}))
 
     def test_finished_probe_is_bounded_per_league_and_counts_shot_xg_fields(self):
