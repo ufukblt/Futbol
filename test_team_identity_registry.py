@@ -106,7 +106,7 @@ class TeamIdentityRegistryTests(unittest.TestCase):
             key = (row["season"], row["league_id"])
             counts[key] = counts.get(key, 0) + 1
         self.assertEqual(len(registry.teams), 110)
-        self.assertEqual(len(registry.aliases), 96)
+        self.assertEqual(len(registry.aliases), 192)
         self.assertEqual(len(registry.memberships), 192)
         expected = {
             "league:eng:premier-league": 20,
@@ -126,6 +126,27 @@ class TeamIdentityRegistryTests(unittest.TestCase):
         second = dict(self.membership)
         with self.assertRaisesRegex(RegistryError, "DUPLICATE_MEMBERSHIP_RECORD"):
             self.build(self.root, [self.team], [self.alias], [self.membership, second])
+
+    def test_openfootball_2025_26_aliases_are_exact_and_source_scoped(self):
+        data_dir = Path(__file__).parent / "data" / "team_identity"
+        registry = TeamIdentityRegistry(data_dir)
+        result = registry.resolve(
+            "league:eng:premier-league",
+            "openfootball_scores",
+            "Bournemouth",
+            "2025/26",
+            "2025-08-15",
+        )
+        self.assertEqual(result.team_id, "team:ENG:afc-bournemouth")
+        self.assertEqual(result.status, "VERIFIED")
+        wrong_source = registry.resolve(
+            "league:eng:premier-league",
+            "espn",
+            "Bournemouth",
+            "2025/26",
+            "2025-08-15",
+        )
+        self.assertEqual(wrong_source.status, "UNVERIFIED")
 
     def test_same_source_alias_in_two_leagues_is_separately_scoped(self):
         team_eng = dict(self.team, team_id="team:eng:united", canonical_name="United FC")
