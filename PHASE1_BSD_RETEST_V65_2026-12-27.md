@@ -42,3 +42,16 @@ The new workflow is in the V65 PR branch. It cannot make an authenticated reques
 ## Preservation
 
 No changes to `main`, the 529-match archive, existing source payloads, existing forecast locks, model coefficients, PR #62, or any other provider namespace. BSD remains isolated from PitchAPI, XGMind, 11footy, OpenPlay and xGTables.
+## First authenticated probe — 2026-12-27 (Europe/Istanbul)
+
+GitHub Actions run #1 completed at approximately 03:04 Istanbul. The private API secret was available and the collector made 10 authenticated requests (five country-scoped league indexes plus five current-season endpoints). The exact league resolver succeeded for all five target competitions and returned provider IDs: Premier League 1, La Liga 3, Bundesliga 5, Serie A 4, Ligue 1 6.
+
+However, all five current-season endpoint responses yielded no season ID under the original response parser. Consequently, no event list, match detail, shotmap, lineup, injury or odds endpoints were queried; the probe returned zero events and zero shots. This is a season-response parsing/availability blocker, not evidence that BSD has no match data. The old hardcoded crosswalk was demonstrably unsafe: BSD's public page for league ID 15 is Switzerland Super League, whereas the old collector assigned ID 15 to Germany.
+
+The collector now recursively checks documented season response wrappers (`current_season`, `season`, `data`, `result`, `seasons`, `results`) and records only a sanitized structural description of an unresolved season payload. A second authenticated diagnostic run was triggered to identify the actual response shape. It is still in progress at the time of this report update; no second-run result is claimed.
+
+CI validation: GitHub Actions Python regression run #2098 passed in full. The later run #2099 also passed after the private BSD workflow was added. The current season-parser regression additions are being validated in run #2100.
+
+## Current decision
+
+BSD is now a connected, isolated experimental provider, but not yet a usable data source for the model. Do not infer current-season coverage or promote any records until season IDs are resolved and a subsequent probe obtains fixtures and verifies shotmap completeness. Phase 1 remains HOLD.
