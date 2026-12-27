@@ -35,13 +35,14 @@ class BSDCollectorTests(unittest.TestCase):
         responses = []
         for country, (name, aliases) in bc.TARGETS.items():
             responses.extend([
+                {"results": [{"id": f"league-{country}", "name": name}]},
                 {"data": {"id": 2026, "name": "2026/27", "is_current": True}},
                 {"results": [{"id": f"event-{country}", "status": "upcoming"}]},
                 {"data": {"id": f"event-{country}", "unavailable_players": []}},
                 {"data": {"stats": {"home": {"xg": 1.1}, "away": {"xg": 0.8}},
                           "shotmap": [{"xg": 0.2}]}},
                 {"data": {"lineup_status": "confirmed",
-                          "home": {"confirmed": True}, "away": {"confirmed": True}}},
+                          "lineups": {"home": [{"player_id": 1}], "away": [{"player_id": 2}]}}},
                 {"data": {"odds": [{"market": "1x2", "consensus": True}]}},
             ])
         with tempfile.TemporaryDirectory() as tmp:
@@ -51,10 +52,10 @@ class BSDCollectorTests(unittest.TestCase):
                                     Path(tmp), "test-key", max_events=10, delay=0)
             self.assertTrue(result["acceptance"]["all_five_leagues_resolved"])
             self.assertEqual(result["events_seen"], 5)
-            self.assertEqual(result["lineups_confirmed_both_sides"], 5)
+            self.assertEqual(result["lineups_confirmed_status_available"], 5)
             self.assertEqual(result["shotmaps_nonempty"], 5)
             self.assertEqual(result["odds_consensus_available"], 5)
-            self.assertEqual(len(result["records"]), 30)
+            self.assertEqual(len(result["records"]), 35)
             for record in result["records"]:
                 self.assertEqual(len(record["sha256"]), 64)
                 self.assertTrue(Path(record["path"]).exists())
@@ -72,6 +73,7 @@ class BSDCollectorTests(unittest.TestCase):
         responses = []
         for index, (country, (name, aliases)) in enumerate(bc.TARGETS.items()):
             responses.extend([
+                {"results": [{"id": f"league-{country}", "name": name}]},
                 {"data": {"id": 2026, "name": "2026/27", "is_current": True}},
                 {"results": [
                     {"id": f"finished-{country}-1", "status": "finished"},
@@ -81,7 +83,7 @@ class BSDCollectorTests(unittest.TestCase):
                 {"data": {"stats": {"home": {"xg": 1.1}, "away": {"xg": 0.8}},
                           "shotmap": [{"expected_goals": 0.2}, {"xg": 0.4}]}},
                 {"data": {"lineup_status": "confirmed",
-                          "home": {"confirmed": True}, "away": {"confirmed": True}}},
+                          "lineups": {"home": [{"player_id": 1}], "away": [{"player_id": 2}]}}},
                 {"data": {"odds": [{"market": "1x2", "consensus": True}]}},
             ])
         with tempfile.TemporaryDirectory() as tmp:
@@ -96,9 +98,12 @@ class BSDCollectorTests(unittest.TestCase):
         self.assertEqual(result["shotmap_shots_returned"], 10)
         self.assertEqual(result["shotmap_shots_with_nonnull_xg"], 10)
         self.assertEqual(result["shotmap_xg_field_counts"], {"expected_goals": 5, "xg": 5})
-        self.assertEqual(len(mocked.call_args_list), 30)
+        self.assertEqual(len(mocked.call_args_list), 35)
         event_calls = [call.args[0] for call in mocked.call_args_list if call.args[0].startswith("/events/?")]
         self.assertEqual(len(event_calls), 5)
+        league_calls = [call.args[0] for call in mocked.call_args_list if call.args[0].startswith("/leagues/?")]
+        self.assertEqual(len(league_calls), 5)
+        self.assertTrue(all("country=" in url for url in league_calls))
         self.assertTrue(all("status=" not in url for url in event_calls))
 
     def test_predicted_lineups_never_count_as_confirmed(self):
