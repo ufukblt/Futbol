@@ -329,7 +329,13 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                 if status == "finished":
                     events = [e for e in events if str(e.get("status") or "").casefold() in {"finished", "ended", "full_time"}]
                 if status == "finished":
-                    events.sort(key=lambda e: str(e.get("date") or e.get("start_time") or e.get("kickoff") or ""), reverse=True)
+                    events.sort(
+                        key=lambda e: str(
+                            e.get("date") or e.get("event_date") or e.get("start_time")
+                            or e.get("kickoff") or e.get("scheduled_at") or ""
+                        ),
+                        reverse=True,
+                    )
                 manifest["leagues"][canonical] = {
                     "status": "MATCHED",
                     "country_filter": country,
