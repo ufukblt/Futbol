@@ -371,6 +371,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "xg_audit_rows": [],
         "unavailable_players_nonempty": 0, "http_429": False,
         "team_ids_missing": 0, "teams_with_squad_availability": 0,
+        "teams_with_empty_squad": 0,
         "squad_players_returned": 0, "squad_players_available": 0,
         "squad_players_injured": 0, "squad_players_doubtful": 0,
         "squad_players_suspended": 0, "squad_players_unknown": 0,
@@ -469,7 +470,8 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     "xg_abs_diff_sum": 0.0, "lineups_confirmed": 0,
                     "lineups_predicted": 0, "lineups_missing_or_partial": 0,
                     "odds_consensus_available": 0, "unavailable_players_known": 0,
-                    "teams_with_squad_availability": 0, "squad_players_returned": 0,
+                    "teams_with_squad_availability": 0, "teams_with_empty_squad": 0,
+                    "squad_players_returned": 0,
                     "squad_players_injured": 0, "squad_players_doubtful": 0,
                     "squad_players_suspended": 0,
                 })
@@ -503,7 +505,10 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                                     )
                                     squad_cache[team_id] = summarize_squad_availability(squad_payload)
                                     squad_summary = squad_cache[team_id]
-                                    manifest["teams_with_squad_availability"] += 1
+                                    if squad_summary["players"] > 0:
+                                        manifest["teams_with_squad_availability"] += 1
+                                    else:
+                                        manifest["teams_with_empty_squad"] += 1
                                     manifest["squad_players_returned"] += squad_summary["players"]
                                     manifest["squad_players_available"] += squad_summary["available"]
                                     manifest["squad_players_injured"] += squad_summary["injured"]
@@ -519,7 +524,10 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                                         manifest["http_429"] = True
                                         raise
                             if team_id in squad_cache and new_team_for_league:
-                                league_metrics["teams_with_squad_availability"] += 1
+                                if squad_cache[team_id]["players"] > 0:
+                                    league_metrics["teams_with_squad_availability"] += 1
+                                else:
+                                    league_metrics["teams_with_empty_squad"] += 1
                                 league_metrics["squad_players_returned"] += squad_cache[team_id]["players"]
                                 league_metrics["squad_players_injured"] += squad_cache[team_id]["injured"]
                                 league_metrics["squad_players_doubtful"] += squad_cache[team_id]["doubtful"]
@@ -678,7 +686,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "lineups_missing_or_partial", "odds_consensus_available",
         "unavailable_players_known", "unavailable_players_nonempty",
         "shotmap_estimated_xg_matches", "team_ids_missing",
-        "teams_with_squad_availability", "squad_players_returned",
+        "teams_with_squad_availability", "teams_with_empty_squad", "squad_players_returned",
         "squad_players_available", "squad_players_injured", "squad_players_doubtful",
         "squad_players_suspended", "squad_players_unknown",
         "squad_injury_type_present", "squad_expected_return_present",
