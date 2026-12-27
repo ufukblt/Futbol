@@ -61,7 +61,7 @@ def run(season_years, out_dir):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("--seasons",nargs="+",type=int,default=[2025,2026])
+    parser.add_argument("--seasons",nargs="+",type=int,default=[2024,2025,2026])
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
     summary=run(args.seasons,args.out)
