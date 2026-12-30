@@ -1,12 +1,12 @@
 {
   "schema": "pitchapi-private-pipeline-summary-v1",
-  "run_id": "52504889605",
+  "run_id": "52732608620",
   "run_attempt": "1",
-  "created_at_utc": "2026-12-29T10:52:49.344171+00:00",
+  "created_at_utc": "2026-12-30T10:39:54.893642+00:00",
   "history_merge": {
     "history_rows_accepted": 457,
-    "current_rows_accepted": 0,
-    "merged_unique_matches": 457,
+    "current_rows_accepted": 3,
+    "merged_unique_matches": 460,
     "duplicate_match_ids_collapsed": 0,
     "payload_hash_conflict_match_ids": 0,
     "payload_hash_conflicts": [],
@@ -1319,23 +1319,23 @@
   "history_fetch": {
     "history_matches": 457,
     "source_window": {
-      "from_date": "2026-07-02",
-      "to_date": "2026-12-29",
+      "from_date": "2026-07-03",
+      "to_date": "2026-12-30",
       "origin": "private_supabase_history"
     }
   },
   "fixture_reconciliation": {
-    "reconciliation_created_at_utc": "2026-12-29T10:52:44.005957+00:00",
-    "records": 419,
-    "matched": 416,
-    "unmatched": 3,
-    "upcoming_matched": 416
+    "reconciliation_created_at_utc": "2026-12-30T10:39:42.797058+00:00",
+    "records": 438,
+    "matched": 434,
+    "unmatched": 4,
+    "upcoming_matched": 434
   },
   "feature_build": {
     "status": "FEATURES_READY",
-    "reconciliation_records": 419,
-    "upcoming_matched_fixtures": 407,
-    "cross_source_reconciled_fixtures": 407,
+    "reconciliation_records": 438,
+    "upcoming_matched_fixtures": 425,
+    "cross_source_reconciled_fixtures": 425,
     "team_id_unresolved": 0,
     "team_id_unresolved_by_league": {},
     "team_id_unresolved_samples": [],
@@ -1353,8 +1353,8 @@
         "away": "Eintracht Frankfurt",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       },
       {
         "event_id": "401884613",
@@ -1365,8 +1365,8 @@
         "away": "FC Schalke 04",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       },
       {
         "event_id": "401884619",
@@ -1377,8 +1377,8 @@
         "away": "1. FC Union Berlin",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       },
       {
         "event_id": "401884614",
@@ -1389,8 +1389,8 @@
         "away": "SV 07 Elversberg",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       },
       {
         "event_id": "401884618",
@@ -1401,8 +1401,8 @@
         "away": "FC Bayern München",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       },
       {
         "event_id": "401884615",
@@ -1413,8 +1413,8 @@
         "away": "Bayer 04 Leverkusen",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       },
       {
         "event_id": "401884611",
@@ -1425,8 +1425,8 @@
         "away": "SV Werder Bremen",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       },
       {
         "event_id": "401884616",
@@ -1437,8 +1437,8 @@
         "away": "Borussia Mönchengladbach",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       },
       {
         "event_id": "401884617",
@@ -1449,8 +1449,8 @@
         "away": "Hamburger SV",
         "kickoff_delta_minutes": 330,
         "espn_kickoff_utc": "2027-02-27T20:00:00+00:00",
-        "open_matchday_retrieved_at_utc": "2026-12-29T10:52:20.450992+00:00",
-        "espn_retrieved_at_utc": "2026-12-29T10:52:20.794018+00:00"
+        "open_matchday_retrieved_at_utc": "2026-12-30T10:39:17.846904+00:00",
+        "espn_retrieved_at_utc": "2026-12-30T10:39:18.639808+00:00"
       }
     ],
     "fixture_rejections": 9,
@@ -1468,35 +1468,35 @@
   },
   "model_draft": {
     "history_source_type": "pitchapi_only",
-    "draft_fixtures": 407,
-    "ready": 41,
-    "pitchapi_xg_eligible": 407,
-    "form_ready": 407,
-    "pitchapi_xg_ready": 407,
-    "harman50_ready": 407
+    "draft_fixtures": 425,
+    "ready": 38,
+    "pitchapi_xg_eligible": 425,
+    "form_ready": 425,
+    "pitchapi_xg_ready": 425,
+    "harman50_ready": 425
   },
   "lock_creation": {
-    "created": 10,
-    "skipped": 397,
+    "created": 7,
+    "skipped": 418,
     "skip_reasons": {
-      "OUTSIDE_LOCK_WINDOW": 397
+      "OUTSIDE_LOCK_WINDOW": 418
     },
     "max_hours_to_kickoff": 48,
     "lock_model": "pitchapi-free-form-xg-harman50-v1"
   },
   "lock_storage": {
-    "created": 7,
-    "duplicates": 3,
-    "submitted": 10,
-    "skipped": 397,
+    "created": 0,
+    "duplicates": 7,
+    "submitted": 7,
+    "skipped": 418,
     "status": "APPEND_ONLY_LOCKS_STORED"
   },
   "post_match_audit": {
     "status": "AUDIT_COMPLETED",
-    "created": 0,
+    "created": 3,
     "duplicates": 0,
-    "submitted_matches": 0,
-    "matched_completed_locks": 0
+    "submitted_matches": 3,
+    "matched_completed_locks": 3
   },
   "raw_payloads_persisted": false,
   "forecast_values_persisted_in_public_repo": false
