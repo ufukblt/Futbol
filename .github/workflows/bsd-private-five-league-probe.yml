@@ -33,51 +33,41 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Collect a bounded five-league sample privately
+      - name: Validate BSD credentials
+        env:
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BSD_API_KEY:-}" ]; then
+            echo "::error title=BSD_API_KEY_MISSING::Configure BSD_API_KEY in Actions secrets."
+            exit 1
+          fi
+      - name: Collect bounded five-league sample privately
         env:
           BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
           FROM_DATE: ${{ inputs.from_date }}
           TO_DATE: ${{ inputs.to_date }}
           FIXTURE_STATUS: ${{ inputs.status }}
         run: |
-          if [ -z "$BSD_API_KEY" ]; then
-            echo "BSD_API_KEY_MISSING: add the key under Settings > Secrets and variables > Actions; no provider request was made." > "$RUNNER_TEMP/bsd_missing_secret.txt"
-            exit 0
-          fi
-          FROM_DATE="${FROM_DATE:-$(date -u -d '-120 days' +%F)}"
-          TO_DATE="${TO_DATE:-$(date -u -d '-1 day' +%F)}"
-          FIXTURE_STATUS="${FIXTURE_STATUS:-finished}"
-          python bsd_collector.py \
-            --from "$FROM_DATE" \
-            --to "$TO_DATE" \
-            --status "$FIXTURE_STATUS" \
-            --max-events 15 \
-            --max-events-per-league 3 \
-            --delay 0.25 \
-            --out "$RUNNER_TEMP/bsd_private_probe"
+          set -euo pipefail
+          python bsd_collector.py --from "$FROM_DATE" --to "$TO_DATE" --status "$FIXTURE_STATUS" --max-events 60 --max-events-per-league 12 --delay 0.25 --out "$RUNNER_TEMP/bsd_private_probe"
+          test -s "$RUNNER_TEMP/bsd_private_probe/sanitized_summary.json" || { echo "::error title=BSD_SUMMARY_MISSING::Collector produced no sanitized summary."; exit 1; }
       - name: Publish sanitized QA summary only
         if: always()
         run: |
-          if [ -f "$RUNNER_TEMP/bsd_missing_secret.txt" ]; then
-            cat "$RUNNER_TEMP/bsd_missing_secret.txt" >> "$GITHUB_STEP_SUMMARY"
+          if [ -s "$RUNNER_TEMP/bsd_private_probe/sanitized_summary.json" ]; then
+            { echo "## BSD five-league private probe"; echo; echo "Sanitized summary only; raw provider payloads are not published."; cat "$RUNNER_TEMP/bsd_private_probe/sanitized_summary.json"; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error title=BSD_SUMMARY_MISSING::No sanitized summary was produced."
+            exit 1
           fi
-          if [ -f "$RUNNER_TEMP/bsd_private_probe/sanitized_summary.json" ]; then
-            {
-              echo "## BSD five-league private probe"
-              echo
-              echo '```json'
-              cat "$RUNNER_TEMP/bsd_private_probe/sanitized_summary.json"
-              echo
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Retain sanitized summary (no raw payloads)
+      - name: Retain sanitized QA summary only
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bsd-five-league-sanitized-summary
           path: ${{ runner.temp }}/bsd_private_probe/sanitized_summary.json
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 14
       - name: Delete runner-local raw provider payloads
         if: always()
