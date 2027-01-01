@@ -62,6 +62,7 @@ Live Supabase:
 - Match snapshot history: 1,588 rows, 467 distinct match IDs, zero invalid match hashes and zero missing observed_at.
 - Shot snapshot history: 23,142 rows, 370 distinct match IDs, zero invalid shot hashes and zero missing observed_at.
 - Lineup snapshots: 587 rows, 86 distinct match IDs; 7 rows show both home and away confirmed; 580 are predicted; all 587 have observed_at earlier than kickoff.
+- The seven confirmed-both records are distributed across La Liga (3), Serie A (2) and Premier League (2); Bundesliga (0) and Ligue 1 (0). Their observed_at timestamps precede kickoff by approximately 3m46s to 39m13s. These are historical snapshots and PitchAPI rights remain uncleared, so they are not eligible production evidence.
 
 Previous reports cite 447 historical records, 26 revised IDs, 713 selected-revision shots, 775/775 60-day payload hashes, and 403 lineup snapshots / 53 matches / 6 confirmed-both. These historical cohorts cannot be equated to current table totals without matching their cohort definitions and exact snapshot IDs. The current DB shows 587 lineup rows and 7 confirmed-both rows, so the older 403/6 summary is stale for total table counts. No automatic promotion or reactivation follows from this count change.
 
