@@ -41,6 +41,7 @@ Base: `123dfa3926b474a14485680bbe301c4ddb6747f9`
 - 390 Form V1 remain excluded.
 - 39 Form V2 have two rights-clear source audit decisions each (OpenFootball + StrikerAPI), and represent 39 distinct locks across four leagues only.
 - 75 PitchAPI full-model locks are not rights-cleared.
+- Six integrity-audit rows were inspected individually. All six are QUARANTINED for FEATURE_HISTORY_CONTAINS_CONFLICTING_PITCHAPI_SNAPSHOT_HASHES. Their locked record hashes match the audit hashes, but the feature-history conflicts remain. Affected IDs and conflicting provider match IDs are recorded in PHASE1_LOCK_QUALIFICATION_V66.md. None was reactivated.
 - Next safe action: keep all existing locks immutable. Do not count historical locks or add backdated rows. Start a new prospective cohort only after source/rights and canonical identity requirements are met.
 
 ### Provider and source work
