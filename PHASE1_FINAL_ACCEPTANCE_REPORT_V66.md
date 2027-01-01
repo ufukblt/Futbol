@@ -23,7 +23,7 @@ Base commit: `123dfa3926b474a14485680bbe301c4ddb6747f9`
 ## Open blockers
 1. XGMind live database 7,756/918/6,838 differs from main rights registry/report 7,684/917/6,767. Reconcile the 72-row and one-row delta to source snapshot, commit/blob, ingestion run and quarantine evidence.
 2. XGMind upstream rights and record-level capture/observation time remain unresolved.
-3. PitchAPI historic report cohorts do not yet reconcile to live DB totals. Reconstruct 447/26/713/775 and 403/6 claims by immutable IDs and ingestion runs.
+3. PitchAPI historic report cohorts do not yet reconcile to live DB totals. Reconstruct 447/26/713/775 and 403/6 claims by immutable IDs and ingestion runs. The live 587-lineup table has seven confirmed-both records: La Liga 3, Serie A 2, Premier League 2, Bundesliga 0, Ligue 1 0; all seven were observed before kickoff but remain historical and rights-excluded.
 4. PitchAPI betting integration and upstream rights remain unresolved.
 5. BSD match-level xG aggregate discrepancy remains unresolved; upstream rights and prospective squad relevance remain open.
 6. Team identity only covers three seasons; provider aliases remain missing for ESPN, PitchAPI, XGMind, 11footy and BSD.
