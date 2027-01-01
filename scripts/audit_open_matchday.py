@@ -143,18 +143,19 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=30)
     args = parser.parse_args()
 
-    retrieved = datetime.now(timezone.utc)
     audits = []
     for league, folder in LEAGUES.items():
         url = f"https://raw.githubusercontent.com/{REPOSITORY}/{args.ref}/data/{folder}/results_2627.csv"
         raw = fetch_bytes(url, timeout=args.timeout)
+        retrieved = datetime.now(timezone.utc)
         audits.append(audit_csv(raw, league, folder, args.ref, retrieved))
 
+    generated = datetime.now(timezone.utc)
     report = {
         "source": REPOSITORY,
         "source_ref": args.ref,
-        "generated_at_utc": retrieved.isoformat(),
-        "generated_at_istanbul": retrieved.astimezone(ZoneInfo("Europe/Istanbul")).isoformat(),
+        "generated_at_utc": generated.isoformat(),
+        "generated_at_istanbul": generated.astimezone(ZoneInfo("Europe/Istanbul")).isoformat(),
         "raw_files_persisted": False,
         "leagues": audits,
         "interpretation": {
