@@ -43,6 +43,21 @@ The 390 Form V1 locks remain excluded due canonical workbook row-level provenanc
 
 The 100-lock gate is not met. The per-league 20-lock minimum is not met.
 
+## Six individually inspected integrity-quarantined locks
+
+All six rows have integrity_status=QUARANTINED, reason FEATURE_HISTORY_CONTAINS_CONFLICTING_PITCHAPI_SNAPSHOT_HASHES, and record_hash_matches=true. This means the stored lock hash matches its integrity audit, not that the feature source history is conflict-free.
+
+| Forecast ID | League / match | Conflicting provider match IDs |
+|---|---|---|
+| pitchapi-free-eng-1-401878731 | Premier League — Tottenham Hotspur vs AFC Bournemouth | m_1f2vOY |
+| pitchapi-free-eng-1-401879195 | Premier League — Manchester United vs Nottingham Forest | m_0KIY6O |
+| pitchapi-free-esp-1-401882760 | La Liga — Osasuna vs Villarreal | m_2xAkEu |
+| pitchapi-free-esp-1-401882762 | La Liga — Barcelona vs Real Sociedad | m_0ntmar; m_0fuQ35; m_4b9xEU; m_2xAkEu |
+| pitchapi-free-esp-1-401882763 | La Liga — Deportivo A Coruña vs Real Madrid | m_4fVjJA |
+| pitchapi-free-esp-1-401882772 | La Liga — Espanyol vs Celta Vigo | m_0ntmar; m_30eKwT; m_3iTvoj |
+
+Audit timestamp for all six integrity rows: 2026-12-26 08:00:22 UTC (11:00:22 Istanbul). No lock or prediction was modified.
+
 ## Required handling
 
 - Keep all existing lock rows immutable.
