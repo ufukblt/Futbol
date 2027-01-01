@@ -61,4 +61,4 @@ Base: `123dfa3926b474a14485680bbe301c4ddb6747f9`
 
 ## V66 result
 
-The audit documents have been committed to the V66 isolated branch. No underlying data remediation has yet been applied because the identified differences require source-level provenance reconciliation rather than safe blind edits. Phase 1 remains HOLD.
+The audit documents have been committed to the V66 isolated branch. The XGMind row in source_rights_registry.csv was also corrected to reflect live database counts (7,756 / 918 / 6,838) while retaining its restricted rights/provenance status. No underlying source rows were changed. Other identified differences require source-level provenance reconciliation rather than safe blind edits. Phase 1 remains HOLD.
