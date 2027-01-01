@@ -1,0 +1,18 @@
+provider,league_scope,fields,access,free_status,model_training_rights,betting_model_rights,commercial_use,redistribution,temporal_point_in_time,status,notes
+OpenFootball,Five leagues historical,fixtures/results,public files,free,CC0 subject to upstream,not separately cleared,not separately cleared,CC0 subject to upstream,historical only,PARTIALLY_FIXED,Form/results baseline source
+OpenLigaDB,Selected leagues incl Bundesliga,fixtures/results,public API,free,ODbL conditions apply,ODbL conditions apply,ODbL obligations,ODbL obligations,live schedule but no immutable snapshot proof,PARTIALLY_FIXED,secondary reconciliation only
+Football Charts,Five leagues 2026-27,Form/results,API pipeline exists; 0 rows,free personal use,private personal model training,not established for betting,personal use only,no redistribution,requires observed_at snapshots,BLOCKED,needs user-owned API key
+PitchAPI,Five leagues,xG shots lineups,DB snapshots,free tier claimed,internal research only,unverified,unverified,unverified,observed_at exists but lineage incomplete,BLOCKED,keep quarantined
+XGMind,archive,match xG and match stats,7,756 DB rows,access available,unverified,unverified,unverified,source_updated_at not observation time,UNVERIFIED,72-row delta unresolved; byte hash not recomputed
+11footy,Historical xG,provider xG,independent archive,free non-commercial,CC BY-NC 4.0 non-commercial only,no commercial betting use,no commercial use,no commercial redistribution,historical/PIT not proven,BLOCKED,do not merge with XGMind
+BSD,Five leagues,scores xG shotmaps lineups absences odds,experimental API,free tier,provider terms indicate internal model training; upstream unclear,unverified,unverified,unverified,probe snapshots limited,BLOCKED,15/15 shotmaps but xG parity only 9/15 in prior sample
+OpenPlay,Historical,match stats/xG,repository,free claimed,CC BY 4.0 claim,unverified,unverified,unverified,historical only,UNVERIFIED,WhoScored/Opta upstream rights unclear
+StatsBomb Open Data,selected competitions,shot-level xG,public files,free open data,scope-specific,not five-league complete,scope-specific,scope-specific,historical only,PARTIALLY_FIXED,not complete target-league current coverage
+Football-Data.co.uk,Historical,results odds stats,files,free,automated AI/model training excluded in reviewed notice,not permitted under reviewed notice,unclear,unclear,historical only,BLOCKED,do not use for automated model training
+Football-Data.org,Five leagues fixtures/results,API,free tier limited,terms need exact use review,unverified,unverified,unverified,unverified,current fixture access not PIT history,UNVERIFIED,do not assume model rights
+Understat,Selected leagues,shot xG/situation,web access,free public site,unverified,unverified,unverified,unverified,retrospective; service maintenance reported,BLOCKED,not approved
+FBref,Selected leagues,match/player stats,web access,free public,terms need review,unverified,unverified,unverified,not PIT guaranteed,UNVERIFIED,not approved
+FotMob,Five leagues,match stats/lineups,web/app,free public,terms/API rights unclear,unverified,unverified,unverified,live/recent but historical PIT unclear,UNVERIFIED,not approved
+SofaScore,Five leagues,match stats/lineups,web/app,free public,terms/API rights unclear,unverified,unverified,unverified,live/recent but historical PIT unclear,UNVERIFIED,not approved
+WhoScored,Selected leagues,stats/lineups,web access,free public,underlying Opta rights unclear,unverified,unverified,unverified,retrospective,UNVERIFIED,not approved
+ESPN,Five leagues,fixtures/results/stats,public endpoints,free public,terms need review,unverified,unverified,unverified,observed snapshots incomplete,UNVERIFIED,secondary verification only
