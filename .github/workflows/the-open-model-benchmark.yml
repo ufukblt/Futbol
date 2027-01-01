@@ -1,0 +1,41 @@
+name: The Open Model — manual benchmark audit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/the_open_model_*.py"
+      - "THE_OPEN_MODEL_BENCHMARK_V1_2026-12-27.md"
+      - ".github/workflows/the-open-model-benchmark.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test isolated Dixon-Coles port
+        run: python -m unittest discover -s scripts -p 'test_the_open_model*.py' -v
+      - name: Fetch and audit public prediction ledger
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/the_open_model_benchmark.py --out-dir artifacts/the_open_model
+      - name: Reconstruct score grids from dated Elo snapshots
+        run: python scripts/the_open_model_elo_backtest.py --out-dir artifacts/the_open_model_elo
+      - name: Upload audit snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-open-model-audit
+          path: |
+            artifacts/the_open_model/
+            artifacts/the_open_model_elo/
+          if-no-files-found: error
+          retention-days: 30
