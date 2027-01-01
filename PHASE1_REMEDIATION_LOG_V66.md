@@ -34,7 +34,7 @@ Base: `123dfa3926b474a14485680bbe301c4ddb6747f9`
 - Live shot snapshots: 23,142 rows / 370 distinct match IDs.
 - Live lineup snapshots: 587 rows / 86 distinct matches / 7 confirmed-both / 580 predicted.
 - The earlier report's 447 records, 713 selected-revision shots, 775/775 60-day hashes and 403 lineup snapshots cannot be reproduced from current table counts without exact cohort definitions.
-- Next safe action: group by ingestion_run_id and observed_at_utc, reproduce each claimed cohort, and preserve all rows. Audit the seven confirmed-both lineups by league, timestamp, player identity and source rights.
+- Seven confirmed-both records were individually enumerated: La Liga 3, Serie A 2, Premier League 2, Bundesliga 0, Ligue 1 0. All seven observed_at timestamps precede kickoff by approximately 3m46s–39m13s. Next safe action: group by ingestion_run_id and observed_at_utc to reproduce historic cohorts; audit player identity and rights. These seven are historical and rights-excluded.
 
 ### Forecast locks
 - Live 504 rows, unique IDs, pre-kickoff timestamps and valid hash shapes.
