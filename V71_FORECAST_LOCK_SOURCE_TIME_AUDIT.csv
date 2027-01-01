@@ -1,0 +1,7 @@
+scope,total_locks,cutoff_pre_kickoff,lock_pre_kickoff,created_pre_kickoff,record_hash_present,snapshot_ids_present,team_ids_both_present,explicit_source_observation_time,explicit_source_time_pre_cutoff,eligible_count,notes
+ALL,504,504,504,504,504,504,75,75,75,75,0,"75 PIT timestamps belong to PitchAPI locks and provider is excluded; other 429 lack explicit source observation timestamp"
+Bundesliga,90,90,90,90,90,90,UNVERIFIED,UNVERIFIED,UNVERIFIED,UNVERIFIED,0,"Per-lock source PIT not fully audited"
+La Liga,103,103,103,103,103,103,UNVERIFIED,UNVERIFIED,UNVERIFIED,UNVERIFIED,0,"Per-lock source PIT not fully audited"
+Ligue 1,48,48,48,48,48,48,UNVERIFIED,UNVERIFIED,UNVERIFIED,UNVERIFIED,0,"Per-lock source PIT not fully audited"
+Premier League,148,148,148,148,148,148,UNVERIFIED,UNVERIFIED,UNVERIFIED,UNVERIFIED,0,"Per-lock source PIT not fully audited"
+Serie A,115,115,115,115,115,115,UNVERIFIED,UNVERIFIED,UNVERIFIED,UNVERIFIED,0,"Per-lock source PIT not fully audited"
