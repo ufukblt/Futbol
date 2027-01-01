@@ -2,29 +2,33 @@
 Date: 2027-01-02 (Europe/Istanbul, UTC+3)
 Status: HOLD
 
-## Scope
-V75 is based on V74. The V74 branch adds six audit reports only; it does not modify the 529-match archive or model pipelines.
-
 ## OpenPlay
-- Data release: BLOCKED / HTTP 404 at expected repository/tag.
-- Code package: inspected; package release exists but contains no data assets.
-- Raw data quality: UNVERIFIED.
-- Upstream rights: RIGHTS_UNVERIFIED.
-- PIT: PREMATCH_AVAILABILITY_UNVERIFIED.
-- Dataset SHA-256: UNVERIFIED.
-- Eligible new locks: 0.
+- Intended data repo/tag identified from public client source; API lookup remains HTTP 404.
+- Raw dataset files unavailable; raw data tests and dataset SHA-256 remain UNVERIFIED.
+- Upstream rights unresolved; PIT unverified.
+- Eligible OpenPlay locks: 0.
 
-## Other Phase 1 acceptance
-The previously reported 504 locks and 0 rights-cleared eligible locks remain the last known audit figures; V75 did not independently re-audit all underlying records. Do not treat those figures as a new V75 verification.
-Minimum acceptance remains 100 genuine eligible locks, at least 20 per league.
+## Open-Matchday
+Pinned upstream ref 50636d7ac71b48885728c395d62ecc861f0c5164. Five league result files parsed independently:
+- 764 rows; no duplicate (date, home, away) keys.
+- No missing date/home/away, invalid scores or full-time result mismatches.
+- Paired xG available for only 36/764 rows (4.71%); Ligue 1 0/126.
+- 58 odds rows had update_utc earlier than kickoff_utc, but all used one common timestamp and timestamp semantics are not established.
+- Dataset use is non-commercial only; excluded from the betting model.
+
+## Supabase SELECT-only lock re-audit
+- 504 locks total: PL 148, La Liga 103, Bundesliga 90, Serie A 115, Ligue 1 48.
+- 504/504 cutoff, created and locked timestamps precede kickoff.
+- 504/504 have a 64-character record_sha256 field; bytes were not independently rehashed.
+- 75/504 have both team IDs.
+- 39 OpenFootball CC0 rights-cleared locks across four leagues; none in Ligue 1. These 39 lack integrity-audit rows.
+- 39 StrikerAPI rights-cleared locks excluded as paid.
+- 390 Open-Matchday locks excluded as non-commercial.
+- Integrity audit query returned 6 QUARANTINED rows and no PASS/VERIFIED status rows.
+- Eligible, free-only, integrity-verified Phase 1 locks established by this re-audit: 0.
 
 ## Protected assets and operations
 No Supabase write. No model coefficient changes. No model pipeline mixing. No archive or lock mutation. No raw provider payload committed. No main write and no PR #62/#64 merge.
 
-## Outstanding work
-- Recover actual OpenPlay release and checksum manifest.
-- Obtain upstream rights evidence.
-- Run raw data validation once lawful assets exist.
-- Find independently verifiable pre-match observations.
-- Re-audit Phase 1 sources, historical validation and lock provenance.
-- Investigate current five-league free sources without conflating availability with permission or PIT evidence.
+## Remaining work
+Recover OpenPlay data and rights evidence; establish source-level timestamp semantics and upstream permissions; obtain 100 genuine rights-cleared, integrity-verified pre-match locks with 20 per league; re-audit historical validation and source snapshots.
