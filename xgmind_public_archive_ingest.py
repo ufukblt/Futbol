@@ -14,6 +14,15 @@ def get_json(url):
 commits=get_json(f"https://api.github.com/repos/{SOURCE_REPO}/commits?path={SOURCE_PATH}&per_page=1")
 if not commits or not commits[0].get("sha"): raise SystemExit("SOURCE_COMMIT_NOT_FOUND")
 source_commit_sha=commits[0]["sha"]
+source_commit_record=commits[0].get("commit") or {}
+source_updated_at=(source_commit_record.get("committer") or {}).get("date") or (source_commit_record.get("author") or {}).get("date")
+if not source_updated_at: raise SystemExit("SOURCE_COMMIT_DATE_MISSING")
+try:
+    parsed_source_updated_at=datetime.datetime.fromisoformat(source_updated_at.replace("Z","+00:00"))
+    if parsed_source_updated_at.tzinfo is None: raise ValueError("SOURCE_COMMIT_DATE_NOT_TIMEZONE_AWARE")
+    source_updated_at=parsed_source_updated_at.astimezone(datetime.timezone.utc).isoformat().replace("+00:00","Z")
+except ValueError as exc:
+    raise SystemExit("SOURCE_COMMIT_DATE_INVALID") from exc
 metadata=get_json(f"https://api.github.com/repos/{SOURCE_REPO}/contents/{SOURCE_PATH}?ref={source_commit_sha}")
 source_git_blob_sha=str(metadata.get("sha") or "")
 if len(source_git_blob_sha)!=40 or any(c not in "0123456789abcdef" for c in source_git_blob_sha):
@@ -74,13 +83,13 @@ sent=0
 for start in range(0,len(eligible),400):
     body={"schema":"xgmind-public-match-xg-v1","snapshot_sha256":sha,
       "source_git_blob_sha":source_git_blob_sha,"source_git_commit_sha":source_commit_sha,
-      "source_updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+      "source_updated_at":source_updated_at,
       "license":"CC-BY-4.0","attribution":"XG Mind","matches":eligible[start:start+400]}
     req=urllib.request.Request(endpoint,data=json.dumps(body).encode(),headers=headers,method="POST")
     with urllib.request.urlopen(req,timeout=120) as response:
         result=json.loads(response.read().decode()); sent+=result.get("upserted",0)
 print(json.dumps({"status":"completed","provider":"xgmind_public_archive",
- "source":SOURCE,"source_git_commit_sha":source_commit_sha,"source_git_blob_sha":source_git_blob_sha,
+ "source":SOURCE,"source_git_commit_sha":source_commit_sha,"source_git_blob_sha":source_git_blob_sha,"source_updated_at":source_updated_at,
  "source_sha256":sha,"big_five_rows":len(rows),
  "complete_xg_rows":len(eligible),"missing_xg_rows":len(rows)-len(eligible),
  "upserted":sent,"league_counts":{l:sum(1 for x in eligible if x["league"]==l) for l in sorted(ALLOWED)},

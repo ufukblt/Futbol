@@ -40,3 +40,9 @@ CSV records 96 explicit rows and maps source labels to the official source spell
 2024/25: 96/96 club labels reconciled against season-specific official evidence; all five leagues have official corroboration.
 Next: 2025/26 season comparison, then 2026/27, then return to remaining Phase 1 blockers.
 Phase 1 remains HOLD.
+
+## V65 correction — 2026-12-27: roster comparison file row-count gap
+
+A direct count of `data/phase1/roster_alias_reconciliation_2024_25.csv` finds 95 data rows, not 96: Premier League 19, LaLiga 20, Bundesliga 18, Serie A 20 and Ligue 1 18. The Premier League subset omits Bournemouth. The official Premier League final table lists all 20 clubs including Bournemouth: https://www.premierleague.com/en/tables/premier-league/2024-25?round=L_1.
+
+This is an alias-extract completeness gap, not a membership gap. The V65 identity ledger contains Bournemouth's verified 2024/25 membership, but no OpenFootballBase alias is fabricated; it remains unresolved. The original 2024/25 comparison file is retained unchanged for auditability.

@@ -24,9 +24,9 @@ TARGETS = {
     "France": ("Ligue 1", {"ligue 1", "ligue 1 uber eats"}),
 }
 ENDPOINTS = ("detail", "stats", "lineups", "odds")
-# Exact league IDs confirmed in the five-league live probe on 2026-12-14.
-# Pin these IDs instead of dynamically selecting a similarly named competition.
-PINNED_LEAGUE_IDS = {"England": "1", "Spain": "8", "Germany": "15", "Italy": "22", "France": "29"}
+# Resolve current league IDs from the provider's country-scoped league index.
+# Do not pin IDs: BSD's IDs are provider-specific and the previous pinned
+# crosswalk was stale for at least one league.
 
 
 class BSDError(RuntimeError):
@@ -72,7 +72,7 @@ def items(payload):
         return payload
     if not isinstance(payload, dict):
         return []
-    for key in ("results", "events", "leagues", "items"):
+    for key in ("results", "events", "leagues", "items", "players", "squad"):
         value = payload.get(key)
         if isinstance(value, list):
             return value
@@ -80,7 +80,7 @@ def items(payload):
     if isinstance(data, list):
         return data
     if isinstance(data, dict):
-        for key in ("results", "events", "leagues", "items"):
+        for key in ("results", "events", "leagues", "items", "players", "squad"):
             value = data.get(key)
             if isinstance(value, list):
                 return value
@@ -94,14 +94,62 @@ def object_data(payload):
     return data if isinstance(data, dict) else payload
 
 
-def get_season_id(obj):
+def get_season_id(obj, _depth=0):
+    """Resolve a season ID from documented BSD response wrappers, failing closed."""
+    if _depth > 4:
+        return None
+    if isinstance(obj, list):
+        current = [row for row in obj if isinstance(row, dict) and row.get("is_current") is True]
+        candidates = current if current else (obj if len(obj) == 1 else [])
+        return get_season_id(candidates[0], _depth + 1) if len(candidates) == 1 else None
     if not isinstance(obj, dict):
         return None
     for key in ("season_id", "current_season_id", "id"):
         value = obj.get(key)
         if value is not None and str(value).strip():
             return str(value).strip()
+    for key in ("current_season", "season", "currentSeason", "data", "result"):
+        nested = obj.get(key)
+        if isinstance(nested, (dict, list)):
+            found = get_season_id(nested, _depth + 1)
+            if found:
+                return found
+        elif key in ("current_season", "season") and nested is not None and str(nested).strip():
+            return str(nested).strip()
+    for key in ("seasons", "results"):
+        rows = obj.get(key)
+        if isinstance(rows, list):
+            found = get_season_id(rows, _depth + 1)
+            if found:
+                return found
     return None
+
+
+def describe_season_payload(payload):
+    """Return safe structural diagnostics, never the raw season response."""
+    if isinstance(payload, dict):
+        result = {"type": "object", "keys": sorted(str(k) for k in payload)}
+        for key in ("id", "season_id", "current_season_id", "name", "year", "is_current"):
+            value = payload.get(key)
+            if isinstance(value, (str, int, float, bool)) or value is None:
+                if key in payload:
+                    result[key] = value
+        for key in ("data", "current_season", "season", "result"):
+            nested = payload.get(key)
+            if isinstance(nested, dict):
+                result[key + "_keys"] = sorted(str(k) for k in nested)
+            elif isinstance(nested, list):
+                result[key + "_count"] = len(nested)
+        for key in ("seasons", "results"):
+            nested = payload.get(key)
+            if isinstance(nested, list):
+                result[key + "_count"] = len(nested)
+                result[key + "_first_keys"] = sorted(str(k) for k in nested[0]) if nested and isinstance(nested[0], dict) else []
+        return result
+    if isinstance(payload, list):
+        return {"type": "array", "count": len(payload),
+                "first_keys": sorted(str(k) for k in payload[0]) if payload and isinstance(payload[0], dict) else []}
+    return {"type": type(payload).__name__}
 
 def get_id(obj):
     if not isinstance(obj, dict):
@@ -110,6 +158,185 @@ def get_id(obj):
         if obj.get(key) is not None:
             return str(obj[key])
     return None
+
+def get_team_id(event, detail, side):
+    """Resolve a team ID from event/detail shapes without name-based guessing."""
+    for obj in (detail, event):
+        if not isinstance(obj, dict):
+            continue
+        for key in (f"{side}_team_id", f"{side}_id"):
+            value = obj.get(key)
+            if value is not None and str(value).strip():
+                return str(value).strip()
+        nested = obj.get(f"{side}_team")
+        if isinstance(nested, dict) and nested.get("id") is not None:
+            return str(nested["id"])
+        nested = obj.get(side)
+        if isinstance(nested, dict) and nested.get("id") is not None:
+            return str(nested["id"])
+        teams = obj.get("teams")
+        if isinstance(teams, dict):
+            nested = teams.get(side)
+            if isinstance(nested, dict) and nested.get("id") is not None:
+                return str(nested["id"])
+    return None
+
+
+def summarize_squad_availability(payload):
+    """Count current availability statuses; never treat missing as available."""
+    counts = Counter()
+    players = items(payload)
+    for player in players:
+        status = str(player.get("availability") or "unknown").strip().casefold()
+        if status not in {"available", "injured", "doubtful", "suspended"}:
+            status = "unknown"
+        counts[status] += 1
+        if player.get("injury_type"):
+            counts["injury_type_present"] += 1
+        if player.get("injury_expected_return"):
+            counts["expected_return_present"] += 1
+    return {
+        "players": len(players),
+        "available": counts["available"],
+        "injured": counts["injured"],
+        "doubtful": counts["doubtful"],
+        "suspended": counts["suspended"],
+        "unknown": counts["unknown"],
+        "injury_type_present": counts["injury_type_present"],
+        "expected_return_present": counts["expected_return_present"],
+    }
+
+def numeric_xg(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number >= 0 else None
+
+
+def match_level_xg_details(stats_obj):
+    """Extract match-level xG and its measured/estimated provenance."""
+    bag = stats_obj.get("stats")
+    if not isinstance(bag, dict):
+        return {"total": None, "home": None, "away": None, "measured": False, "estimated_sides": 0, "unknown_flags": 0}
+    values, side_values, estimated_sides, unknown_flags = [], {}, 0, 0
+    for side in ("home", "away"):
+        side_obj = bag.get(side)
+        if not isinstance(side_obj, dict):
+            return {"total": None, "home": None, "away": None, "measured": False, "estimated_sides": estimated_sides, "unknown_flags": unknown_flags}
+        raw = side_obj.get("xg")
+        flag = None
+        if isinstance(raw, dict):
+            value = numeric_xg(raw.get("actual"))
+            flag = raw.get("estimated") if isinstance(raw.get("estimated"), bool) else None
+        else:
+            value = numeric_xg(raw)
+            flag = side_obj.get("xg_estimated") if isinstance(side_obj.get("xg_estimated"), bool) else None
+        if value is None:
+            return {"total": None, "home": None, "away": None, "measured": False, "estimated_sides": estimated_sides, "unknown_flags": unknown_flags}
+        values.append(value)
+        side_values[side] = value
+        if flag is True:
+            estimated_sides += 1
+        elif flag is None:
+            unknown_flags += 1
+    return {
+        "total": sum(values),
+        "home": side_values.get("home"),
+        "away": side_values.get("away"),
+        "measured": estimated_sides == 0 and unknown_flags == 0,
+        "estimated_sides": estimated_sides,
+        "unknown_flags": unknown_flags,
+    }
+
+
+def match_level_xg(stats_obj):
+    """Compatibility helper returning a numeric total only when present."""
+    return match_level_xg_details(stats_obj)["total"]
+
+
+def shotmap_xg_details(shotmap):
+    """Separate measured, estimated, unknown-flag and shootout xG values."""
+    result = {
+        "total": None, "count": 0, "measured_total": 0.0,
+        "measured_count": 0, "estimated_count": 0,
+        "unknown_flag_count": 0, "shootout_count": 0,
+        "home_total": 0.0, "away_total": 0.0, "unknown_side_count": 0,
+        "duplicate_shot_rows": 0, "duplicate_shot_keys": 0,
+        "duplicate_shot_xg_sum": 0.0,
+    }
+    if not isinstance(shotmap, list) or not shotmap:
+        return result
+    total = 0.0
+    seen_shot_keys = set()
+    duplicate_keys = set()
+    for shot in shotmap:
+        if not isinstance(shot, dict):
+            continue
+        if str(shot.get("sit") or "").casefold() == "shootout":
+            result["shootout_count"] += 1
+            continue
+        value = None
+        for key in ("xg", "expected_goals", "expectedGoals", "shot_xg", "xG"):
+            value = numeric_xg(shot.get(key))
+            if value is not None:
+                break
+        if value is None:
+            continue
+        total += value
+        result["count"] += 1
+        shot_key = (shot.get("home"), shot.get("min"), shot.get("player_id"))
+        if all(part is not None for part in shot_key):
+            if shot_key in seen_shot_keys:
+                result["duplicate_shot_rows"] += 1
+                duplicate_keys.add(shot_key)
+                result["duplicate_shot_xg_sum"] += value
+            else:
+                seen_shot_keys.add(shot_key)
+        if shot.get("home") is True:
+            result["home_total"] += value
+        elif shot.get("home") is False:
+            result["away_total"] += value
+        else:
+            result["unknown_side_count"] += 1
+        flag = shot.get("xg_estimated")
+        if flag is False:
+            result["measured_total"] += value
+            result["measured_count"] += 1
+        elif flag is True:
+            result["estimated_count"] += 1
+        else:
+            result["unknown_flag_count"] += 1
+    result["total"] = total if result["count"] else None
+    result["duplicate_shot_keys"] = len(duplicate_keys)
+    return result
+
+
+def xg_per_minute_totals(stats_obj):
+    """Sum the per-minute xG series only when both sides are fully numeric."""
+    rows = stats_obj.get("xg_per_minute")
+    if not isinstance(rows, list) or not rows:
+        return {"home": None, "away": None, "total": None, "buckets": 0}
+    home_values, away_values = [], []
+    for row in rows:
+        if not isinstance(row, dict):
+            return {"home": None, "away": None, "total": None, "buckets": len(rows)}
+        home = numeric_xg(row.get("xg_home"))
+        away = numeric_xg(row.get("xg_away"))
+        if home is None or away is None:
+            return {"home": None, "away": None, "total": None, "buckets": len(rows)}
+        home_values.append(home)
+        away_values.append(away)
+    home_total, away_total = sum(home_values), sum(away_values)
+    return {"home": home_total, "away": away_total, "total": home_total + away_total, "buckets": len(rows)}
+
+
+def shotmap_xg(shotmap):
+    """Compatibility helper returning total and non-shootout priced-shot count."""
+    details = shotmap_xg_details(shotmap)
+    return details["total"], details["count"]
 
 
 def persist(root, key, payload, retrieved_at, status, headers):
@@ -161,15 +388,34 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "raw_data_policy": "Raw BSD responses are temporary runner-local only; never commit or publish them.",
         "leagues": {}, "records": [], "errors": [], "events_seen": 0,
         "event_details": 0, "stats_available": 0, "shotmaps_nonempty": 0,
-        "lineups_confirmed_both_sides": 0, "lineups_predicted": 0,
+        "lineups_confirmed_status_available": 0, "lineups_predicted": 0,
         "lineups_missing_or_partial": 0, "odds_consensus_available": 0,
+        "unavailable_players_known": 0,
         "shotmap_shots_returned": 0, "shotmap_shots_with_nonnull_xg": 0,
+        "shotmap_estimated_xg_matches": 0,
+        "matches_with_match_level_xg": 0, "matches_with_shotmap_xg": 0,
+        "matches_with_measured_match_xg": 0, "measured_shot_xg_count": 0,
+        "estimated_shot_xg_count": 0, "unknown_shot_xg_flag_count": 0,
+        "shootout_shots_excluded": 0,
+        "xg_reconciliation_matches": 0, "xg_reconciliation_within_0_05": 0,
+        "xg_abs_diff_sum": 0.0, "shotmap_xg_sum": 0.0, "match_level_xg_sum": 0.0,
+        "matches_with_xg_per_minute": 0, "xg_per_minute_reconciliation_matches": 0,
+        "xg_per_minute_within_0_05": 0, "xg_per_minute_abs_diff_sum": 0.0,
         "shotmap_xg_field_counts": {}, "shotmap_first_item_keys": [],
+        "xg_audit_rows": [],
         "unavailable_players_nonempty": 0, "http_429": False,
+        "team_ids_missing": 0, "teams_with_squad_availability": 0,
+        "teams_with_empty_squad": 0,
+        "squad_players_returned": 0, "squad_players_available": 0,
+        "squad_players_injured": 0, "squad_players_doubtful": 0,
+        "squad_players_suspended": 0, "squad_players_unknown": 0,
+        "squad_injury_type_present": 0, "squad_expected_return_present": 0,
+        "squad_endpoint_errors": 0,
     }
     seen_event_ids = set()
     event_count = 0
     events_seen_by_league = Counter()
+    squad_cache = {}
 
     def fetch(key, path):
         stamp = utc_now()
@@ -181,15 +427,36 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
     try:
         for country, (canonical, aliases) in TARGETS.items():
             try:
-                # Use the exact previously verified five-league crosswalk.
-                # Dynamic name matching recently returned inconsistent IDs for
-                # Spain/Germany/Italy/France; do not silently switch competitions.
-                league_id = PINNED_LEAGUE_IDS[country]
+                # Resolve league ID from BSD's current country-scoped index.
+                # Exact canonical/alias matching only; ambiguity or absence fails closed.
+                league_payload = fetch(
+                    f"league_index_{canonical}",
+                    "/leagues/?" + urlencode({"country": country, "limit": 200, "offset": 0}),
+                )
+                league, league_state = choose_league(league_payload, canonical, aliases)
+                if not league:
+                    manifest["leagues"][canonical] = {
+                        "status": f"LEAGUE_{league_state}",
+                        "country_filter": country,
+                    }
+                    continue
+                league_id = get_id(league)
+                if not league_id:
+                    manifest["leagues"][canonical] = {
+                        "status": "MISSING_LEAGUE_ID",
+                        "country_filter": country,
+                        "provider_league_name": league.get("name"),
+                    }
+                    continue
                 season_payload = fetch(f"season_{canonical}", f"/leagues/{league_id}/season/")
                 season = object_data(season_payload)
-                season_id = get_season_id(season)
+                season_id = get_season_id(season_payload) or get_season_id(season)
                 if not season_id:
-                    manifest["leagues"][canonical] = {"status": "MISSING_CURRENT_SEASON_ID", "league_id": league_id}
+                    manifest["leagues"][canonical] = {
+                        "status": "MISSING_CURRENT_SEASON_ID",
+                        "league_id": league_id,
+                        "season_payload_diagnostic": describe_season_payload(season_payload),
+                    }
                     continue
                 event_query = {
                     "league_id": league_id, "season_id": season_id,
@@ -207,12 +474,42 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                 if status == "finished":
                     events = [e for e in events if str(e.get("status") or "").casefold() in {"finished", "ended", "full_time"}]
                 if status == "finished":
-                    events.sort(key=lambda e: str(e.get("date") or e.get("start_time") or e.get("kickoff") or ""), reverse=True)
+                    events.sort(
+                        key=lambda e: str(
+                            e.get("date") or e.get("event_date") or e.get("start_time")
+                            or e.get("kickoff") or e.get("scheduled_at") or ""
+                        ),
+                        reverse=True,
+                    )
                 manifest["leagues"][canonical] = {
-                    "status": "MATCHED", "league_id": league_id, "league_id_source": "PINNED_VERIFIED_FIVE_LEAGUE_CROSSWALK_2026-12-14",
-                    "season_id": season_id, "season_details": {k: season.get(k) for k in ("id", "season_id", "current_season_id", "name", "year", "start_date", "end_date", "is_current") if k in season}, "events_returned": len(events),
+                    "status": "MATCHED",
+                    "country_filter": country,
+                    "provider_league_name": league.get("name"),
+                    "league_id": league_id,
+                    "league_id_source": "DYNAMIC_COUNTRY_SCOPED_EXACT_NAME_MATCH",
+                    "season_id": season_id,
+                    "season_details": {k: season.get(k) for k in ("id", "season_id", "current_season_id", "name", "year", "start_date", "end_date", "is_current") if k in season},
+                    "events_returned": len(events),
                     "status_filter_mode": "SERVER_UPCOMING" if status == "upcoming" else "CLIENT_SIDE_STATUS",
                 }
+                league_metrics = manifest["leagues"][canonical]
+                league_metrics.update({
+                    "events_sampled": 0, "shotmaps_nonempty": 0,
+                    "shotmap_shots_returned": 0, "shotmap_shots_with_nonnull_xg": 0,
+                    "matches_with_match_level_xg": 0, "matches_with_shotmap_xg": 0,
+                    "matches_with_measured_match_xg": 0, "shotmap_estimated_xg_matches": 0,
+                    "measured_shot_xg_count": 0, "estimated_shot_xg_count": 0,
+                    "unknown_shot_xg_flag_count": 0, "shootout_shots_excluded": 0,
+                    "xg_reconciliation_matches": 0, "xg_reconciliation_within_0_05": 0,
+                    "xg_abs_diff_sum": 0.0, "lineups_confirmed": 0,
+                    "lineups_predicted": 0, "lineups_missing_or_partial": 0,
+                    "odds_consensus_available": 0, "unavailable_players_known": 0,
+                    "teams_with_squad_availability": 0, "teams_with_empty_squad": 0,
+                    "squad_players_returned": 0,
+                    "squad_players_injured": 0, "squad_players_doubtful": 0,
+                    "squad_players_suspended": 0,
+                })
+                league_team_ids_seen = set()
                 for event in events:
                     event_id = get_id(event)
                     if (not event_id or event_id in seen_event_ids or event_count >= max_events or
@@ -221,22 +518,73 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     seen_event_ids.add(event_id)
                     event_count += 1
                     events_seen_by_league[canonical] += 1
+                    league_metrics["events_sampled"] += 1
                     manifest["events_seen"] += 1
                     try:
                         detail = fetch(f"event_{event_id}_detail", f"/events/{event_id}/")
                         detail_obj = object_data(detail)
                         manifest["event_details"] += 1
+                        for side in ("home", "away"):
+                            team_id = get_team_id(event, detail_obj, side)
+                            if not team_id:
+                                manifest["team_ids_missing"] += 1
+                                continue
+                            new_team_for_league = team_id not in league_team_ids_seen
+                            league_team_ids_seen.add(team_id)
+                            if team_id not in squad_cache:
+                                try:
+                                    squad_payload = fetch(
+                                        f"team_{team_id}_squad",
+                                        f"/teams/{team_id}/squad/",
+                                    )
+                                    squad_cache[team_id] = summarize_squad_availability(squad_payload)
+                                    squad_summary = squad_cache[team_id]
+                                    if squad_summary["players"] > 0:
+                                        manifest["teams_with_squad_availability"] += 1
+                                    else:
+                                        manifest["teams_with_empty_squad"] += 1
+                                    manifest["squad_players_returned"] += squad_summary["players"]
+                                    manifest["squad_players_available"] += squad_summary["available"]
+                                    manifest["squad_players_injured"] += squad_summary["injured"]
+                                    manifest["squad_players_doubtful"] += squad_summary["doubtful"]
+                                    manifest["squad_players_suspended"] += squad_summary["suspended"]
+                                    manifest["squad_players_unknown"] += squad_summary["unknown"]
+                                    manifest["squad_injury_type_present"] += squad_summary["injury_type_present"]
+                                    manifest["squad_expected_return_present"] += squad_summary["expected_return_present"]
+                                except BSDError as squad_error:
+                                    manifest["squad_endpoint_errors"] += 1
+                                    manifest["errors"].append({"team_id": team_id, "error": str(squad_error)})
+                                    if "RATE_LIMIT" in str(squad_error):
+                                        manifest["http_429"] = True
+                                        raise
+                            if team_id in squad_cache and new_team_for_league:
+                                if squad_cache[team_id]["players"] > 0:
+                                    league_metrics["teams_with_squad_availability"] += 1
+                                else:
+                                    league_metrics["teams_with_empty_squad"] += 1
+                                league_metrics["squad_players_returned"] += squad_cache[team_id]["players"]
+                                league_metrics["squad_players_injured"] += squad_cache[team_id]["injured"]
+                                league_metrics["squad_players_doubtful"] += squad_cache[team_id]["doubtful"]
+                                league_metrics["squad_players_suspended"] += squad_cache[team_id]["suspended"]
                         unavailable = detail_obj.get("unavailable_players")
+                        if "unavailable_players" in detail_obj and unavailable is not None:
+                            manifest["unavailable_players_known"] += 1
+                            league_metrics["unavailable_players_known"] += 1
                         if unavailable:
                             manifest["unavailable_players_nonempty"] += 1
                         stats = fetch(f"event_{event_id}_stats", f"/events/{event_id}/stats/")
                         stats_obj = object_data(stats)
                         if stats_obj.get("stats"):
                             manifest["stats_available"] += 1
+                        if stats_obj.get("xg_estimated") is True:
+                            manifest["shotmap_estimated_xg_matches"] += 1
+                            league_metrics["shotmap_estimated_xg_matches"] += 1
                         shotmap = stats_obj.get("shotmap")
                         if isinstance(shotmap, list) and shotmap:
                             manifest["shotmaps_nonempty"] += 1
                             manifest["shotmap_shots_returned"] += len(shotmap)
+                            league_metrics["shotmaps_nonempty"] += 1
+                            league_metrics["shotmap_shots_returned"] += len(shotmap)
                             if not manifest["shotmap_first_item_keys"] and isinstance(shotmap[0], dict):
                                 manifest["shotmap_first_item_keys"] = sorted(str(k) for k in shotmap[0].keys())
                             xg_fields = ("xg", "expected_goals", "expectedGoals", "shot_xg", "xG")
@@ -245,35 +593,108 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                                 if not isinstance(shot, dict):
                                     continue
                                 for field in xg_fields:
-                                    value = shot.get(field)
-                                    if value is None or isinstance(value, bool):
-                                        continue
-                                    try:
-                                        numeric = float(value)
-                                    except (TypeError, ValueError):
-                                        continue
-                                    if numeric >= 0:
+                                    value = numeric_xg(shot.get(field))
+                                    if value is not None:
                                         field_counts[field] += 1
                                         manifest["shotmap_shots_with_nonnull_xg"] += 1
+                                        league_metrics["shotmap_shots_with_nonnull_xg"] += 1
                                         break
                             manifest["shotmap_xg_field_counts"] = dict(field_counts)
+                        match_xg_info = match_level_xg_details(stats_obj)
+                        shot_xg_info = shotmap_xg_details(shotmap)
+                        match_xg = match_xg_info["total"]
+                        shot_xg = shot_xg_info["total"]
+                        manifest["estimated_shot_xg_count"] += shot_xg_info["estimated_count"]
+                        manifest["measured_shot_xg_count"] += shot_xg_info["measured_count"]
+                        manifest["unknown_shot_xg_flag_count"] += shot_xg_info["unknown_flag_count"]
+                        manifest["shootout_shots_excluded"] += shot_xg_info["shootout_count"]
+                        league_metrics["estimated_shot_xg_count"] += shot_xg_info["estimated_count"]
+                        league_metrics["measured_shot_xg_count"] += shot_xg_info["measured_count"]
+                        league_metrics["unknown_shot_xg_flag_count"] += shot_xg_info["unknown_flag_count"]
+                        league_metrics["shootout_shots_excluded"] += shot_xg_info["shootout_count"]
+                        if match_xg is not None:
+                            manifest["matches_with_match_level_xg"] += 1
+                            manifest["match_level_xg_sum"] += match_xg
+                            league_metrics["matches_with_match_level_xg"] += 1
+                            if match_xg_info["measured"]:
+                                manifest["matches_with_measured_match_xg"] += 1
+                                league_metrics["matches_with_measured_match_xg"] += 1
+                        if shot_xg is not None:
+                            manifest["matches_with_shotmap_xg"] += 1
+                            manifest["shotmap_xg_sum"] += shot_xg
+                            league_metrics["matches_with_shotmap_xg"] += 1
+                        # Reconcile only when both aggregates are explicitly measured.
+                        # Mixed or estimated feeds remain separate, never silently pooled.
+                        minute_xg_info = xg_per_minute_totals(stats_obj)
+                        if minute_xg_info["total"] is not None:
+                            manifest["matches_with_xg_per_minute"] += 1
+                        audit_row = {
+                            "league": canonical,
+                            "event_id": str(event_id),
+                            "event_date_utc": event.get("event_date") or event.get("date") or event.get("start_time") or event.get("kickoff"),
+                            "match_xg_home": match_xg_info.get("home"),
+                            "match_xg_away": match_xg_info.get("away"),
+                            "shotmap_xg_home": shot_xg_info.get("home_total"),
+                            "shotmap_xg_away": shot_xg_info.get("away_total"),
+                            "xg_per_minute_home": minute_xg_info["home"],
+                            "xg_per_minute_away": minute_xg_info["away"],
+                            "xg_per_minute_buckets": minute_xg_info["buckets"],
+                            "shotmap_shots_with_xg": shot_xg_info["count"],
+                            "measured_shots": shot_xg_info["measured_count"],
+                            "estimated_shots": shot_xg_info["estimated_count"],
+                            "unknown_xg_flags": shot_xg_info["unknown_flag_count"],
+                            "shootout_shots_excluded": shot_xg_info["shootout_count"],
+                            "unknown_shot_sides": shot_xg_info["unknown_side_count"],
+                            "duplicate_shot_rows": shot_xg_info["duplicate_shot_rows"],
+                            "duplicate_shot_keys": shot_xg_info["duplicate_shot_keys"],
+                            "duplicate_shot_xg_sum": shot_xg_info["duplicate_shot_xg_sum"],
+                            "root_xg_estimated": stats_obj.get("xg_estimated"),
+                        }
+                        if match_xg is not None and shot_xg is not None:
+                            audit_row["match_xg_total"] = match_xg
+                            audit_row["shotmap_xg_total"] = shot_xg
+                            audit_row["absolute_difference"] = abs(match_xg - shot_xg)
+                        if minute_xg_info["total"] is not None and shot_xg is not None:
+                            minute_diff = abs(minute_xg_info["total"] - shot_xg)
+                            audit_row["xg_per_minute_vs_shotmap_abs_diff"] = minute_diff
+                            manifest["xg_per_minute_reconciliation_matches"] += 1
+                            manifest["xg_per_minute_abs_diff_sum"] += minute_diff
+                            if minute_diff <= 0.05:
+                                manifest["xg_per_minute_within_0_05"] += 1
+                        manifest["xg_audit_rows"].append(audit_row)
+                        if (match_xg is not None and shot_xg is not None
+                                and match_xg_info["measured"]
+                                and shot_xg_info["estimated_count"] == 0
+                                and shot_xg_info["unknown_flag_count"] == 0):
+                            difference = abs(match_xg - shot_xg)
+                            manifest["xg_reconciliation_matches"] += 1
+                            manifest["xg_abs_diff_sum"] += difference
+                            league_metrics["xg_reconciliation_matches"] += 1
+                            league_metrics["xg_abs_diff_sum"] += difference
+                            if difference <= 0.05:
+                                manifest["xg_reconciliation_within_0_05"] += 1
+                                league_metrics["xg_reconciliation_within_0_05"] += 1
                         lineup = fetch(f"event_{event_id}_lineups", f"/events/{event_id}/lineups/")
                         lineup_obj = object_data(lineup)
                         lineup_status = str(lineup_obj.get("lineup_status") or "").casefold()
                         if lineup_status == "confirmed":
-                            home = lineup_obj.get("home") or {}
-                            away = lineup_obj.get("away") or {}
-                            if home.get("confirmed") is True and away.get("confirmed") is True:
-                                manifest["lineups_confirmed_both_sides"] += 1
+                            # BSD documents lineup_status as the authoritative
+                            # state and lineups as the published teamsheet payload.
+                            if lineup_obj.get("lineups") is not None:
+                                manifest["lineups_confirmed_status_available"] += 1
+                                league_metrics["lineups_confirmed"] += 1
                             else:
                                 manifest["lineups_missing_or_partial"] += 1
                         elif lineup_status == "predicted":
                             manifest["lineups_predicted"] += 1
+                            league_metrics["lineups_predicted"] += 1
                         else:
                             manifest["lineups_missing_or_partial"] += 1
+                            league_metrics["lineups_missing_or_partial"] += 1
                         odds = fetch(f"event_{event_id}_odds", f"/events/{event_id}/odds/")
                         if items(odds) or object_data(odds).get("odds"):
                             manifest["odds_consensus_available"] += 1
+                            league_metrics["odds_consensus_available"] += 1
                     except BSDError as exc:
                         manifest["errors"].append({"event_id": event_id, "error": str(exc)})
                         if "RATE_LIMIT" in str(exc):
@@ -304,10 +725,24 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "created_at_utc", "completed_at_utc", "window_utc", "leagues",
         "events_seen", "event_details", "stats_available", "shotmaps_nonempty",
         "shotmap_shots_returned", "shotmap_shots_with_nonnull_xg",
-        "shotmap_xg_field_counts", "shotmap_first_item_keys", "fixture_status_filter",
-        "lineups_confirmed_both_sides", "lineups_predicted",
+        "matches_with_match_level_xg", "matches_with_shotmap_xg",
+        "matches_with_measured_match_xg", "measured_shot_xg_count",
+        "estimated_shot_xg_count", "unknown_shot_xg_flag_count",
+        "shootout_shots_excluded",
+        "xg_reconciliation_matches", "xg_reconciliation_within_0_05",
+        "xg_abs_diff_sum", "shotmap_xg_sum", "match_level_xg_sum",
+        "matches_with_xg_per_minute", "xg_per_minute_reconciliation_matches",
+        "xg_per_minute_within_0_05", "xg_per_minute_abs_diff_sum",
+        "shotmap_xg_field_counts", "shotmap_first_item_keys", "xg_audit_rows", "fixture_status_filter",
+        "lineups_confirmed_status_available", "lineups_predicted",
         "lineups_missing_or_partial", "odds_consensus_available",
-        "unavailable_players_nonempty", "http_429", "acceptance",
+        "unavailable_players_known", "unavailable_players_nonempty",
+        "shotmap_estimated_xg_matches", "team_ids_missing",
+        "teams_with_squad_availability", "teams_with_empty_squad", "squad_players_returned",
+        "squad_players_available", "squad_players_injured", "squad_players_doubtful",
+        "squad_players_suspended", "squad_players_unknown",
+        "squad_injury_type_present", "squad_expected_return_present",
+        "squad_endpoint_errors", "http_429", "acceptance",
     )}
     summary["error_count"] = len(manifest["errors"])
     summary["raw_payload_count"] = len(manifest["records"])

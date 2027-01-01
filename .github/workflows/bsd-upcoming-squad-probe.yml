@@ -1,0 +1,64 @@
+name: BSD upcoming squad availability probe
+on:
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: "Start date YYYY-MM-DD (UTC)"
+        required: false
+        type: string
+      to_date:
+        description: "End date YYYY-MM-DD (UTC)"
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: bsd-upcoming-squad-probe
+  cancel-in-progress: false
+jobs:
+  upcoming-squad-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect upcoming fixtures and current squad availability
+        env:
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
+          FROM_DATE: ${{ inputs.from_date }}
+          TO_DATE: ${{ inputs.to_date }}
+        run: |
+          if [ -z "$BSD_API_KEY" ]; then
+            echo "BSD_API_KEY_MISSING: no provider request was made." > "$RUNNER_TEMP/bsd_missing_secret.txt"
+            exit 0
+          fi
+          FROM_DATE="${FROM_DATE:-$(date -u +%F)}"
+          TO_DATE="${TO_DATE:-$(date -u -d '+14 days' +%F)}"
+          python bsd_collector.py \
+            --from "$FROM_DATE" \
+            --to "$TO_DATE" \
+            --status upcoming \
+            --max-events 25 \
+            --max-events-per-league 5 \
+            --delay 0.25 \
+            --out "$RUNNER_TEMP/bsd_upcoming_squad_probe"
+      - name: Publish sanitized summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/bsd_missing_secret.txt" ]; then cat "$RUNNER_TEMP/bsd_missing_secret.txt" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f "$RUNNER_TEMP/bsd_upcoming_squad_probe/sanitized_summary.json" ]; then
+            { echo "## BSD upcoming squad availability QA"; echo; echo '```json'; cat "$RUNNER_TEMP/bsd_upcoming_squad_probe/sanitized_summary.json"; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain sanitized summary only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsd-upcoming-squad-summary
+          path: ${{ runner.temp }}/bsd_upcoming_squad_probe/sanitized_summary.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Delete raw provider payloads
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/bsd_upcoming_squad_probe"

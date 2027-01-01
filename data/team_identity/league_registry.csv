@@ -1,0 +1,6 @@
+league_id,canonical_name,country_code,competition_code
+league:eng:premier-league,Premier League,ENG,PL
+league:esp:la-liga,La Liga,ESP,LL
+league:deu:bundesliga,Bundesliga,DEU,BL
+league:ita:serie-a,Serie A,ITA,SA
+league:fra:ligue-1,Ligue 1,FRA,L1

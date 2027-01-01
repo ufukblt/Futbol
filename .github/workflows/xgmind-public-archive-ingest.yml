@@ -5,6 +5,8 @@ on:
     paths:
       - "xgmind_public_archive_ingest.py"
       - ".github/workflows/xgmind-public-archive-ingest.yml"
+      - "supabase/functions/xgmind-public-archive-ingest/index.ts"
+      - "supabase/migrations/20261227011500_xgmind_source_snapshot_manifest.sql"
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:

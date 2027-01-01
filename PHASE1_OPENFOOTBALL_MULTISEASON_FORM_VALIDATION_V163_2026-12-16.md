@@ -93,3 +93,24 @@ It does **not**:
 - close Phase 1 overall.
 
 The canonical workbook, 529-match archive, existing forecast locks, post-match audits, and model coefficients were not modified. Phase 1 remains `OPEN / HOLD`; Phase 2 remains closed.
+
+
+## V65 revalidation — 2026-12-27 (Europe/Istanbul)
+
+The pinned 2014/15–2025/26 cohort was rerun in GitHub Actions run #2150 and completed successfully:
+- 60/60 pinned source files, 12/12 seasons, 21,589/21,589 completed match rows.
+- League totals: Premier League 4,560; La Liga 4,560; Bundesliga 3,672; Serie A 4,560; Ligue 1 4,237.
+- 2025/26 season cross-check: 1,752 matches (PL 380, La Liga 380, Bundesliga 306, Serie A 380, Ligue 1 306).
+- Zero missing CSV fields and zero duplicate exact (date, league, home, away) keys in the sanitized artifact audit.
+- The normalized CSV SHA-256 in the manifest was independently recomputed and matched: `4da4ffdc134b0d609785180da7b7f29cd56b62d12da20622b923d549d5104b25`.
+- Form-scored sample: 21,042 fixtures; 547 early fixtures were not scored because strictly prior team history was insufficient (MIN_HISTORY=3). This is an explicit warm-up exclusion, not missing results.
+- Three chronological windows passed for every league; all same-day date clusters remained intact.
+- Overall Form-only retrospective baseline: log loss 1.194316; Brier 0.703203; 1X2 accuracy 44.27%; exact score 8.85%; top-3 exact score 24.47%; within-one-goal 51.33%.
+- These metrics validate the historical Form pipeline and its chronology, not production prediction quality or betting profitability. No model coefficients were changed.
+
+CI run #2150: https://github.com/ufukblt/Futbol/actions/runs/52031410037  
+Sanitized artifact (14-day retention): https://github.com/ufukblt/Futbol/actions/runs/52031410037/artifacts/17943628983
+
+## Relationship to team identity backfill
+
+The separate V65 membership backfill adds 2025/26 official league membership evidence while retaining the 2026/27 membership rows. See `PHASE1_TEAM_MEMBERSHIP_BACKFILL_V65_2026-12-27.md`. OpenFootball source aliases remain a separate, not-yet-completed provider-alias task; the Form validator's source-scoped names are not promoted to cross-provider canonical aliases.
