@@ -1,0 +1,22 @@
+league,field,status,evidence_or_gap
+Premier League,confirmed XI,Unverified,PitchAPI lineups exist but rights and full temporal eligibility not cleared
+La Liga,confirmed XI,Unverified,PitchAPI lineups exist but rights and full temporal eligibility not cleared
+Bundesliga,confirmed XI,Unverified,PitchAPI lineups exist but rights and full temporal eligibility not cleared
+Serie A,confirmed XI,Unverified,PitchAPI lineups exist but rights and full temporal eligibility not cleared
+Ligue 1,confirmed XI,Unverified,PitchAPI lineups exist but rights and full temporal eligibility not cleared
+Premier League,predicted XI,Unverified,provider-specific coverage not established
+La Liga,predicted XI,Unverified,provider-specific coverage not established
+Bundesliga,predicted XI,Unverified,provider-specific coverage not established
+Serie A,predicted XI,Unverified,provider-specific coverage not established
+Ligue 1,predicted XI,Unverified,provider-specific coverage not established
+All five,xG/xGA,Unverified,provider rights and historical PIT evidence incomplete
+All five,shot-level xG,Unverified,PitchAPI/BSD samples exist; production rights and full parity incomplete
+All five,non-penalty xG,Unverified,field-level five-league verified coverage not established
+All five,penalty xG,Unverified,field-level five-league verified coverage not established
+All five,open-play/set-piece xG,Missing,not evidenced as complete independent coverage
+All five,shots on target,Historical only,available in some archives; PIT coverage not complete
+All five,big chances,Missing,no complete rights-cleared source demonstrated
+All five,corners,Historical only,partial historical data; pre-match feature availability not established
+All five,fouls/cards/referee,Unverified,provider and PIT completeness not proven
+All five,injuries/suspensions,Unverified,public references exist; systematic rights-cleared snapshots not proven
+All five,player minutes,Historical only,provider-specific data incomplete
