@@ -47,7 +47,7 @@ Eligible Form V2 per league: Bundesliga 9; La Liga 10; Premier League 10; Serie 
 
 ## Changes and safety
 
-The V66 audit branch was created from PR #64 head `123dfa3926b474a14485680bbe301c4ddb6747f9`. The eight requested audit deliverables are written to this branch. No Supabase write or migration was run. No API key was requested. No main-branch update, PR merge, model coefficient change, historical lock change or canonical workbook change was made.
+The V66 audit branch was created from PR #64 head `123dfa3926b474a14485680bbe301c4ddb6747f9`. The eight requested audit deliverables are written to this branch. The XGMind source_rights_registry.csv row was also corrected on this branch to reflect live database counts, without changing its restricted rights status. No Supabase write or migration was run. No API key was requested. No main-branch update, PR merge, model coefficient change, historical lock change or canonical workbook change was made.
 
 ## Required next remediation
 
