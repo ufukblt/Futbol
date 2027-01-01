@@ -30,7 +30,7 @@ Form V2 eligible locks by league:
 - Serie A: 10.
 - Ligue 1: 0.
 
-The 390 Form V1 locks remain excluded due canonical workbook row-level provenance, ESPN public endpoint rights and non-commercial Open-Matchday source restrictions. The 75 PitchAPI full-model locks are not rights-cleared. Do not count them.
+The 390 Form V1 locks remain excluded due canonical workbook row-level provenance, ESPN public endpoint rights and non-commercial Open-Matchday source restrictions. The 75 PitchAPI full-model locks are not rights-cleared. Six have explicit QUARANTINED integrity audit rows with reason FEATURE_HISTORY_CONTAINS_CONFLICTING_PITCHAPI_SNAPSHOT_HASHES; their locked record hashes still match the audit hash, but feature-history snapshot conflicts remain. Do not count or reactivate them.
 
 ## Model track eligibility
 
