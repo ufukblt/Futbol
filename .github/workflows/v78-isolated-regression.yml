@@ -1,0 +1,41 @@
+name: V78 isolated regression gate
+on:
+  push:
+    branches:
+      - v78/full-project-autonomous-completion-20270102
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v78-isolated-regression
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact V78 commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install minimal project dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run critical isolated regression tests
+        run: python -m unittest -v test_bsd_collector.py test_forecast_locker.py test_offline_model_engine.py test_team_identity_registry.py
+      - name: Compile critical collectors and model modules
+        run: python -m py_compile bsd_collector.py offline_model_engine.py forecast_locker.py verify_forecast_lock_hashes.py
+      - name: Record V78 provenance
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          now = datetime.now(timezone.utc)
+          print("branch=" + os.environ["GITHUB_REF_NAME"])
+          print("commit=" + os.environ["GITHUB_SHA"])
+          print("observed_at_istanbul=" + now.astimezone(ZoneInfo("Europe/Istanbul")).isoformat())
+          PY
