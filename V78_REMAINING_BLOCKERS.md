@@ -20,3 +20,14 @@ Date: 2027-01-02 (Europe/Istanbul, UTC+3)
 | B14 | Injury and confirmed XI point-in-time semantics | 1/2/4 | PARTIAL | Prospective observation timestamps and match-specific coverage |
 
 This is an evidence register, not a claim that all blockers have been resolved.
+
+## V78 remediation update
+
+| ID | Latest status | Evidence |
+|---|---|---|
+| B08 | PARTIAL | BSD 100-match historical finished sample passed; 10 matches had estimated shot xG and match/shot reconciliation remains unresolved. |
+| B13 | PARTIAL | V78 isolated 73-test gate passed. Workflow-wide security/permissions review remains open. |
+| B15 | FIXED IN V78 BRANCH; MAIN NOT UPDATED | Empty local lock directory no longer causes a false integrity failure; actual tampered records remain hard failures. |
+| B16 | FIXED IN V78 BRANCH | BSD collector accepts legacy three-value test doubles with explicit reconstructed-hash scope while preserving exact wire-byte hashes in production. |
+
+The V78 changes are isolated. They have not been merged into main, so the existing main daily workflow behavior is unchanged until a separately reviewed merge.
