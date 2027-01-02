@@ -95,3 +95,12 @@ Run [53221413807](https://github.com/ufukblt/Futbol/actions/runs/53221413807) �
 - Workflow provenance recorded at 2027-01-02 03:14:27 Istanbul.
 
 Earlier V78 attempts failed before the compatibility patch and are retained as diagnostic evidence, not hidden.
+
+
+## Full repository CI validation
+
+The complete repository regression workflow was copied to an isolated V78 workflow and executed on V78 commit `d8fda99ff4b8f20b29b1d66bde511694492fcfca`.
+
+Run [53221510131](https://github.com/ufukblt/Futbol/actions/runs/53221510131) completed SUCCESS. Provider collector tests, current Form-only audit batch preparation, pinned OpenFootball 2025/26 verification, five-league Form validation, multi-season 2014/15–2025/26 collection and validation, XGMind Edge Function type-check and Supabase integration script compilation all passed.
+
+This validates the repository's existing regression/integration suite at that commit. It does not close the known Phase 1–4 data rights, prospective PIT, model completeness or production acceptance gates.
