@@ -1,0 +1,148 @@
+name: V77 BSD independent five-league validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: "UTC start date (YYYY-MM-DD)"
+        required: true
+        default: "2026-09-01"
+        type: string
+      to_date:
+        description: "UTC end date (YYYY-MM-DD)"
+        required: true
+        default: "2027-01-02"
+        type: string
+      max_events:
+        description: "Maximum total matches"
+        required: true
+        default: "100"
+        type: choice
+        options: ["50", "75", "100"]
+      max_events_per_league:
+        description: "Maximum matches per league"
+        required: true
+        default: "20"
+        type: choice
+        options: ["10", "15", "20"]
+      status:
+        description: "Fixture status"
+        required: true
+        default: "finished"
+        type: choice
+        options: ["finished", "upcoming", "all"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v77-bsd-independent-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: V77 authenticated BSD validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact V77 workflow commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fail closed if BSD secret is unavailable
+        env:
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BSD_API_KEY:-}" ]; then
+            echo "::error::BSD_API_KEY is missing. No provider request was made."
+            exit 2
+          fi
+
+      - name: Collect bounded sample privately
+        env:
+          BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
+          FROM_DATE: ${{ inputs.from_date }}
+          TO_DATE: ${{ inputs.to_date }}
+          MAX_EVENTS: ${{ inputs.max_events }}
+          MAX_PER_LEAGUE: ${{ inputs.max_events_per_league }}
+          FIXTURE_STATUS: ${{ inputs.status }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/v77_bsd"
+          python bsd_collector.py \
+            --from "$FROM_DATE" \
+            --to "$TO_DATE" \
+            --status "$FIXTURE_STATUS" \
+            --max-events "$MAX_EVENTS" \
+            --max-events-per-league "$MAX_PER_LEAGUE" \
+            --delay 0.35 \
+            --out "$RUNNER_TEMP/v77_bsd"
+
+      - name: Attach run provenance to sanitized summary
+        if: always()
+        env:
+          V77_BRANCH: ${{ github.ref_name }}
+          V77_COMMIT: ${{ github.sha }}
+          V77_RUN_ID: ${{ github.run_id }}
+          V77_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          SUMMARY="$RUNNER_TEMP/v77_bsd/sanitized_summary.json"
+          if [ -f "$SUMMARY" ]; then
+            python - "$SUMMARY" <<'PY'
+          import json, os, sys
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          p = sys.argv[1]
+          d = json.load(open(p, encoding="utf-8"))
+          now = datetime.now(timezone.utc)
+          d["execution_provenance"] = {
+              "branch": os.environ["V77_BRANCH"],
+              "commit_sha": os.environ["V77_COMMIT"],
+              "run_id": os.environ["V77_RUN_ID"],
+              "run_attempt": os.environ["V77_RUN_ATTEMPT"],
+              "workflow_observed_at_utc": now.isoformat().replace("+00:00", "Z"),
+              "workflow_observed_at_istanbul": now.astimezone(ZoneInfo("Europe/Istanbul")).isoformat()
+          }
+          with open(p, "w", encoding="utf-8") as f:
+              json.dump(d, f, ensure_ascii=False, indent=2)
+          PY
+          fi
+
+      - name: Publish sanitized QA summary
+        if: always()
+        run: |
+          set -euo pipefail
+          SUMMARY="$RUNNER_TEMP/v77_bsd/sanitized_summary.json"
+          if [ -f "$SUMMARY" ]; then
+            {
+              echo "## V77 BSD independent validation"
+              echo
+              echo "Only sanitized aggregate metrics are retained. Raw response bodies are not uploaded."
+              echo
+              cat "$SUMMARY"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## V77 BSD validation BLOCKED/FAILED: no sanitized summary was produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload sanitized summary only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v77-bsd-sanitized-summary
+          path: ${{ runner.temp }}/v77_bsd/sanitized_summary.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Delete all runner-local BSD payloads
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/v77_bsd"
