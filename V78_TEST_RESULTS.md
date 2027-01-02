@@ -36,3 +36,22 @@ Result: SUCCESS
 - Run 53221361641 exercised the empty-lock verifier change before the collector fix and failed only on the two BSD mock errors.
 
 The first successful V78 regression gate proves the targeted 73 tests and compile step passed. It is not the full repository regression suite and not a live provider/model acceptance.
+
+
+## Full repository regression suite — successful
+
+Run: [53221510131](https://github.com/ufukblt/Futbol/actions/runs/53221510131)
+Commit tested: `d8fda99ff4b8f20b29b1d66bde511694492fcfca`
+Result: SUCCESS
+All steps completed:
+- Full provider collector regression test command.
+- Form-only audit batch hash/timestamp preparation.
+- Pinned 2025/26 OpenFootball result verification.
+- Five-league 2025/26 Form history validation.
+- Pinned OpenFootball multi-season collection 2014/15–2025/26.
+- Multi-season validation with indivisible date clusters.
+- Sanitized public CC0 evidence retention.
+- Deno setup and XGMind archive Edge Function type-check.
+- Supabase integration script compilation.
+
+This is strong repository regression evidence, but does not prove current live data rights, prospective PIT xG, production prediction quality or end-to-end lock acceptance.
