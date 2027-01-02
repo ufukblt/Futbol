@@ -451,7 +451,9 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     }
                     continue
                 season_payload = fetch(f"season_{canonical}", f"/leagues/{league_id}/season/")
-                season = object_data(season_payload)
+                season_container = object_data(season_payload)
+                # BSD wraps the season object under the "season" key.
+                season = season_container.get("season") if isinstance(season_container.get("season"), dict) else season_container
                 season_id = get_season_id(season_payload) or get_season_id(season)
                 season_label = str(season.get("name") or season.get("year") or "")
                 season_is_current = season.get("is_current") is True
