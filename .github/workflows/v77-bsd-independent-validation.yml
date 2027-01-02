@@ -1,6 +1,9 @@
 name: V77 BSD independent five-league validation
 
 on:
+  push:
+    branches:
+      - "v77/bsd-independent-validation-20270102"
   workflow_dispatch:
     inputs:
       from_date:
@@ -76,6 +79,11 @@ jobs:
           FIXTURE_STATUS: ${{ inputs.status }}
         run: |
           set -euo pipefail
+          FROM_DATE="${FROM_DATE:-2026-09-01}"
+          TO_DATE="${TO_DATE:-2027-01-02}"
+          FIXTURE_STATUS="${FIXTURE_STATUS:-finished}"
+          MAX_EVENTS="${MAX_EVENTS:-100}"
+          MAX_PER_LEAGUE="${MAX_PER_LEAGUE:-20}"
           mkdir -p "$RUNNER_TEMP/v77_bsd"
           python bsd_collector.py \
             --from "$FROM_DATE" \
