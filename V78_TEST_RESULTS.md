@@ -17,3 +17,22 @@ No V78-specific full regression workflow has completed at the time of this basel
 
 ## Required
 Run V78-specific regression tests for BSD collector, forecast locker, offline model engine and team identity registry. Then run full repository regression and inspect all failures.
+
+## V78 isolated regression gate — successful
+
+Run: [53221413807](https://github.com/ufukblt/Futbol/actions/runs/53221413807)
+Commit: `713d5e69fce18017ab016e5c4df6d4d7e5c32d95`
+Istanbul completion time: 2027-01-02 03:14:27
+Result: SUCCESS
+- 73 tests passed across BSD collector, forecast locker, offline model engine, team identity registry and forecast-lock hash verifier.
+- Critical module Python compilation passed.
+- V78 workflow checked out the exact commit SHA.
+
+## V78 failures retained as evidence
+
+- Run 53221318743 failed with two BSD collector test errors due to legacy three-value mocks after the collector began returning exact raw HTTP bytes as a fourth value.
+- Run 53221376666 reproduced the same failure.
+- V78 commit 713d5e69fce18017ab016e5c4df6d4d7e5c32d95 added a compatibility adapter. Exact wire hashes remain distinguished from serialized mock payload hashes.
+- Run 53221361641 exercised the empty-lock verifier change before the collector fix and failed only on the two BSD mock errors.
+
+The first successful V78 regression gate proves the targeted 73 tests and compile step passed. It is not the full repository regression suite and not a live provider/model acceptance.
