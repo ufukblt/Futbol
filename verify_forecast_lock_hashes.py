@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Recompute SHA-256 for every immutable local forecast lock JSON file."""
+"""Recompute SHA-256 for every immutable local forecast lock JSON file.
+
+An empty local lock directory is NOT a hash-integrity failure: production
+forecast locks may live in a remote append-only store and must not be copied
+into this public repository. In that case report HOLD / NOT_APPLICABLE and
+exit successfully so the daily workflow is not falsely marked failed.
+"""
 from __future__ import annotations
 import hashlib, json, sys
 from pathlib import Path
@@ -20,21 +26,41 @@ def verify(path: Path):
     actual = hashlib.sha256(canonical(unhashed)).hexdigest()
     return actual == stored, actual
 
-def main():
-    files = sorted(p for p in LOCK_DIR.glob("*.json") if p.name != "latest_run.json")
+def audit(root: Path = LOCK_DIR):
+    files = sorted(p for p in Path(root).glob("*.json") if p.name != "latest_run.json")
     passed, failed = [], []
     for path in files:
-        ok, detail = verify(path)
+        try:
+            ok, detail = verify(path)
+        except Exception as exc:
+            ok, detail = False, "UNREADABLE_OR_INVALID_JSON:" + type(exc).__name__
         (passed if ok else failed).append((path.name, detail))
-    print(json.dumps({
-        "schema": "forecast-lock-hash-audit-v1",
+    if not files:
+        status = "NOT_APPLICABLE_NO_LOCAL_LOCK_FILES"
+        decision = "HOLD"
+    elif failed:
+        status = "INTEGRITY_FAILURE"
+        decision = "HOLD"
+    else:
+        status = "VERIFIED"
+        decision = "PASS"
+    return {
+        "schema": "forecast-lock-hash-audit-v2",
+        "scope": "local_public_repository_files_only",
         "files_checked": len(files),
         "passed": len(passed),
         "failed": len(failed),
         "failures": [{"file": n, "detail": d} for n, d in failed[:50]],
-        "decision": "PASS" if files and not failed else "HOLD"
-    }, ensure_ascii=False))
-    return 0 if files and not failed else 1
+        "status": status,
+        "decision": decision
+    }
+
+def main():
+    result = audit()
+    print(json.dumps(result, ensure_ascii=False))
+    # Empty local files are a valid non-applicable state, not a failed hash.
+    # Actual malformed or mismatched local records remain a hard failure.
+    return 1 if result["status"] == "INTEGRITY_FAILURE" else 0
 
 if __name__ == "__main__":
     sys.exit(main())
