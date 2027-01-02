@@ -25,7 +25,7 @@ jobs:
       - name: Install minimal project dependencies
         run: python -m pip install -r requirements.txt
       - name: Run critical isolated regression tests
-        run: python -m unittest -v test_bsd_collector.py test_forecast_locker.py test_offline_model_engine.py test_team_identity_registry.py
+        run: python -m unittest -v test_bsd_collector.py test_forecast_locker.py test_offline_model_engine.py test_team_identity_registry.py test_verify_forecast_lock_hashes.py
       - name: Compile critical collectors and model modules
         run: python -m py_compile bsd_collector.py offline_model_engine.py forecast_locker.py verify_forecast_lock_hashes.py
       - name: Record V78 provenance
