@@ -69,3 +69,29 @@ The sanitized summary reports `unavailable_players_known=0` and `unavailable_pla
 | Phase 4 | PARTIALLY_IMPLEMENTED | Many workflows and utilities exist, but end-to-end reliable operation, backup/restore, monitoring, and >=100 verified prospective locks remain unproven. |
 
 These are baseline decisions, not final closeout decisions. Detailed follow-up is required.
+
+## V78 first regression findings and remediation
+
+V78 isolated regression run [53221318743](https://github.com/ufukblt/Futbol/actions/runs/53221318743) exposed two pre-existing BSD collector test failures: test doubles returned the legacy three-item `request_json` tuple while the V77 collector expected four values including raw response bytes.
+
+A compatibility path was added in V78:
+- Four-item production responses continue hashing exact HTTP body bytes.
+- Legacy three-item mocked responses are serialized deterministically and explicitly labelled `serialized_payload_fallback_not_wire_bytes`; they are never claimed as exact wire hashes.
+- The collector still marks exact-body hashing only when the raw response bytes were actually supplied.
+
+The same V78 run series added three tests for the forecast-lock hash verifier:
+- Empty local public lock directory => `NOT_APPLICABLE_NO_LOCAL_LOCK_FILES`, decision HOLD, no false integrity failure.
+- Valid lock => VERIFIED.
+- Tampered lock => hard INTEGRITY_FAILURE.
+
+This addresses the daily workflow failure observed in main run [53211802373](https://github.com/ufukblt/Futbol/actions/runs/53211802373): the private/remote lock pipeline produced no local public lock JSON files, and the verifier treated the empty local directory as an exit-code-1 failure despite reporting zero files checked. The V78 fix is isolated to V78; main was not changed.
+
+## V78 isolated test result
+
+Run [53221413807](https://github.com/ufukblt/Futbol/actions/runs/53221413807) — SUCCESS.
+- Commit: `713d5e69fce18017ab016e5c4df6d4d7e5c32d95`
+- 73 tests passed.
+- Critical module compilation passed.
+- Workflow provenance recorded at 2027-01-02 03:14:27 Istanbul.
+
+Earlier V78 attempts failed before the compatibility patch and are retained as diagnostic evidence, not hidden.
