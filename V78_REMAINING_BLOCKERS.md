@@ -31,3 +31,8 @@ This is an evidence register, not a claim that all blockers have been resolved.
 | B16 | FIXED IN V78 BRANCH | BSD collector accepts legacy three-value test doubles with explicit reconstructed-hash scope while preserving exact wire-byte hashes in production. |
 
 The V78 changes are isolated. They have not been merged into main, so the existing main daily workflow behavior is unchanged until a separately reviewed merge.
+
+
+## Full CI update
+
+V78 full repository regression run [53221510131](https://github.com/ufukblt/Futbol/actions/runs/53221510131) completed SUCCESS on commit `d8fda99ff4b8f20b29b1d66bde511694492fcfca`. Repository regression, OpenFootball multi-season validation, XGMind Edge Function type-check and integration script compilation passed. This does not close the unresolved prospective/rights/model acceptance blockers.
