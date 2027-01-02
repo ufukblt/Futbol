@@ -339,8 +339,10 @@ def shotmap_xg(shotmap):
     return details["total"], details["count"]
 
 
-def persist(root, key, payload, retrieved_at, status, headers, raw_response_bytes):
-    # Hash and retain the exact response bytes received from the HTTP stream.
+def persist(root, key, payload, retrieved_at, status, headers, raw_response_bytes,
+            hash_scope="exact_http_response_body_bytes"):
+    # Production requests pass the exact response body. Test doubles that use
+    # the legacy three-item tuple are explicitly labelled as reconstructed JSON.
     raw = raw_response_bytes
     digest = hashlib.sha256(raw).hexdigest()
     safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", key)
@@ -350,7 +352,7 @@ def persist(root, key, payload, retrieved_at, status, headers, raw_response_byte
     return {
         "source_key": key, "path": str(path), "retrieved_at_utc": retrieved_at,
         "http_status": status, "sha256": digest, "bytes": len(raw),
-        "hash_scope": "exact_http_response_body_bytes",
+        "hash_scope": hash_scope,
         "rate_limit_headers": {k: v for k, v in headers.items()
                                if "rate" in k.casefold() or "limit" in k.casefold()},
     }
@@ -421,8 +423,26 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
 
     def fetch(key, path):
         stamp = utc_now()
-        payload, status, headers, raw_response_bytes = request_json(path, api_key)
-        manifest["records"].append(persist(out, key, payload, stamp, status, headers, raw_response_bytes))
+        response = request_json(path, api_key)
+        if not isinstance(response, tuple):
+            raise BSDError("INVALID_REQUEST_JSON_RETURN_TYPE")
+        if len(response) == 4:
+            payload, http_status, headers, raw_response_bytes = response
+            hash_scope = "exact_http_response_body_bytes"
+        elif len(response) == 3:
+            # Backward-compatible test adapter only. This is NOT an exact HTTP
+            # body hash and is labelled as reconstructed serialized payload.
+            payload, http_status, headers = response
+            raw_response_bytes = json.dumps(
+                payload, ensure_ascii=False, separators=(",", ":")
+            ).encode("utf-8")
+            hash_scope = "serialized_payload_fallback_not_wire_bytes"
+        else:
+            raise BSDError("INVALID_REQUEST_JSON_RETURN_ARITY")
+        manifest["records"].append(
+            persist(out, key, payload, stamp, http_status, headers,
+                    raw_response_bytes, hash_scope)
+        )
         time.sleep(max(0, delay))
         return payload
 
