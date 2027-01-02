@@ -54,7 +54,7 @@ def request_json(path, api_key, timeout=30):
                 payload = json.loads(raw.decode("utf-8"))
             except json.JSONDecodeError as exc:
                 raise BSDError(f"INVALID_JSON path={path}") from exc
-            return payload, response.status, dict(response.headers)
+            return payload, response.status, dict(response.headers), raw
     except HTTPError as exc:
         body = exc.read().decode("utf-8", "replace")
         if exc.code == 429:
@@ -339,8 +339,9 @@ def shotmap_xg(shotmap):
     return details["total"], details["count"]
 
 
-def persist(root, key, payload, retrieved_at, status, headers):
-    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+def persist(root, key, payload, retrieved_at, status, headers, raw_response_bytes):
+    # Hash and retain the exact response bytes received from the HTTP stream.
+    raw = raw_response_bytes
     digest = hashlib.sha256(raw).hexdigest()
     safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", key)
     path = root / "raw" / f"{safe}.json"
@@ -349,6 +350,7 @@ def persist(root, key, payload, retrieved_at, status, headers):
     return {
         "source_key": key, "path": str(path), "retrieved_at_utc": retrieved_at,
         "http_status": status, "sha256": digest, "bytes": len(raw),
+        "hash_scope": "exact_http_response_body_bytes",
         "rate_limit_headers": {k: v for k, v in headers.items()
                                if "rate" in k.casefold() or "limit" in k.casefold()},
     }
@@ -419,8 +421,8 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
 
     def fetch(key, path):
         stamp = utc_now()
-        payload, status, headers = request_json(path, api_key)
-        manifest["records"].append(persist(out, key, payload, stamp, status, headers))
+        payload, status, headers, raw_response_bytes = request_json(path, api_key)
+        manifest["records"].append(persist(out, key, payload, stamp, status, headers, raw_response_bytes))
         time.sleep(max(0, delay))
         return payload
 
@@ -451,11 +453,16 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                 season_payload = fetch(f"season_{canonical}", f"/leagues/{league_id}/season/")
                 season = object_data(season_payload)
                 season_id = get_season_id(season_payload) or get_season_id(season)
-                if not season_id:
+                season_label = str(season.get("name") or season.get("year") or "")
+                season_is_current = season.get("is_current") is True
+                season_identity_ok = season_is_current and ("2026/27" in season_label or "2026-2027" in season_label or str(season.get("year") or "") in {"2026", "2026/27", "2026-2027"})
+                if not season_id or not season_identity_ok:
                     manifest["leagues"][canonical] = {
-                        "status": "MISSING_CURRENT_SEASON_ID",
+                        "status": "SEASON_IDENTITY_UNVERIFIED",
                         "league_id": league_id,
+                        "season_id_candidate": season_id,
                         "season_payload_diagnostic": describe_season_payload(season_payload),
+                        "season_identity_required": "is_current=true and explicit 2026/27 season label/year",
                     }
                     continue
                 event_query = {
@@ -489,6 +496,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
                     "league_id_source": "DYNAMIC_COUNTRY_SCOPED_EXACT_NAME_MATCH",
                     "season_id": season_id,
                     "season_details": {k: season.get(k) for k in ("id", "season_id", "current_season_id", "name", "year", "start_date", "end_date", "is_current") if k in season},
+                    "season_identity_verified": True,
                     "events_returned": len(events),
                     "status_filter_mode": "SERVER_UPCOMING" if status == "upcoming" else "CLIENT_SIDE_STATUS",
                 }
@@ -719,6 +727,7 @@ def collect(start: date, end: date, out: Path, api_key: str, max_events=40, dela
         "shot_level_xg_is_match_coverage_dependent": True,
         "injury_field_is_optional_and_may_be_null": True,
         "raw_payloads_persisted_only_in_runner_temp": True,
+        "raw_response_hashes_cover_exact_http_body_bytes": all(r.get("hash_scope") == "exact_http_response_body_bytes" for r in manifest["records"]),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     summary = {k: manifest[k] for k in (
