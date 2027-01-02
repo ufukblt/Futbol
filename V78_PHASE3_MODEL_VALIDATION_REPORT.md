@@ -20,3 +20,31 @@ V71 explicitly states that no new valid independent comparison was produced and 
 - Prevent all post-kickoff leakage and preserve locked predictions.
 
 No coefficients were changed. Phase 3 is not accepted.
+
+
+## Additional current evidence discovered in the daily main-branch workflow
+
+Main-branch daily snapshot run [53211802373](https://github.com/ufukblt/Futbol/actions/runs/53211802373) executed `research_validation.py` against the private canonical workbook on 2027-01-02 (Istanbul 01:50 approx). This is newer evidence than the older V70/V71 summaries and must be retained separately from the V78 branch test.
+
+Overall 385-match results:
+| Metric | Form | xG | Harman50 |
+|---|---:|---:|---:|
+| 1X2 log loss | 1.201163 | 1.095317 | 1.104046 |
+| Brier | 0.694991 | 0.660254 | 0.660143 |
+| 1X2 accuracy | 47.27% | 44.68% | 48.05% |
+| Exact score | 8.57% | 7.79% | 7.27% |
+| Top-3 exact | 24.42% | 25.97% | 26.75% |
+| Within one goal | 49.09% | 56.36% | 55.32% |
+
+Date-cluster bootstrap comparisons:
+- xG minus Form log-loss 95% CI: [-0.246861, 0.001894] — crosses zero.
+- Harman50 minus Form log-loss 95% CI: [-0.181938, -0.039318] — entirely below zero, favouring Harman50 for this metric.
+- The reported Brier, exact-hit and Top-3 paired intervals cross zero; no clear paired evidence on those metrics.
+
+Critical partition issue:
+- Three windows were attempted, but Bundesliga had 0 scored rows in each window.
+- Bundesliga has 61 matches across 20 distinct dates in this dataset. The no-same-day-split constraint's best unconstrained partition was 18 / 19 / 24, below the configured minimum of 20 in every window.
+- The overall 385-match results therefore cannot be treated as a five-league complete three-window acceptance.
+- The same report's decision was HOLD.
+
+Missing requested metrics remain: Top-5 exact score, scoreline negative log likelihood, goal MAE, calibration error and complete per-league comparisons. This is useful research evidence, not permission to change model coefficients or promote a model.
